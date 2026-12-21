@@ -9,6 +9,8 @@ Validée pour le jeu : 5.0.0 par tests et mode démo.
 - Panneau Cargaison (SCU achetés moins vendus pendant la session).
 - Écran Commandes : sticks branchés, Joystick Gremlin lancé, vJoy vus par le jeu, changements depuis une référence, recherche d'une commande en français.
 - Démo : passe aussi par le combat, le minage et un achat de marchandise.
+- Traduction française du jeu : installer, couper ou désinstaller une traduction communautaire (PR 4).
+- À côté des onglets, la raison d'un changement automatique (« Ouvert tout seul : mode minage activé »).
 
 ## 0.2.1 · correctif
 

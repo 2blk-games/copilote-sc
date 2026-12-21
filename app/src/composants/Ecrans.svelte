@@ -8,7 +8,7 @@
   import { etat } from '../lib/etat.svelte';
   import { api } from '../lib/api';
   import { ECRANS, PANNEAUX } from '../lib/ecrans';
-  import { ecranAuto } from '@copilote/domaine';
+  import { ecranAuto, raisonEcranAuto } from '@copilote/domaine';
   import { horloge } from '../lib/etat.svelte';
   import { reglages, enregistrer, estMasque, basculerMasque } from '../lib/reglages.svelte';
   import type { Snippet } from 'svelte';
@@ -18,6 +18,7 @@
   let actif = $state('general');
   let arranger = $state(false);
   let derniereCible: string | null = null;
+  let raison = $state<string | null>(null);
 
   // L'onglet suit la situation (à pied, aux commandes, combat, minage, cargaison achetée) ;
   // il ne bouge que quand la situation change, pas à chaque mise à jour.
@@ -25,7 +26,10 @@
     const cible = ecranAuto(etat, horloge.maintenant);
     if (cible === derniereCible) return;
     derniereCible = cible;
-    if (reglages.ongletAuto && cible) actif = cible;
+    if (reglages.ongletAuto && cible) {
+      actif = cible;
+      raison = raisonEcranAuto(etat, horloge.maintenant);
+    }
   });
 
   const ecran = $derived(ECRANS.find((e) => e.id === actif) ?? ECRANS[0]);
@@ -36,9 +40,10 @@
 
 <div class={{ ecrans: true, missile }}>
   <header>
-    <Onglets nom="Écrans" choix={ECRANS} {actif} onchoisir={(id: string) => (actif = id)} />
+    <Onglets nom="Écrans" choix={ECRANS} {actif} onchoisir={(id: string) => { actif = id; raison = null; }} />
     <div class="droite">
       {#if missile}<span class="alerte-missile" role="alert">MISSILE</span>{/if}
+      {#if raison && reglages.ongletAuto}<span class="raison">Ouvert tout seul : {raison}</span>{/if}
       {#if etat.mode === 'demo'}<Pastille ton="accent">DÉMO</Pastille>{:else if etat.connexions.telemetrie === 'connectee'}<Pastille ton="ok">EN DIRECT</Pastille>{/if}
       <label class="case" title="Change d'onglet tout seul quand tu passes à pied ou aux commandes">
         <input type="checkbox" bind:checked={reglages.ongletAuto} onchange={enregistrer} /> Onglet auto
@@ -73,6 +78,7 @@
 </div>
 
 <style>
+  .raison { color: var(--c-texte-doux); font-size: var(--t-petit); }
   .ecrans { position: relative; display: flex; flex-direction: column; gap: var(--e-4); min-height: 100%; }
   /* Alerte missile sobre : un cadre rouge fixe et une pastille, sans clignotement. */
   .ecrans.missile::after { content: ''; position: fixed; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 4px var(--c-danger); z-index: 10; }

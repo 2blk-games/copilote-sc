@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ecranAuto, ETAT_VIDE, FENETRE_COMMERCE_MS, type EtatDirect } from '../src';
+import { ecranAuto, raisonEcranAuto, ETAT_VIDE, FENETRE_COMMERCE_MS, type EtatDirect } from '../src';
 
 const base = (x: Partial<EtatDirect>): EtatDirect => ({ ...ETAT_VIDE, ...x });
 const T = 1_800_000_000_000;
@@ -29,5 +29,10 @@ describe('écran automatique', () => {
   it('soute vidée → plus de Trading', () => {
     const commerce = { scuABord: 0, dernier: 'vente' as const, dernierLe: T };
     expect(ecranAuto(base({ contexte: 'pilote', commerce }), T)).toBe('vol');
+  });
+  it('donne la raison du changement', () => {
+    expect(raisonEcranAuto(base({ contexte: 'pilote', operateur: 'minage' }), T)).toBe('mode minage activé');
+    expect(raisonEcranAuto(base({ contexte: 'pilote', operateur: 'vol' }), T)).toBe('aux commandes');
+    expect(raisonEcranAuto(base({ contexte: null }), T)).toBeNull();
   });
 });
