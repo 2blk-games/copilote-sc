@@ -1,0 +1,19 @@
+# Rust
+/target/
+**/target/
+# Node
+node_modules/
+dist/
+.vite/
+# Tauri
+app/src-tauri/gen/
+# Données locales et secrets
+*.sqlite
+*.sqlite-journal
+.env
+.env.*
+# Éditeurs
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
