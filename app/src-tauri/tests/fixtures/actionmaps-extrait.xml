@@ -1,0 +1,144 @@
+<ActionMaps>
+ <ActionProfiles version="1" optionsVersion="2" rebindVersion="2" profileName="default">
+  <deviceoptions name="Mouse">
+   <option input="@pause_OptionsMouseSmoothing" saturation="0"/>
+   <option input="@pause_OptionsMouseSmoothing" saturation="0"/>
+   <option input="@pause_OptionsMouseAcceleration" acceleration="0"/>
+  </deviceoptions>
+  <deviceoptions name="vJoy Device  {BEAD1234-0000-0000-0000-504944564944}">
+   <option input="x" deadzone="0.049499996"/>
+   <option input="y" deadzone="0.049499996"/>
+  </deviceoptions>
+  <options type="keyboard" instance="1" Product="Clavier  {6F1D2B61-D5A0-11CF-BFC7-444553540000}"/>
+  <options type="gamepad" instance="1" Product="Controller (Gamepad)"/>
+  <options type="joystick" instance="1" Product="vJoy Device  {BEAD1234-0000-0000-0000-504944564944}"/>
+  <options type="joystick" instance="2" Product="vJoy Device  {BEAD1234-0000-0000-0000-504944564944}"/>
+  <options type="joystick" instance="3"/>
+  <options type="joystick" instance="4"/>
+  <options type="joystick" instance="5"/>
+  <options type="joystick" instance="6"/>
+  <options type="joystick" instance="7"/>
+  <options type="joystick" instance="8"/>
+  <modifiers />
+  <actionmap name="seat_general">
+   <action name="v_eject">
+    <rebind input="js2_button56"/>
+   </action>
+   <action name="v_emergency_exit">
+    <rebind input="js2_button4"/>
+   </action>
+   <action name="v_enter_remote_turret_1">
+    <rebind input="kb1_up"/>
+    <rebind input="js2_button1"/>
+   </action>
+   <action name="v_enter_remote_turret_2">
+    <rebind input="kb1_right"/>
+    <rebind input="js2_button2"/>
+   </action>
+   <action name="v_enter_remote_turret_3">
+    <rebind input="kb1_left"/>
+    <rebind input="js2_button3"/>
+   </action>
+   <action name="v_light_amplification_toggle">
+    <rebind input="js1_button95"/>
+   </action>
+   <action name="v_operator_mode_cycle_back">
+    <rebind input="js1_button38"/>
+   </action>
+   <action name="v_operator_mode_cycle_forward">
+    <rebind input="js1_button37"/>
+   </action>
+   <action name="v_set_mining_mode">
+    <rebind input="js1_button126"/>
+   </action>
+   <action name="v_set_salvage_mode">
+    <rebind input="js1_button126"/>
+   </action>
+   <action name="v_toggle_mining_mode">
+    <rebind input="js1_button125"/>
+   </action>
+   <action name="v_toggle_salvage_mode">
+    <rebind input="js1_button125"/>
+   </action>
+   <action name="v_view_look_behind">
+    <rebind input="js1_button34"/>
+   </action>
+  </actionmap>
+  <actionmap name="spaceship_general">
+   <action name="v_cooler_throttle_down">
+    <rebind input="js2_ "/>
+   </action>
+   <action name="v_cooler_throttle_up">
+    <rebind input="js2_ "/>
+   </action>
+   <action name="v_flightready">
+    <rebind input="js1_button29"/>
+   </action>
+   <action name="v_self_destruct">
+    <rebind input="js2_button55"/>
+   </action>
+  </actionmap>
+  <actionmap name="spaceship_view">
+   <action name="v_ads_stable_max_zoom_hold">
+    <rebind input="js1_button39"/>
+   </action>
+   <action name="v_ads_toggle">
+    <rebind input="js1_button39"/>
+   </action>
+   <action name="v_view_cycle_fwd">
+    <rebind input="js1_button32"/>
+   </action>
+   <action name="v_view_cycle_internal_fwd">
+    <rebind input="js2_ "/>
+   </action>
+   <action name="v_view_dynamic_zoom_abs">
+    <rebind input="js2_ "/>
+   </action>
+   <action name="v_view_dynamic_zoom_abs_toggle">
+    <rebind input="js1_button33"/>
+   </action>
+   <action name="v_view_dynamic_zoom_rel">
+    <rebind input="js2_ "/>
+   </action>
+   <action name="v_view_dynamic_zoom_rel_out">
+    <rebind input="js2_ "/>
+   </action>
+   <action name="v_view_freelook_mode">
+    <rebind input="js1_button30"/>
+   </action>
+   <action name="v_view_interact">
+    <rebind input="js2_ "/>
+   </action>
+   <action name="v_view_mode">
+    <rebind input="js2_ "/>
+   </action>
+   <action name="v_view_option">
+    <rebind input="js2_ "/>
+   </action>
+   <action name="v_view_pitch">
+    <rebind input="js2_ "/>
+   </action>
+   <action name="v_view_pitch_down">
+    <rebind input="js2_ "/>
+   </action>
+   <action name="v_view_pitch_up">
+    <rebind input="js2_ "/>
+   </action>
+   <action name="v_view_yaw">
+    <rebind input="js2_ "/>
+   </action>
+   <action name="v_view_yaw_left">
+    <rebind input="js2_ "/>
+   </action>
+   <action name="v_view_yaw_right">
+    <rebind input="js2_ "/>
+   </action>
+   <action name="v_view_zoom_in">
+    <rebind input="js2_ "/>
+   </action>
+   <action name="v_view_zoom_out">
+    <rebind input="js2_ "/>
+   </action>
+  </actionmap>
+ </ActionProfiles>
+</ActionMaps>

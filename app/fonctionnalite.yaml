@@ -33,7 +33,7 @@
     gamelog: [branche_jeu]
   tests: [app/src-tauri/src/config.rs, crates/telemetrie/src/lib.rs]
 - id: tableau.ecrans
-  nom: Écrans en onglets (Général, Vol, À pied, Actions), onglet qui suit la situation, panneaux masquables et détachables
+  nom: Écrans en onglets (Général, Vol, À pied, Minage, Trading, Actions), onglet qui suit la situation (combat, minage, cargaison achetée), panneaux masquables et détachables
   cycle: experimental
   cree_pour: 5.0.0
   verifie_pour: 5.0.0
@@ -41,8 +41,8 @@
   verifie_par: [tests]
   depend_de:
     telemetrie: [actor.state.locomotion, actor.state.crew_role, actor.state.operator_mode, actor.vitals, actor.environment, vehicle.state.flight, vehicle.state.shields, vehicle.state.health, vehicle.state.power, vehicle.state.annunciators, vehicle.state.master_mode, game.state]
-  tests: [crates/telemetrie/src/demo.rs]
-  notes: "Vérifié en démo et en images ; à vérifier en jeu."
+  tests: [crates/telemetrie/src/demo.rs, packages/domaine/tests/declencheurs.test.ts]
+  notes: "Vérifié en démo et en images ; à vérifier en jeu. La cargaison vient des règles Game.log de commerce, pas encore revues en 5.0."
 - id: actions.jeu
   nom: Actions officielles envoyées au jeu sur appui du joueur (verrou 1 s)
   cycle: experimental
@@ -75,3 +75,27 @@
     telemetrie: [vehicle.state.annunciators, vehicle.state.shields, vehicle.state.health, actor.vitals, vehicle.state.flight.instruments.hydrogen_fuel]
   tests: [crates/telemetrie/src/demo.rs]
   notes: "Voix de Windows (fr-FR) à vérifier sur le PC."
+- id: minage.casse
+  nom: Écran Minage et panneau « Casse de roche » (vaisseau reconnu, équipement par vaisseau, verdict et gaz)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-21
+  verifie_par: [tests]
+  depend_de:
+    telemetrie: [vehicle.state.name]
+    donnees: [patchs/5.0.0/minage.json]
+  tests: [packages/minage/tests/calcul.test.ts]
+  notes: "Modèle de casse communautaire (confiance moyenne) : à confirmer en jeu sur quelques roches."
+- id: commandes.installation
+  nom: Écran Commandes (sticks Thrustmaster, Joystick Gremlin, vJoy vus par le jeu, écarts à une référence, recherche de commande)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-21
+  verifie_par: [tests]
+  depend_de:
+    fichiers_jeu: [user/client/0/Profiles/default/actionmaps.xml]
+    donnees: [patchs/5.0.0/commandes.json]
+  tests: [app/src-tauri/src/commandes.rs, app/tests/commandes.test.ts]
+  notes: "Lecture seule. Détection des sticks testée sur le PC de Nate le 21/12 (sticks débranchés à ce moment-là)."

@@ -7,7 +7,9 @@
   import { Onglets, Pastille } from '@copilote/ui';
   import { etat } from '../lib/etat.svelte';
   import { api } from '../lib/api';
-  import { ECRANS, PANNEAUX, ecranPourContexte } from '../lib/ecrans';
+  import { ECRANS, PANNEAUX } from '../lib/ecrans';
+  import { ecranAuto } from '@copilote/domaine';
+  import { horloge } from '../lib/etat.svelte';
   import { reglages, enregistrer, estMasque, basculerMasque } from '../lib/reglages.svelte';
   import type { Snippet } from 'svelte';
 
@@ -15,15 +17,15 @@
 
   let actif = $state('general');
   let arranger = $state(false);
-  let dernierContexte: string | null = null;
+  let derniereCible: string | null = null;
 
+  // L'onglet suit la situation (à pied, aux commandes, combat, minage, cargaison achetée) ;
+  // il ne bouge que quand la situation change, pas à chaque mise à jour.
   $effect(() => {
-    const c = etat.contexte;
-    if (c === dernierContexte) return;
-    dernierContexte = c;
-    if (!reglages.ongletAuto) return;
-    const cible = ecranPourContexte(c);
-    if (cible) actif = cible;
+    const cible = ecranAuto(etat, horloge.maintenant);
+    if (cible === derniereCible) return;
+    derniereCible = cible;
+    if (reglages.ongletAuto && cible) actif = cible;
   });
 
   const ecran = $derived(ECRANS.find((e) => e.id === actif) ?? ECRANS[0]);

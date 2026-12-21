@@ -40,3 +40,22 @@
   version_jeu: 4.10.3
   fiabilite: moyenne
   verifie_le: 2026-12-21
+
+- id: datacore-local
+  nom: Fichiers du jeu (Data.p4k, Game2.dcb + global.ini) extraits sur le PC de Nate par StarBreaker
+  type: atelier-local
+  couvre: [lasers_minage, modules_minage, gadgets_minage, elements_minables, vaisseaux_minage, liste_des_commandes]
+  ne_couvre_pas: [prix, stocks, formule_de_casse]
+  remarque: extraction faite hors de l'app (atelier/), une fois par patch ; seules les valeurs utiles entrent dans le dépôt. Commandes : Data/Libs/Config/defaultProfile.xml (CryXmlB)
+  version_jeu: 5.0.0
+  fiabilite: haute
+  verifie_le: 2026-12-21
+
+- id: modele-communautaire-minage
+  nom: Modèle de casse des roches des calculateurs communautaires (Regolith, PeaceFrog Rock Breaker)
+  type: connaissance
+  couvre: [formule_de_casse]
+  remarque: non publié par CIG ; à confirmer en jeu à chaque patch
+  version_jeu: 5.0.0
+  fiabilite: moyenne
+  verifie_le: 2026-12-21

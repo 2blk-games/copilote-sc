@@ -529,12 +529,13 @@ dependencies = [
 
 [[package]]
 name = "copilote-sc"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "chrono",
  "gamelog",
  "journal",
  "keyring",
+ "roxmltree",
  "sc-telemetry-client",
  "serde",
  "serde_json",
@@ -762,7 +763,7 @@ dependencies = [
  "libc",
  "option-ext",
  "redox_users",
- "windows-sys 0.61.2",
+ "windows-sys 0.101.0",
 ]
 
 [[package]]
@@ -1161,7 +1162,7 @@ dependencies = [
 
 [[package]]
 name = "gamelog"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "chrono",
  "regex",
@@ -1908,7 +1909,7 @@ dependencies = [
 
 [[package]]
 name = "journal"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "rusqlite",
  "serde",
@@ -2973,6 +2974,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "roxmltree"
+version = "0.20.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6c20b6793b5c2fa6553b250154b78d6d0db37e72700ae35fad9387a46f487c97"
+
+[[package]]
 name = "rusqlite"
 version = "0.37.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3859,7 +3866,7 @@ dependencies = [
 
 [[package]]
 name = "telemetrie"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "quick-xml 0.38.4",
  "sc-telemetry-client",

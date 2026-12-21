@@ -3,7 +3,7 @@
 //! (aperçu, journal, écrans) fonctionne comme en direct.
 //!
 //! Déroulé : 0-30 s à pied à Lorville ; 30-95 s aux commandes d'un Hermes (décollage, saut
-//! quantum vers ArcCorp, combat avec missile à 75 s) ; 95-120 s à pied à Area18, mission rendue.
+//! quantum vers ArcCorp, combat avec missile à 75 s, minage de 86 à 94 s) ; 95-120 s à pied à Area18, mission rendue.
 
 use sc_telemetry_proto::v1::{
     vehicle_annunciator::AnnunciatorState as V, ActorContract, ActorCrewRole, ActorEnvironment,
@@ -45,6 +45,7 @@ pub fn trame(t: f64, sequence: u64) -> TelemetryStreamResponse {
     let arrive = t >= 95.0;
     let combat = (70.0..85.0).contains(&t);
     let missile = (74.0..78.0).contains(&t);
+    let minage = (86.0..94.0).contains(&t);
 
     let mut lieu = if arrive {
         vec!["Stanton", "ArcCorp", "Area18"]
@@ -119,7 +120,13 @@ pub fn trame(t: f64, sequence: u64) -> TelemetryStreamResponse {
                 String::new()
             },
             uec_balance: solde,
-            operator_mode: aux_commandes.then_some(ActorOperatorMode::Flight as i32),
+            operator_mode: aux_commandes.then_some(if combat {
+                ActorOperatorMode::Combat as i32
+            } else if minage {
+                ActorOperatorMode::Mining as i32
+            } else {
+                ActorOperatorMode::Flight as i32
+            }),
             location: Some(ActorLocation {
                 hierarchy: lieu.into_iter().map(nom).collect(),
                 jurisdiction: Some(nom(juridiction)),
@@ -325,6 +332,26 @@ pub fn actions() -> Vec<ActionJeu> {
         maintien: n == "v_invoke_ping",
     })
     .collect()
+}
+
+/// Transactions simulées du Game.log : achat de cargaison à 35 s, vente à 100 s.
+/// Rend la ligne quand `t` vient de passer l'instant (entre deux réveils du moteur).
+pub fn commerce(avant: f64, maintenant: f64) -> Option<(bool, f64)> {
+    let (a, m) = (avant.rem_euclid(DUREE_S), maintenant.rem_euclid(DUREE_S));
+    let passe = |x: f64| {
+        if a <= m {
+            a < x && x <= m
+        } else {
+            a < x || x <= m
+        }
+    };
+    if passe(35.0) {
+        Some((true, 96.0))
+    } else if passe(100.0) {
+        Some((false, 96.0))
+    } else {
+        None
+    }
 }
 
 #[cfg(test)]

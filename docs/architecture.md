@@ -230,6 +230,13 @@ Idées reprises de l'analyse de Spooner Systems (idées seulement, aucun code ni
 - **Cacher des captures** : option qui exclut les fenêtres de l'app des captures et du streaming.
 - Limite constatée dans le SDK `sc-5.0.4` : l'énergie n'est donnée qu'en allumé/éteint par système, pas en répartition.
 
+### État de la v0.3 (21 décembre 2026)
+
+- **Minage** : paquet `donnees/patchs/5.0.0/minage.json` (lasers, modules, gadgets, éléments, vaisseaux de minage) tiré du DataCore du jeu de Nate par le script `atelier/minage/extraire_minage.py`, hors de l'app. Calcul dans `packages/minage` : puissance requise = masse × 0,2, résistance effective selon les modules, gaz par laser, plusieurs lasers additionnés, gadget conseillé. La formule de casse est le modèle des outils communautaires (confiance moyenne). Le vaisseau vient de la télémétrie ; l'équipement monté n'y est pas, le joueur le règle une fois par vaisseau. La télémétrie ne donne **rien du scanner** (masse, résistance, vaisseau ciblé) : on tape les deux chiffres.
+- **Onglets automatiques** : `ecranAuto` (`packages/domaine/src/declencheurs.ts`) choisit l'écran : mode opérateur minage → Minage ; combat, missiles ou alerte missile → Vol ; marchandise achetée depuis moins de 20 min et encore à bord → Trading ; à pied → À pied. La cargaison (`EtatDirect.commerce`) est estimée par les achats et ventes du Game.log.
+- **Écran Commandes** : lit `actionmaps.xml` (lecture seule), compte les sticks Thrustmaster en USB, voit si Joystick Gremlin tourne, vérifie que le jeu voit deux vJoy, compare à une référence mémorisée, et cherche une commande par nom français, anglais ou touche. Noms des 745 commandes : `donnees/patchs/5.0.0/commandes.json`, tiré de `Data/Libs/Config/defaultProfile.xml` et des `global.ini` (`atelier/commandes/`).
+- **Groupe / flotte** : écarté pour l'instant (choix de Nate du 21/12) : la licence du SDK interdit de sortir la télémétrie du PC et de la regrouper entre joueurs.
+
 ## Structure du dépôt GitHub
 
 Un seul dépôt privé, `copilote-sc`, contient l’app, les données versionnées, la base de connaissance et la doc. Le SDK de CIG n’est pas copié dedans : il est référencé comme dépendance Rust épinglée sur une version, et mis à jour par une PR quand CIG en publie une nouvelle.

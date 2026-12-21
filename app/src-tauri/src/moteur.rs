@@ -139,6 +139,7 @@ pub async fn boucle(app: AppHandle, p: Arc<Partage>, mut rx: mpsc::UnboundedRece
         p.demo
             .store(config.demo, std::sync::atomic::Ordering::Relaxed);
         let debut_demo = std::time::Instant::now();
+        let mut t_demo = 0.0_f64;
         let mut contrat_demo = sc_telemetry_client::ContractLatch::default();
         if config.demo {
             fusion.statut_tele = EtatConnexion::Connectee;
@@ -176,7 +177,7 @@ pub async fn boucle(app: AppHandle, p: Arc<Partage>, mut rx: mpsc::UnboundedRece
                             fusion.gamelog_lu = true;
                             let mut lot = Vec::with_capacity(lignes.len());
                             for l in &lignes {
-                                fusion.appliquer_log(&l.evenement);
+                                fusion.appliquer_ligne(l);
                                 lot.push(evenement_journal(l, fusion.version()));
                             }
                             ecrire(&p, &lot);
@@ -188,7 +189,31 @@ pub async fn boucle(app: AppHandle, p: Arc<Partage>, mut rx: mpsc::UnboundedRece
 
             // Démo : une trame simulée par réveil, rien dans le journal.
             if config.demo {
-                let trame = telemetrie::demo::trame(debut_demo.elapsed().as_secs_f64(), tour);
+                let t = debut_demo.elapsed().as_secs_f64();
+                if let Some((achat, scu)) = telemetrie::demo::commerce(t_demo, t) {
+                    let evenement = if achat {
+                        gamelog::Evenement::AchatMarchandise {
+                            boutique: "Lorville".into(),
+                            total: 96.0 * 1850.0,
+                            guid: String::new(),
+                            quantite_scu: scu,
+                        }
+                    } else {
+                        gamelog::Evenement::VenteMarchandise {
+                            boutique: "Area18".into(),
+                            montant: 96.0 * 2210.0,
+                            guid: String::new(),
+                            quantite_scu: scu,
+                        }
+                    };
+                    fusion.appliquer_ligne(&gamelog::LigneLue {
+                        ts_ms: maintenant_ms(),
+                        regle: "demo",
+                        evenement,
+                    });
+                }
+                t_demo = t;
+                let trame = telemetrie::demo::trame(t, tour);
                 contrat_demo.absorb(&trame);
                 let apercu = Some(Apercu::depuis_trame(&trame, &contrat_demo));
                 if apercu != dernier_apercu {
