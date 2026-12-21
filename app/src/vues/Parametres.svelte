@@ -102,7 +102,7 @@
     <div class="pastilles">
       <Pastille ton={info.telemetrieUserCfg ? 'ok' : 'neutre'}>{info.telemetrieUserCfg ? 'Activée dans user.cfg' : 'Pas dans user.cfg'}</Pastille>
       <Pastille ton={info.motDePasseTrouve ? 'ok' : 'neutre'}>{info.motDePasseTrouve ? 'Mot de passe lu dans le profil du jeu' : 'Mot de passe pas encore créé par le jeu'}</Pastille>
-      <Pastille ton={etat.connexions.telemetrie === 'connectee' ? 'ok' : 'neutre'}>Connexion : {etat.connexions.telemetrie}</Pastille>
+      <Pastille ton={etat.connexions.telemetrie === 'connectee' ? 'ok' : 'neutre'}>Connexion : {({ inactive: 'coupée', connexion: 'en attente du jeu', connectee: 'connectée', refusee: 'mot de passe refusé', deconnectee: 'jeu fermé' })[etat.connexions.telemetrie]}</Pastille>
     </div>
     {#if !info.telemetrieUserCfg}
       <p><button type="button" onclick={activerUserCfg}>L'activer pour moi dans user.cfg</button> <span class="doux">(ou coche l'option dans le menu du jeu)</span></p>
