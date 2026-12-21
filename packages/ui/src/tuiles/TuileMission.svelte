@@ -13,7 +13,7 @@
   {#if mission}
     <span class="titre">{mission.titre}</span>
     {#if mission.objectif}
-      <span class="sous">{#if mission.total > 0}Objectif {mission.faits} sur {mission.total} : {/if}{mission.objectif}</span>
+      <span class="sous">{mission.total > 0 ? `Objectif ${mission.faits} sur ${mission.total} : ` : ''}{mission.objectif}</span>
     {/if}
     {#if mission.total > 0}<Jauge part={part(mission.faits, mission.total)} nom="Avancement de la mission" />{/if}
     {#if reste != null}
