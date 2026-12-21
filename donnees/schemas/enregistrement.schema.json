@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Nathan2BLK/copilote-sc/donnees/schemas/enregistrement.schema.json",
+  "title": "Provenance commune à tout enregistrement d'un paquet de patch",
+  "type": "object",
+  "required": ["source", "lu_le", "version_jeu", "confiance"],
+  "properties": {
+    "source": { "type": "string", "description": "id d'une entrée de donnees/sources.yaml" },
+    "lu_le": { "type": "string", "format": "date-time" },
+    "version_jeu": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+" },
+    "confiance": { "enum": ["haute", "moyenne", "faible"] }
+  }
+}

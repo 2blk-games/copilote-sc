@@ -1,0 +1,320 @@
+# Architecture de Copilote SC 2
+
+> Document vivant de conception. Version d'origine (21 décembre 2026) : le Claude Doc « Copilote SC 2 : conception de l'app compagnon ». Ce fichier fait foi pour la suite : toute PR qui change un choix met cette page à jour.
+
+## En bref
+
+La nouvelle app compagnon sera une application de bureau Windows en Tauri 2 (Rust + interface web), installée localement, sans serveur ni compte. Ce choix suit CIG : depuis la 5.0, le SDK officiel de télémétrie est écrit en Rust et son application d’exemple est elle-même une app Tauri 2.
+
+- **Format** : app de bureau Tauri 2. La page HTML actuelle ne peut ni parler gRPC, ni lire et écrire librement les fichiers du jeu.
+- **Trois entrées côté PC** : la télémétrie officielle (solde, mission suivie, position, juridiction, quantum, vaisseau), le Game.log (achats, ventes, kiosques, sauts) et les fichiers de profil (bindings, mot de passe de télémétrie).
+- **Un journal d’événements unique** en SQLite local : chaque tracker (transactions, missions, sessions, minage) est une vue calculée sur ce journal.
+- **Des modules indépendants** branchés sur ce cœur : trading (repris de la page actuelle), minage, missions et réputation, guides (Wikelo, crafting), vaisseaux et équipement, mappings HOSAS.
+- **Des données de jeu versionnées par patch** : chaque valeur porte sa source, sa date et la version du jeu. Quand le jeu change de version, l’app le voit et signale ce qui est à revérifier.
+- **Un dépôt GitHub unique** avec la doc d’architecture, des décisions écrites (ADR) et une routine de patch outillée par GitHub Actions.
+
+## Ce que la 5.0 change : la télémétrie officielle
+
+CIG publie depuis la 5.0 (sortie LIVE le 18 décembre 2026) un SDK officiel qui lit en direct l’état de notre propre client de jeu. Il est sur GitHub dans l’organisation [cig-oss](https://github.com/cig-oss) : [starcitizen-sdk](https://github.com/cig-oss/starcitizen-sdk) (schémas, crates Rust, Telemetry Viewer en Tauri 2) et [sc-stardeck-plugin](https://github.com/cig-oss/sc-stardeck-plugin) (plugin Stream Deck en Rust). Doc officielle : [developers.robertsspaceindustries.com](https://developers.robertsspaceindustries.com/sc/sdk/5.0.0/).
+
+- **Transport** : service gRPC `GameTelemetryService` sur `127.0.0.1:2942`, environ 20 images par seconde, mot de passe obligatoire (`authorization: Bearer <passphrase>`).
+- **Activation** : Options > Comms, FOIP, VR & Head Tracking > Game Telemetry, ou `server.game.telemetry.enabled = 1` dans `user.cfg`. Le mot de passe est enregistré dans `Profiles\default\attributes.xml` (attribut `GameTelemetryPassphrase`), à côté d’`actionmaps.xml` : StarDeck le lit tout seul, nous ferons pareil.
+- **Ce qu’on reçoit pour le joueur** : solde aUEC (`uec_balance`), position complète (système, planète, lune, lieu), juridiction et zone d’armistice, CrimeStat, pseudo, mission suivie (identifiant, titre, donneur, objectif en cours, objectifs faits/total, échéance), vitaux et environnement.
+- **Pour le vaisseau** : vol, énergie, boucliers, portes, mode maître, quantum (destination, temps restant, distance restante), armes, contre-mesures, tourelle.
+- **Événements** : apparition, mort, à terre, réapparition, entrée et sortie de siège.
+- **Actions** : `ListTriggerableActions` puis `TriggerGameAction` (193 actions dans la liste StarDeck : lumières, mobiGlas, casque…), seulement si le joueur active « Game Telemetry Actions ».
+- **Ce qui manque** : pas de transactions, pas de réputation, pas d’inventaire, pas de stock de kiosque. Le Game.log reste donc indispensable pour les achats et ventes.
+- **Stabilité** : le schéma `sc.game.telemetry.v1` peut gagner des champs à chaque patch ; une rupture passera en `v2`. Un SDK sort par version du jeu.
+
+Deux vieux problèmes de la page actuelle se règlent : le solde n’a plus à être saisi à la main, et le lieu exact ne dépend plus des codes du Game.log. Le suivi des missions devient possible pour la mission suivie (une seule à la fois).
+
+## Format de l’app : Tauri 2
+
+Tauri 2 l’emporte parce qu’il réutilise directement le SDK officiel en Rust, reste léger à côté du jeu et garde une interface web, donc la logique de la page actuelle se reprend.
+
+| Critère | Tauri 2 (retenu) | Electron | Page HTML actuelle |
+| --- | --- | --- | --- |
+| Télémétrie gRPC | Crates officielles CIG, sans adaptation | Client gRPC Node à maintenir soi-même | Impossible (pas de gRPC dans un navigateur) |
+| Fichiers du jeu (Game.log, actionmaps, user.cfg) | Lecture et écriture libres, surveillance de fichiers | Libres | Chrome seulement, autorisation à redonner |
+| Mémoire à côté du jeu | Environ 50 à 100 Mo (WebView2 de Windows) | Environ 200 à 400 Mo (Chromium embarqué) | Un onglet de Chrome |
+| Fenêtre 2e écran, toujours au premier plan, icône de barre des tâches | Oui | Oui | Non |
+| Mise à jour de l’app | Updater intégré via GitHub Releases | Idem | Copier le fichier |
+| Référence existante | Telemetry Viewer de CIG (Tauri 2, Rust, TypeScript, Vite) | Aucune | Copilote SC v1 |
+
+Pile retenue :
+
+- **Côté Rust** (le « moteur ») : télémétrie, lecture en continu du Game.log, fichiers du jeu, base SQLite, appels aux API externes avec cache. Tout ce qui tourne en fond vit ici, même fenêtre fermée.
+- **Côté interface** : TypeScript + Svelte 5 + Vite. Svelte encaisse bien 20 mises à jour par seconde sans ramer sur un 2e écran.
+- **Calculs métier** (score de routes, modèle de temps, prix prudents) : en TypeScript pur, sans dépendre de l’interface, testés avec Vitest. C’est là que le code de la page actuelle est porté presque tel quel.
+- **Windows d’abord** : le jeu ne tourne que sous Windows, inutile de viser autre chose.
+
+## Architecture d’ensemble
+
+```mermaid
+flowchart TB
+  subgraph PC["Sur ton PC"]
+    T["Télémétrie gRPC<br/>solde, lieu, mission, vaisseau"]
+    L["Game.log<br/>achats, ventes, missions, sauts, version"]
+    F["Fichiers de profil<br/>actionmaps.xml, attributes.xml, user.cfg"]
+  end
+  W["Sources en ligne<br/>UEX, Star Citizen Wiki API, sources communautaires"]
+  M["Moteur Rust<br/>connecteurs, cache et limites des API, surveillance des fichiers"]
+  J[("Journal d'événements (SQLite)<br/>les trackers sont des vues calculées dessus")]
+  P[("Données du patch (ex. 5.0.0)<br/>chaque valeur : source, date, version")]
+  subgraph MOD["Modules indépendants, un dossier chacun"]
+    m1[Tableau de bord] --- m2[Livre de comptes] --- m3[Trading] --- m4[Missions]
+    m5[Guides] --- m6[Mappings HOSAS] --- m7[Minage] --- m8[Vaisseaux]
+  end
+  UI["Interface Svelte<br/>fenêtre principale, tableau de bord 2e écran, HUD sur le jeu (option)"]
+  T --> M
+  L --> M
+  F --> M
+  W --> M
+  M --> J
+  M --> P
+  J --> MOD
+  P --> MOD
+  MOD --> UI
+```
+
+Les connecteurs transforment ce qu’ils lisent en événements datés ; les modules lisent ces événements et les données du patch, jamais les fichiers du jeu ni les autres modules. Seuls deux chemins vont dans l’autre sens, toujours sur un clic de ta part : une action envoyée au jeu par la télémétrie, et un nouveau layout de bindings écrit jeu fermé.
+
+## Entrées côté PC et assistant de configuration
+
+L’app lit trois sources sur ton PC et les fusionne en un seul flux d’événements datés. Chaque source a son « connecteur », qui peut tomber sans casser les autres.
+
+| Connecteur | Ce qu’il apporte | Quand il sert |
+| --- | --- | --- |
+| Télémétrie (gRPC) | Solde, lieu, juridiction, mission suivie, quantum, vaisseau, événements de vie | Jeu lancé et télémétrie activée |
+| Game.log | Achats et ventes de marchandises, achats en boutique, missions acceptées et terminées (ou abandonnées), plans de craft reçus, kiosques, sauts quantum, vaisseau piloté, version du jeu | Toujours, y compris relecture des anciens journaux (`logbackups`) |
+| Fichiers de profil | `actionmaps.xml` et layouts exportés, `attributes.xml` (mot de passe télémétrie), `user.cfg` | Au démarrage et quand le fichier change |
+
+Quand télémétrie et Game.log disent la même chose (un lieu, un saut), la télémétrie gagne ; le Game.log sert de secours quand elle est coupée.
+
+### Assistant au premier lancement
+
+1. **Dossier du jeu** : détection automatique (processus en cours, emplacements habituels), sinon sélection manuelle. Chez toi : `D:\Jeux\Roberts Space Industries\StarCitizen`.
+2. **Canal** : LIVE, PTU ou les deux. Chaque canal a ses propres données et son propre journal.
+3. **Game.log** : vérification qu’il existe, lecture de la version du jeu, proposition d’importer l’historique de `logbackups` (tes runs depuis décembre).
+4. **Télémétrie** : explication en clair, puis au choix « je l’active dans le menu du jeu » ou « ajoute les lignes à `user.cfg` pour moi » (avec sauvegarde du fichier). Mot de passe lu dans `attributes.xml`, ou collé à la main. Test de connexion.
+5. **Actions vers le jeu** : désactivées par défaut ; à activer seulement si tu veux des boutons qui pilotent le jeu.
+6. **Dossier de données de l’app** : `D:\Jeux\Copilote SC\` par défaut (pas Documents). Il contiendra la base, les sauvegardes et un export lisible par Claude.
+7. **Profil joueur** : vaisseaux possédés, vaisseau de cargo par défaut (Hermes 288 SCU), règles de risque (Stanton par défaut, Pyro et Nyx exclus sauf gros rendement pour une mise faible), mise maximale.
+8. **Sources en ligne** : liste des services contactés (UEX, Star Citizen Wiki…) avec un interrupteur par source, et jeton UEX facultatif.
+
+Tous ces réglages restent modifiables dans un écran Paramètres, et l’assistant se relance seul si le dossier du jeu bouge ou si un nouveau canal apparaît.
+
+## Modules fonctionnels
+
+Chaque module est un dossier à part qui lit le journal d’événements et les données de jeu, et n’appelle jamais un autre module directement. On peut en ajouter, en couper ou en réécrire un sans toucher aux autres.
+
+| Module | Ce qu’il fait | Entrées utilisées | Phase |
+| --- | --- | --- | --- |
+| Tableau de bord | Fenêtre 2e écran : lieu, solde, mission suivie, quantum, alertes (juridiction, CrimeStat, oxygène) | Télémétrie | 1 |
+| Livre de comptes | Chaque achat, vente, récompense et dépense ; profit par session, par run, par activité ; aUEC/h réels | Game.log + variations du solde télémétrie | 1 |
+| Trading | Routes, soute mixte, enchaînements, prix prudents, modèle de temps (portés de la page actuelle) | UEX + livre de comptes | 1 |
+| Missions et réputation | Historique de toutes les missions (acceptée, objectifs, fin ou abandon lus dans le Game.log), récompense déduite de l’écart de solde autour de la fin, fiches par donneur et par guilde | Télémétrie + fiches de connaissance | 2 |
+| Guides | Fiches propres et datées : Wikelo, crafting, chaînes de missions, avec étapes à cocher et liens vers les ressources | Base de connaissance du dépôt | 2 |
+| Mappings HOSAS | Lecture, visualisation et modification des bindings SOL-R 2 (détail plus bas) | Fichiers de profil + données de patch | 2 |
+| Minage | Quoi miner et où, raffineries, où revendre ; minage à pied, ROC, vaisseau | Données de patch + UEX + sources minage | 3 |
+| Vaisseaux et équipement | Flotte, fiches, comparateur, équipement conseillé, où acheter les composants | Données de patch + UEX | 3 |
+| Traduction FR | Installe et met à jour une traduction française communautaire du jeu | Fichiers du jeu + source de traduction | 4 |
+| Export pour Claude | Écrit un résumé lisible (JSON et Markdown) des sessions dans le dossier de l’app, pour que je puisse analyser tes runs | Journal | 1 |
+
+Les onglets de Stelliverse (l’app que tu appelles Steadyverse) que tu utilises sont tous couverts : traduction, missions, vaisseaux, minage, où revendre, lien UEX. Son code est fermé, on n’en reprend que les idées. En revanche on peut reprendre du code ou des règles de projets ouverts : Quantum Wake (Apache 2.0) pour les règles de lecture du Game.log 5.0, Nexus (MIT) pour fusionner des contrats en tournée, Wikelo Planer (BSD-3) pour le planificateur Wikelo, Joystick Diagrams et Star Controls comme modèles pour l’affichage des bindings.
+
+## Second écran et HUD sur le jeu
+
+Le 2e écran est la vue principale de l’app ; le HUD sur le jeu est une petite fenêtre à part, optionnelle, conçue pour ne presque rien coûter. Pas de Stream Deck pour l’instant : l’API d’actions le permettrait plus tard, et CIG publie déjà son propre plugin.
+
+### Tableau de bord 2e écran
+
+- Une fenêtre détachable, plein écran sur l’écran 2, thème sombre, gros caractères lisibles à un mètre.
+- Quatre tuiles fixes au plus : lieu et juridiction, mission suivie et objectif en cours, quantum (destination, temps restant), solde et gain de la session.
+- Un panneau qui change selon ce que tu fais, détecté par la télémétrie (siège, mode opérateur) : trading (route en cours, où vendre), minage, mission, à pied.
+- **Partager** : un bouton produit une image ou un résumé de session (route, profit, durée) à coller dans Discord. La même vue peut s’ouvrir sur une tablette par le réseau local, mais c’est désactivé par défaut : la licence CIG demande de garder la télémétrie sur ton PC et tes périphériques, et interdit de la diffuser à d’autres joueurs.
+
+### HUD sur le jeu
+
+- **Condition** : le jeu doit être en mode « Borderless Windowed » (fenêtre sans bordure). En plein écran exclusif, aucune fenêtre ne peut se superposer au jeu. Quantum Wake, qui a un HUD du même genre, pose la même condition ([README](https://github.com/peans99/QuantumWake)).
+- **Fenêtre** : transparente, toujours au premier plan, traversée par la souris (tes clics vont au jeu), absente de la barre des tâches. Un raccourci clavier l’affiche ou la masque, un autre la réduit à une bande de deux ou trois lignes.
+- **Jamais dans le jeu** : aucune injection dans le rendu du jeu (pas de hook DirectX), seulement une fenêtre Windows posée par-dessus. C’est la seule façon sûre vis-à-vis de l’anti-triche et de la licence.
+- **Contenu** : un à trois éléments que tu choisis (temps restant du quantum, objectif de mission, alerte de juridiction, CrimeStat ou armistice, oxygène). Une alerte qui clignote reste une seule alerte pendant deux secondes au lieu de s’allumer et s’éteindre.
+- **Masquage automatique** : quand le jeu n’est pas au premier plan, et pendant les menus et le mobiGlas (état donné par la télémétrie).
+
+### Budget de performance du HUD
+
+- Le moteur Rust reçoit la télémétrie à 20 images par seconde, mais n’envoie au HUD que ce qui a changé, au plus 4 fois par seconde. Rien ne change, rien n’est redessiné.
+- Pas d’animation continue, pas d’ombre ni de flou (coûteux sur une fenêtre transparente), police système, une seule petite vue web.
+- Objectif à vérifier sur ton PC : moins de 1 % de processeur et aucune baisse d’images par seconde mesurable. On le mesure avec l’option « Game Telemetry Debug Info », qui ajoute les statistiques de performance du jeu à chaque image, HUD allumé puis éteint.
+- Si la vue web transparente coûte trop, plan B : un HUD dessiné directement en Rust, sans navigateur. Le module HUD est isolé pour permettre ce remplacement sans toucher au reste.
+
+## Données versionnées par patch
+
+Toute valeur de jeu que l’app affiche dit d’où elle vient, quand elle a été lue et pour quelle version du jeu elle vaut. C’est ce qui permet de suivre un rééquilibrage tous les trois mois sans tout réécrire.
+
+| Type de donnée | Exemples | Où elle vit | Rafraîchissement |
+| --- | --- | --- | --- |
+| Valeurs fixes d’un patch | Vaisseaux, armes, boucliers, composants, lieux, actions de binding | Paquet `donnees/patchs/<version>/` dans le dépôt | À chaque patch, par PR |
+| Valeurs vivantes | Prix, stocks, routes UEX | Cache local de l’app, avec âge affiché | En direct (UEX : cache 30 min) |
+| Connaissance rédigée | Guide Wikelo, crafting, chaînes de missions, conseils | `connaissance/*.md`, avec `valide_pour`, `verifie_le` et sources | Revue à chaque patch |
+| Tes données | Achats, ventes, missions, sessions, bindings | Journal SQLite sur ton PC | En continu |
+
+```mermaid
+flowchart LR
+  S["Sources externes<br/>UEX, Star Citizen Wiki,<br/>données communautaires, notes de patch"] --> A["Adaptateurs<br/>un par source, validation du schéma,<br/>source et date ajoutées"]
+  A --> PR["PR sur GitHub<br/>nouveau paquet + rapport de diff"]
+  PR --> PQ[("Paquet du patch<br/>donnees/patchs/5.0.0/<br/>figé une fois publié")]
+  PQ --> APP["App Copilote SC<br/>charge le paquet de la version en cours"]
+  V["Version du jeu<br/>lue dans le Game.log"] --> APP
+```
+
+Chaque enregistrement d’un paquet porte quatre champs : `source`, `lu_le`, `version_jeu`, `confiance`. Quand deux sources se contredisent, le paquet garde les deux et l’app montre l’écart au lieu de choisir en silence. Une source qui ferme ne casse rien : son adaptateur passe en panne, la dernière valeur reste affichée avec sa date.
+
+Limite constatée le 21 décembre : l’API Star Citizen Wiki est encore en 4.10.3, trois jours après la sortie de la 5.0, et aucune source de missions ou de crafting n’a d’API. Le paquet 5.0.0 ne pourra donc pas être complet tout de suite. Pour combler ce retard, le dossier `outils/` peut accueillir un extracteur local des fichiers du jeu (`Data.p4k`, avec unp4k ou StarBreaker, sous licence MIT), lancé à la main sur ton PC, dont la sortie passe par la même PR et le même rapport de diff.
+
+## Module mappings HOSAS SOL-R 2
+
+Le module lit tes bindings réels, les montre sur un schéma de tes deux SOL-R 2 et propose des corrections, sans jamais écrire dans le jeu pendant qu’il tourne. Ton installation actuelle est la base : preset Subliminal « \[4.8.1\]\[LIVE\]\[ENH\] TM SOL-R 2 », Joystick Gremlin R15, vJoy 1 = stick gauche, vJoy 2 = stick droit.
+
+Ce qu’il lit :
+
+- `user\client\0\Profiles\default\actionmaps.xml` : les bindings actifs du jeu.
+- Les layouts exportés dans `user\client\0\controls\mappings\` : celui du preset et les tiens.
+- Le profil Joystick Gremlin du preset (XML) : quels boutons physiques deviennent quels boutons vJoy, selon le mode (SCM, Nav, Modifier). Lecture seule au début.
+- La liste complète des actions du jeu pour le patch en cours (paquet de données), pour afficher les noms lisibles et repérer les actions non assignées.
+
+Ce qu’il montre :
+
+- Un schéma des deux manches : chaque bouton avec son action, par mode Gremlin et par contexte du jeu (vol, à pied, véhicule au sol, minage, tourelle).
+- Les conflits (deux actions sur le même bouton dans le même contexte), les actions importantes sans touche, les axes inversés.
+- L’écart entre tes bindings et le preset, et l’écart entre deux patchs.
+
+Ce qu’il propose, toujours en aperçu avant d’écrire :
+
+- Des corrections prêtes à appliquer, par exemple tes soucis du ROC : inversion « avancer/reculer » véhicules au sol pour vJoy 1, souris réassignée au bras et à la vue libre.
+- Le résultat est écrit comme un nouveau layout dans `controls\mappings\` (que tu charges dans le jeu via Options > Contrôles), avec sauvegarde de l’ancien. Jamais d’écriture pendant que le jeu tourne.
+- Une alerte à chaque patch : la 5.0 a supprimé cinq bindings de tourelle et les doublons de la liste, et fait basculer les modes opérateur au relâchement de la touche. Le module dira lesquels de tes binds sont touchés.
+
+Point d’attention : la page Subliminal du preset SOL-R 2 indique encore la version 4.8.0 de mai 2026 et Joystick Gremlin R14 ou plus. Un layout pour la 5.0 n’est peut-être pas encore sorti ([page du preset](https://subs-curated-bindings.github.io/docs/joysticks/tm-sol-r-2/)). Le module servira justement à combler l’écart en attendant.
+
+Écriture dans le profil Gremlin : plus tard, et seulement si la lecture et l’aperçu sont fiables.
+
+## Règles CIG à respecter
+
+Le SDK est sous la licence « Star Citizen Developer Terms » : usage gratuit et non commercial, ce qui colle à une app perso. Ses sections 4 et 5 deviennent des règles de conception ([LICENSE](https://github.com/cig-oss/starcitizen-sdk/blob/main/LICENSE)).
+
+- **Le joueur déclenche chaque action.** Un bouton de l’app peut envoyer une action au jeu, mais une mise à jour automatique de l’affichage ne doit jamais en déclencher. Donc : aucune automatisation, aucune macro, aucun bot.
+- **La télémétrie reste sur ton PC.** Pas d’envoi vers un serveur, pas de base en ligne de type Supabase pour ces données. La base SQLite locale est conforme ; les appels sortants vers UEX ou le Wiki ne contiennent que des requêtes de prix et de données publiques.
+- **Aucune donnée** d’autres joueurs, rien de regroupé entre joueurs. Les données de jeu viennent d’abord de sources communautaires publiées ; une extraction locale des fichiers du jeu reste un outil à part, hors de l’app connectée (voir la question ouverte en fin de document).
+- **Expliquer avant d’installer** : l’assistant dit ce que l’app lit, ce qu’elle stocke, ce qui sort du PC. Une page « Données et confidentialité » le répète.
+- **Nom et marques** : l’app ne s’appelle pas « Star Citizen » ni « SDK », et se dit non officielle. « Copilote SC » convient. Les visuels du dossier `assets` de CIG ne sont pas repris.
+- **Mot de passe de télémétrie** : jamais dans le dépôt, jamais dans les journaux de l’app ; stocké dans le coffre de Windows.
+
+L’export pour Claude reste un fichier local dans ton dossier ; c’est toi qui décides de me le faire lire.
+
+## Structure du dépôt GitHub
+
+Un seul dépôt privé, `copilote-sc`, contient l’app, les données versionnées, la base de connaissance et la doc. Le SDK de CIG n’est pas copié dedans : il est référencé comme dépendance Rust épinglée sur une version, et mis à jour par une PR quand CIG en publie une nouvelle.
+
+```text
+copilote-sc/
+├─ README.md                ← ce que fait l'app, installation, état
+├─ CHANGELOG.md             ← versions de l'app
+├─ CLAUDE.md                ← règles de travail pour Claude dans ce dépôt
+├─ docs/
+│  ├─ architecture.md        ← ce document, tenu à jour
+│  ├─ adr/                   ← une décision par fichier (0001-tauri.md, 0002-journal-evenements.md…)
+│  ├─ modules/               ← une page par module
+│  ├─ donnees-et-sources.md  ← chaque source, sa fiabilité, sa fréquence de mise à jour
+│  ├─ routine-patch.md       ← la check-list à chaque version du jeu
+│  └─ confidentialite.md     ← ce qui est lu, stocké, envoyé
+├─ app/                     ← l'application Tauri
+│  ├─ src-tauri/             ← Rust : démarrage, fenêtres, commandes exposées à l'interface
+│  └─ src/                   ← Svelte : écrans, un dossier par module
+├─ crates/                  ← le moteur en Rust, une crate par connecteur
+│  ├─ telemetrie/            ← enveloppe autour de sc-telemetry-client (CIG)
+│  ├─ gamelog/               ← lecture continue et analyse du Game.log
+│  ├─ fichiers-jeu/          ← actionmaps, layouts, attributes.xml, user.cfg
+│  ├─ journal/               ← base SQLite, événements, vues des trackers
+│  └─ sources/               ← clients UEX, Wiki… avec cache et limites de débit
+├─ packages/                ← TypeScript sans interface, testé seul
+│  ├─ domaine/               ← types communs (événement, lieu, marchandise, vaisseau…)
+│  ├─ trading/               ← score de routes, temps, prix prudents (port de la v1)
+│  ├─ minage/
+│  ├─ missions/
+│  └─ bindings/              ← modèle des actions, conflits, diff
+├─ donnees/
+│  ├─ schemas/               ← schémas JSON de chaque type de donnée
+│  ├─ sources.yaml           ← registre des sources (URL, licence, fréquence, fiabilité)
+│  └─ patchs/
+│     ├─ 4.10.3/             ← paquet figé de l'ancien patch
+│     └─ 5.0.0/              ← vaisseaux, armes, composants, lieux, actions de binding…
+├─ connaissance/            ← guides en Markdown, un fichier par sujet
+│  ├─ missions/wikelo.md
+│  ├─ crafting/
+│  └─ minage/
+├─ outils/                  ← scripts : construire un paquet de patch, diff entre patchs
+├─ fixtures/                ← extraits de Game.log et enregistrements de télémétrie pour les tests
+└─ .github/workflows/
+   ├─ ci.yml                 ← tests Rust et TypeScript, validation des schémas, build Windows
+   ├─ donnees.yml            ← chaque semaine : rafraîchit les sources et ouvre une PR si ça change
+   └─ sdk-cig.yml            ← surveille les nouvelles versions du SDK CIG
+```
+
+Les fixtures de Game.log seront tirées de tes vrais journaux, avec le pseudo et les identifiants retirés.
+
+## Documentation et routine à chaque patch
+
+La doc vit dans le dépôt, à côté du code, et chaque PR qui change un comportement met sa page à jour. Trois niveaux :
+
+- **Pour toi** : README, page d’aide dans l’app, page confidentialité.
+- **Pour l’évolution** : `architecture.md`, une page par module, les ADR qui gardent le « pourquoi » de chaque choix.
+- **Pour les données** : `donnees-et-sources.md` et `sources.yaml`, où chaque source a sa fiabilité, sa fréquence de mise à jour et la date de sa dernière vérification. Une source qui ferme (comme Regolith en juin 2026) se remplace en changeant un adaptateur, pas l’app.
+
+### Routine à chaque nouvelle version du jeu
+
+1. L’app détecte la nouvelle version dans le Game.log et affiche un bandeau : quels modules s’appuient sur des données de l’ancien patch.
+2. Le workflow `donnees.yml` rafraîchit les sources et ouvre une PR avec le nouveau paquet `donnees/patchs/<version>/` et un rapport de diff lisible (vaisseaux, armes, boucliers, prix, actions de binding ajoutés, supprimés, modifiés).
+3. `sdk-cig.yml` signale la nouvelle version du SDK ; la PR de mise à jour lance les tests sur les enregistrements de télémétrie.
+4. Les fiches de connaissance dont le champ `valide_pour` ne couvre pas la nouvelle version passent en « à revérifier » dans l’app.
+5. Je revois les guides touchés par les notes de patch, puis tu fusionnes. L’app reçoit le nouveau paquet par sa mise à jour normale.
+
+Le test d’acceptation de cette routine : passer de 4.10.3 à 5.0.0 avec elle, dès la phase 1.
+
+## Feuille de route
+
+```mermaid
+flowchart TB
+  P0["Phase 0 · Socle<br/>dépôt, app Tauri, assistant, CI Windows,<br/>connecteurs télémétrie et Game.log, journal SQLite"]
+  P0 -->|"Porte : ton jeu 5.0 apparaît en direct dans l'app"| P1
+  P1["Phase 1 · Remplacer la page actuelle<br/>tableau de bord 2e écran, livre de comptes, trading porté de la v1,<br/>paquet de données 5.0.0, routine de patch, export pour Claude"]
+  P1 -->|"Porte : la v2 fait au moins aussi bien que la v1"| P2
+  P2["Phase 2 · Missions, guides et bindings<br/>HUD sur le jeu avec mesure d'impact, missions, guides Wikelo et crafting,<br/>mappings HOSAS"]
+  P2 -->|"Porte : missions et bindings gérés sans Stelliverse"| P3
+  P3["Phase 3 · Minage et vaisseaux"]
+  P3 -->|"Porte : minage et équipement gérés sans Stelliverse"| P4
+  P4["Phase 4 · Traduction et finitions"]
+  P4 -->|"Porte : Stelliverse désinstallé"| FIN((Fin))
+```
+
+Chaque phase se termine par une porte vérifiable sur ton PC ; on ne passe à la suivante qu’une fois la porte franchie. Les durées dépendront de ton rythme de tests en jeu, je ne les chiffre pas ici.
+
+## Questions ouvertes
+
+- La page actuelle (v1) reste-t-elle en service jusqu’à ce que la v2 fasse aussi bien le trading ? Ma proposition : oui.
+- Veux-tu les boutons qui envoient des actions au jeu (lumières, train, mobiGlas…) depuis le 2e écran, ou seulement de l’affichage ?
+- Quelle traduction FR utilises-tu dans Stelliverse ? Le module traduction la reprendra.
+
+Question ouverte sur les données : la licence du SDK interdit aux outils connectés d’« accéder à des données cachées ». L’extraction de `Data.p4k` est pratiquée par le wiki, Erkul et SPViewer, mais elle n’est pas couverte par cette licence. Ma proposition : la garder comme outil séparé, jamais intégré à l’app, utilisé seulement quand les sources publiées sont en retard.
+
+## Sources
+
+- [cig-oss/starcitizen-sdk](https://github.com/cig-oss/starcitizen-sdk) : README, `docs/telemetry-service.md`, `SCHEMAS.md`, `types.proto`, LICENSE (lus le 21 décembre 2026)
+- [cig-oss/sc-stardeck-plugin](https://github.com/cig-oss/sc-stardeck-plugin) : lecture du mot de passe dans `attributes.xml`, liste des actions
+- [Star Citizen SDK 5.0.0](https://developers.robertsspaceindustries.com/sc/sdk/5.0.0/) : page officielle du SDK
+- [Star Citizen Alpha 5.0.0](https://starcitizen.tools/Update:Star_Citizen_Alpha_5.0.0) : date de sortie et changements de keybinds
+- [Preset Subliminal TM SOL-R 2](https://subs-curated-bindings.github.io/docs/joysticks/tm-sol-r-2/) : version du preset
+- [Versions de Tauri](https://v2.tauri.app/release/) : Tauri 2.13 en cours
+
+Aussi consulté : [Quantum Wake](https://github.com/peans99/QuantumWake), README (HUD en Borderless Windowed, raccourcis, alertes temporisées).

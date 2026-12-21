@@ -1,0 +1,42 @@
+# Registre des sources de données.
+# fiabilite : haute | moyenne | faible ; verifie_le : date de la dernière vérification.
+# Toute entrée est revérifiée à chaque patch (docs/routine-patch.md).
+
+- id: telemetrie-cig
+  nom: Télémétrie officielle (SDK CIG)
+  url: https://github.com/cig-oss/starcitizen-sdk
+  type: local-grpc
+  couvre: [solde, lieu, juridiction, crimestat, mission_suivie, vaisseau, quantum, evenements]
+  ne_couvre_pas: [transactions, reputation, inventaire, stock]
+  licence: Star Citizen Developer Terms (non commercial)
+  version_jeu: 5.0.0
+  fiabilite: haute
+  verifie_le: 2026-12-21
+
+- id: gamelog
+  nom: Game.log du client
+  type: local-fichier
+  couvre: [achats_marchandises, ventes_marchandises, achats_boutique, missions_acceptees, fin_de_mission, plans_de_craft, sauts_quantum, version_jeu]
+  remarque: format non documenté, peut changer à chaque patch
+  version_jeu: 5.0.0
+  fiabilite: moyenne
+  verifie_le: 2026-12-21
+
+- id: uex
+  nom: UEX Corp API 2.0
+  url: https://api.uexcorp.uk/2.0
+  type: api-http
+  couvre: [prix_marchandises, routes, historique_prix, vehicules, prix_vehicules, distances_terminaux]
+  remarque: lectures sans jeton, 120 req/min, cache 30 min ; jeton seulement pour les données perso
+  fiabilite: haute
+  verifie_le: 2026-12-05
+
+- id: wiki-api
+  nom: Star Citizen Wiki API
+  url: https://api.star-citizen.wiki
+  type: api-http
+  couvre: [vehicules, items, lieux, missions, marchandises, plans_de_craft]
+  remarque: paramètre ?version= ; encore en 4.10.3 le 2026-12-21 ; crédit obligatoire
+  version_jeu: 4.10.3
+  fiabilite: moyenne
+  verifie_le: 2026-12-21

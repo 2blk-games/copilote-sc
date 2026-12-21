@@ -1,0 +1,12 @@
+# Décisions d'architecture (ADR)
+
+Une décision par fichier, numérotée, jamais réécrite : une décision qui change en remplace une autre par un nouvel ADR qui la cite.
+
+Modèle : Contexte, Décision, Conséquences, Statut (proposée, acceptée, remplacée par NNNN).
+
+| N° | Décision | Statut |
+| --- | --- | --- |
+| [0001](0001-app-bureau-tauri.md) | App de bureau Tauri 2 | Proposée |
+| [0002](0002-journal-evenements.md) | Un journal d'événements SQLite unique | Proposée |
+| [0003](0003-donnees-par-patch.md) | Données de jeu en paquets versionnés par patch | Proposée |
+| [0004](0004-hud-fenetre-separee.md) | HUD en fenêtre transparente séparée, sans injection | Proposée |
