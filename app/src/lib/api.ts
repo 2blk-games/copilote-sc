@@ -62,6 +62,11 @@ export interface EtatCommandes {
   materiel: { sticksThrustmaster: number | null; gremlin: boolean | null };
 }
 
+export interface IndexHologrammes {
+  version_jeu: string;
+  vaisseaux: Record<string, { nom: string; fichier?: string; genre: string }>;
+}
+
 export const api = {
   lireConfig: () => invoke<VueConfig>('lire_config'),
   enregistrerConfig: (config: Config) => invoke<void>('enregistrer_config', { config }),
@@ -76,6 +81,10 @@ export const api = {
   /** `ecran` (2e écran complet) ou `panneau-<id>`. */
   ouvrirFenetre: (vue: string) => invoke<void>('ouvrir_fenetre', { vue }),
   fenetreFocusable: (focusable: boolean) => invoke<void>('fenetre_focusable', { focusable }),
+  /** OCR du panneau de scan de minage ; null si aucun panneau visible. */
+  lireScan: () => invoke<{ masse: number; resistance: number; instabilite: number | null } | null>('lire_scan'),
+  hologrammesIndex: () => invoke<IndexHologrammes | null>('hologrammes_index'),
+  hologramme: (fichier: string) => invoke<ArrayBuffer>('hologramme', { fichier }),
   etatCommandes: () => invoke<EtatCommandes>('etat_commandes'),
   actionsJeu: () => invoke<ActionJeu[]>('actions_jeu'),
   /** Une action par appui du joueur, jamais automatiquement (licence du SDK). */

@@ -1175,6 +1175,19 @@ function bind(){
 }
 function done(){saveS();syncUI();render();}
 
+
+/* ---------- Pont avec le Copilote ----------
+   Dans l'app, la fenêtre parente envoie l'état du jeu (télémétrie) : vaisseau piloté et solde.
+   La page s'en sert à la place de la saisie, sans rien envoyer en retour. */
+window.addEventListener("message",e=>{
+  if(e.origin!==location.origin) return;
+  const m=e.data; if(!m||m.type!=="copilote-etat") return;
+  let change=false;
+  if(m.vaisseau&&SHIPS.length){const avant=S.ship; detectShip(String(m.vaisseau).trim().replace(/\s+/g,"_")); change=S.ship!==avant;}
+  if(typeof m.solde==="number"&&m.solde>=0&&Math.round(m.solde)!==Math.round(S.wallet||0)){S.wallet=m.solde; change=true;}
+  if(change) done();
+});
+
 if(typeof document!=="undefined"&&document.getElementById("routes")){
   bind();syncUI();
   try{const raw=JSON.parse(localStorage.getItem("copilote.data")||"null");if(raw&&raw.p&&raw.t&&raw.c)hydrate(raw);}catch(e){}

@@ -99,3 +99,38 @@
     donnees: [patchs/5.0.0/commandes.json]
   tests: [app/src-tauri/src/commandes.rs, app/tests/commandes.test.ts]
   notes: "Lecture seule. Détection des sticks testée sur le PC de Nate le 21/12 (sticks débranchés à ce moment-là)."
+- id: minage.lecture_scan
+  nom: Lecture auto du panneau de scan de minage à l'écran (OCR de Windows, option du joueur)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-21
+  verifie_par: [tests]
+  depend_de:
+    ecran_jeu: [panneau SCAN RESULTS : masse, résistance, instabilité]
+  tests: [crates/scanner/src/lib.rs]
+  notes: "Lecture testée sur des lignes d'exemple seulement : à régler sur une vraie capture de scan 5.0."
+- id: vol.hologramme
+  nom: Hologramme du vaisseau piloté (modèles générés sur le PC depuis le jeu)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-21
+  verifie_par: [tests]
+  depend_de:
+    telemetrie: [vehicle.state.name, vehicle.state.health]
+    fichiers_locaux: [hologrammes/index.json]
+  tests: [app/tests/hologramme.test.ts]
+  notes: "Rendu vérifié en image avec le Cutlass Black extrait du jeu de Nate."
+- id: trading.pont_jeu
+  nom: La page Trading reçoit vaisseau et solde de la télémétrie
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-21
+  verifie_par: [tests]
+  depend_de:
+    telemetrie: [vehicle.state.name, actor.state.uec_balance]
+  tests: []
+  notes: "À vérifier en jeu."
+

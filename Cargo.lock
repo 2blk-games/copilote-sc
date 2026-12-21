@@ -579,6 +579,7 @@ dependencies = [
  "keyring",
  "roxmltree",
  "sc-telemetry-client",
+ "scanner",
  "serde",
  "serde_json",
  "tauri",
@@ -3234,6 +3235,15 @@ dependencies = [
  "tonic",
  "tonic-prost",
  "tonic-prost-build",
+]
+
+[[package]]
+name = "scanner"
+version = "0.3.0"
+dependencies = [
+ "regex",
+ "serde",
+ "windows",
 ]
 
 [[package]]

@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 0.4.0 · scan de minage, trading relié au jeu, hologramme
+
+Validée pour le jeu : 5.0.0 par tests et mode démo.
+
+- Minage : lecture auto du panneau de scan à l'écran (reconnaissance de texte de Windows, en option, rien ne sort du PC), saisie au clavier (Entrée passe au champ suivant, Échap efface), instabilité.
+- Trading : la page reçoit le vaisseau piloté et le solde lus par la télémétrie.
+- Hologramme du vaisseau piloté dans l'écran Vol, à partir des modèles générés sur le PC depuis le jeu (`atelier/hologrammes`), couleur selon l'état de la coque.
+
 ## 0.3.0 · minage, onglets automatiques, commandes
 
 Validée pour le jeu : 5.0.0 par tests et mode démo.

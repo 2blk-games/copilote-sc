@@ -5,9 +5,72 @@
   import { Tuile, Pastille } from '@copilote/ui';
   import { calculer, lasersPourTaille, vaisseauDepuisNom, type Tete } from '@copilote/minage';
   import { etat } from '../lib/etat.svelte';
+  import { api } from '../lib/api';
   import { minage, enregistrerMinage, equipement, changerEquipement, paquet } from '../lib/minage.svelte';
 
   let { compact = false }: { compact?: boolean } = $props();
+
+  // Lecture auto : toutes les 1,5 s pendant que l'écran est ouvert et le mode minage actif
+  // (ou télémétrie absente). Trois lectures vides de suite = roche plus visée : on efface.
+  let etatLecture = $state<'arret' | 'cherche' | 'lu' | 'erreur'>('arret');
+  let messageLecture = $state('');
+  $effect(() => {
+    if (!minage.lectureAuto) { etatLecture = 'arret'; return; }
+    const actif = () => etat.operateur === 'minage' || etat.connexions.telemetrie !== 'connectee';
+    let vides = 0;
+    let occupe = false;
+    const tour = async () => {
+      if (occupe || !actif()) return;
+      occupe = true;
+      try {
+        const s = await api.lireScan();
+        if (s) {
+          vides = 0;
+          etatLecture = 'lu';
+          if (s.masse !== minage.masse || s.resistance !== minage.resistance) {
+            minage.masse = s.masse;
+            minage.resistance = s.resistance;
+            minage.instabilite = s.instabilite ?? 0;
+            minage.depuisEcran = true;
+            enregistrerMinage();
+          }
+        } else {
+          etatLecture = 'cherche';
+          if (++vides >= 3 && minage.depuisEcran) {
+            minage.masse = 0; minage.resistance = 0; minage.instabilite = 0; minage.depuisEcran = false;
+            enregistrerMinage();
+          }
+        }
+      } catch (e) {
+        etatLecture = 'erreur';
+        messageLecture = String(e);
+      } finally {
+        occupe = false;
+      }
+    };
+    const premier = setTimeout(tour, 0);
+    const id = setInterval(tour, 1500);
+    return () => { clearTimeout(premier); clearInterval(id); };
+  });
+
+  // Saisie au clavier : Entrée passe au champ suivant, Échap efface la roche.
+  function clavier(e: KeyboardEvent) {
+    const champs = [...(e.currentTarget as HTMLElement).closest('.roche')!.querySelectorAll('input')];
+    const i = champs.indexOf(e.target as HTMLInputElement);
+    if (e.key === 'Enter' && i >= 0) {
+      e.preventDefault();
+      (champs[i + 1] ?? champs[0]).focus();
+      (champs[i + 1] ?? champs[0]).select();
+    } else if (e.key === 'Escape') {
+      minage.masse = 0; minage.resistance = 0; minage.instabilite = 0; minage.depuisEcran = false;
+      enregistrerMinage();
+      champs[0].focus();
+    }
+  }
+  function saisie() {
+    minage.depuisEcran = false;
+    enregistrerMinage();
+  }
 
   const detecte = $derived(vaisseauDepuisNom(paquet, etat.vaisseau?.nom));
   const vaisseauId = $derived(minage.vaisseau || detecte || 'misc_prospector');
@@ -57,9 +120,21 @@
     </label>
   </div>
 
-  <div class="roche">
-    <label>Masse (kg)<input type="number" min="0" step="1" bind:value={minage.masse} oninput={enregistrerMinage} /></label>
-    <label>Résistance (%)<input type="number" min="0" max="100" step="1" bind:value={minage.resistance} oninput={enregistrerMinage} /></label>
+  <div class="lecture">
+    <label class="case"><input type="checkbox" bind:checked={minage.lectureAuto} onchange={enregistrerMinage} /> Lecture auto du scan à l'écran</label>
+    {#if minage.lectureAuto}
+      <Pastille ton={etatLecture === 'lu' ? 'ok' : etatLecture === 'erreur' ? 'danger' : 'neutre'}>
+        {etatLecture === 'lu' ? 'Scan lu' : etatLecture === 'erreur' ? 'Lecture impossible' : 'Vise une roche et scanne-la'}
+      </Pastille>
+      {#if etatLecture === 'erreur'}<span class="doux">{messageLecture}</span>{/if}
+    {/if}
+  </div>
+
+  <!-- svelte-ignore a11y_no_static_element_interactions -->
+  <div class="roche" onkeydown={clavier}>
+    <label>Masse (kg){#if minage.depuisEcran}<small> · lue à l'écran</small>{/if}<input type="number" inputmode="numeric" min="0" step="1" bind:value={minage.masse} oninput={saisie} /></label>
+    <label>Résistance (%)<input type="number" inputmode="numeric" min="0" max="100" step="1" bind:value={minage.resistance} oninput={saisie} /></label>
+    <label>Instabilité<input type="number" inputmode="decimal" min="0" step="0.01" bind:value={minage.instabilite} oninput={saisie} /></label>
     <label>Gadget
       <select bind:value={minage.gadget} onchange={enregistrerMinage}>
         <option value="">Aucun</option>
@@ -67,6 +142,7 @@
       </select>
     </label>
   </div>
+  <p class="aide">Tape la masse, Entrée, la résistance, Entrée… Échap efface la roche.</p>
 
   <div class="verdict {ton}" aria-live="polite">
     <strong>{LIBELLES[r.verdict][0]}</strong>
@@ -117,7 +193,7 @@
 <style>
   label { display: flex; flex-direction: column; gap: 4px; color: var(--c-texte-doux); font-size: var(--t-petit); }
   select, input { min-height: 40px; padding: 0 var(--e-2); border-radius: var(--r-moyen); border: 1px solid var(--c-trait-fort); background: var(--c-fond); color: var(--c-texte); font: inherit; font-size: 1rem; }
-  .roche { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e-3); }
+  .roche { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--e-3); }
   .roche input { font-family: var(--police-chiffres); font-size: 1.3rem; }
   .verdict { border: 1px solid var(--c-trait); border-radius: var(--r-moyen); padding: var(--e-3); display: grid; grid-template-columns: 1fr auto; gap: 4px var(--e-3); align-items: baseline; }
   .verdict strong { font-size: 1.6rem; font-family: var(--police-titre, inherit); }
@@ -135,5 +211,9 @@
   .case { flex-direction: row; align-items: center; }
   summary { cursor: pointer; color: var(--c-texte-doux); margin-top: var(--e-2); }
   button { min-height: 40px; padding: 0 var(--e-3); border-radius: var(--r-moyen); border: 1px solid var(--c-trait-fort); background: var(--c-surface); color: var(--c-texte); font: inherit; cursor: pointer; }
+  .lecture { display: flex; gap: var(--e-3); align-items: center; flex-wrap: wrap; }
+  .aide { margin: 0; color: var(--c-texte-discret); font-size: var(--t-petit); }
+  .doux { color: var(--c-texte-doux); }
+  label small { color: var(--c-ok, #5bd6a0); }
   .note { margin: 0; color: var(--c-texte-discret); font-size: var(--t-petit); display: flex; gap: var(--e-2); align-items: center; flex-wrap: wrap; }
 </style>

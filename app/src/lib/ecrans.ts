@@ -12,6 +12,7 @@ import PanneauAlarmes from '../panneaux/PanneauAlarmes.svelte';
 import PanneauActions from '../panneaux/PanneauActions.svelte';
 import PanneauMinage from '../panneaux/PanneauMinage.svelte';
 import PanneauCommerce from '../panneaux/PanneauCommerce.svelte';
+import PanneauHologramme from '../panneaux/PanneauHologramme.svelte';
 
 export interface Panneau {
   id: string;
@@ -32,6 +33,7 @@ export const PANNEAUX: Record<string, Panneau> = {
   alarmes: { id: 'alarmes', nom: 'Alarmes', composant: PanneauAlarmes, large: true },
   actions: { id: 'actions', nom: 'Actions', composant: PanneauActions, large: true },
   minage: { id: 'minage', nom: 'Casse de roche', composant: PanneauMinage, large: true },
+  hologramme: { id: 'hologramme', nom: 'Hologramme', composant: PanneauHologramme, large: true },
   commerce: { id: 'commerce', nom: 'Cargaison', composant: PanneauCommerce },
 };
 
@@ -43,7 +45,7 @@ export interface Ecran {
 
 export const ECRANS: Ecran[] = [
   { id: 'general', nom: 'Général', panneaux: ['lieu', 'mission', 'quantum', 'solde'] },
-  { id: 'vol', nom: 'Vol', panneaux: ['vol', 'vaisseau', 'quantum', 'alarmes'] },
+  { id: 'vol', nom: 'Vol', panneaux: ['vol', 'hologramme', 'vaisseau', 'quantum', 'alarmes'] },
   { id: 'pied', nom: 'À pied', panneaux: ['pied', 'lieu', 'mission', 'solde'] },
   { id: 'minage', nom: 'Minage', panneaux: ['minage', 'vaisseau', 'lieu'] },
   { id: 'trading', nom: 'Trading', panneaux: ['commerce', 'quantum', 'solde', 'lieu'] },

@@ -15,10 +15,14 @@ interface EtatMinage {
   resistance: number;
   instabilite: number;
   gadget: string;
+  /** Lecture auto du panneau de scan à l'écran (choix du joueur). */
+  lectureAuto: boolean;
+  /** Les valeurs de la roche viennent de l'écran (effacées quand le panneau disparaît). */
+  depuisEcran: boolean;
 }
 
 function lire(): EtatMinage {
-  const defaut: EtatMinage = { vaisseau: '', equipements: {}, masse: 0, resistance: 0, instabilite: 0, gadget: '' };
+  const defaut: EtatMinage = { vaisseau: '', equipements: {}, masse: 0, resistance: 0, instabilite: 0, gadget: '', lectureAuto: false, depuisEcran: false };
   try {
     return { ...defaut, ...JSON.parse(localStorage.getItem(CLE) ?? '{}') };
   } catch {

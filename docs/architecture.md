@@ -237,6 +237,13 @@ Idées reprises de l'analyse de Spooner Systems (idées seulement, aucun code ni
 - **Écran Commandes** : lit `actionmaps.xml` (lecture seule), compte les sticks Thrustmaster en USB, voit si Joystick Gremlin tourne, vérifie que le jeu voit deux vJoy, compare à une référence mémorisée, et cherche une commande par nom français, anglais ou touche. Noms des 745 commandes : `donnees/patchs/5.0.0/commandes.json`, tiré de `Data/Libs/Config/defaultProfile.xml` et des `global.ini` (`atelier/commandes/`).
 - **Groupe / flotte** : écarté pour l'instant (choix de Nate du 21/12) : la licence du SDK interdit de sortir la télémétrie du PC et de la regrouper entre joueurs.
 
+### État de la v0.4 (21 décembre 2026)
+
+- **Lecture du scan de minage** (`crates/scanner`) : capture de l'écran principal et OCR de Windows, hors ligne, 1 lecture toutes les 1,5 s seulement si le joueur l'a activée et que le mode minage est actif. Rien n'est lu dans la mémoire ni les fichiers du jeu. Même principe que la lecture d'écran de Spooner (idée seulement).
+- **Hologrammes** : générés hors de l'app par `atelier/hologrammes/hologrammes.py` (StarBreaker, sans intérieur ni matériaux) dans `<dossier des données>/hologrammes/` avec un `index.json` (classe, nom anglais). L'app lit seulement ce dossier et rend le .glb en three.js. Les modèles ne vont jamais dans le dépôt ni l'installeur.
+- **Trading** : la page v1 reçoit vaisseau et solde par `postMessage` (même origine).
+- **Réglages du jeu** (FOIP, VOIP, graphismes) : repoussé. Les réglages sont dans `user/client/0/Profiles/default/attributes.xml`, mais le sens des valeurs (WindowMode, Upscaling, HeadtrackingSource…) n'est écrit ni dans le DataCore ni dans une source sûre : à établir en jeu avant d'écrire quoi que ce soit.
+
 ## Structure du dépôt GitHub
 
 Un seul dépôt privé, `copilote-sc`, contient l’app, les données versionnées, la base de connaissance et la doc. Le SDK de CIG n’est pas copié dedans : il est référencé comme dépendance Rust épinglée sur une version, et mis à jour par une PR quand CIG en publie une nouvelle.

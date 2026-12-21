@@ -106,6 +106,41 @@ async fn etat_commandes(p: Etat<'_>) -> Result<EtatCommandes, String> {
     .map_err(|e| e.to_string())
 }
 
+/// Lit le panneau de scan de minage sur l'écran (OCR de Windows, sur le PC). Appelée par
+/// l'écran Minage seulement quand le joueur a activé la lecture auto.
+#[tauri::command]
+async fn lire_scan() -> Result<Option<scanner::Scan>, String> {
+    tauri::async_runtime::spawn_blocking(|| scanner::lire_ecran().map(|l| scanner::analyser(&l)))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+/// Index des hologrammes générés sur le PC (atelier/hologrammes, hors de l'app). None s'il n'y en a pas.
+#[tauri::command]
+fn hologrammes_index(p: Etat) -> Option<serde_json::Value> {
+    let f = p.dossier_donnees().join("hologrammes").join("index.json");
+    serde_json::from_str(&std::fs::read_to_string(f).ok()?).ok()
+}
+
+/// Un modèle .glb du dossier des hologrammes, en binaire. Nom de fichier simple seulement.
+#[tauri::command]
+async fn hologramme(p: Etat<'_>, fichier: String) -> Result<tauri::ipc::Response, String> {
+    let sur = fichier.ends_with(".glb")
+        && fichier
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-' || c == '.')
+        && !fichier.contains("..");
+    if !sur {
+        return Err("nom de fichier refusé".into());
+    }
+    let chemin = p.dossier_donnees().join("hologrammes").join(fichier);
+    tauri::async_runtime::spawn_blocking(move || std::fs::read(chemin))
+        .await
+        .map_err(|e| e.to_string())?
+        .map(tauri::ipc::Response::new)
+        .map_err(|e| e.to_string())
+}
+
 #[tauri::command]
 fn detecter_jeu() -> Vec<PathBuf> {
     config::detecter_dossiers_jeu()
@@ -378,6 +413,9 @@ pub fn run() {
             traduction::activer_traduction,
             traduction::desinstaller_traduction,
             etat_commandes,
+            lire_scan,
+            hologrammes_index,
+            hologramme,
         ])
         .run(tauri::generate_context!())
         .expect("erreur au démarrage de Copilote SC");
