@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.2.1 · correctif
+
+- La fenêtre principale restait en « Ne répond pas » au lancement : la lecture de la config reprenait un verrou qu'elle tenait déjà. Corrigé, avec un test.
+
 ## 0.2.0 · idées de Spooner (non publié)
 
 Validée pour le jeu : 5.0.0 par tests et mode démo (pas encore d'essai en jeu).

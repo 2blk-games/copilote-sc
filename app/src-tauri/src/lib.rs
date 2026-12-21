@@ -35,8 +35,15 @@ struct VueConfig {
 
 #[tauri::command]
 fn lire_config(p: Etat) -> VueConfig {
+    vue_config(&p)
+}
+
+/// Attention : le verrou de `config` doit être relâché avant `dossier_donnees()`, qui le reprend.
+/// L'écrire dans une seule expression gardait le verrou et bloquait la fenêtre (v0.1 et v0.2).
+fn vue_config(p: &Partage) -> VueConfig {
+    let config = p.config.lock().unwrap().clone();
     VueConfig {
-        config: p.config.lock().unwrap().clone(),
+        config,
         dossier_donnees: p.dossier_donnees(),
         fichier_config: p.fichier_config.clone(),
     }
@@ -322,4 +329,40 @@ pub fn run() {
         ])
         .run(tauri::generate_context!())
         .expect("erreur au démarrage de Copilote SC");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn partage() -> Partage {
+        let (tx, _rx) = mpsc::unbounded_channel();
+        Partage {
+            config: Mutex::new(Config::default()),
+            fichier_config: PathBuf::from("config.json"),
+            dossier_app: PathBuf::from("donnees"),
+            journal: Mutex::new(None),
+            etat: Mutex::new(Fusion::default().etat()),
+            tele: Mutex::new(None),
+            demo: Default::default(),
+            derniere_action: Mutex::new(std::collections::HashMap::new()),
+            commandes: tx,
+        }
+    }
+
+    /// Régression : lire la config ne doit pas se bloquer sur son propre verrou.
+    #[test]
+    fn lire_la_config_ne_se_bloque_pas() {
+        let p = std::sync::Arc::new(partage());
+        let (fin_tx, fin_rx) = std::sync::mpsc::channel();
+        let p2 = Arc::clone(&p);
+        std::thread::spawn(move || {
+            let _ = vue_config(&p2);
+            let _ = fin_tx.send(());
+        });
+        assert!(
+            fin_rx.recv_timeout(Duration::from_secs(2)).is_ok(),
+            "vue_config s'est bloquée"
+        );
+    }
 }
