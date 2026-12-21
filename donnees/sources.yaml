@@ -40,3 +40,33 @@
   version_jeu: 4.10.3
   fiabilite: moyenne
   verifie_le: 2026-12-21
+
+- id: traduction-circuspes
+  nom: Circuspes (traduction française communautaire)
+  url: https://traduction.circuspes.fr/fr/
+  type: fichier-http
+  couvre: [traduction_fr]
+  remarque: aucune licence publiée, donc jamais redistribuée ; fichier 5.0 daté du 2026-12-19
+  version_jeu: 5.0.0
+  fiabilite: haute
+  verifie_le: 2026-12-21
+
+- id: traduction-scefra
+  nom: SCEFRA (traduction française, SPEED0U)
+  url: https://github.com/SPEED0U/Scefra
+  type: fichier-http
+  couvre: [traduction_fr]
+  licence: CC BY-NC-ND 4.0 (fichier non modifié, crédit)
+  version_jeu: 5.0.0
+  fiabilite: moyenne
+  verifie_le: 2026-12-21
+
+- id: traduction-404trad
+  nom: 404Trad (traduction française, Raz0rLegend)
+  url: https://github.com/Raz0rLegend/404-VerseTrad
+  type: fichier-http
+  couvre: [traduction_fr]
+  remarque: aucune licence publiée, donc jamais redistribuée ; texte sans accents
+  version_jeu: 5.0.0
+  fiabilite: moyenne
+  verifie_le: 2026-12-21

@@ -1,0 +1,18 @@
+[package]
+name = "traduction"
+description = "Installe, change et retire une traduction communautaire du jeu (global.ini), sans rien perdre de ce qui existait"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+serde_yaml.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+ureq.workspace = true
+
+[dev-dependencies]
+tempfile = "3"

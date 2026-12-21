@@ -28,4 +28,6 @@ Validée pour le jeu : 5.0.0 par tests seulement (pas encore d'essai en jeu).
 
 ## Non publié
 
+- Écran Traduction : installer, changer, couper ou désinstaller une traduction française de la communauté, avec retour à l'état d'avant (ADR 0007). Validé pour le jeu 5.0.0 par tests seulement.
+
 - Conception initiale : architecture, décisions (ADR), routine de patch, registre des sources, arborescence.

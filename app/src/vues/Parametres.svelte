@@ -159,9 +159,9 @@
 <section class="confidentialite">
   <h2>Ce que l'app fait de tes données</h2>
   <ul>
-    <li>Elle lit Game.log, les anciens journaux, user.cfg et le mot de passe de télémétrie du profil du jeu. Elle n'écrit dans le dossier du jeu que si tu cliques « L'activer pour moi » (avec copie de sauvegarde).</li>
+    <li>Elle lit Game.log, les anciens journaux, user.cfg et le mot de passe de télémétrie du profil du jeu. Elle n'écrit dans le dossier du jeu que si tu cliques : « L'activer pour moi » ci-dessus, ou les boutons de l'écran Traduction (avec copie de sauvegarde).</li>
     <li>Tout est gardé sur ton PC, dans le dossier de données ci-dessus. La télémétrie n'est envoyée nulle part.</li>
-    <li>Seul l'écran Trading contacte Internet (prix publics UEX et Star Citizen Wiki).</li>
+    <li>Deux écrans contactent Internet : Trading (prix publics UEX et Star Citizen Wiki) et Traduction (téléchargement chez l'auteur, quand tu cliques).</li>
     <li>App non officielle, sans lien avec Cloud Imperium Games. Elle n'envoie une action au jeu que quand tu appuies sur un bouton de l'écran Actions, jamais toute seule.</li>
   </ul>
 </section>

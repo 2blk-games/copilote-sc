@@ -8,7 +8,8 @@
 4. **SDK CIG** : `sdk-cig.yml` signale une nouvelle release de `cig-oss/starcitizen-sdk`. Mettre à jour la dépendance, relire `SCHEMAS.md` (passage éventuel en `v2`), relancer les tests sur les enregistrements de télémétrie.
 5. **Game.log** : rejouer les fixtures ; ajouter des extraits du nouveau patch (anonymisés) pour toute ligne nouvelle ou changée.
 6. **Bindings** : comparer la liste des actions du nouveau paquet à l'ancienne ; le module HOSAS liste les binds de Nate touchés.
-7. **Traçabilité** : produire `empreintes.json` du nouveau patch, lancer le calcul des statuts (voir `tracabilite.md`) ; il ouvre l'issue « Vérification <version> ». Revérifier chaque objet coché, dans des PR au label `patch:<version>`, en passant `verifie_pour` et `verifie_le` à jour. Poser l'étiquette `jeu-<version>` quand l'issue est close.
-8. **Fusion** : Nate fusionne ; l'app reçoit le paquet par sa mise à jour normale.
+7. **Traductions** : relancer `outils/traductions/mesurer.py` sur le nouveau texte anglais, mettre à jour `crates/traduction/catalogue.yaml` (mesures, traduction conseillée), puis `cargo test -p traduction -- --ignored` pour vérifier les téléchargements.
+8. **Traçabilité** : produire `empreintes.json` du nouveau patch, lancer le calcul des statuts (voir `tracabilite.md`) ; il ouvre l'issue « Vérification <version> ». Revérifier chaque objet coché, dans des PR au label `patch:<version>`, en passant `verifie_pour` et `verifie_le` à jour. Poser l'étiquette `jeu-<version>` quand l'issue est close.
+9. **Fusion** : Nate fusionne ; l'app reçoit le paquet par sa mise à jour normale.
 
 Test d'acceptation : le passage 4.10.3 → 5.0.0, rejoué en phase 1.

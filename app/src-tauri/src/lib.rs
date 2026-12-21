@@ -4,6 +4,7 @@ mod config;
 mod etat;
 mod moteur;
 mod secret;
+mod traduction;
 
 use std::path::PathBuf;
 use std::sync::atomic::Ordering;
@@ -326,6 +327,10 @@ pub fn run() {
             fenetre_focusable,
             actions_jeu,
             declencher_action,
+            traduction::lire_traductions,
+            traduction::installer_traduction,
+            traduction::activer_traduction,
+            traduction::desinstaller_traduction,
         ])
         .run(tauri::generate_context!())
         .expect("erreur au démarrage de Copilote SC");

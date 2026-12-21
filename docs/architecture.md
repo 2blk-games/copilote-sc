@@ -323,7 +323,7 @@ Chaque phase se termine par une porte vérifiable sur ton PC ; on ne passe à la
 
 - La page actuelle (v1) reste-t-elle en service jusqu’à ce que la v2 fasse aussi bien le trading ? Ma proposition : oui.
 - ~~Veux-tu les boutons qui envoient des actions au jeu ?~~ Oui (Nate, 21/12) : écran Actions de la v0.2, voir ADR 0006.
-- Quelle traduction FR utilises-tu dans Stelliverse ? Le module traduction la reprendra.
+- ~~Quelle traduction FR utilises-tu dans Stelliverse ?~~ Le module traduction propose un choix mesuré à chaque patch (ADR 0007).
 
 Question ouverte sur les données : la licence du SDK interdit aux outils connectés d’« accéder à des données cachées ». L’extraction de `Data.p4k` est pratiquée par le wiki, Erkul et SPViewer, mais elle n’est pas couverte par cette licence. Ma proposition : la garder comme outil séparé, jamais intégré à l’app, utilisé seulement quand les sources publiées sont en retard.
 

@@ -1,0 +1,11 @@
+- id: traduction.installation
+  nom: Installer, changer, couper et désinstaller une traduction française
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-21
+  verifie_par: [tests]
+  depend_de:
+    sources: [traduction-circuspes, traduction-scefra, traduction-404trad]
+  tests: [crates/traduction/tests/installation.rs, crates/traduction/src/user_cfg.rs]
+  notes: "Dépend aussi de data/Localization et de g_language dans user.cfg. À vérifier en jeu : affichage français, accents (SCEFRA est livrée sans BOM), voix de bord."

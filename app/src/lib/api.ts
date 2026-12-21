@@ -26,6 +26,32 @@ export interface InfoDossierJeu {
   telemetrieUserCfg: boolean;
 }
 
+export interface Traduction {
+  id: string;
+  nom: string;
+  auteurs: string;
+  page: string;
+  licence: string;
+  resume: string;
+  pointsFaibles: string[];
+  recommandee: boolean;
+  qualite: { versionJeu: string; luLe: string; phrasesFrPct: number; textesVariablePerdue: number; accents: boolean };
+}
+
+export interface VueTraduction {
+  catalogue: Traduction[];
+  etat: {
+    installee: { id: string; version: string | null; installeeLe: string } | null;
+    active: boolean;
+    fichierChange: boolean;
+    jeuMisAJour: boolean;
+    langueEnCours: string | null;
+  };
+  dossierJeu: string;
+  versionJeu: string | null;
+  jeuOuvert: boolean;
+}
+
 export const api = {
   lireConfig: () => invoke<VueConfig>('lire_config'),
   enregistrerConfig: (config: Config) => invoke<void>('enregistrer_config', { config }),
@@ -44,6 +70,10 @@ export const api = {
   /** Une action par appui du joueur, jamais automatiquement (licence du SDK). */
   declencherAction: (nom: string, maintienMs?: number) =>
     invoke<StatutAction>('declencher_action', { nom, maintienMs: maintienMs ?? null }),
+  lireTraductions: () => invoke<VueTraduction>('lire_traductions'),
+  installerTraduction: (id: string) => invoke<VueTraduction>('installer_traduction', { id }),
+  activerTraduction: (actif: boolean) => invoke<VueTraduction>('activer_traduction', { actif }),
+  desinstallerTraduction: () => invoke<VueTraduction>('desinstaller_traduction'),
 };
 
 export type StatutAction = 'ok' | 'inconnue' | 'carte_inactive' | 'trop_rapide' | 'echec' | 'maintien_interdit' | 'bloquee';
