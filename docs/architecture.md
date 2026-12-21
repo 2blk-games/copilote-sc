@@ -240,6 +240,8 @@ Idées reprises de l'analyse de Spooner Systems (idées seulement, aucun code ni
 ### État de la v0.4 (21 décembre 2026)
 
 - **Lecture du scan de minage** (`crates/scanner`) : capture de l'écran principal et OCR de Windows, hors ligne, 1 lecture toutes les 1,5 s seulement si le joueur l'a activée et que le mode minage est actif. Rien n'est lu dans la mémoire ni les fichiers du jeu. Même principe que la lecture d'écran de Spooner (idée seulement).
+- **Carte** : paquets `donnees/patchs/5.0.0/carte.json` (32 astres, 875 lieux, services, ressources) et `ceintures.json`, tirés des fichiers du jeu par `atelier/carte/extraire_carte.py`, hors de l'app. Recherche et trajet dans `packages/carte`, dessin à la demande dans `app/src/carte` (aucune image calculée quand rien ne bouge). La télémétrie donne le **nom** du lieu, pas de coordonnées : « Tu es ici » désigne donc un lieu connu.
+- **Route dans le jeu** : `TriggerGameAction` n'accepte qu'un nom d'action et une durée, donc l'app **ne peut pas poser la destination**. Sur un appui d'1 s (ADR 0006), elle ouvre la carte du jeu (`v_starmap`) et copie le nom à chercher ; la destination quantum lue ensuite dans la télémétrie confirme que la route est réglée. Aucune frappe simulée.
 - **Hologrammes** : générés hors de l'app par `atelier/hologrammes/hologrammes.py` (StarBreaker, sans intérieur ni matériaux) dans `<dossier des données>/hologrammes/` avec un `index.json` (classe, nom anglais). L'app lit seulement ce dossier et rend le .glb en three.js. Les modèles ne vont jamais dans le dépôt ni l'installeur.
 - **Trading** : la page v1 reçoit vaisseau et solde par `postMessage` (même origine).
 - **Réglages du jeu** (FOIP, VOIP, graphismes) : repoussé. Les réglages sont dans `user/client/0/Profiles/default/attributes.xml`, mais le sens des valeurs (WindowMode, Upscaling, HeadtrackingSource…) n'est écrit ni dans le DataCore ni dans une source sûre : à établir en jeu avant d'écrire quoi que ce soit.
@@ -273,6 +275,7 @@ copilote-sc/
 │  ├─ domaine/               ← types communs (événement, lieu, marchandise, vaisseau…)
 │  ├─ trading/               ← score de routes, temps, prix prudents (port de la v1)
 │  ├─ minage/
+│  ├─ carte/                 ← atlas, recherche de lieux, trajet par les portails
 │  ├─ missions/
 │  ├─ bindings/              ← modèle des actions, conflits, diff
 │  └─ ui/                    ← design tokens et composants Svelte partagés (second écran, HUD), seule exception « avec interface »

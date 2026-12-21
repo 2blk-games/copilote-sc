@@ -1,5 +1,14 @@
 # Journal des versions
 
+## À venir · carte interactive
+
+Validée pour le jeu : 5.0.0 par tests et état simulé (pas encore d'essai en jeu).
+
+- Écran Carte, aussi en onglet du 2e écran et en fenêtre détachée : Stanton, Pyro et Nyx à leur vraie échelle, 875 lieux lus dans les fichiers du jeu 5.0.
+- Recherche directe, du plus proche au plus loin : plein et réparation, soins, raffinerie, commerce, armes, pièces, achat et location, repas, sortie d'un vaisseau par taille, garages pour véhicules au sol, ressources.
+- Trajet depuis ta position annoncée par le jeu, portails de saut compris. Il se raccourcit quand tu avances.
+- Bouton « Ouvrir la carte du jeu » (appui d'1 s) qui copie le nom de la destination, puis confirmation quand le vaisseau vise le bon point. Le jeu ne permet pas de poser la destination depuis l'app.
+
 ## 0.4.0 · scan de minage, trading relié au jeu, hologramme
 
 Validée pour le jeu : 5.0.0 par tests et mode démo.

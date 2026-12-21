@@ -134,3 +134,15 @@
   tests: []
   notes: "À vérifier en jeu."
 
+- id: carte.ecran
+  nom: Écran Carte (globes, recherche de services et de ressources, fiche, trajet depuis la position du joueur, ouverture de la carte du jeu)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-21
+  verifie_par: [tests]
+  depend_de:
+    telemetrie: [actor.state.location, actor.state.tracked_contract, vehicle.state.quantum_travel, ListTriggerableActions, TriggerGameAction]
+    donnees: [patchs/5.0.0/carte.json, patchs/5.0.0/ceintures.json]
+  tests: [app/tests/carte.test.ts, packages/carte/tests/carte.test.ts]
+  notes: "Vérifié en images avec un état simulé. À essayer en jeu : reconnaissance de la position, action v_starmap, collage du nom dans la recherche de la carte, terminaux des garages."

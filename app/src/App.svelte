@@ -15,6 +15,7 @@
   import SecondEcran from './vues/SecondEcran.svelte';
   import Journal from './vues/Journal.svelte';
   import Trading from './vues/Trading.svelte';
+  import Carte from './vues/Carte.svelte';
   import Traduction from './vues/Traduction.svelte';
   import Minage from './modules/Minage.svelte';
   import Commandes from './vues/Commandes.svelte';
@@ -28,6 +29,7 @@
     { id: 'tableau', nom: 'Tableau de bord', icone: 'M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z' },
     { id: 'journal', nom: 'Journal', icone: 'M5 4h14v16H5zM8 8h8M8 12h8M8 16h5' },
     { id: 'trading', nom: 'Trading', icone: 'M4 17l5-5 4 4 7-8M15 8h5v5' },
+    { id: 'carte', nom: 'Carte', icone: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM3 12a9 4.5 0 1 0 18 0 9 4.5 0 1 0-18 0M19 8.5a1 1 0 1 0 .1 0' },
     { id: 'traduction', nom: 'Traduction', icone: 'M3 5h10M8 3v2M5 5c1 4 4 7 7 8M11 5c-1 4-4 7-7 8M12 21l4-10 4 10M13.5 17h5' },
     { id: 'minage', nom: 'Minage', icone: 'M4 20l7-7M13 11l3-3M14 4l6 6-4 4-6-6zM3 21h6' },
     { id: 'commandes', nom: 'Commandes', icone: 'M7 3v8M17 3v8M4 11h6v4H4zM14 11h6v4h-6zM7 15v6M17 15v6' },
@@ -75,6 +77,7 @@
       {#if actif === 'tableau'}<TableauDeBord />
       {:else if actif === 'journal'}<Journal />
       {:else if actif === 'trading'}<Trading />
+      {:else if actif === 'carte'}<div class="plein"><Carte /></div>
       {:else if actif === 'traduction'}<Traduction />
       {:else if actif === 'minage'}<div class="module"><Minage /></div>
       {:else if actif === 'commandes'}<Commandes />
@@ -88,6 +91,7 @@
   .cadre { display: grid; grid-template-columns: auto 1fr; height: 100vh; }
   main { overflow: auto; padding: var(--e-5, 24px); min-width: 0; }
   main.seul { height: 100vh; box-sizing: border-box; }
+  .plein { height: 100vh; margin: calc(-1 * var(--e-5, 24px)); }
   .module { max-width: 900px; }
   main.panneau { padding: var(--e-3); }
   main.panneau > :global(.tuile) { height: 100%; box-sizing: border-box; }
