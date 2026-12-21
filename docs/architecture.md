@@ -213,6 +213,10 @@ Le SDK est sous la licence « Star Citizen Developer Terms » : usage gratuit et
 
 L’export pour Claude reste un fichier local dans ton dossier ; c’est toi qui décides de me le faire lire.
 
+### État de la phase 0 (21 décembre 2026)
+
+Livré sur la branche `claude/project-thread-gkf38c` : crates `gamelog`, `journal`, `telemetrie` ; app Tauri avec moteur en fond, assistant, tableau de bord 4 tuiles et fenêtre 2e écran, écran Journal ; `packages/domaine` (type `EtatDirect`, miroir de `app/src-tauri/src/etat.rs`) et `packages/trading` (moteur de routes v1 porté). Pas encore faits : crates `fichiers-jeu` et `sources`, export pour Claude, HUD. Écart assumé : l'écran Trading affiche encore la page v1 dans un cadre ; il passera sur `@copilote/trading` en phase 1.
+
 ## Structure du dépôt GitHub
 
 Un seul dépôt privé, `copilote-sc`, contient l’app, les données versionnées, la base de connaissance et la doc. Le SDK de CIG n’est pas copié dedans : il est référencé comme dépendance Rust épinglée sur une version, et mis à jour par une PR quand CIG en publie une nouvelle.
