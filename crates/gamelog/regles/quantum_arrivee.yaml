@@ -1,0 +1,7 @@
+id: quantum_arrivee
+nom: "Arrivée du saut quantum"
+cree_pour: 5.0.0
+vu_en: [5.0.0]
+verifie_pour: 5.0.0
+verifie_le: 2026-12-21
+exemple: "<2026-12-20T19:39:36.214Z> [Notice] <Quantum Drive Arrived - Arrived at Final Destination> [ItemNavigation][CL][3140] | NOT AUTH | DRAK_Clipper_2000000000001[2000000000001]|CSCItemNavigation::OnQuantumDriveArrived|Quantum Drive has arrived at final destination [Team_CGP4][QuantumTravel]"

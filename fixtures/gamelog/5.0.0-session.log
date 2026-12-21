@@ -1,0 +1,21 @@
+<2026-12-20T19:28:13.996Z> Log started on Sun Dec 20 19:28:13 2026
+<2026-12-20T19:28:13.997Z> FileVersion: 5.0.205.33738
+<2026-12-20T19:28:14.734Z> Branch: sc-alpha-5.0.0
+<2026-12-20T19:28:20.000Z> [Notice] <Something Else> ligne sans intérêt [Team_X]
+<2026-12-20T19:28:51.960Z> [+] [CIG] {Join PU} [0] id[00000000-0000-0000-0000-000000000001] status[1] port[64300]
+<2026-12-20T19:29:36.204Z> [Notice] <SHUDEvent_OnNotification> Added notification "Entering Armistice Zone - Combat Prohibited: " [0] to queue. New queue size: 1, MissionId: [00000000-0000-0000-0000-000000000000], ObjectiveId: [] [Team_CoreGameplayFeatures][Missions][Comms]
+<2026-12-20T19:30:42.984Z> [Notice] <SHUDEvent_OnNotification> Added notification "Entered People's Alliance Jurisdiction: " [3] to queue. New queue size: 3, MissionId: [00000000-0000-0000-0000-000000000000], ObjectiveId: [] [Team_CoreGameplayFeatures][Missions][Comms]
+<2026-12-20T19:37:48.965Z> [Notice] <Calculate Route> [ItemNavigation][CL][3140] | NOT AUTH | DRAK_Clipper_2000000000001[2000000000001]|CSCItemNavigation::CalculateRoute|Projected Start Location is Nyx I for route to destination 991533450110 [Team_CGP4][QuantumTravel]
+<2026-12-20T19:37:48.965Z> [Notice] <Calculate Route!> [ItemNavigation][CL][3140] | NOT AUTH | DRAK_Clipper_2000000000001[2000000000001]|CSCItemNavigation::CalculateRoute|Adding surface location 991533450110 to end of route. New final index 1 [Team_CGP4][QuantumTravel]
+<2026-12-20T19:39:36.214Z> [Notice] <Quantum Drive Arrived - Arrived at Final Destination> [ItemNavigation][CL][3140] | NOT AUTH | DRAK_Clipper_2000000000001[2000000000001]|CSCItemNavigation::OnQuantumDriveArrived|Quantum Drive has arrived at final destination [Team_CGP4][QuantumTravel]
+<2026-12-20T19:53:28.043Z> [Notice] <SHUDEvent_OnNotification> Added notification "Contract Accepted:  Cease and Desist - (Bill Gallaway): " [15] to queue. New queue size: 1, MissionId: [00000000-0000-4000-8000-0000000000a1], ObjectiveId: [] [Team_CoreGameplayFeatures][Missions][Comms]
+<2026-12-20T19:53:28.043Z>    "Contract Accepted:  Cease and Desist - (Bill Gallaway): " [15]
+<2026-12-20T19:53:28.045Z> [Notice] <SHUDEvent_OnNotification> Added notification "New Objective: Go to Dropshot's Lab: " [16] to queue. New queue size: 2, MissionId: [00000000-0000-4000-8000-0000000000a1], ObjectiveId: [00000000-0000-4000-8000-0000000000b1] [Team_CoreGameplayFeatures][Missions][Comms]
+<2026-12-20T19:58:08.591Z> [Notice] <SHUDEvent_OnNotification> Added notification "Objective Complete: Go to Deathrite Lab
+" [17] to queue.
+<2026-12-20T20:05:40.548Z> [Notice] <EndMission> Ending mission for player. MissionId[00000000-0000-4000-8000-0000000000a1] Player[Joueur] PlayerId[100000000001] CompletionType[Complete] Reason[Mission Ended] [Team_MissionFeatures][Missions]
+<2026-12-20T20:05:41.482Z> [Notice] <SHUDEvent_OnNotification> Added notification "Received Blueprint: LifeGuard Refill: " [27] to queue. New queue size: 2, MissionId: [00000000-0000-0000-0000-000000000000], ObjectiveId: [] [Team_CoreGameplayFeatures][Missions][Comms]
+<2026-12-20T21:26:54.963Z> [Notice] <CEntityComponentShopUIProvider::SendShopBuyRequest> Sending SShopBuyRequest - playerId[100000000001] shopId[991533211003] shopName[SCShop_Novelty_Kiosk_NewBabbage] kioskId[991533210970] client_price[40.000000] itemClassGUID[3d4210ba-aaa9-4154-b3a9-2b917d832257] itemName[Drink_bottle_vestal_01_a] quantity[10]  [Team_CoreGameplayFeatures][Shops][UI]
+<2026-12-20T21:50:32.140Z> [Notice] <RequestLocationInventory> Player[Joueur] requested inventory for Location[TheCollectorAsteroid_Stanton4] [Team_CoreGameplayFeatures][Inventory]
+<2026-12-20T19:41:57.448Z> [Notice] <Vehicle Control Flow> CVehicleMovementBase::ClearDriver: Local client node [100000000001] releasing control token for 'DRAK_Clipper_2000000000001' [2000000000001] [Team_CGP4][Vehicle]
+<2026-12-20T21:59:00.000Z> [Notice] <SHUDEvent_OnNotification> Added notification "Leaving Armistice Zone - Caution Advised: " [7] to queue. New queue size: 2, MissionId: [00000000-0000-0000-0000-000000000000], ObjectiveId: [] [Team_CoreGameplayFeatures][Missions][Comms]

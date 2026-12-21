@@ -1,0 +1,16 @@
+[package]
+name = "gamelog"
+description = "Lecture continue et analyse du Game.log de Star Citizen"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde.workspace = true
+regex.workspace = true
+chrono.workspace = true
+
+[dev-dependencies]
+serde_yaml.workspace = true
+serde_json.workspace = true

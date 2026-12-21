@@ -1,0 +1,13 @@
+[package]
+name = "journal"
+description = "Journal d'événements SQLite local : toutes les sources y écrivent, les trackers le lisent"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+rusqlite.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true

@@ -1,0 +1,158 @@
+<script lang="ts">
+  // Paramètres, et assistant du premier lancement (même écran, guidé).
+  import { onMount } from 'svelte';
+  import { open } from '@tauri-apps/plugin-dialog';
+  import { Alerte, Pastille } from '@copilote/ui';
+  import { api, type Config, type InfoDossierJeu } from '../lib/api';
+  import { etat } from '../lib/etat.svelte';
+
+  let { assistant = false, ontermine }: { assistant?: boolean; ontermine: () => void } = $props();
+
+  let config: Config = $state({ dossierJeu: null, dossierDonnees: null, telemetrie: true, assistantFait: false });
+  let dossierDonneesDefaut = $state('');
+  let detectes: string[] = $state([]);
+  let info: InfoDossierJeu | null = $state(null);
+  let motDePasse = $state('');
+  let message = $state('');
+
+  onMount(async () => {
+    const v = await api.lireConfig();
+    config = v.config;
+    dossierDonneesDefaut = v.dossierDonnees;
+    if (!config.dossierJeu) {
+      detectes = await api.detecterJeu();
+      if (detectes.length) config.dossierJeu = detectes[0];
+    }
+    await inspecter();
+  });
+
+  async function inspecter() {
+    info = config.dossierJeu ? await api.inspecterDossierJeu(config.dossierJeu) : null;
+  }
+
+  async function choisir(cible: 'dossierJeu' | 'dossierDonnees') {
+    const d = await open({ directory: true, multiple: false, defaultPath: config[cible] ?? undefined });
+    if (typeof d === 'string') {
+      config[cible] = d;
+      if (cible === 'dossierJeu') await inspecter();
+    }
+  }
+
+  async function activerUserCfg() {
+    if (!config.dossierJeu) return;
+    try {
+      await api.activerTelemetrieUserCfg(config.dossierJeu);
+      message = 'Ligne ajoutée à user.cfg (copie de l\'ancien fichier gardée à côté). Relance le jeu pour qu\'elle compte.';
+      await inspecter();
+    } catch (e) {
+      message = String(e);
+    }
+  }
+
+  async function enregistrerMotDePasse() {
+    try {
+      await api.enregistrerMotDePasse(motDePasse);
+      message = motDePasse ? 'Mot de passe gardé dans le coffre de Windows.' : 'Mot de passe effacé.';
+      motDePasse = '';
+    } catch (e) {
+      message = String(e);
+    }
+  }
+
+  async function enregistrer() {
+    try {
+      await api.enregistrerConfig({ ...config, assistantFait: true });
+      message = 'Réglages enregistrés.';
+      if (assistant) ontermine();
+    } catch (e) {
+      message = String(e);
+    }
+  }
+</script>
+
+<h1>{assistant ? 'Bienvenue dans Copilote SC' : 'Paramètres'}</h1>
+{#if assistant}
+  <p class="intro">Trois réglages et c'est prêt. Rien ne quitte ton PC : l'app lit les fichiers du jeu et la télémétrie locale, et garde tout dans une base sur ton disque.</p>
+{/if}
+
+<section>
+  <h2>1. Dossier du jeu</h2>
+  <p class="doux">Le dossier du canal, celui qui contient Game.log (par exemple …\StarCitizen\LIVE).</p>
+  <div class="ligne">
+    <input type="text" bind:value={config.dossierJeu} onchange={inspecter} placeholder="D:\Jeux\Roberts Space Industries\StarCitizen\LIVE" aria-label="Dossier du jeu" />
+    <button type="button" onclick={() => choisir('dossierJeu')}>Parcourir…</button>
+  </div>
+  {#if detectes.length > 1}
+    <p class="doux">Trouvés : {#each detectes as d (d)}<button type="button" class="lien" onclick={() => { config.dossierJeu = d; inspecter(); }}>{d}</button> {/each}</p>
+  {/if}
+  {#if info}
+    <div class="pastilles">
+      <Pastille ton={info.gameLog ? 'ok' : 'danger'}>{info.gameLog ? 'Game.log trouvé' : 'Pas de Game.log'}</Pastille>
+      {#if info.version}<Pastille ton="info">Jeu {info.version}</Pastille>{/if}
+      <Pastille ton="neutre">{info.sauvegardes} anciens journaux</Pastille>
+    </div>
+  {/if}
+</section>
+
+<section>
+  <h2>2. Télémétrie officielle</h2>
+  <p class="doux">Depuis la 5.0, le jeu peut envoyer en local ton solde, ton lieu exact, ta mission suivie et le quantum. Elle est coupée par défaut dans le jeu : Options › Comms, FOIP, VR &amp; Head Tracking › Game Telemetry.</p>
+  <label class="case"><input type="checkbox" bind:checked={config.telemetrie} /> Se connecter à la télémétrie</label>
+  {#if info && config.telemetrie}
+    <div class="pastilles">
+      <Pastille ton={info.telemetrieUserCfg ? 'ok' : 'neutre'}>{info.telemetrieUserCfg ? 'Activée dans user.cfg' : 'Pas dans user.cfg'}</Pastille>
+      <Pastille ton={info.motDePasseTrouve ? 'ok' : 'neutre'}>{info.motDePasseTrouve ? 'Mot de passe lu dans le profil du jeu' : 'Mot de passe pas encore créé par le jeu'}</Pastille>
+      <Pastille ton={etat.connexions.telemetrie === 'connectee' ? 'ok' : 'neutre'}>Connexion : {etat.connexions.telemetrie}</Pastille>
+    </div>
+    {#if !info.telemetrieUserCfg}
+      <p><button type="button" onclick={activerUserCfg}>L'activer pour moi dans user.cfg</button> <span class="doux">(ou coche l'option dans le menu du jeu)</span></p>
+    {/if}
+    <details>
+      <summary>Mot de passe saisi à la main (seulement si la lecture automatique ne marche pas)</summary>
+      <div class="ligne">
+        <input type="password" bind:value={motDePasse} placeholder="Copié depuis les options du jeu" aria-label="Mot de passe de télémétrie" />
+        <button type="button" onclick={enregistrerMotDePasse}>Garder</button>
+      </div>
+    </details>
+  {/if}
+</section>
+
+<section>
+  <h2>3. Données de l'app</h2>
+  <p class="doux">Le journal (SQLite) et les exports. Par défaut : {dossierDonneesDefaut}</p>
+  <div class="ligne">
+    <input type="text" bind:value={config.dossierDonnees} placeholder={dossierDonneesDefaut} aria-label="Dossier des données" />
+    <button type="button" onclick={() => choisir('dossierDonnees')}>Parcourir…</button>
+  </div>
+</section>
+
+{#if message}<div class="message"><Alerte>{message}</Alerte></div>{/if}
+<p><button type="button" class="principal" onclick={enregistrer}>{assistant ? 'C\'est parti' : 'Enregistrer'}</button></p>
+
+<section class="confidentialite">
+  <h2>Ce que l'app fait de tes données</h2>
+  <ul>
+    <li>Elle lit Game.log, les anciens journaux, user.cfg et le mot de passe de télémétrie du profil du jeu. Elle n'écrit dans le dossier du jeu que si tu cliques « L'activer pour moi » (avec copie de sauvegarde).</li>
+    <li>Tout est gardé sur ton PC, dans le dossier de données ci-dessus. La télémétrie n'est envoyée nulle part.</li>
+    <li>Seul l'écran Trading contacte Internet (prix publics UEX et Star Citizen Wiki).</li>
+    <li>App non officielle, sans lien avec Cloud Imperium Games. Elle n'envoie aucune action au jeu.</li>
+  </ul>
+</section>
+
+<style>
+  h1 { font-size: var(--t-titre); margin: 0 0 var(--e-4); }
+  h2 { font-size: var(--t-fort); margin: 0 0 var(--e-2); }
+  section { background: var(--c-surface); border: 1px solid var(--c-trait); border-radius: var(--r-grand); padding: var(--e-4) var(--e-5); margin-bottom: var(--e-4); max-width: 900px; }
+  .intro, .doux { color: var(--c-texte-doux); }
+  .ligne { display: flex; gap: var(--e-3); margin: var(--e-2) 0; }
+  input[type='text'], input[type='password'] { flex: 1; min-height: var(--cible, 44px); padding: 0 var(--e-3); border-radius: var(--r-moyen); border: 1px solid var(--c-trait-fort); background: var(--c-fond); color: var(--c-texte); font: inherit; }
+  button { min-height: var(--cible, 44px); padding: 0 var(--e-4); border-radius: var(--r-moyen); border: 1px solid var(--c-trait-fort); background: var(--c-surface); color: var(--c-texte); cursor: pointer; font: inherit; }
+  button:hover { border-color: var(--c-accent); }
+  .principal { background: var(--c-accent); color: var(--c-sur-accent); border-color: var(--c-accent); font-weight: 600; }
+  .lien { min-height: 0; padding: 2px 6px; background: none; text-decoration: underline; }
+  .pastilles { display: flex; flex-wrap: wrap; gap: var(--e-2); margin-top: var(--e-2); }
+  .case { display: flex; align-items: center; gap: var(--e-2); min-height: var(--cible, 44px); }
+  .message { margin-bottom: var(--e-4); max-width: 900px; }
+  .confidentialite ul { margin: 0; padding-left: 1.2em; color: var(--c-texte-doux); }
+  details { margin-top: var(--e-3); }
+</style>

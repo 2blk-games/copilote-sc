@@ -6,7 +6,16 @@ App compagnon personnelle pour Star Citizen : tableau de bord pour un 2e écran,
 
 ## État
 
-Phase 0 (socle) en préparation. Rien n'est encore installable.
+Phase 0 (socle) : première version installable, à tester en jeu. L'installeur Windows est produit par la CI (onglet Actions, ou les préversions GitHub).
+
+Ce que fait la version 0.1 :
+
+- assistant au premier lancement (dossier du jeu détecté, télémétrie, dossier de données) ;
+- lecture continue du Game.log (19 règles, voir `crates/gamelog/regles/`) et import des anciens journaux de `logbackups` ;
+- connexion à la télémétrie officielle 5.0 si elle est activée (mot de passe lu dans le profil du jeu) ;
+- journal d'événements SQLite dans `D:\Jeux\Copilote SC\journal.sqlite` ;
+- tableau de bord à 4 tuiles (lieu, mission suivie, quantum, solde), ouvrable dans une fenêtre à part pour le 2e écran ;
+- écran Trading : la page v1 intégrée telle quelle (le moteur de routes est déjà porté dans `packages/trading`, branché en phase 1).
 
 | Phase | Contenu | Porte de sortie |
 | --- | --- | --- |
@@ -23,6 +32,19 @@ Phase 0 (socle) en préparation. Rien n'est encore installable.
 - [docs/routine-patch.md](docs/routine-patch.md) : que faire à chaque nouvelle version du jeu.
 - [docs/donnees-et-sources.md](docs/donnees-et-sources.md) et [donnees/sources.yaml](donnees/sources.yaml) : d'où viennent les données.
 - [docs/confidentialite.md](docs/confidentialite.md) : ce que l'app lit, garde et envoie.
+
+## Développer
+
+Prérequis : Rust stable, Node 22, `protoc` (Protocol Buffers) dans le PATH, et sous Linux WebKitGTK 4.1.
+
+```
+npm install
+npm run dev          # l'app en mode développement
+npm run build        # l'installeur (Windows : target/release/bundle/nsis/)
+cargo test --workspace
+npm test             # Vitest des paquets TypeScript
+npm run check        # svelte-check
+```
 
 ## Pile technique
 

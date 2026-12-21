@@ -1,0 +1,34 @@
+- id: tableau.etat_direct
+  nom: Tableau de bord en direct (lieu, mission suivie, quantum, solde)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-21
+  verifie_par: [tests]
+  depend_de:
+    telemetrie: [actor.state.uec_balance, actor.state.location, actor.state.crime_stat, actor.state.tracked_contract, vehicle.state.quantum_travel, vehicle.state.name, game.state]
+    gamelog: [branche_jeu, entree_univers, lieu_inventaire, juridiction, armistice, quantum_route, quantum_arrivee, contrat_accepte, objectif_nouveau, mission_terminee, vaisseau_quitte]
+  tests: [app/src-tauri/src/etat.rs, crates/telemetrie/tests/mock.rs]
+  notes: "Télémétrie testée contre le faux jeu du SDK seulement ; à vérifier en jeu."
+- id: journal.evenements
+  nom: Journal d'événements SQLite et import des anciens Game.log
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-21
+  verifie_par: [tests]
+  depend_de:
+    gamelog: [version_jeu, branche_jeu, entree_univers, lieu_inventaire, achat_marchandise, vente_marchandise, transaction_refusee, achat_boutique, quantum_route, quantum_arrivee, contrat_accepte, mission_terminee, objectif_nouveau, objectif_termine, plan_recu, juridiction, armistice, espace_surveille, vaisseau_quitte]
+    telemetrie: [actor.state.uec_balance, actor.state.location, actor.state.tracked_contract]
+  tests: [crates/journal/src/lib.rs, crates/gamelog/tests/evenements.rs]
+- id: config.assistant
+  nom: Assistant de configuration (dossier du jeu, télémétrie, données)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-21
+  verifie_par: [tests]
+  depend_de:
+    telemetrie: [profil.attributes.GameTelemetryPassphrase, user_cfg.server.game.telemetry.enabled]
+    gamelog: [branche_jeu]
+  tests: [app/src-tauri/src/config.rs, crates/telemetrie/src/lib.rs]

@@ -1,0 +1,111 @@
+//! Lecture du Game.log de Star Citizen.
+//!
+//! - [`analyser_ligne`] transforme une ligne en [`LigneLue`] (horodatage, id de règle, événement).
+//! - [`Suiveur`] lit le fichier en continu, seulement ce qui a été ajouté depuis la dernière
+//!   lecture, et repart du début quand le jeu recrée le fichier.
+//!
+//! Chaque règle est déclarée dans `regles/<id>.yaml` (exemple de ligne réelle anonymisée,
+//! versions où elle a été vue). Le test `regles_declarees` vérifie que chaque exemple est bien
+//! reconnu par la règle du même id : une règle sans fiche, ou une fiche sans règle, fait échouer
+//! les tests.
+
+mod regles;
+mod suiveur;
+
+pub use regles::{analyser_ligne, ids_regles};
+pub use suiveur::{lire_fichier_entier, Suiveur};
+
+use serde::Serialize;
+
+/// Une ligne du Game.log reconnue par une règle.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct LigneLue {
+    /// Horodatage de la ligne, en millisecondes depuis l'époque Unix (UTC). 0 si la ligne n'en a pas.
+    pub ts_ms: i64,
+    /// Id stable de la règle qui l'a reconnue (nom du fichier `regles/<id>.yaml`).
+    pub regle: &'static str,
+    pub evenement: Evenement,
+}
+
+/// Ce que le Game.log nous apprend. Les montants sont en aUEC, les quantités en SCU.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(tag = "type", rename_all = "snake_case")]
+pub enum Evenement {
+    /// Version du client (`FileVersion: 5.0.205.33738`).
+    VersionJeu {
+        version: String,
+    },
+    /// Branche du client (`Branch: sc-alpha-5.0.0`) : donne la version du patch.
+    BrancheJeu {
+        branche: String,
+        patch: Option<String>,
+    },
+    /// Arrivée dans l'univers persistant (début d'une session de jeu).
+    EntreeUnivers,
+    /// Le joueur a ouvert l'inventaire d'un lieu : code interne du lieu (ex. `RR_HUR_LEO`).
+    Lieu {
+        code: String,
+    },
+    AchatMarchandise {
+        boutique: String,
+        total: f64,
+        guid: String,
+        quantite_scu: f64,
+    },
+    VenteMarchandise {
+        boutique: String,
+        montant: f64,
+        guid: String,
+        quantite_scu: f64,
+    },
+    /// Le jeu a refusé la dernière transaction de marchandise.
+    TransactionRefusee,
+    AchatBoutique {
+        boutique: String,
+        article: String,
+        prix: f64,
+        quantite: u32,
+    },
+    /// Route quantum calculée : vaisseau, lieu de départ projeté, id de destination.
+    QuantumRoute {
+        vaisseau: String,
+        depart: String,
+        destination_id: String,
+    },
+    QuantumArrivee {
+        vaisseau: String,
+    },
+    ContratAccepte {
+        mission_id: String,
+        titre: String,
+        donneur: Option<String>,
+    },
+    MissionTerminee {
+        mission_id: String,
+        issue: String,
+        raison: String,
+    },
+    ObjectifNouveau {
+        mission_id: String,
+        texte: String,
+    },
+    ObjectifTermine {
+        texte: String,
+    },
+    PlanRecu {
+        nom: String,
+    },
+    Juridiction {
+        nom: String,
+    },
+    Armistice {
+        dedans: bool,
+    },
+    EspaceSurveille {
+        dedans: bool,
+    },
+    /// Le joueur quitte les commandes d'un vaisseau (classe interne, ex. `DRAK_Clipper`).
+    VaisseauQuitte {
+        vaisseau: String,
+    },
+}

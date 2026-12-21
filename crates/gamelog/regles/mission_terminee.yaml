@@ -1,0 +1,7 @@
+id: mission_terminee
+nom: "Fin de mission (réussie, abandonnée…)"
+cree_pour: 5.0.0
+vu_en: [5.0.0]
+verifie_pour: 5.0.0
+verifie_le: 2026-12-21
+exemple: "<2026-12-20T21:12:10.167Z> [Notice] <EndMission> Ending mission for player. MissionId[00000000-0000-4000-8000-0000000000a1] Player[Joueur] PlayerId[100000000001] CompletionType[Abandon] Reason[Player left] [Team_MissionFeatures][Missions]"

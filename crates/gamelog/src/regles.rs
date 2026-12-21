@@ -1,0 +1,257 @@
+//! Les règles de lecture : un id stable, un mot-clé (filtre rapide sans regex), une regex et la
+//! construction de l'événement. L'ordre compte : la première règle qui reconnaît la ligne gagne.
+
+use std::sync::LazyLock;
+
+use chrono::DateTime;
+use regex::{Captures, Regex};
+
+use crate::{Evenement, LigneLue};
+
+struct Regle {
+    id: &'static str,
+    /// Texte qui doit figurer dans la ligne avant d'essayer la regex (bien plus rapide).
+    mot_cle: &'static str,
+    re: Regex,
+    construire: fn(&Captures) -> Option<Evenement>,
+}
+
+fn texte(c: &Captures, i: usize) -> String {
+    c.get(i)
+        .map_or_else(String::new, |m| m.as_str().trim().to_owned())
+}
+
+fn nombre(c: &Captures, i: usize) -> Option<f64> {
+    c.get(i)?.as_str().parse().ok()
+}
+
+/// Préfixe commun des notifications du HUD (une seule ligne par notification ; la ligne
+/// indentée qui la répète ne commence pas par ce texte).
+const NOTIF: &str = r#"<SHUDEvent_OnNotification> Added notification ""#;
+
+static REGLES: LazyLock<Vec<Regle>> = LazyLock::new(|| {
+    let r = |id, mot_cle, motif: &str, construire| Regle {
+        id,
+        mot_cle,
+        re: Regex::new(motif).expect("regex valide"),
+        construire,
+    };
+    vec![
+        r("version_jeu", "FileVersion:", r"FileVersion: (\S+)", |c| {
+            Some(Evenement::VersionJeu {
+                version: texte(c, 1),
+            })
+        }),
+        r("branche_jeu", "Branch:", r"\bBranch: (\S+)", |c| {
+            let branche = texte(c, 1);
+            // « sc-alpha-5.0.0 » -> « 5.0.0 »
+            let patch = branche
+                .rsplit('-')
+                .next()
+                .filter(|v| v.chars().next().is_some_and(|ch| ch.is_ascii_digit()))
+                .map(str::to_owned);
+            Some(Evenement::BrancheJeu { branche, patch })
+        }),
+        r("entree_univers", "{Join PU}", r"\{Join PU\}", |_| {
+            Some(Evenement::EntreeUnivers)
+        }),
+        r(
+            "lieu_inventaire",
+            "<RequestLocationInventory>",
+            r"<RequestLocationInventory>.*Location\[([^\]]+)\]",
+            |c| Some(Evenement::Lieu { code: texte(c, 1) }),
+        ),
+        r(
+            "achat_marchandise",
+            "SendCommodityBuyRequest",
+            r"SendCommodityBuyRequest.*shopName\[([^\]]*)\].*price\[([\d.]+)\].*resourceGUID\[([0-9a-fA-F-]+)\].*quantity\[([\d.]+) cSCU\]",
+            |c| {
+                Some(Evenement::AchatMarchandise {
+                    boutique: texte(c, 1),
+                    total: nombre(c, 2)?,
+                    guid: texte(c, 3).to_lowercase(),
+                    quantite_scu: nombre(c, 4)? / 100.0,
+                })
+            },
+        ),
+        r(
+            "vente_marchandise",
+            "SendCommoditySellRequest",
+            r"SendCommoditySellRequest.*shopName\[([^\]]*)\].*amount\[([\d.]+)\].*resourceGUID\[([0-9a-fA-F-]+)\].*quantity\[([\d.]+)",
+            |c| {
+                Some(Evenement::VenteMarchandise {
+                    boutique: texte(c, 1),
+                    montant: nombre(c, 2)?,
+                    guid: texte(c, 3).to_lowercase(),
+                    quantite_scu: nombre(c, 4)?,
+                })
+            },
+        ),
+        r(
+            "transaction_refusee",
+            "CommodityTransactionResponse",
+            r"(?i)CommodityTransactionResponse.*Error",
+            |_| Some(Evenement::TransactionRefusee),
+        ),
+        r(
+            "achat_boutique",
+            "SendShopBuyRequest",
+            r"SendShopBuyRequest.*shopName\[([^\]]*)\].*client_price\[([\d.]+)\].*itemName\[([^\]]*)\].*quantity\[(\d+)\]",
+            |c| {
+                Some(Evenement::AchatBoutique {
+                    boutique: texte(c, 1),
+                    prix: nombre(c, 2)?,
+                    article: texte(c, 3),
+                    quantite: texte(c, 4).parse().ok()?,
+                })
+            },
+        ),
+        r(
+            "quantum_route",
+            "CSCItemNavigation::CalculateRoute|Projected Start Location",
+            r"\| ([A-Za-z0-9]+_[A-Za-z0-9_]+?)_\d{6,}\[\d+\]\|CSCItemNavigation::CalculateRoute\|Projected Start Location is (.+?) for route to destination (\S+)",
+            |c| {
+                Some(Evenement::QuantumRoute {
+                    vaisseau: texte(c, 1),
+                    depart: texte(c, 2),
+                    destination_id: texte(c, 3),
+                })
+            },
+        ),
+        r(
+            "quantum_arrivee",
+            "CSCItemNavigation::OnQuantumDriveArrived",
+            r"\| ([A-Za-z0-9]+_[A-Za-z0-9_]+?)_\d{6,}\[\d+\]\|CSCItemNavigation::OnQuantumDriveArrived\|Quantum Drive has arrived at final destination",
+            |c| {
+                Some(Evenement::QuantumArrivee {
+                    vaisseau: texte(c, 1),
+                })
+            },
+        ),
+        r(
+            "contrat_accepte",
+            "Contract Accepted:",
+            &format!(
+                r#"{NOTIF}Contract Accepted:\s+(.+?)(?: - \(([^)]*)\))?:\s*" .*MissionId: \[([0-9a-f-]+)\]"#
+            ),
+            |c| {
+                Some(Evenement::ContratAccepte {
+                    titre: texte(c, 1),
+                    donneur: c.get(2).map(|m| m.as_str().trim().to_owned()),
+                    mission_id: texte(c, 3),
+                })
+            },
+        ),
+        r(
+            "mission_terminee",
+            "<EndMission>",
+            r"<EndMission>.*MissionId\[([0-9a-f-]+)\].*CompletionType\[([^\]]*)\] Reason\[([^\]]*)\]",
+            |c| {
+                Some(Evenement::MissionTerminee {
+                    mission_id: texte(c, 1),
+                    issue: texte(c, 2),
+                    raison: texte(c, 3),
+                })
+            },
+        ),
+        r(
+            "objectif_nouveau",
+            "New Objective:",
+            &format!(r#"{NOTIF}New Objective:\s*(.+?):\s*" .*MissionId: \[([0-9a-f-]+)\]"#),
+            |c| {
+                Some(Evenement::ObjectifNouveau {
+                    texte: texte(c, 1),
+                    mission_id: texte(c, 2),
+                })
+            },
+        ),
+        r(
+            "objectif_termine",
+            "Objective Complete:",
+            &format!(r#"{NOTIF}Objective Complete:\s*([^:"]+)"#),
+            |c| Some(Evenement::ObjectifTermine { texte: texte(c, 1) }),
+        ),
+        r(
+            "plan_recu",
+            "Received Blueprint:",
+            &format!(r#"{NOTIF}Received Blueprint:\s*(.+?):\s*""#),
+            |c| Some(Evenement::PlanRecu { nom: texte(c, 1) }),
+        ),
+        r(
+            "juridiction",
+            "Jurisdiction:",
+            &format!(r#"{NOTIF}Entered (.+?) Jurisdiction:"#),
+            |c| Some(Evenement::Juridiction { nom: texte(c, 1) }),
+        ),
+        r(
+            "armistice",
+            "Armistice Zone",
+            &format!(r#"{NOTIF}(Entering|Leaving) Armistice Zone"#),
+            |c| {
+                Some(Evenement::Armistice {
+                    dedans: &c[1] == "Entering",
+                })
+            },
+        ),
+        r(
+            "espace_surveille",
+            "Monitored Space:",
+            &format!(r#"{NOTIF}(Entered|Exited) Monitored Space:"#),
+            |c| {
+                Some(Evenement::EspaceSurveille {
+                    dedans: &c[1] == "Entered",
+                })
+            },
+        ),
+        r(
+            "vaisseau_quitte",
+            "releasing control token for",
+            r"ClearDriver: Local client node \[\d+\] releasing control token for '([A-Za-z0-9]+_[A-Za-z0-9_]+?)_\d{6,}'",
+            |c| {
+                Some(Evenement::VaisseauQuitte {
+                    vaisseau: texte(c, 1),
+                })
+            },
+        ),
+    ]
+});
+
+/// Les ids de toutes les règles, dans leur ordre d'essai.
+pub fn ids_regles() -> Vec<&'static str> {
+    REGLES.iter().map(|r| r.id).collect()
+}
+
+fn horodatage(ligne: &str) -> i64 {
+    // « <2026-12-20T19:28:13.997Z> ... »
+    ligne
+        .strip_prefix('<')
+        .and_then(|reste| reste.split_once('>'))
+        .and_then(|(ts, _)| DateTime::parse_from_rfc3339(ts).ok())
+        .map_or(0, |d| d.timestamp_millis())
+}
+
+fn contient_mot_cle(ligne: &str, mot_cle: &str) -> bool {
+    mot_cle.split('|').all(|m| ligne.contains(m))
+}
+
+/// Reconnaît une ligne du Game.log. `None` si aucune règle ne la reconnaît (la grande majorité).
+pub fn analyser_ligne(ligne: &str) -> Option<LigneLue> {
+    if ligne.len() < 20 {
+        return None;
+    }
+    for regle in REGLES.iter() {
+        if !contient_mot_cle(ligne, regle.mot_cle) {
+            continue;
+        }
+        if let Some(c) = regle.re.captures(ligne) {
+            if let Some(evenement) = (regle.construire)(&c) {
+                return Some(LigneLue {
+                    ts_ms: horodatage(ligne),
+                    regle: regle.id,
+                    evenement,
+                });
+            }
+        }
+    }
+    None
+}
