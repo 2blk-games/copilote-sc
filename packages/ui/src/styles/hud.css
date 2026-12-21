@@ -1,0 +1,3 @@
+/* Base de la fenêtre HUD : fond transparent, rien d'autre.
+   Budget : pas d'ombre, pas de flou, pas d'animation continue, police système. */
+html, body { margin: 0; background: transparent; overflow: hidden; }

@@ -1,0 +1,63 @@
+/* Design tokens du Copilote.
+   Une seule source pour les couleurs, la typo, les espacements et les rayons.
+   Les composants ne codent aucune couleur en dur : ils lisent ces variables.
+   Contrastes vérifiés sur --c-surface : texte 14,6:1, texte doux 9,8:1, discret 6,6:1. */
+:root {
+  /* Fonds, du plus profond au plus proche */
+  --c-fond: #0b0f14;
+  --c-rail: #0f151c;
+  --c-surface: #131a22;
+  --c-trait: #243040;
+  --c-trait-fort: #33455a;
+
+  /* Texte */
+  --c-texte-fort: #f3f6fa;
+  --c-texte: #e8eef5;
+  --c-texte-doux: #b9c4d2;
+  --c-texte-discret: #93a1b3;
+
+  /* Tons : chaque ton a un trait (bordure, jauge), un texte et un fond */
+  --c-accent: #f2a93b;          /* ce qui demande l'attention, l'élément actif */
+  --c-accent-texte: #ffd28a;
+  --c-accent-fond: #2a1d0a;
+  --c-sur-accent: #1a1205;      /* texte posé sur un aplat accent */
+  --c-info: #5cc8e8;            /* ce qui est en cours : quantum, objectif */
+  --c-info-texte: #9be0f5;
+  --c-ok: #5fd08a;
+  --c-ok-texte: #8fe0ad;
+  --c-danger: #ff8a75;
+  --c-danger-texte: #ffb3a5;
+  --c-danger-fond: #2a0c06;
+
+  /* Typo. Barlow est à embarquer par l'app (licence OFL) ; le repli système a des métriques proches. */
+  --police-texte: 'Barlow', 'Segoe UI', system-ui, sans-serif;
+  --police-chiffres: 'Barlow Condensed', 'Arial Narrow', 'Segoe UI', sans-serif;
+  --police-hud: 'Segoe UI', system-ui, sans-serif; /* police système : rien à charger dans le HUD */
+
+  /* Tailles pensées pour un écran lu à un mètre : rien sous 14 px */
+  --t-legende: 0.875rem;   /* 14 : étiquettes en capitales, pastilles */
+  --t-petit: 0.9375rem;    /* 15 */
+  --t-corps: 1.125rem;     /* 18 */
+  --t-titre: 1.25rem;      /* 20 : titre de panneau */
+  --t-fort: 1.5rem;        /* 24 : valeur en texte */
+  --t-ecran: 2.125rem;     /* 34 : titre d'écran */
+  --t-chiffre: 3.625rem;   /* 58 : grand chiffre d'une tuile */
+  --t-chiffre-moyen: 2.5rem;
+
+  /* Espacements (pas de 4) */
+  --e-1: 4px;
+  --e-2: 8px;
+  --e-3: 12px;
+  --e-4: 16px;
+  --e-5: 24px;
+  --e-6: 32px;
+
+  /* Rayons */
+  --r-petit: 4px;
+  --r-moyen: 8px;
+  --r-grand: 10px;
+  --r-pilule: 999px;
+
+  /* Cible minimale d'un contrôle (souris ou écran tactile posé à côté) */
+  --cible: 44px;
+}

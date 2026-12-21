@@ -238,12 +238,13 @@ copilote-sc/
 │  ├─ fichiers-jeu/          ← actionmaps, layouts, attributes.xml, user.cfg
 │  ├─ journal/               ← base SQLite, événements, vues des trackers
 │  └─ sources/               ← clients UEX, Wiki… avec cache et limites de débit
-├─ packages/                ← TypeScript sans interface, testé seul
+├─ packages/                ← TypeScript testé seul, sans interface sauf ui/
 │  ├─ domaine/               ← types communs (événement, lieu, marchandise, vaisseau…)
 │  ├─ trading/               ← score de routes, temps, prix prudents (port de la v1)
 │  ├─ minage/
 │  ├─ missions/
-│  └─ bindings/              ← modèle des actions, conflits, diff
+│  ├─ bindings/              ← modèle des actions, conflits, diff
+│  └─ ui/                    ← design tokens et composants Svelte partagés (second écran, HUD), seule exception « avec interface »
 ├─ donnees/
 │  ├─ schemas/               ← schémas JSON de chaque type de donnée
 │  ├─ sources.yaml           ← registre des sources (URL, licence, fréquence, fiabilité)

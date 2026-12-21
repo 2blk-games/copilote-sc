@@ -1,0 +1,47 @@
+// Formes attendues par les tuiles et le HUD.
+// Elles reprennent, champ pour champ, les sous-objets d'EtatDirect de @copilote/domaine
+// (packages/domaine/src/etat.ts). TypeScript étant structurel, on peut passer
+// `etat.lieu`, `etat.mission`… directement. À remplacer par un import de
+// @copilote/domaine quand ce paquet est sur la même branche.
+
+export type Ton = 'neutre' | 'accent' | 'info' | 'ok' | 'danger';
+
+export interface Lieu {
+  /** Du système au lieu précis, par exemple ['Stanton', 'ArcCorp', 'Area18']. */
+  chemin: string[];
+  juridiction: string | null;
+  armistice: boolean;
+  crimeStat: number;
+}
+
+export interface Solde {
+  aUEC: number;
+  debutSession: number | null;
+}
+
+export interface Mission {
+  titre: string;
+  donneur: string;
+  objectif: string | null;
+  faits: number;
+  total: number;
+  /** Échéance en millisecondes depuis l'époque Unix, ou null. */
+  finLe: number | null;
+}
+
+export interface Quantum {
+  etat: 'off' | 'pret' | 'alignement' | 'voyage' | 'refroidissement';
+  destination: string | null;
+  etaS: number | null;
+  distanceM: number | null;
+}
+
+export type EtatTelemetrie = 'inactive' | 'connexion' | 'connectee' | 'refusee' | 'deconnectee';
+export type EtatGamelog = 'introuvable' | 'lecture';
+
+export interface ModuleNav {
+  id: string;
+  nom: string;
+  /** Attribut `d` d'un tracé SVG 24×24, dessiné au trait. */
+  icone: string;
+}
