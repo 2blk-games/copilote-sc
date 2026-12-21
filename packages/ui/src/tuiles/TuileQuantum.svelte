@@ -23,7 +23,7 @@
     <span class="vide">Pas de vaisseau</span>
   {/if}
   {#if quantum?.destination}
-    <span class="sous">vers {quantum.destination}{#if quantum.distanceM != null} · {formatDistance(quantum.distanceM)}{/if}</span>
+    <span class="sous">vers {quantum.destination}{quantum.distanceM != null ? ` · ${formatDistance(quantum.distanceM)}` : ''}</span>
   {/if}
 </Tuile>
 
