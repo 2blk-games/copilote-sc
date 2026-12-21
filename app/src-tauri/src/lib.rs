@@ -1,5 +1,6 @@
 //! Copilote SC : démarrage de l'app, fenêtres et commandes appelées par l'interface.
 
+mod commandes;
 mod config;
 mod etat;
 mod moteur;
@@ -58,6 +59,51 @@ fn enregistrer_config(p: Etat, config: Config) -> Result<(), String> {
     *p.config.lock().unwrap() = config;
     let _ = p.commandes.send(Commande::Reconfigurer);
     Ok(())
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct EtatCommandes {
+    fichier: Option<PathBuf>,
+    erreur: Option<String>,
+    profil: commandes::Profil,
+    materiel: commandes::Materiel,
+}
+
+/// Commandes du joueur et matériel branché. Asynchrone : la question à Windows prend ~1 s.
+#[tauri::command]
+async fn etat_commandes(p: Etat<'_>) -> Result<EtatCommandes, String> {
+    let dossier = p.config.lock().unwrap().dossier_jeu.clone();
+    let fichier = dossier.as_deref().map(commandes::chemin_actionmaps);
+    tauri::async_runtime::spawn_blocking(move || {
+        let (profil, erreur) = match &fichier {
+            None => (
+                Default::default(),
+                Some("Dossier du jeu non choisi".to_string()),
+            ),
+            Some(f) => match std::fs::read_to_string(f) {
+                Err(e) => (
+                    Default::default(),
+                    Some(format!("actionmaps.xml illisible : {e}")),
+                ),
+                Ok(xml) => match commandes::lire_profil(&xml) {
+                    Ok(pr) => (pr, None),
+                    Err(e) => (
+                        Default::default(),
+                        Some(format!("actionmaps.xml mal formé : {e}")),
+                    ),
+                },
+            },
+        };
+        EtatCommandes {
+            fichier,
+            erreur,
+            profil,
+            materiel: commandes::materiel(),
+        }
+    })
+    .await
+    .map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -167,7 +213,7 @@ async fn importer_historique(p: Etat<'_>) -> Result<BilanImport, String> {
             let lot: Vec<_> = lignes
                 .iter()
                 .map(|l| {
-                    fusion.appliquer_log(&l.evenement);
+                    fusion.appliquer_ligne(l);
                     moteur::evenement_journal(l, fusion.version())
                 })
                 .collect();
@@ -331,6 +377,7 @@ pub fn run() {
             traduction::installer_traduction,
             traduction::activer_traduction,
             traduction::desinstaller_traduction,
+            etat_commandes,
         ])
         .run(tauri::generate_context!())
         .expect("erreur au démarrage de Copilote SC");

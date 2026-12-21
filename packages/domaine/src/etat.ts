@@ -121,6 +121,16 @@ export interface EtatDirect {
   alarmes: Alarmes | null;
   /** Le jeu accepte des actions (« Game Telemetry Actions »), ou mode démo. */
   actionsDisponibles: boolean;
+  /** Commerce de la session lu dans le Game.log. */
+  commerce: Commerce | null;
+}
+
+export interface Commerce {
+  /** SCU achetés moins SCU vendus depuis l'entrée dans l'univers. */
+  scuABord: number;
+  dernier: 'achat' | 'vente';
+  /** ms depuis l'époque Unix. */
+  dernierLe: number;
 }
 
 /** Une action que le jeu accepte de recevoir. */
@@ -139,6 +149,7 @@ export const ETAT_VIDE: EtatDirect = {
   vol: null,
   alarmes: null,
   actionsDisponibles: false,
+  commerce: null,
   connexions: { telemetrie: 'inactive', gamelog: 'introuvable' },
   versionJeu: null,
   lieu: null,

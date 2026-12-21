@@ -1,7 +1,6 @@
 // Les écrans du tableau de bord et leurs panneaux. Un panneau est une vue indépendante : il peut
 // être masqué sur un écran ou détaché dans sa propre fenêtre (toutes lisent le même état).
 import type { Component } from 'svelte';
-import type { Contexte } from '@copilote/domaine';
 import PanneauLieu from '../panneaux/PanneauLieu.svelte';
 import PanneauMission from '../panneaux/PanneauMission.svelte';
 import PanneauQuantum from '../panneaux/PanneauQuantum.svelte';
@@ -11,6 +10,8 @@ import PanneauVol from '../panneaux/PanneauVol.svelte';
 import PanneauPied from '../panneaux/PanneauPied.svelte';
 import PanneauAlarmes from '../panneaux/PanneauAlarmes.svelte';
 import PanneauActions from '../panneaux/PanneauActions.svelte';
+import PanneauMinage from '../panneaux/PanneauMinage.svelte';
+import PanneauCommerce from '../panneaux/PanneauCommerce.svelte';
 
 export interface Panneau {
   id: string;
@@ -30,6 +31,8 @@ export const PANNEAUX: Record<string, Panneau> = {
   pied: { id: 'pied', nom: 'Vitaux', composant: PanneauPied },
   alarmes: { id: 'alarmes', nom: 'Alarmes', composant: PanneauAlarmes, large: true },
   actions: { id: 'actions', nom: 'Actions', composant: PanneauActions, large: true },
+  minage: { id: 'minage', nom: 'Casse de roche', composant: PanneauMinage, large: true },
+  commerce: { id: 'commerce', nom: 'Cargaison', composant: PanneauCommerce },
 };
 
 export interface Ecran {
@@ -42,20 +45,7 @@ export const ECRANS: Ecran[] = [
   { id: 'general', nom: 'Général', panneaux: ['lieu', 'mission', 'quantum', 'solde'] },
   { id: 'vol', nom: 'Vol', panneaux: ['vol', 'vaisseau', 'quantum', 'alarmes'] },
   { id: 'pied', nom: 'À pied', panneaux: ['pied', 'lieu', 'mission', 'solde'] },
+  { id: 'minage', nom: 'Minage', panneaux: ['minage', 'vaisseau', 'lieu'] },
+  { id: 'trading', nom: 'Trading', panneaux: ['commerce', 'quantum', 'solde', 'lieu'] },
   { id: 'actions', nom: 'Actions', panneaux: ['actions'] },
 ];
-
-/** L'écran qui convient à la situation, ou null pour ne rien changer. */
-export function ecranPourContexte(contexte: Contexte | null): string | null {
-  switch (contexte) {
-    case 'pied':
-    case 'eva':
-      return 'pied';
-    case 'pilote':
-    case 'tourelle':
-    case 'equipage':
-      return 'vol';
-    default:
-      return null;
-  }
-}

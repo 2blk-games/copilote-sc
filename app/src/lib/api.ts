@@ -52,6 +52,16 @@ export interface VueTraduction {
   jeuOuvert: boolean;
 }
 
+export interface EtatCommandes {
+  fichier: string | null;
+  erreur: string | null;
+  profil: {
+    peripheriques: { genre: string; instance: number; produit: string }[];
+    liaisons: { carte: string; action: string; entree: string }[];
+  };
+  materiel: { sticksThrustmaster: number | null; gremlin: boolean | null };
+}
+
 export const api = {
   lireConfig: () => invoke<VueConfig>('lire_config'),
   enregistrerConfig: (config: Config) => invoke<void>('enregistrer_config', { config }),
@@ -66,6 +76,7 @@ export const api = {
   /** `ecran` (2e écran complet) ou `panneau-<id>`. */
   ouvrirFenetre: (vue: string) => invoke<void>('ouvrir_fenetre', { vue }),
   fenetreFocusable: (focusable: boolean) => invoke<void>('fenetre_focusable', { focusable }),
+  etatCommandes: () => invoke<EtatCommandes>('etat_commandes'),
   actionsJeu: () => invoke<ActionJeu[]>('actions_jeu'),
   /** Une action par appui du joueur, jamais automatiquement (licence du SDK). */
   declencherAction: (nom: string, maintienMs?: number) =>

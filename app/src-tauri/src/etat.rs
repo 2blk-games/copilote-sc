@@ -3,7 +3,7 @@
 //! - celle du Game.log, toujours disponible mais pauvre ;
 //! - celle de la télémétrie, riche, qui gagne dès qu'elle est connectée et en jeu.
 
-use gamelog::Evenement;
+use gamelog::{Evenement, LigneLue};
 use serde::Serialize;
 use telemetrie::{Alarmes, Apercu, EtatConnexion, Pied, Vol};
 
@@ -31,6 +31,19 @@ pub struct EtatDirect {
     pub alarmes: Option<Alarmes>,
     /// Le jeu accepte des actions (option « Game Telemetry Actions » activée), ou mode démo.
     pub actions_disponibles: bool,
+    /// Commerce de la session, lu dans le Game.log (achats et ventes de marchandises).
+    pub commerce: Option<Commerce>,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Commerce {
+    /// SCU achetés moins SCU vendus depuis l'entrée dans l'univers (estimation de la soute).
+    pub scu_a_bord: f64,
+    /// `achat` ou `vente`.
+    pub dernier: &'static str,
+    /// Heure de la dernière transaction (ms depuis l'époque Unix, heure du Game.log).
+    pub dernier_le: i64,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -88,6 +101,7 @@ struct VueLog {
     quantum: Option<&'static str>,
     mission: Option<(String, Mission)>,
     vaisseau: Option<String>,
+    commerce: Option<Commerce>,
 }
 
 #[derive(Debug)]
@@ -123,6 +137,21 @@ impl Fusion {
     }
 
     /// Applique un événement du Game.log.
+    /// Applique une ligne lue (avec son heure, utile pour le commerce).
+    pub fn appliquer_ligne(&mut self, l: &LigneLue) {
+        let (signe, genre, scu) = match &l.evenement {
+            Evenement::AchatMarchandise { quantite_scu, .. } => (1.0, "achat", *quantite_scu),
+            Evenement::VenteMarchandise { quantite_scu, .. } => (-1.0, "vente", *quantite_scu),
+            _ => return self.appliquer_log(&l.evenement),
+        };
+        let avant = self.log.commerce.as_ref().map_or(0.0, |c| c.scu_a_bord);
+        self.log.commerce = Some(Commerce {
+            scu_a_bord: (avant + signe * scu).max(0.0),
+            dernier: genre,
+            dernier_le: l.ts_ms,
+        });
+    }
+
     pub fn appliquer_log(&mut self, e: &Evenement) {
         let v = &mut self.log;
         match e {
@@ -254,6 +283,7 @@ impl Fusion {
             pied: t.and_then(|t| t.pied.clone()),
             vol: t.and_then(|t| t.vol.clone()),
             alarmes: t.and_then(|t| t.alarmes.clone()),
+            commerce: l.commerce.clone(),
             actions_disponibles: self.actions_disponibles && t.is_some(),
             connexions: Connexions {
                 telemetrie: self.statut_tele,

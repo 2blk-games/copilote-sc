@@ -1,5 +1,15 @@
 # Journal des versions
 
+## 0.3.0 · minage, onglets automatiques, commandes
+
+Validée pour le jeu : 5.0.0 par tests et mode démo.
+
+- Écran Minage et panneau « Casse de roche » : tape la masse et la résistance lues au scanner, l'app dit si ton vaisseau la casse, à quel gaz, avec quel laser, et quel gadget aiderait. Données lues dans les fichiers du jeu 5.0.
+- Nouveaux onglets Minage et Trading ; l'onglet change tout seul en combat, en mode minage et après un achat de marchandise.
+- Panneau Cargaison (SCU achetés moins vendus pendant la session).
+- Écran Commandes : sticks branchés, Joystick Gremlin lancé, vJoy vus par le jeu, changements depuis une référence, recherche d'une commande en français.
+- Démo : passe aussi par le combat, le minage et un achat de marchandise.
+
 ## 0.2.1 · correctif
 
 - La fenêtre principale restait en « Ne répond pas » au lancement : la lecture de la config reprenait un verrou qu'elle tenait déjà. Corrigé, avec un test.

@@ -1,0 +1,11 @@
+- id: minage.calcul
+  nom: Calcul de casse d'une roche (puissance requise, résistance effective, gaz par laser, gadget conseillé)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-21
+  verifie_par: [tests]
+  depend_de:
+    donnees: [patchs/5.0.0/minage.json]
+  tests: [packages/minage/tests/calcul.test.ts]
+  notes: "Lasers, modules et gadgets lus dans le DataCore 5.0 ; formule de casse = modèle communautaire, confiance moyenne."
