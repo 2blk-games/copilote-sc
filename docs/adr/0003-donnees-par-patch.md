@@ -12,7 +12,7 @@ Le jeu change environ tous les trois mois : vaisseaux, armes, boucliers, lieux, 
 - Un adaptateur par source, qui valide le schéma (`donnees/schemas/`). Quand deux sources se contredisent, le paquet garde les deux.
 - Un workflow GitHub Actions rafraîchit les sources chaque semaine et ouvre une PR avec le paquet et un rapport de diff lisible.
 - Les valeurs vivantes (prix, stocks UEX) ne vont pas dans les paquets : cache local de l'app, âge affiché.
-- Les guides rédigés vivent dans `connaissance/` avec `valide_pour` et `verifie_le`.
+- Les guides rédigés vivent dans `connaissance/` avec `verifie_pour`, `verifie_le` et leurs dépendances (voir ADR 0005).
 
 ## Conséquences
 

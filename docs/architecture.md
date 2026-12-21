@@ -157,7 +157,7 @@ Toute valeur de jeu que l’app affiche dit d’où elle vient, quand elle a ét
 | --- | --- | --- | --- |
 | Valeurs fixes d’un patch | Vaisseaux, armes, boucliers, composants, lieux, actions de binding | Paquet `donnees/patchs/<version>/` dans le dépôt | À chaque patch, par PR |
 | Valeurs vivantes | Prix, stocks, routes UEX | Cache local de l’app, avec âge affiché | En direct (UEX : cache 30 min) |
-| Connaissance rédigée | Guide Wikelo, crafting, chaînes de missions, conseils | `connaissance/*.md`, avec `valide_pour`, `verifie_le` et sources | Revue à chaque patch |
+| Connaissance rédigée | Guide Wikelo, crafting, chaînes de missions, conseils | `connaissance/*.md`, avec `verifie_pour`, `verifie_le`, sources et dépendances | Revue à chaque patch |
 | Tes données | Achats, ventes, missions, sessions, bindings | Journal SQLite sur ton PC | En continu |
 
 ```mermaid
@@ -270,6 +270,7 @@ La doc vit dans le dépôt, à côté du code, et chaque PR qui change un compor
 
 - **Pour toi** : README, page d’aide dans l’app, page confidentialité.
 - **Pour l’évolution** : `architecture.md`, une page par module, les ADR qui gardent le « pourquoi » de chaque choix.
+- **Pour la traçabilité** : chaque fonctionnalité, règle Game.log, donnée et guide porte `cree_pour`, `verifie_pour`, `verifie_le` et ses dépendances au jeu ; le statut par patch est calculé, jamais écrit à la main ([tracabilite.md](tracabilite.md), ADR 0005).
 - **Pour les données** : `donnees-et-sources.md` et `sources.yaml`, où chaque source a sa fiabilité, sa fréquence de mise à jour et la date de sa dernière vérification. Une source qui ferme (comme Regolith en juin 2026) se remplace en changeant un adaptateur, pas l’app.
 
 ### Routine à chaque nouvelle version du jeu
@@ -277,7 +278,7 @@ La doc vit dans le dépôt, à côté du code, et chaque PR qui change un compor
 1. L’app détecte la nouvelle version dans le Game.log et affiche un bandeau : quels modules s’appuient sur des données de l’ancien patch.
 2. Le workflow `donnees.yml` rafraîchit les sources et ouvre une PR avec le nouveau paquet `donnees/patchs/<version>/` et un rapport de diff lisible (vaisseaux, armes, boucliers, prix, actions de binding ajoutés, supprimés, modifiés).
 3. `sdk-cig.yml` signale la nouvelle version du SDK ; la PR de mise à jour lance les tests sur les enregistrements de télémétrie.
-4. Les fiches de connaissance dont le champ `valide_pour` ne couvre pas la nouvelle version passent en « à revérifier » dans l’app.
+4. Le script de traçabilité compare les empreintes de l’ancienne et de la nouvelle version : chaque fonctionnalité, règle Game.log, donnée ou guide dont une dépendance a changé passe « à revérifier », et une issue de vérification liste les cases à cocher (voir [tracabilite.md](tracabilite.md)).
 5. Je revois les guides touchés par les notes de patch, puis tu fusionnes. L’app reçoit le nouveau paquet par sa mise à jour normale.
 
 Le test d’acceptation de cette routine : passer de 4.10.3 à 5.0.0 avec elle, dès la phase 1.

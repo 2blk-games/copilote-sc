@@ -4,6 +4,7 @@
 - La conception de référence est `docs/architecture.md`. Toute PR qui change un choix met à jour cette page et, si c'est une décision, ajoute un ADR dans `docs/adr/`.
 - Un module ne dépend jamais d'un autre module : il lit le journal d'événements et les données du patch. Le code partagé va dans `packages/domaine/` ou dans une crate de `crates/`.
 - Toute valeur de jeu porte `source`, `lu_le`, `version_jeu`, `confiance`. Ne jamais coder en dur une valeur de jeu dans un module : elle vient d'un paquet `donnees/patchs/<version>/`.
+- Traçabilité par patch (`docs/tracabilite.md`) : chaque module a un `fonctionnalite.yaml` ; toute fonctionnalité, règle Game.log et guide porte `cree_pour`, `verifie_pour`, `verifie_le`, `depend_de`. Revérifier une fonctionnalité = passer `verifie_pour` et `verifie_le` à jour dans la PR et dire comment (tests, jeu). Le statut n'est jamais écrit à la main.
 - Une information de jeu doit être vérifiée pour la version PU en cours avant d'entrer dans `connaissance/` ou `donnees/`, avec sa source et sa date. Le jeu change vite : dans le doute, ne pas l'écrire.
 - Licence du SDK CIG (sections 4 et 5) : aucune action envoyée au jeu sans geste du joueur, jamais d'automatisation ; la télémétrie reste sur le PC ; rien n'est regroupé entre joueurs ; l'app reste non officielle et ne reprend pas les visuels de CIG.
 - Jamais de secret dans le dépôt : ni mot de passe de télémétrie, ni jeton UEX. Ils vont dans le coffre de Windows.

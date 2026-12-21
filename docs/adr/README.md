@@ -10,3 +10,4 @@ Modèle : Contexte, Décision, Conséquences, Statut (proposée, acceptée, remp
 | [0002](0002-journal-evenements.md) | Un journal d'événements SQLite unique | Proposée |
 | [0003](0003-donnees-par-patch.md) | Données de jeu en paquets versionnés par patch | Proposée |
 | [0004](0004-hud-fenetre-separee.md) | HUD en fenêtre transparente séparée, sans injection | Proposée |
+| [0005](0005-tracabilite-par-patch.md) | Traçabilité par patch, statut calculé par dépendances | Proposée |
