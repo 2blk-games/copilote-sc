@@ -1,0 +1,26 @@
+/* Base du second écran : à importer une fois dans l'app, après tokens.css. */
+html, body {
+  margin: 0;
+  background: var(--c-fond);
+  color: var(--c-texte);
+  font-family: var(--police-texte);
+  font-size: 16px;
+}
+button { font: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--c-info); outline-offset: 2px; }
+a { color: var(--c-info); }
+a:hover { color: var(--c-info-texte); }
+
+/* Tableau de données (routes, missions, bindings) : un <table class="c-tableau"> ordinaire. */
+.c-tableau { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--t-corps); }
+.c-tableau th, .c-tableau td { padding: var(--e-3) 14px; border-bottom: 1px solid var(--c-trait); text-align: left; }
+.c-tableau thead th { font-size: 0.8125rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--c-texte-discret); }
+.c-tableau tbody tr:last-child > * { border-bottom: 0; }
+.c-tableau .nombre { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Grille de tuiles : autant de colonnes que la largeur le permet. */
+.c-grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: var(--e-4); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .c-jauge-rempli { transition: width 250ms linear; }
+}
