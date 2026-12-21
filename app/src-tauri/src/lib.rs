@@ -6,7 +6,9 @@ mod moteur;
 mod secret;
 
 use std::path::PathBuf;
+use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
 
 use serde::Serialize;
 use tauri::{Manager, State, WebviewUrl, WebviewWindowBuilder};
@@ -174,22 +176,101 @@ async fn importer_historique(p: Etat<'_>) -> Result<BilanImport, String> {
     .map_err(|e| e.to_string())?
 }
 
-/// Ouvre (ou ramène devant) la fenêtre de tableau de bord pour le second écran.
+/// Ouvre (ou ramène devant) une fenêtre détachée : `ecran` (tableau de bord complet du 2e écran)
+/// ou `panneau-<id>` (un seul panneau). Ces fenêtres ne prennent pas le focus par défaut :
+/// un clic dessus ne fait pas sortir du jeu.
 #[tauri::command]
-fn ouvrir_tableau(app: tauri::AppHandle) -> Result<(), String> {
-    if let Some(f) = app.get_webview_window("tableau") {
-        return f.set_focus().map_err(|e| e.to_string());
+fn ouvrir_fenetre(app: tauri::AppHandle, p: Etat, vue: String) -> Result<(), String> {
+    if vue.is_empty() || !vue.chars().all(|c| c.is_ascii_alphanumeric() || c == '-') {
+        return Err("vue inconnue".into());
     }
+    let label = format!("f-{vue}");
+    if let Some(f) = app.get_webview_window(&label) {
+        return f.show().map_err(|e| e.to_string());
+    }
+    let (largeur, hauteur) = if vue == "ecran" {
+        (1280.0, 720.0)
+    } else {
+        (440.0, 340.0)
+    };
+    let titre = match vue.strip_prefix("panneau-") {
+        Some(id) => format!("Copilote SC · {id}"),
+        None => "Copilote SC · 2e écran".to_owned(),
+    };
     WebviewWindowBuilder::new(
         &app,
-        "tableau",
-        WebviewUrl::App("index.html#/tableau".into()),
+        &label,
+        WebviewUrl::App(format!("index.html#/{vue}").into()),
     )
-    .title("Copilote SC · tableau de bord")
-    .inner_size(1280.0, 720.0)
+    .title(titre)
+    .inner_size(largeur, hauteur)
+    .focusable(false)
+    .focused(false)
+    .content_protected(p.config.lock().unwrap().masquer_captures)
     .build()
     .map(|_| ())
     .map_err(|e| e.to_string())
+}
+
+/// Autorise ou non une fenêtre détachée à prendre le focus (pour taper du texte dedans).
+#[tauri::command]
+fn fenetre_focusable(fenetre: tauri::WebviewWindow, focusable: bool) -> Result<(), String> {
+    fenetre.set_focusable(focusable).map_err(|e| e.to_string())
+}
+
+/// Les actions que le jeu accepte (liste blanche du jeu), ou celles de la démo.
+#[tauri::command]
+fn actions_jeu(p: Etat) -> Vec<telemetrie::ActionJeu> {
+    if p.demo.load(Ordering::Relaxed) {
+        return telemetrie::demo::actions();
+    }
+    p.tele
+        .lock()
+        .unwrap()
+        .as_ref()
+        .and_then(telemetrie::actions_disponibles)
+        .unwrap_or_default()
+}
+
+/// Envoie UNE action au jeu, sur un appui du joueur (bouton). Jamais appelée par un minuteur ni
+/// par un changement d'état (licence du SDK). Une même action au plus toutes les 200 ms.
+#[tauri::command]
+async fn declencher_action(
+    p: Etat<'_>,
+    nom: String,
+    maintien_ms: Option<u32>,
+) -> Result<&'static str, String> {
+    {
+        let mut dernieres = p.derniere_action.lock().unwrap();
+        let maintenant = Instant::now();
+        if dernieres
+            .get(&nom)
+            .is_some_and(|t| maintenant.duration_since(*t) < Duration::from_millis(200))
+        {
+            return Ok("trop_rapide");
+        }
+        dernieres.insert(nom.clone(), maintenant);
+    }
+    if p.demo.load(Ordering::Relaxed) {
+        return Ok("ok");
+    }
+    let rx = p
+        .tele
+        .lock()
+        .unwrap()
+        .clone()
+        .ok_or("télémétrie non connectée")?;
+    let statut = telemetrie::declencher_action(&rx, &nom, maintien_ms).await?;
+    if let Some(j) = p.journal.lock().unwrap().as_mut() {
+        let _ = j.ajouter(&[journal::NouvelEvenement {
+            ts_ms: chrono::Utc::now().timestamp_millis(),
+            source: "app".into(),
+            genre: "action_envoyee".into(),
+            version_jeu: None,
+            donnees: serde_json::json!({ "action": nom, "statut": statut }),
+        }]);
+    }
+    Ok(statut)
 }
 
 pub fn run() {
@@ -214,6 +295,9 @@ pub fn run() {
                 dossier_app,
                 journal: Mutex::new(None),
                 etat: Mutex::new(Fusion::default().etat()),
+                tele: Mutex::new(None),
+                demo: Default::default(),
+                derniere_action: Mutex::new(std::collections::HashMap::new()),
                 commandes: tx,
             });
             app.manage(Arc::clone(&partage));
@@ -231,7 +315,10 @@ pub fn run() {
             derniers_evenements,
             stats_journal,
             importer_historique,
-            ouvrir_tableau,
+            ouvrir_fenetre,
+            fenetre_focusable,
+            actions_jeu,
+            declencher_action,
         ])
         .run(tauri::generate_context!())
         .expect("erreur au démarrage de Copilote SC");

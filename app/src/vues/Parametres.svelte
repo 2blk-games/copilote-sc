@@ -5,10 +5,17 @@
   import { Alerte, Pastille } from '@copilote/ui';
   import { api, type Config, type InfoDossierJeu } from '../lib/api';
   import { etat } from '../lib/etat.svelte';
+  import { reglages, enregistrer as enregistrerReglages } from '../lib/reglages.svelte';
+  import { ALERTES, dire } from '../lib/voix.svelte';
+
+  function basculerVoix(id: string) {
+    reglages.voixCoupees = reglages.voixCoupees.includes(id) ? reglages.voixCoupees.filter((x) => x !== id) : [...reglages.voixCoupees, id];
+    enregistrerReglages();
+  }
 
   let { assistant = false, ontermine }: { assistant?: boolean; ontermine: () => void } = $props();
 
-  let config: Config = $state({ dossierJeu: null, dossierDonnees: null, telemetrie: true, assistantFait: false });
+  let config: Config = $state({ dossierJeu: null, dossierDonnees: null, telemetrie: true, assistantFait: false, demo: false, masquerCaptures: false });
   let dossierDonneesDefaut = $state('');
   let detectes: string[] = $state([]);
   let info: InfoDossierJeu | null = $state(null);
@@ -126,6 +133,26 @@
   </div>
 </section>
 
+{#if !assistant}
+<section>
+  <h2>Affichage et alertes</h2>
+  <label class="case"><input type="checkbox" bind:checked={config.demo} /> Mode démo : une partie simulée de 2 minutes en boucle (rien n'est écrit dans le journal)</label>
+  <label class="case"><input type="checkbox" bind:checked={config.masquerCaptures} /> Cacher les fenêtres de l'app des captures d'écran et du streaming</label>
+  <label class="case"><input type="checkbox" bind:checked={reglages.ongletAuto} onchange={enregistrerReglages} /> L'onglet du tableau de bord suit la situation (à pied, aux commandes)</label>
+  <label class="case"><input type="checkbox" bind:checked={reglages.voix} onchange={enregistrerReglages} /> Alertes vocales en français</label>
+  {#if reglages.voix}
+    <div class="voix">
+      {#each ALERTES as a (a.id)}
+        <label class="case"><input type="checkbox" checked={!reglages.voixCoupees.includes(a.id)} onchange={() => basculerVoix(a.id)} /> {a.nom}</label>
+      {/each}
+      <label class="case">Volume <input type="range" min="0" max="1" step="0.1" bind:value={reglages.volume} onchange={enregistrerReglages} />
+        <button type="button" onclick={() => dire('Essai des alertes vocales')}>Essayer</button></label>
+    </div>
+  {/if}
+  <p class="doux">Les cases du haut comptent après « Enregistrer ». Le masquage des captures s'applique aux fenêtres ouvertes ensuite.</p>
+</section>
+{/if}
+
 {#if message}<div class="message"><Alerte>{message}</Alerte></div>{/if}
 <p><button type="button" class="principal" onclick={enregistrer}>{assistant ? 'C\'est parti' : 'Enregistrer'}</button></p>
 
@@ -135,7 +162,7 @@
     <li>Elle lit Game.log, les anciens journaux, user.cfg et le mot de passe de télémétrie du profil du jeu. Elle n'écrit dans le dossier du jeu que si tu cliques « L'activer pour moi » (avec copie de sauvegarde).</li>
     <li>Tout est gardé sur ton PC, dans le dossier de données ci-dessus. La télémétrie n'est envoyée nulle part.</li>
     <li>Seul l'écran Trading contacte Internet (prix publics UEX et Star Citizen Wiki).</li>
-    <li>App non officielle, sans lien avec Cloud Imperium Games. Elle n'envoie aucune action au jeu.</li>
+    <li>App non officielle, sans lien avec Cloud Imperium Games. Elle n'envoie une action au jeu que quand tu appuies sur un bouton de l'écran Actions, jamais toute seule.</li>
   </ul>
 </section>
 
@@ -155,4 +182,5 @@
   .message { margin-bottom: var(--e-4); max-width: 900px; }
   .confidentialite ul { margin: 0; padding-left: 1.2em; color: var(--c-texte-doux); }
   details { margin-top: var(--e-3); }
+  .voix { padding-left: var(--e-5); }
 </style>

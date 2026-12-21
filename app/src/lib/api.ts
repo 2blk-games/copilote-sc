@@ -1,12 +1,14 @@
 // Les commandes du moteur Rust (app/src-tauri/src/lib.rs), typées.
 import { invoke } from '@tauri-apps/api/core';
-import type { EvenementJournal } from '@copilote/domaine';
+import type { ActionJeu, EvenementJournal } from '@copilote/domaine';
 
 export interface Config {
   dossierJeu: string | null;
   dossierDonnees: string | null;
   telemetrie: boolean;
   assistantFait: boolean;
+  demo: boolean;
+  masquerCaptures: boolean;
 }
 
 export interface VueConfig {
@@ -35,5 +37,19 @@ export const api = {
     invoke<EvenementJournal[]>('derniers_evenements', { n, genre: genre ?? null }),
   statsJournal: () => invoke<{ total: number; parGenre: [string, number][]; fichier: string }>('stats_journal'),
   importerHistorique: () => invoke<{ fichiers: number; evenements: number }>('importer_historique'),
-  ouvrirTableau: () => invoke<void>('ouvrir_tableau'),
+  /** `ecran` (2e écran complet) ou `panneau-<id>`. */
+  ouvrirFenetre: (vue: string) => invoke<void>('ouvrir_fenetre', { vue }),
+  fenetreFocusable: (focusable: boolean) => invoke<void>('fenetre_focusable', { focusable }),
+  actionsJeu: () => invoke<ActionJeu[]>('actions_jeu'),
+  /** Une action par appui du joueur, jamais automatiquement (licence du SDK). */
+  declencherAction: (nom: string, maintienMs?: number) =>
+    invoke<StatutAction>('declencher_action', { nom, maintienMs: maintienMs ?? null }),
 };
+
+export type StatutAction = 'ok' | 'inconnue' | 'carte_inactive' | 'trop_rapide' | 'echec' | 'maintien_interdit' | 'bloquee';
+
+/** Active ou coupe le mode démo, en gardant le reste des réglages. */
+export async function basculerDemo(demo: boolean) {
+  const { config } = await api.lireConfig();
+  await api.enregistrerConfig({ ...config, demo });
+}

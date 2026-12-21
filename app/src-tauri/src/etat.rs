@@ -5,18 +5,32 @@
 
 use gamelog::Evenement;
 use serde::Serialize;
-use telemetrie::{Apercu, EtatConnexion};
+use telemetrie::{Alarmes, Apercu, EtatConnexion, Pied, Vol};
+
+pub use telemetrie::Vaisseau;
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct EtatDirect {
+    /// `live` (le vrai jeu) ou `demo` (partie simulée).
+    pub mode: &'static str,
     pub connexions: Connexions,
+    /// Où est le joueur : `pied`, `eva`, `pilote`, `tourelle`, `equipage`, `assis` (télémétrie seulement).
+    pub contexte: Option<&'static str>,
+    /// Mode opérateur du siège (`vol`, `combat`, `minage`, `scan`…).
+    pub operateur: Option<&'static str>,
+    pub menu_ouvert: bool,
     pub version_jeu: Option<String>,
     pub lieu: Option<Lieu>,
     pub solde: Option<Solde>,
     pub mission: Option<Mission>,
     pub quantum: Option<Quantum>,
     pub vaisseau: Option<Vaisseau>,
+    pub pied: Option<Pied>,
+    pub vol: Option<Vol>,
+    pub alarmes: Option<Alarmes>,
+    /// Le jeu accepte des actions (option « Game Telemetry Actions » activée), ou mode démo.
+    pub actions_disponibles: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -65,11 +79,6 @@ pub struct Quantum {
     pub distance_m: Option<u64>,
 }
 
-#[derive(Clone, Debug, PartialEq, Serialize)]
-pub struct Vaisseau {
-    pub nom: String,
-}
-
 /// Ce que le Game.log nous a appris jusqu'ici.
 #[derive(Clone, Debug, Default)]
 struct VueLog {
@@ -89,6 +98,8 @@ pub struct Fusion {
     pub gamelog_lu: bool,
     version: Option<String>,
     solde_debut: Option<i64>,
+    pub demo: bool,
+    pub actions_disponibles: bool,
 }
 
 impl Default for Fusion {
@@ -100,6 +111,8 @@ impl Default for Fusion {
             gamelog_lu: false,
             version: None,
             solde_debut: None,
+            demo: false,
+            actions_disponibles: false,
         }
     }
 }
@@ -223,10 +236,25 @@ impl Fusion {
         };
         let vaisseau = match t {
             Some(t) => t.vaisseau.clone(),
-            None => l.vaisseau.as_ref().map(|v| lisible(v)),
-        }
-        .map(|nom| Vaisseau { nom });
+            None => l.vaisseau.as_ref().map(|v| Vaisseau {
+                nom: lisible(v),
+                constructeur: String::new(),
+                coque: None,
+                boucliers: None,
+                energie: None,
+                mode_maitre: None,
+                lumieres: false,
+            }),
+        };
         EtatDirect {
+            mode: if self.demo { "demo" } else { "live" },
+            contexte: t.and_then(|t| t.contexte),
+            operateur: t.and_then(|t| t.operateur),
+            menu_ouvert: t.is_some_and(|t| t.menu_ouvert),
+            pied: t.and_then(|t| t.pied.clone()),
+            vol: t.and_then(|t| t.vol.clone()),
+            alarmes: t.and_then(|t| t.alarmes.clone()),
+            actions_disponibles: self.actions_disponibles && t.is_some(),
             connexions: Connexions {
                 telemetrie: self.statut_tele,
                 gamelog: if self.gamelog_lu {

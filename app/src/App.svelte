@@ -1,15 +1,26 @@
 <script lang="ts">
-  // Fenêtre principale (menu + écrans) ou fenêtre « tableau » du second écran (#/tableau).
+  // Une seule app, trois sortes de fenêtres selon l'adresse :
+  //   (rien)          fenêtre principale : menu + écrans
+  //   #/ecran         2e écran : les écrans en onglets, sans menu
+  //   #/panneau-<id>  un panneau détaché, seul dans sa fenêtre
+  // Les fenêtres secondaires ne prennent pas le focus : cliquer dedans laisse le jeu au premier plan.
   import { onMount } from 'svelte';
+  import { getCurrentWindow } from '@tauri-apps/api/window';
   import { BarreModules, EtatConnexion } from '@copilote/ui';
   import { etat, suivreEtat } from './lib/etat.svelte';
   import { api } from './lib/api';
+  import { PANNEAUX } from './lib/ecrans';
+  import { ecouterAlertes } from './lib/voix.svelte';
   import TableauDeBord from './vues/TableauDeBord.svelte';
+  import SecondEcran from './vues/SecondEcran.svelte';
   import Journal from './vues/Journal.svelte';
   import Trading from './vues/Trading.svelte';
   import Parametres from './vues/Parametres.svelte';
 
-  const seulTableau = location.hash === '#/tableau';
+  const route = location.hash.replace(/^#\//, '');
+  const panneau = route.startsWith('panneau-') ? PANNEAUX[route.slice(8)] : null;
+  const principale = !route;
+
   const modules = [
     { id: 'tableau', nom: 'Tableau de bord', icone: 'M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z' },
     { id: 'journal', nom: 'Journal', icone: 'M5 4h14v16H5zM8 8h8M8 12h8M8 16h5' },
@@ -21,8 +32,10 @@
 
   onMount(async () => {
     await suivreEtat();
-    if (!seulTableau) {
+    if (principale) {
+      ecouterAlertes();
       const { config } = await api.lireConfig();
+      if (config.masquerCaptures) await getCurrentWindow().setContentProtected(true);
       if (!config.assistantFait) {
         assistant = true;
         actif = 'parametres';
@@ -32,13 +45,16 @@
 
   const tele = $derived(etat.connexions.telemetrie);
   const libelleTele = $derived(
+    etat.mode === 'demo' ? 'Démo (partie simulée)' :
     { inactive: 'Télémétrie coupée', connexion: 'Télémétrie : en attente du jeu', connectee: 'Télémétrie connectée',
       refusee: 'Télémétrie : mot de passe refusé', deconnectee: 'Télémétrie : jeu fermé' }[tele],
   );
 </script>
 
-{#if seulTableau}
-  <main class="seul"><TableauDeBord plein /></main>
+{#if panneau}
+  <main class="seul panneau"><panneau.composant /></main>
+{:else if !principale}
+  <main class="seul"><SecondEcran /></main>
 {:else}
   <div class="cadre">
     <BarreModules {modules} {actif} onchoisir={(id: string) => (actif = id)}>
@@ -63,4 +79,6 @@
   .cadre { display: grid; grid-template-columns: auto 1fr; height: 100vh; }
   main { overflow: auto; padding: var(--e-5, 24px); min-width: 0; }
   main.seul { height: 100vh; box-sizing: border-box; }
+  main.panneau { padding: var(--e-3); }
+  main.panneau > :global(.tuile) { height: 100%; box-sizing: border-box; }
 </style>

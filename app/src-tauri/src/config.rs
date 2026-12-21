@@ -17,6 +17,10 @@ pub struct Config {
     pub telemetrie: bool,
     /// L'assistant du premier lancement a été terminé.
     pub assistant_fait: bool,
+    /// Mode démo : une partie simulée remplace la télémétrie (rien n'est écrit dans le journal).
+    pub demo: bool,
+    /// Cacher les fenêtres de l'app des captures d'écran et des streams (elles montrent où l'on est).
+    pub masquer_captures: bool,
 }
 
 impl Config {

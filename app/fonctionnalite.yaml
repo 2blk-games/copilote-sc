@@ -32,3 +32,46 @@
     telemetrie: [profil.attributes.GameTelemetryPassphrase, user_cfg.server.game.telemetry.enabled]
     gamelog: [branche_jeu]
   tests: [app/src-tauri/src/config.rs, crates/telemetrie/src/lib.rs]
+- id: tableau.ecrans
+  nom: Écrans en onglets (Général, Vol, À pied, Actions), onglet qui suit la situation, panneaux masquables et détachables
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-21
+  verifie_par: [tests]
+  depend_de:
+    telemetrie: [actor.state.locomotion, actor.state.crew_role, actor.state.operator_mode, actor.vitals, actor.environment, vehicle.state.flight, vehicle.state.shields, vehicle.state.health, vehicle.state.power, vehicle.state.annunciators, vehicle.state.master_mode, game.state]
+  tests: [crates/telemetrie/src/demo.rs]
+  notes: "Vérifié en démo et en images ; à vérifier en jeu."
+- id: actions.jeu
+  nom: Actions officielles envoyées au jeu sur appui du joueur (verrou 1 s)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-21
+  verifie_par: [tests]
+  depend_de:
+    telemetrie: [ListTriggerableActions, TriggerGameAction]
+  tests: [crates/telemetrie/src/lib.rs]
+  notes: "Voir ADR 0006. Testé en démo seulement ; à essayer en jeu avec « Game Telemetry Actions »."
+- id: demo.partie_simulee
+  nom: Mode démo (partie simulée de 2 minutes, sans écriture dans le journal)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-21
+  verifie_par: [tests]
+  depend_de:
+    telemetrie: [sc.game.telemetry.v1]
+  tests: [crates/telemetrie/src/demo.rs]
+- id: alertes.vocales
+  nom: Alarmes du vaisseau, alerte missile sobre et alertes vocales en français
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-21
+  verifie_par: [tests]
+  depend_de:
+    telemetrie: [vehicle.state.annunciators, vehicle.state.shields, vehicle.state.health, actor.vitals, vehicle.state.flight.instruments.hydrogen_fuel]
+  tests: [crates/telemetrie/src/demo.rs]
+  notes: "Voix de Windows (fr-FR) à vérifier sur le PC."

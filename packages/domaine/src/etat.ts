@@ -37,17 +37,108 @@ export interface Quantum {
   distanceM: number | null;
 }
 
+/** Vitaux et environnement. Ratios de 0 à 1. */
+export interface Pied {
+  sante: number | null;
+  oxygene: number | null;
+  faim: number | null;
+  soif: number | null;
+  temperatureC: number | null;
+  poulsBpm: number;
+  intoxication: number;
+  graviteG: number;
+  exterieurC: number;
+  radiation: number;
+  respirable: boolean;
+}
+
+export interface Vol {
+  vitesseMs: number;
+  altitudeM: number | null;
+  altitudeRadarM: number;
+  vitesseVerticaleMs: number;
+  cap: number;
+  g: number | null;
+  gMax: number | null;
+  hydrogene: number;
+  quantumCarburant: number | null;
+  boostReserves: number;
+  boostEngage: boolean;
+  boostCritique: boolean;
+  atterri: boolean;
+  train: 'rentre' | 'sortie' | 'sorti' | 'rentree' | null;
+  decouple: boolean;
+  croisiere: boolean;
+}
+
+/** Systèmes allumés ou éteints (la télémétrie ne donne pas la répartition d'énergie). */
+export interface Energie {
+  centrales: boolean;
+  moteurs: boolean;
+  armes: boolean;
+  refroidissement: boolean;
+  supportVie: boolean;
+  gravite: boolean;
+  capteurs: boolean;
+  generateursBoucliers: boolean;
+  emetteursBoucliers: boolean;
+}
+
+export interface Vaisseau {
+  nom: string;
+  constructeur: string;
+  coque: number | null;
+  /** Faces : avant, arrière, gauche, droite (1, 2 ou 4 selon le vaisseau). */
+  boucliers: { niveau: number; faces: number[] } | null;
+  energie: Energie | null;
+  modeMaitre: 'nav' | 'scm' | 'furtif' | null;
+  lumieres: boolean;
+}
+
+export type Voyant = 'normal' | 'off' | 'mineur' | 'majeur';
+export interface Alarmes {
+  pwr: Voyant; wpn: Voyant; thr: Voyant; shld: Voyant; cool: Voyant;
+  qdrv: Voyant; radr: Voyant; prox: Voyant; hit: Voyant; misl: Voyant;
+}
+
+export type Contexte = 'pied' | 'eva' | 'pilote' | 'tourelle' | 'equipage' | 'assis';
+
 export interface EtatDirect {
+  /** `live` : le vrai jeu ; `demo` : partie simulée. */
+  mode: 'live' | 'demo';
+  contexte: Contexte | null;
+  operateur: string | null;
+  menuOuvert: boolean;
   connexions: { telemetrie: EtatTelemetrie; gamelog: EtatGamelog };
   versionJeu: string | null;
   lieu: Lieu | null;
   solde: Solde | null;
   mission: Mission | null;
   quantum: Quantum | null;
-  vaisseau: { nom: string } | null;
+  vaisseau: Vaisseau | null;
+  pied: Pied | null;
+  vol: Vol | null;
+  alarmes: Alarmes | null;
+  /** Le jeu accepte des actions (« Game Telemetry Actions »), ou mode démo. */
+  actionsDisponibles: boolean;
+}
+
+/** Une action que le jeu accepte de recevoir. */
+export interface ActionJeu {
+  nom: string;
+  categorie: string;
+  maintien: boolean;
 }
 
 export const ETAT_VIDE: EtatDirect = {
+  mode: 'live',
+  contexte: null,
+  operateur: null,
+  menuOuvert: false,
+  pied: null,
+  vol: null,
+  alarmes: null,
+  actionsDisponibles: false,
   connexions: { telemetrie: 'inactive', gamelog: 'introuvable' },
   versionJeu: null,
   lieu: null,

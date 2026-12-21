@@ -1,5 +1,16 @@
 # Journal des versions
 
+## 0.2.0 · idées de Spooner (non publié)
+
+Validée pour le jeu : 5.0.0 par tests et mode démo (pas encore d'essai en jeu).
+
+- Écrans en onglets : Général, Vol, À pied, Actions ; l'onglet suit la situation (désactivable).
+- Panneaux masquables et détachables dans leur propre fenêtre ; fenêtres secondaires qui ne prennent pas le focus du jeu.
+- Nouveaux panneaux : instruments de vol, vaisseau (coque, boucliers par face, systèmes), vitaux à pied, bande d'alarmes.
+- Actions officielles du jeu (TriggerGameAction), verrouillées par un appui long (ADR 0006).
+- Mode démo : partie simulée de 2 minutes.
+- Alerte missile sobre, alertes vocales en français, option pour cacher l'app des captures d'écran.
+
 ## 0.1.0 · phase 0 (non publié)
 
 Validée pour le jeu : 5.0.0 par tests seulement (pas encore d'essai en jeu).

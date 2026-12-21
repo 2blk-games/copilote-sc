@@ -217,6 +217,19 @@ L’export pour Claude reste un fichier local dans ton dossier ; c’est toi qui
 
 Livré sur la branche `claude/project-thread-gkf38c` : crates `gamelog`, `journal`, `telemetrie` ; app Tauri avec moteur en fond, assistant, tableau de bord 4 tuiles et fenêtre 2e écran, écran Journal ; `packages/domaine` (type `EtatDirect`, miroir de `app/src-tauri/src/etat.rs`) et `packages/trading` (moteur de routes v1 porté). Pas encore faits : crates `fichiers-jeu` et `sources`, export pour Claude, HUD. Écart assumé : l'écran Trading affiche encore la page v1 dans un cadre ; il passera sur `@copilote/trading` en phase 1.
 
+### État de la v0.2 (21 décembre 2026)
+
+Idées reprises de l'analyse de Spooner Systems (idées seulement, aucun code ni visuel repris) :
+
+- **Écrans en onglets** : Général, Vol, À pied, Actions. L'onglet suit la situation donnée par la télémétrie (à pied ou EVA → À pied ; pilote, tourelle, équipage → Vol), désactivable. Un choix à la main tient jusqu'au prochain changement de situation.
+- **Panneaux** : chaque panneau (lieu, mission, quantum, solde, vaisseau, vol, vitaux, alarmes, actions) est une vue indépendante qui lit `EtatDirect`. On peut le masquer sur un écran (les autres prennent la place) ou le détacher dans sa propre fenêtre. Préférences d'affichage dans le stockage local de la vue web, partagées entre fenêtres.
+- **Fenêtres sans focus** : le 2e écran et les panneaux détachés sont créés `focusable(false)` (WS_EX_NOACTIVATE sous Windows) : cliquer dedans laisse le jeu au premier plan. Un bouton « Clavier » rend le focus possible le temps de taper.
+- **Actions officielles** : `ListTriggerableActions` et `TriggerGameAction` du SDK (ADR 0006). Verrouillé par défaut (appui long d'1 s), une action par appui, limite de 200 ms par action côté app, chaque envoi noté dans le journal (`action_envoyee`).
+- **Mode démo** : une partie simulée de 2 minutes en boucle (crate `telemetrie`, module `demo`) qui passe par toutes les situations ; rien n'est écrit dans le journal.
+- **Alarmes et alertes** : bande des voyants du vaisseau (annonciateurs de la télémétrie), alerte missile par un cadre rouge fixe sans clignotement, alertes vocales en français (synthèse de Windows, 20 s minimum entre deux mêmes alertes, chacune désactivable).
+- **Cacher des captures** : option qui exclut les fenêtres de l'app des captures et du streaming.
+- Limite constatée dans le SDK `sc-5.0.4` : l'énergie n'est donnée qu'en allumé/éteint par système, pas en répartition.
+
 ## Structure du dépôt GitHub
 
 Un seul dépôt privé, `copilote-sc`, contient l’app, les données versionnées, la base de connaissance et la doc. Le SDK de CIG n’est pas copié dedans : il est référencé comme dépendance Rust épinglée sur une version, et mis à jour par une PR quand CIG en publie une nouvelle.
@@ -309,7 +322,7 @@ Chaque phase se termine par une porte vérifiable sur ton PC ; on ne passe à la
 ## Questions ouvertes
 
 - La page actuelle (v1) reste-t-elle en service jusqu’à ce que la v2 fasse aussi bien le trading ? Ma proposition : oui.
-- Veux-tu les boutons qui envoient des actions au jeu (lumières, train, mobiGlas…) depuis le 2e écran, ou seulement de l’affichage ?
+- ~~Veux-tu les boutons qui envoient des actions au jeu ?~~ Oui (Nate, 21/12) : écran Actions de la v0.2, voir ADR 0006.
 - Quelle traduction FR utilises-tu dans Stelliverse ? Le module traduction la reprendra.
 
 Question ouverte sur les données : la licence du SDK interdit aux outils connectés d’« accéder à des données cachées ». L’extraction de `Data.p4k` est pratiquée par le wiki, Erkul et SPViewer, mais elle n’est pas couverte par cette licence. Ma proposition : la garder comme outil séparé, jamais intégré à l’app, utilisé seulement quand les sources publiées sont en retard.

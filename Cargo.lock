@@ -529,12 +529,13 @@ dependencies = [
 
 [[package]]
 name = "copilote-sc"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "chrono",
  "gamelog",
  "journal",
  "keyring",
+ "sc-telemetry-client",
  "serde",
  "serde_json",
  "tauri",
@@ -1160,7 +1161,7 @@ dependencies = [
 
 [[package]]
 name = "gamelog"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "chrono",
  "regex",
@@ -1907,7 +1908,7 @@ dependencies = [
 
 [[package]]
 name = "journal"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "rusqlite",
  "serde",
@@ -3858,7 +3859,7 @@ dependencies = [
 
 [[package]]
 name = "telemetrie"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "quick-xml 0.38.4",
  "sc-telemetry-client",

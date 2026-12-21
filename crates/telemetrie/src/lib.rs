@@ -11,8 +11,7 @@
 use std::path::{Path, PathBuf};
 
 use quick_xml::events::Event;
-use sc_telemetry_client::{stream, ConnectionStatus, ContractLatch, Passphrase};
-use sc_telemetry_proto::v1::{QuantumTravelState, TelemetryStreamResponse};
+use sc_telemetry_client::{stream, ConnectionStatus, Passphrase};
 use serde::Serialize;
 
 pub use sc_telemetry_client::stream::{GameTask, Receivers};
@@ -129,100 +128,62 @@ impl From<&ConnectionStatus> for EtatConnexion {
     }
 }
 
-#[derive(Clone, Debug, Default, PartialEq, Serialize)]
-pub struct Lieu {
-    /// Du plus large au plus précis : système, planète, lune, lieu.
-    pub chemin: Vec<String>,
-    pub juridiction: Option<String>,
-    pub armistice: bool,
-    pub crime_stat: u32,
-}
+mod apercu;
+pub mod demo;
+pub use apercu::*;
 
+/// Une action que le jeu accepte de recevoir (liste blanche donnée par le jeu à la connexion).
 #[derive(Clone, Debug, PartialEq, Serialize)]
-pub struct Quantum {
-    /// `off`, `pret`, `alignement`, `voyage`, `refroidissement`.
-    pub etat: &'static str,
-    pub destination: Option<String>,
-    /// Arrondi à la seconde : inutile de redessiner pour des dixièmes.
-    pub eta_s: Option<u32>,
-    /// Arrondi au kilomètre.
-    pub distance_km: Option<u64>,
+pub struct ActionJeu {
+    pub nom: String,
+    pub categorie: String,
+    /// L'action peut être maintenue (jusqu'à 10 s).
+    pub maintien: bool,
 }
 
-#[derive(Clone, Debug, PartialEq, Serialize)]
-pub struct Mission {
-    pub titre: String,
-    pub donneur: String,
-    pub objectif: Option<String>,
-    pub faits: u32,
-    pub total: u32,
-    pub fin_le_ms: Option<i64>,
-}
-
-/// Ce que l'app garde d'une trame. Égal d'une trame à l'autre tant que rien de visible ne change.
-#[derive(Clone, Debug, Default, PartialEq, Serialize)]
-pub struct Apercu {
-    pub en_jeu: bool,
-    pub menu_ouvert: bool,
-    pub solde: Option<i64>,
-    pub lieu: Option<Lieu>,
-    pub quantum: Option<Quantum>,
-    pub vaisseau: Option<String>,
-    pub mission: Option<Mission>,
-}
-
-impl Apercu {
-    pub fn depuis_trame(trame: &TelemetryStreamResponse, contrat: &ContractLatch) -> Self {
-        use sc_telemetry_proto::v1::GameState;
-        let jeu = trame.game.as_ref();
-        let etat = trame.actor.as_ref().and_then(|a| a.state.as_ref());
-        let lieu = etat.and_then(|s| {
-            let l = s.location.as_ref()?;
-            Some(Lieu {
-                chemin: l.hierarchy.iter().map(|n| n.display_name.clone()).collect(),
-                juridiction: l.jurisdiction.as_ref().map(|j| j.display_name.clone()),
-                armistice: l.armistice_zone,
-                crime_stat: s.crime_stat,
+/// Les actions déclenchables, si le jeu les autorise (option « Game Telemetry Actions »).
+pub fn actions_disponibles(rx: &Receivers) -> Option<Vec<ActionJeu>> {
+    let liste = rx.actions.borrow().clone()?;
+    Some(
+        liste
+            .iter()
+            .map(|a| ActionJeu {
+                nom: a.action_name.clone(),
+                categorie: a.category.clone(),
+                maintien: a.holdable,
             })
-        });
-        let vehicule = trame.vehicle.as_ref().and_then(|v| v.state.as_ref());
-        let quantum = vehicule
-            .and_then(|v| v.quantum_travel.as_ref())
-            .map(|q| Quantum {
-                etat: match QuantumTravelState::try_from(q.state) {
-                    Ok(QuantumTravelState::Idle) => "pret",
-                    Ok(QuantumTravelState::Aligning) => "alignement",
-                    Ok(QuantumTravelState::Traveling) => "voyage",
-                    Ok(QuantumTravelState::Cooldown) => "refroidissement",
-                    _ => "off",
-                },
-                destination: q.destination.as_ref().map(|d| d.display_name.clone()),
-                eta_s: q.eta_seconds.map(|s| s.max(0.0).round() as u32),
-                distance_km: q
-                    .remaining_distance_m
-                    .map(|m| (m.max(0.0) / 1000.0).round() as u64),
-            });
-        let mission = contrat
-            .current()
-            .and_then(|c| c.details.as_ref())
-            .map(|d| Mission {
-                titre: d.title.clone(),
-                donneur: d.giver_name.clone(),
-                objectif: d.current_objective.as_ref().map(|o| o.text.clone()),
-                faits: d.objectives_completed,
-                total: d.objectives_total,
-                fin_le_ms: d.ends_at_unix_ms,
-            });
-        Self {
-            en_jeu: jeu.is_some_and(|g| g.state == GameState::InGame as i32),
-            menu_ouvert: jeu.is_some_and(|g| g.menu_open),
-            solde: etat.map(|s| s.uec_balance),
-            lieu,
-            quantum,
-            vaisseau: vehicule.map(|v| v.name.clone()).filter(|n| !n.is_empty()),
-            mission,
-        }
-    }
+            .collect(),
+    )
+}
+
+/// Envoie UNE action au jeu. À n'appeler que sur un geste du joueur (licence du SDK, section 4) :
+/// jamais depuis une boucle, un minuteur ou un changement d'état.
+/// Renvoie le statut du jeu : `ok`, `inconnue`, `carte_inactive`, `trop_rapide`, `echec`,
+/// `maintien_interdit`, `bloquee`.
+pub async fn declencher_action(
+    rx: &Receivers,
+    nom: &str,
+    maintien_ms: Option<u32>,
+) -> Result<&'static str, String> {
+    use sc_telemetry_proto::v1::TriggerGameActionStatus as S;
+    let lien = rx
+        .channel
+        .borrow()
+        .clone()
+        .ok_or("télémétrie non connectée")?;
+    let statut =
+        sc_telemetry_client::trigger_game_action(&lien, nom, maintien_ms.map(|m| m.min(10_000)))
+            .await
+            .map_err(|e| e.to_string())?;
+    Ok(match statut {
+        S::Ok => "ok",
+        S::UnknownAction => "inconnue",
+        S::MapInactive => "carte_inactive",
+        S::RateLimited => "trop_rapide",
+        S::HoldNotAllowed => "maintien_interdit",
+        S::Filtered => "bloquee",
+        S::Failed | S::Unspecified => "echec",
+    })
 }
 
 #[cfg(test)]

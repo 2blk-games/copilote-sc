@@ -34,6 +34,12 @@ pub struct Partage {
     pub dossier_app: PathBuf,
     pub journal: Mutex<Option<Journal>>,
     pub etat: Mutex<EtatDirect>,
+    /// Canaux de la télémétrie en cours (pour envoyer une action), `None` sans connexion ou en démo.
+    pub tele: Mutex<Option<telemetrie::Receivers>>,
+    /// Mode démo actif (les actions sont simulées).
+    pub demo: std::sync::atomic::AtomicBool,
+    /// Heure du dernier envoi de chaque action (limite de 200 ms).
+    pub derniere_action: Mutex<std::collections::HashMap<String, std::time::Instant>>,
     pub commandes: mpsc::UnboundedSender<Commande>,
 }
 
@@ -129,7 +135,15 @@ pub async fn boucle(app: AppHandle, p: Arc<Partage>, mut rx: mpsc::UnboundedRece
 
         // Télémétrie : mot de passe du profil du jeu, sinon celui saisi à la main.
         let mut tele = None;
-        if config.telemetrie {
+        fusion.demo = config.demo;
+        p.demo
+            .store(config.demo, std::sync::atomic::Ordering::Relaxed);
+        let debut_demo = std::time::Instant::now();
+        let mut contrat_demo = sc_telemetry_client::ContractLatch::default();
+        if config.demo {
+            fusion.statut_tele = EtatConnexion::Connectee;
+            fusion.actions_disponibles = true;
+        } else if config.telemetrie {
             let mdp = config
                 .dossier_jeu
                 .as_deref()
@@ -139,6 +153,7 @@ pub async fn boucle(app: AppHandle, p: Arc<Partage>, mut rx: mpsc::UnboundedRece
             tele = Some(telemetrie::demarrer(telemetrie::ADRESSE, mdp));
             fusion.statut_tele = EtatConnexion::Connexion;
         }
+        *p.tele.lock().unwrap() = tele.as_ref().map(|(_, r)| r.clone());
 
         let mut dernier_apercu: Option<Apercu> = None;
         let mut dernier_emis: Option<EtatDirect> = None;
@@ -171,9 +186,22 @@ pub async fn boucle(app: AppHandle, p: Arc<Partage>, mut rx: mpsc::UnboundedRece
                 }
             }
 
+            // Démo : une trame simulée par réveil, rien dans le journal.
+            if config.demo {
+                let trame = telemetrie::demo::trame(debut_demo.elapsed().as_secs_f64(), tour);
+                contrat_demo.absorb(&trame);
+                let apercu = Some(Apercu::depuis_trame(&trame, &contrat_demo));
+                if apercu != dernier_apercu {
+                    fusion.appliquer_tele(apercu.clone());
+                    dernier_apercu = apercu;
+                }
+            }
+
             // Télémétrie : la dernière trame seulement.
             if let Some((_, r)) = tele.as_ref() {
                 fusion.statut_tele = EtatConnexion::from(&*r.status.borrow());
+                fusion.actions_disponibles =
+                    r.actions.borrow().as_ref().is_some_and(|a| !a.is_empty());
                 let apercu = r
                     .frames
                     .borrow()
@@ -199,6 +227,7 @@ pub async fn boucle(app: AppHandle, p: Arc<Partage>, mut rx: mpsc::UnboundedRece
             }
         }
 
+        *p.tele.lock().unwrap() = None;
         if let Some((tache, _)) = tele.take() {
             tache.abort();
         }
