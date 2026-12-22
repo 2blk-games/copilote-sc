@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 0.5.1 · correctif de la carte
+
+Validée pour le jeu : 5.0.0 par tests et mesure sur le PC de Nate (pas encore d'essai en jeu).
+
+- L'onglet Carte figeait l'app une quarantaine de secondes : Direct3D compilait le dessin des globes en un seul bloc et déroulait toutes ses boucles. Un programme par type d'astre, des boucles non déroulables et une compilation en arrière-plan ramènent le plus long gel de 41,5 s à 0,1 s. Mesure avec `outils/diagnostic/mesurer-gels.mjs`.
+- Si la carte graphique lâche l'affichage 3D, la carte passe en disques simples puis retrouve ses globes.
+
 ## 0.5.0 · identité Laiton, carte interactive
 
 - Nouvelle identité visuelle « Laiton » sur toute l'app (ADR 0008).

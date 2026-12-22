@@ -167,5 +167,5 @@
   depend_de:
     telemetrie: [actor.state.location, actor.state.tracked_contract, vehicle.state.quantum_travel, ListTriggerableActions, TriggerGameAction]
     donnees: [patchs/5.0.0/carte.json, patchs/5.0.0/ceintures.json]
-  tests: [app/tests/carte.test.ts, packages/carte/tests/carte.test.ts]
+  tests: [app/tests/carte.test.ts, app/tests/globes.test.ts, packages/carte/tests/carte.test.ts]
   notes: "Vérifié en images avec un état simulé. À essayer en jeu : reconnaissance de la position, action v_starmap, collage du nom dans la recherche de la carte, terminaux des garages."
