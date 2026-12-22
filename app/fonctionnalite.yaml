@@ -48,12 +48,13 @@
   cycle: experimental
   cree_pour: 5.0.0
   verifie_pour: 5.0.0
-  verifie_le: 2026-12-21
+  verifie_le: 2026-12-22
   verifie_par: [tests]
   depend_de:
     telemetrie: [ListTriggerableActions, TriggerGameAction]
-  tests: [crates/telemetrie/src/lib.rs]
-  notes: "Voir ADR 0006. Testé en démo seulement ; à essayer en jeu avec « Game Telemetry Actions »."
+    donnees: [commandes.json]
+  tests: [crates/telemetrie/src/lib.rs, app/tests/actions.test.ts]
+  notes: "Voir ADR 0006. Menu par familles revérifié le 22/12 par tests (rangement, noms, recherche) et en image avec 70 actions réelles du paquet 5.0.0 ; l'envoi au jeu reste à essayer avec « Game Telemetry Actions ». Le champ `category` est supposé être l'identifiant de la carte d'actions (test du SDK : lights_controller) ; sinon l'app retrouve la carte par l'identifiant de l'action."
 - id: demo.partie_simulee
   nom: Mode démo (partie simulée de 2 minutes, sans écriture dans le journal)
   cycle: experimental
@@ -121,7 +122,7 @@
     telemetrie: [vehicle.state.name, vehicle.state.health]
     fichiers_locaux: [hologrammes/index.json]
   tests: [app/tests/hologramme.test.ts]
-  notes: "Rendu (surface pleine, arêtes vives) vérifié en image le 22/12 avec le Cutlass Black extrait du jeu de Nate."
+  notes: "Rendu (surface pleine, arêtes vives) vérifié en image le 22/12 avec le Cutlass Black extrait du jeu de Nate. Le modèle se cherche par `vaisseau.classe` puis par le nom ; états « génération en cours » et « échec » vus en image avec un index simulé."
 - id: pied.silhouette
   nom: Écran À pied (silhouette en armure générée sur le PC depuis le jeu, constantes et environnement en relevés)
   cycle: experimental
@@ -133,7 +134,7 @@
     telemetrie: [actor.vitals, actor.environment]
     fichiers_locaux: [hologrammes/pilote.glb, hologrammes/pilote_marine_heavy_pose.glb, hologrammes/pilote_marine_heavy.glb]
   tests: [crates/telemetrie/src/demo.rs]
-  notes: "Rendu vérifié en image le 22/12 avec l'armure lourde extraite du jeu de Nate (pose et articulation). La télémétrie ne dit pas quelle armure est portée : la silhouette est la même pour tous."
+  notes: "Rendu vérifié en image le 22/12 avec l'armure lourde extraite du jeu de Nate (pose et articulation). La télémétrie ne dit pas quelle armure est portée : la silhouette est la même pour tous. Pouls en courbe de 2 minutes (1 relevé par seconde). Pas de blessures par membre : ActorVitals 5.0.4 ne les donne pas."
 - id: minage.cadran
   nom: Cadran de puissance du minage (échelle de gaz, aiguille, roche en hologramme dont la taille suit la masse)
   cycle: experimental
@@ -192,4 +193,24 @@
     telemetrie: [weapons.weapons, weapons.countermeasures, weapons.preset_name, vehicle.state.doors, vehicle.state.quantum_travel.spool_ratio, vehicle.state.quantum_travel.calibration_ratio]
   tests: [crates/telemetrie/src/demo.rs]
   notes: "Champs lus d'après les protos sc-5.0.4, vus en démo seulement."
-
+- id: vol.instruments
+  nom: Écran Vol (ruban de cap, vitesse, réservoirs, voyants, systèmes, armes et leurres, préparation du saut)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-22
+  verifie_par: [tests]
+  depend_de:
+    telemetrie: [vehicle.state.flight, vehicle.state.power, vehicle.state.doors, vehicle.state.quantum_travel, weapons.weapons, weapons.countermeasures, weapons.preset_name]
+  tests: [crates/telemetrie/src/demo.rs]
+  notes: "Vu en image le 22/12 à 1600 × 900 et 2560 × 1380 avec un état simulé ; à essayer en jeu. Un bouclier à une seule face (bulle) donne un seul arc."
+- id: tableau.echelle
+  nom: Mise à l'échelle de toute l'app selon la taille de la fenêtre (dessin de référence 1600 × 900)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-22
+  verifie_par: [tests]
+  depend_de: {}
+  tests: [app/tests/echelle.test.ts]
+  notes: "Indépendant du jeu. Vu en image à 1600 × 900 (échelle 1) et 2560 × 1380 (échelle 1,53), carte comprise (le clic tombe juste) ; à confirmer sur l'écran de Nate."

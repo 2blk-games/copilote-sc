@@ -34,6 +34,9 @@ export interface Quantum {
   destination: string | null;
   etaS: number | null;
   distanceM: number | null;
+  /** Lancement et calibrage du moteur, de 0 à 1 (absents hors télémétrie). */
+  armement?: number | null;
+  calibrage?: number | null;
 }
 
 export type EtatTelemetrie = 'inactive' | 'connexion' | 'connectee' | 'refusee' | 'deconnectee';

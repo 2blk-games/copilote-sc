@@ -6,6 +6,7 @@ import PanneauMission from '../panneaux/PanneauMission.svelte';
 import PanneauQuantum from '../panneaux/PanneauQuantum.svelte';
 import PanneauSolde from '../panneaux/PanneauSolde.svelte';
 import PanneauVaisseau from '../panneaux/PanneauVaisseau.svelte';
+import PanneauArmes from '../panneaux/PanneauArmes.svelte';
 import PanneauVol from '../panneaux/PanneauVol.svelte';
 import PanneauPied from '../panneaux/PanneauPied.svelte';
 import PanneauAlarmes from '../panneaux/PanneauAlarmes.svelte';
@@ -19,7 +20,10 @@ import PanneauSituation from '../panneaux/PanneauSituation.svelte';
 export interface Panneau {
   id: string;
   nom: string;
-  composant: Component;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  composant: Component<any>;
+  /** Réglages passés au composant (ex. la version courte d'un panneau). */
+  props?: Record<string, unknown>;
 }
 
 export const PANNEAUX: Record<string, Panneau> = {
@@ -29,6 +33,8 @@ export const PANNEAUX: Record<string, Panneau> = {
   quantum: { id: 'quantum', nom: 'Quantum', composant: PanneauQuantum },
   solde: { id: 'solde', nom: 'Solde', composant: PanneauSolde },
   vaisseau: { id: 'vaisseau', nom: 'Vaisseau', composant: PanneauVaisseau },
+  systemes: { id: 'systemes', nom: 'Systèmes', composant: PanneauVaisseau, props: { court: true } },
+  armes: { id: 'armes', nom: 'Armes et leurres', composant: PanneauArmes },
   vol: { id: 'vol', nom: 'Instruments de vol', composant: PanneauVol },
   pied: { id: 'pied', nom: 'Vitaux', composant: PanneauPied },
   alarmes: { id: 'alarmes', nom: 'Alarmes', composant: PanneauAlarmes },
@@ -53,7 +59,7 @@ export interface Ecran {
 
 export const ECRANS: Ecran[] = [
   { id: 'general', nom: 'Général', centre: 'situation', gauche: ['mission', 'quantum'], droite: ['solde', 'vaisseau'] },
-  { id: 'vol', nom: 'Vol', centre: 'hologramme', gauche: ['vol', 'quantum'], droite: ['vaisseau', 'mission'], bas: ['alarmes'] },
+  { id: 'vol', nom: 'Vol', centre: 'hologramme', gauche: ['vol', 'quantum'], droite: ['systemes', 'armes', 'mission'], bas: ['alarmes'] },
   { id: 'pied', nom: 'À pied', centre: 'pied', bas: ['mission', 'lieu', 'solde'] },
   { id: 'minage', nom: 'Minage', bas: ['minage'], gauche: ['vaisseau'], droite: ['lieu'] },
   { id: 'trading', nom: 'Trading', centre: 'commerce', gauche: ['quantum', 'lieu'], droite: ['solde', 'mission'] },

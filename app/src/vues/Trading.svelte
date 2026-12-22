@@ -68,5 +68,5 @@
 <iframe bind:this={cadre} src={page} title="Trading (v1)" onload={() => { habiller(); pret = false; setTimeout(() => (pret = true), 1500); }}></iframe>
 
 <style>
-  iframe { width: 100%; height: calc(100vh - 50px); border: 0; background: transparent; color-scheme: dark; }
+  iframe { width: 100%; height: calc(calc(100 * var(--vh, 1vh)) - 50px); border: 0; background: transparent; color-scheme: dark; }
 </style>

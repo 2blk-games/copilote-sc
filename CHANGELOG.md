@@ -1,5 +1,16 @@
 # Journal des versions
 
+## 0.5.3 · l'interface après le premier essai en jeu
+
+Validée pour le jeu : 5.0.0 par tests et état simulé, avec les modèles générés sur le PC de Nate (pas encore d'essai en jeu de cette version).
+
+- Toute l'app se met à l'échelle de la fenêtre : dessinée pour 1600 × 900, elle grossit d'un bloc sur un écran plus grand (2560 × 1440 : tout est 1,6 fois plus grand) au lieu de rester petite avec du vide autour.
+- Écran Vol refait : ruban de cap gradué qui défile, vitesse, montée ou descente, altitude et charge en G, trois réservoirs en mini-cadrans (hydrogène, quantum, boost), voyants d'état. À droite, les systèmes sous tension en grille de voyants avec les portes et les phares, puis les armes (prête, en charge, coupée) et le stock de leurres et de brouilleurs. La plaque Quantum montre le lancement et le calibrage.
+- Hologramme : le modèle se trouve par la classe du vaisseau donnée par le jeu. S'il manque, l'écran dit « Génération de l'hologramme… » puis l'affiche dès qu'il est prêt, sans redémarrer ; si la génération rate, il dit pourquoi.
+- Écran À pied : le pouls est une courbe des deux dernières minutes, qui avance d'un point par seconde. Le faux électrocardiogramme et son trait bleu qui courait sont retirés.
+- Écran Actions refait en menu : familles à gauche avec un picto et le nombre d'actions (Vol, Énergie et lumières, Armes et défense, Ciblage et scan, Minage et recyclage, Sièges et écrans, À pied et EVA, Véhicule au sol…), actions rangées par rubrique du jeu à droite, recherche, favoris gardés d'une fois sur l'autre. Les noms viennent des textes français du jeu ; quand le jeu n'en a pas, c'est le nom anglais.
+- Ce que le jeu ne donne pas : les blessures par membre ne sont pas dans la télémétrie 5.0.4 (santé globale seulement), donc pas de combinaison qui s'allume en rouge. Un vaisseau à bouclier « bulle » (le Clipper par exemple) n'envoie qu'une face : une seule ligne de bouclier est alors normale.
+
 ## 0.5.2 · hologramme à la montée à bord, armes et leurres
 
 Validée pour le jeu : 5.0.0 par tests et mode démo.

@@ -113,7 +113,7 @@
   .doux { color: var(--c-texte-doux); }
   .boutons { display: flex; gap: var(--e-2); flex-wrap: wrap; }
   input { font-size: 1.05rem; }
-  .resultats { max-height: 60vh; overflow: auto; }
+  .resultats { max-height: calc(60 * var(--vh, 1vh)); overflow: auto; }
   .resultats li { border-bottom: 1px solid var(--c-trait); padding-bottom: var(--e-2); }
   .touches { display: flex; gap: var(--e-3); flex-wrap: wrap; align-items: center; margin-top: 4px; }
 </style>

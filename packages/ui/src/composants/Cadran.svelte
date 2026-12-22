@@ -54,7 +54,7 @@
   .cadran {
     position: relative;
     width: 100%;
-    max-width: min(660px, 78vh);
+    max-width: min(660px, calc(78 * var(--vh, 1vh)));
     aspect-ratio: 1;
     margin: auto;
     border-radius: 50%;

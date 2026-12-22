@@ -29,7 +29,7 @@
 <style>
   nav {
     width: 104px;
-    height: 100vh;
+    height: calc(100 * var(--vh, 1vh));
     padding: 18px 8px 14px;
     display: flex;
     flex-direction: column;

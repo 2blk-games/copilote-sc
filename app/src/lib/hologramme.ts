@@ -3,6 +3,7 @@
 // Le modèle est d'abord dessiné en profondeur seule, puis en lumière : on ne voit que sa surface,
 // avec un liseré lumineux et des lignes de balayage. Ivoire en temps normal, la couleur vire au laiton
 // puis au vermillon quand l'état baisse (couleurs de l'identité, packages/ui/src/styles/tokens.css).
+import { echelleActuelle } from './echelle';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
@@ -144,6 +145,8 @@ export class Hologramme {
   private taille() {
     const l = this.toile.clientWidth || 1;
     const h = this.toile.clientHeight || 1;
+    // l'interface agrandie étire la toile : on dessine plus fin pour rester net
+    this.rendu.setPixelRatio(Math.min(window.devicePixelRatio * echelleActuelle(), 2.5));
     this.rendu.setSize(l, h, false);
     this.camera.aspect = l / h;
     this.camera.updateProjectionMatrix();
@@ -201,7 +204,7 @@ export class Hologramme {
 
   /** Recule la caméra jusqu'à ce que le modèle tienne en largeur comme en hauteur. */
   private placerCamera() {
-    const marge = this.cadrage === 'debout' ? 1.12 : 1;
+    const marge = this.cadrage === 'debout' ? 1.12 : 1.14;
     const tan = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2));
     const plongee = this.cadrage === 'debout' ? 0.06 : 0.45;
     // vu d'au-dessus, la profondeur du modèle compte aussi dans la hauteur à l'écran

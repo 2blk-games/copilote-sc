@@ -53,7 +53,7 @@
         <button type="button" class="petit" onclick={() => basculerMasque(ecran.id, P.id)}>Masquer</button>
       </div>
     {/if}
-    <P.composant />
+    <P.composant {...P.props ?? {}} />
   </div>
 {/snippet}
 

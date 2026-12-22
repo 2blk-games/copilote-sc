@@ -998,7 +998,9 @@ export class Moteur {
       ecart = 0;
     const ici = (e: MouseEvent): [number, number] => {
       const b = el.getBoundingClientRect();
-      return [e.clientX - b.left, e.clientY - b.top];
+      // la toile peut être agrandie par l'échelle de l'app : on revient à ses propres pixels
+      const k = b.width / (el.offsetWidth || b.width) || 1;
+      return [(e.clientX - b.left) / k, (e.clientY - b.top) / k];
     };
     el.addEventListener('pointerdown', (e) => {
       el.setPointerCapture(e.pointerId);

@@ -3,6 +3,9 @@
   import { Tuile, Jauge, Pastille } from '@copilote/ui';
   import { etat } from '../lib/etat.svelte';
 
+  // `court` : sur l'écran Vol, les boucliers sont déjà autour de l'hologramme.
+  let { court = false }: { court?: boolean } = $props();
+
   const v = $derived(etat.vaisseau);
   const NOMS_FACES = ['Avant', 'Arrière', 'Gauche', 'Droite'];
   const SYSTEMES = [
@@ -13,26 +16,36 @@
   const mode = { nav: 'Navigation', scm: 'Combat', furtif: 'Furtif' } as const;
 </script>
 
-<Tuile etiquette="Vaisseau">
+<Tuile etiquette={court ? 'Systèmes du vaisseau' : 'Vaisseau'}>
   {#if v}
-    <div class="tete">
-      <strong>{v.nom}</strong>
-      {#if v.modeMaitre}<Pastille ton="info">{mode[v.modeMaitre]}</Pastille>{/if}
-    </div>
-    <div class="jauges">
+    {#if !court}
+      <div class="tete">
+        <strong>{v.nom}</strong>
+        {#if v.modeMaitre}<Pastille ton="info">{mode[v.modeMaitre]}</Pastille>{/if}
+      </div>
+    {/if}
+    <div class={{ jauges: true, cache: court }}>
       {#if v.coque != null}
         <span>Coque</span><Jauge part={v.coque} nom="Coque" ton={ton(v.coque)} /><b>{Math.round(v.coque * 100)} %</b>
       {/if}
-      {#if v.boucliers}
+      {#if v.boucliers && !court}
         {#each v.boucliers.faces as f, i (i)}
           <span>{v.boucliers.faces.length === 1 ? 'Bouclier' : 'Bouclier ' + NOMS_FACES[i].toLowerCase()}</span><Jauge part={f} nom={'Bouclier ' + NOMS_FACES[i]} ton={ton(f)} /><b>{Math.round(f * 100)} %</b>
         {/each}
       {/if}
     </div>
+    {#if v.portes}
+      <div class="portes">
+        <span class={{ lampe: true, alerte: v.portes.ouvertes }}><i aria-hidden="true"></i>{v.portes.ouvertes ? 'Portes ouvertes' : 'Portes fermées'}</span>
+        <span class={{ lampe: true, alerte: !v.portes.verrouillees }}><i aria-hidden="true"></i>{v.portes.verrouillees ? 'Verrouillées' : 'Non verrouillées'}</span>
+        <span class={{ lampe: true, eteinte: !v.lumieres }}><i aria-hidden="true"></i>{v.lumieres ? 'Phares allumés' : 'Phares éteints'}</span>
+      </div>
+    {/if}
     {#if v.energie}
-      <ul class="systemes" aria-label="Systèmes">
+      {#if !court}<h3>Systèmes sous tension</h3>{/if}
+      <ul class="systemes">
         {#each SYSTEMES as [cle, nom] (cle)}
-          <li class={{ eteint: !v.energie[cle] }}>{nom}{#if !v.energie[cle]}<span class="hors"> éteint</span>{/if}</li>
+          <li class={{ eteint: !v.energie[cle] }}><i aria-hidden="true"></i>{nom}<span class="etat">{v.energie[cle] ? '' : 'éteint'}</span></li>
         {/each}
       </ul>
     {/if}
@@ -47,9 +60,21 @@
   .doux { color: var(--c-texte-discret); }
   .jauges { display: grid; grid-template-columns: auto 1fr 3.2em; align-items: center; gap: 8px var(--e-3); font-size: var(--t-petit); color: var(--c-texte-doux); }
   .jauges b { text-align: right; font-weight: 550; font-variant-numeric: tabular-nums; color: var(--c-texte); }
-  .systemes { list-style: none; margin: var(--e-3) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-  .systemes li { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 8px; border-radius: var(--r-pilule); background: rgba(241, 232, 216, 0.06); font-size: var(--t-legende); color: var(--c-texte); }
-  .systemes li::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--c-ok); }
-  .systemes li.eteint { color: var(--c-texte-discret); background: none; box-shadow: inset 0 0 0 1px var(--c-trait); }
-  .systemes li.eteint::before { background: none; box-shadow: inset 0 0 0 1.5px var(--c-texte-discret); }
+  h3 { margin: var(--e-3) 0 var(--e-2); padding-top: var(--e-3); border-top: 1px solid var(--c-trait); font: inherit; font-size: var(--t-legende); color: var(--c-texte-doux); }
+  /* Le tableau électrique : une case par système, sa lampe allumée ou éteinte. */
+  .systemes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 6px; }
+  .systemes li { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: var(--r-petit); background: var(--c-creux); font-size: var(--t-legende); line-height: 1.2; color: var(--c-texte-fort); min-width: 0; }
+  .systemes i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--c-ok); box-shadow: 0 0 8px var(--c-ok); }
+  .systemes .etat { margin-left: auto; color: var(--c-texte-discret); font-size: 0.75rem; white-space: nowrap; }
+  .systemes li.eteint { color: var(--c-texte-doux); background: none; box-shadow: inset 0 0 0 1px var(--c-trait); }
+  .systemes li.eteint i { background: none; box-shadow: inset 0 0 0 1.5px var(--c-accent); }
+  .systemes li.eteint .etat { color: var(--c-accent-texte); }
+  .portes { display: flex; flex-wrap: wrap; gap: 6px; margin: var(--e-2) 0; }
+  .jauges.cache { display: none; }
+  .lampe { display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px; border-radius: var(--r-pilule); background: var(--c-creux); color: var(--c-texte); font-size: var(--t-legende); }
+  .lampe i { width: 7px; height: 7px; border-radius: 50%; background: var(--c-ok); }
+  .lampe.alerte { background: var(--c-accent-fond); color: var(--c-accent-texte); }
+  .lampe.alerte i { background: var(--c-accent); box-shadow: 0 0 8px var(--c-accent); }
+  .lampe.eteinte { color: var(--c-texte-discret); }
+  .lampe.eteinte i { background: none; box-shadow: inset 0 0 0 1.5px currentColor; }
 </style>

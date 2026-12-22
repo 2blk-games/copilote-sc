@@ -308,7 +308,7 @@
   .doux { color: var(--c-texte-doux); font-size: var(--t-legende); }
 
   /* Le cadran de puissance. Tout se mesure sur sa largeur (cqi). */
-  .cadran { position: relative; width: 100%; max-width: min(560px, 58vh); aspect-ratio: 1; margin: 5% auto 17%; container-type: inline-size; --teinte: var(--c-texte-doux); animation: c-arrivee 600ms var(--courbe) backwards; }
+  .cadran { position: relative; width: 100%; max-width: min(560px, calc(58 * var(--vh, 1vh))); aspect-ratio: 1; margin: 5% auto 17%; container-type: inline-size; --teinte: var(--c-texte-doux); animation: c-arrivee 600ms var(--courbe) backwards; }
   .cadran.ok { --teinte: var(--c-ok); }
   .cadran.accent { --teinte: var(--c-accent); }
   .cadran.danger { --teinte: var(--c-danger); }

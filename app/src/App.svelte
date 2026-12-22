@@ -88,10 +88,10 @@
 {/if}
 
 <style>
-  .cadre { display: grid; grid-template-columns: auto 1fr; height: 100vh; }
+  .cadre { display: grid; grid-template-columns: auto 1fr; height: calc(100 * var(--vh, 1vh)); }
   main { overflow: auto; padding: 22px 28px 28px 12px; min-width: 0; }
-  main.seul { height: 100vh; padding: 22px 28px 28px; }
-  .plein { height: 100vh; margin: -22px -28px -28px -12px; }
+  main.seul { height: calc(100 * var(--vh, 1vh)); padding: 22px 28px 28px; }
+  .plein { height: calc(100 * var(--vh, 1vh)); margin: -22px -28px -28px -12px; }
   .module { max-width: 1500px; }
   main.panneau { padding: var(--e-4); display: grid; }
   main.panneau > :global(.tuile) { height: 100%; }

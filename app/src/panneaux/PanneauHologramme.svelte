@@ -13,11 +13,26 @@
   let rendu: Hologramme | null = null;
   let charge: string | null = null;
 
-  api.hologrammesIndex().then((i) => (index = i)).catch(() => (index = null));
+  const lireIndex = () => api.hologrammesIndex().then((i) => (index = i)).catch(() => (index = null));
+  lireIndex();
 
   const v = $derived(etat.vaisseau);
   const nom = $derived(v?.nom ?? null);
-  const entree = $derived(index ? trouverVaisseau(index.vaisseaux, nom) : null);
+  // La classe du jeu (RSI_Hermes) est la clé de l'index ; à défaut, on cherche par le nom.
+  const entree = $derived.by(() => {
+    if (!index) return null;
+    const cle = v?.classe?.toLowerCase();
+    const directe = cle ? index.vaisseaux[cle] : undefined;
+    return directe ? { classe: cle!, ...directe } : trouverVaisseau(index.vaisseaux, nom);
+  });
+  const donnees = $derived(entree && index ? index.vaisseaux[entree.classe] : null);
+
+  // Tant que le modèle manque, l'app le génère peut-être en fond (ADR 0009) : on relit l'index toutes les 3 s.
+  $effect(() => {
+    if (!nom || entree?.fichier) return;
+    const minuteur = setInterval(lireIndex, 3000);
+    return () => clearInterval(minuteur);
+  });
 
   $effect(() => {
     if (!toile) return;
@@ -37,7 +52,7 @@
     message = 'Chargement…';
     api.hologramme(fichier)
       .then((o) => rendu?.charger(o, { aretes: 38 }))
-      .then(() => (message = ''))
+      .then(() => { message = ''; rendu?.elan(3); })
       .catch((e) => (message = `Modèle illisible : ${e}`));
   });
 
@@ -75,7 +90,14 @@
         <span class="chiffre {ton(v.coque)}">{Math.round(v.coque * 100)}<small> %</small></span>
         <span class="doux">de coque</span>
       {/if}
-      <span class="doux petit">{index ? `Pas encore d'hologramme pour le ${nom}. Il se génère depuis ton jeu, une fois par patch.` : "Aucun hologramme sur ce PC pour l'instant."}</span>
+      {#if donnees?.en_cours}
+        <span class="generation"><i aria-hidden="true"></i>Génération de l'hologramme…</span>
+        <span class="doux petit">Une dizaine de secondes, la première fois que tu montes dans un {nom}.</span>
+      {:else if donnees?.echec}
+        <span class="doux petit">L'hologramme du {nom} n'a pas pu être généré : {donnees.echec}</span>
+      {:else}
+        <span class="doux petit">{index ? `Pas encore d'hologramme pour le ${nom}. Il se génère depuis ton jeu à la montée à bord.` : "Aucun hologramme sur ce PC pour l'instant."}</span>
+      {/if}
     {:else if message}
       <span class="doux">{message}</span>
     {/if}
@@ -109,4 +131,7 @@
   .doux.petit { font-size: var(--t-legende); color: var(--c-texte-discret); margin-top: var(--e-2); }
   .legende { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: var(--e-2) var(--e-3); animation: c-arrivee 600ms var(--courbe) 150ms backwards; }
   .legende strong { font-family: var(--police-titre); font-stretch: var(--etroit); font-size: var(--t-fort); font-weight: 650; color: var(--c-texte-fort); }
+  .generation { display: inline-flex; align-items: center; gap: 10px; margin-top: var(--e-2); color: var(--c-info-texte); font-weight: 600; }
+  .generation i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(102, 199, 182, 0.3); border-top-color: var(--c-info); animation: tourne 900ms linear infinite; }
+  @keyframes tourne { to { transform: rotate(360deg); } }
 </style>

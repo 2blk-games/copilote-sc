@@ -6,6 +6,7 @@
   import { etat } from '../lib/etat.svelte';
   import { api } from '../lib/api';
   import { Hologramme } from '../lib/hologramme';
+  import { pouls, suivrePouls, tracePouls } from '../lib/pouls.svelte';
 
   // Noms essayés dans le dossier des hologrammes, du plus soigné au plus simple.
   const FICHIERS = ['pilote.glb', 'pilote_marine_heavy_pose.glb', 'pilote_marine_heavy.glb'];
@@ -62,8 +63,10 @@
   );
   const IVRESSE = ['', 'Éméché', 'Ivre', 'Overdose'];
   const nombre = (x: number, decimales = 0) => x.toLocaleString('fr-FR', { minimumFractionDigits: decimales, maximumFractionDigits: decimales });
-  // Un battement du tracé dure le temps d'un battement de cœur.
-  const battement = $derived(p && p.poulsBpm > 0 ? Math.max(0.3, 60 / p.poulsBpm) : 0);
+  // Le pouls des deux dernières minutes, en courbe : elle avance d'un cran par seconde, sans animation.
+  suivrePouls();
+  const courbe = $derived(tracePouls(pouls.releves, 240, 40));
+  const extremes = $derived(pouls.releves.length > 5 ? [Math.min(...pouls.releves), Math.max(...pouls.releves)] : null);
   const etatGeneral = $derived.by(() => {
     if (!p) return null;
     const bas = constantes.filter(([, v]) => v < 0.25).map(([n]) => n.toLowerCase());
@@ -89,10 +92,17 @@
         <div class="releve pouls">
           <span class="nom">Pouls</span>
           <span class="valeur">{p.poulsBpm}<small> bpm</small></span>
-          <svg class="trace" viewBox="0 0 240 36" preserveAspectRatio="none" aria-hidden="true" style:--battement="{battement}s">
-            <path d="M0 22h34l6-3 6 3h10l5-17 7 28 6-11h22l6-3 6 3h10l5-17 7 28 6-11h22l6-3 6 3h10l5-17 7 28 6-11h36" />
-            {#if battement}<path class="vif" pathLength="100" d="M0 22h34l6-3 6 3h10l5-17 7 28 6-11h22l6-3 6 3h10l5-17 7 28 6-11h22l6-3 6 3h10l5-17 7 28 6-11h36" />{/if}
+          <div class="graphe">
+          <svg class="trace" viewBox="0 0 240 40" preserveAspectRatio="none" aria-hidden="true">
+            <path class="repere" d="M0 20H240" />
+            {#if courbe}
+              <path class="aire" d="{courbe.ligne}V40H{240 - (pouls.releves.length - 1) * (240 / 119)}Z" />
+              <path class="ligne" d={courbe.ligne} />
+            {/if}
           </svg>
+          {#if courbe}<i class="point" style:top="{(courbe.fin[1] / 40) * 100}%" aria-hidden="true"></i>{/if}
+          </div>
+          <span class="legende-trace">2 dernières minutes{#if extremes}<b>de {extremes[0]} à {extremes[1]}</b>{/if}</span>
         </div>
       {:else}
         <p class="doux">Santé, oxygène, faim, soif et pouls s'affichent ici dès que le jeu est relié.</p>
@@ -154,7 +164,7 @@
 
 <style>
   .cadre { container-type: inline-size; height: 100%; }
-  .pied { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 0.95fr) minmax(0, 1fr); gap: var(--e-5); align-items: stretch; height: 100%; min-height: min(560px, 58vh); }
+  .pied { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 0.95fr) minmax(0, 1fr); gap: var(--e-5); align-items: stretch; height: 100%; min-height: min(560px, calc(58 * var(--vh, 1vh))); }
   h2 { margin: 0 0 var(--e-2); font: inherit; font-size: var(--t-petit); color: var(--c-texte-doux); }
   .colonne { display: flex; flex-direction: column; justify-content: flex-start; padding-block: 7% 0; gap: var(--e-4); min-width: 0; animation: c-arrivee 600ms var(--courbe) backwards; }
   .colonne.droite { animation-delay: 80ms; }
@@ -177,11 +187,16 @@
   .danger .valeur { color: var(--c-danger); }
   .ok.simple .valeur { color: var(--c-ok); }
 
-  /* Le tracé du pouls : un trait pâle, et un éclat qui le parcourt au rythme du cœur. */
-  .trace { grid-column: 1 / -1; width: 100%; height: 36px; }
-  .trace path { fill: none; stroke: rgba(241, 232, 216, 0.16); stroke-width: 1.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-  .trace .vif { stroke: var(--c-info); stroke-width: 2; stroke-dasharray: 9 91; animation: pouls calc(var(--battement) * 3) linear infinite; }
-  @keyframes pouls { from { stroke-dashoffset: 9; } to { stroke-dashoffset: -91; } }
+  /* La courbe du pouls : un trait net, une aire à peine teintée, un point sur la valeur du moment. */
+  .graphe { grid-column: 1 / -1; position: relative; height: 44px; margin-right: 6px; }
+  .trace { display: block; width: 100%; height: 100%; overflow: visible; }
+  .trace path { vector-effect: non-scaling-stroke; }
+  .trace .repere { stroke: var(--c-trait); stroke-width: 1; stroke-dasharray: 2 4; }
+  .trace .aire { fill: rgba(102, 199, 182, 0.1); stroke: none; }
+  .trace .ligne { fill: none; stroke: var(--c-info); stroke-width: 1.75; stroke-linejoin: round; stroke-linecap: round; }
+  .point { position: absolute; right: 0; width: 9px; height: 9px; margin: -4.5px -4.5px 0 0; border-radius: 50%; background: var(--c-info); box-shadow: 0 0 0 3px rgba(102, 199, 182, 0.25); }
+  .legende-trace { grid-column: 1 / -1; display: flex; justify-content: space-between; color: var(--c-texte-discret); font-size: 0.75rem; }
+  .legende-trace b { font-weight: 500; color: var(--c-texte-doux); font-variant-numeric: tabular-nums; }
 
   /* La silhouette, debout sur son socle de projection. */
   .scene { position: relative; min-height: 380px; animation: c-arrivee 600ms var(--courbe) backwards; }
@@ -203,8 +218,5 @@
   }
   @container (max-width: 380px) {
     .pied { grid-template-columns: 1fr; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .trace .vif { animation: none; stroke-dasharray: none; opacity: 0.5; }
   }
 </style>

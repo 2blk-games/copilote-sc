@@ -66,7 +66,8 @@ export interface EtatCommandes {
 
 export interface IndexHologrammes {
   version_jeu: string;
-  vaisseaux: Record<string, { nom: string; fichier?: string; genre: string }>;
+  /** `en_cours` : génération lancée par l'app ; `echec` : son message si elle a raté. */
+  vaisseaux: Record<string, { nom: string; fichier?: string; genre: string; en_cours?: boolean; echec?: string }>;
 }
 
 export const api = {
