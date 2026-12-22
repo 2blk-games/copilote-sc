@@ -1,6 +1,8 @@
 # Journal des versions
 
-## À venir · carte interactive
+## 0.5.0 · identité Laiton, carte interactive
+
+- Nouvelle identité visuelle « Laiton » sur toute l'app (ADR 0008).
 
 Validée pour le jeu : 5.0.0 par tests et état simulé (pas encore d'essai en jeu).
 
