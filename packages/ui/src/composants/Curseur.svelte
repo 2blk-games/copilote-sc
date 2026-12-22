@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Curseur à glisser : la piste se remplit en laiton jusqu'à la poignée.
+  // Curseur à glisser : la piste se remplit en bleu glacier jusqu'à la poignée.
   let { value = $bindable(0), min = 0, max = 100, step = 1, nom, oninput }: {
     value?: number;
     min?: number;

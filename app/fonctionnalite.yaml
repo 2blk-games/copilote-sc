@@ -33,16 +33,28 @@
     gamelog: [branche_jeu]
   tests: [app/src-tauri/src/config.rs, crates/telemetrie/src/lib.rs]
 - id: tableau.ecrans
-  nom: Écrans en onglets (Général, Vol, À pied, Minage, Trading, Actions), onglet qui suit la situation (combat, minage, cargaison achetée), panneaux masquables et détachables
+  nom: Écrans en onglets (Général, Vol, À pied, Minage, Trading, Carte, Actions), onglet qui suit la situation (combat, minage, cargaison achetée), panneaux masquables et détachables, phrase d'état et voyants au pied
   cycle: experimental
   cree_pour: 5.0.0
   verifie_pour: 5.0.0
-  verifie_le: 2026-12-21
+  verifie_le: 2026-12-22
   verifie_par: [tests]
   depend_de:
     telemetrie: [actor.state.locomotion, actor.state.crew_role, actor.state.operator_mode, actor.vitals, actor.environment, vehicle.state.flight, vehicle.state.shields, vehicle.state.health, vehicle.state.power, vehicle.state.annunciators, vehicle.state.master_mode, game.state]
-  tests: [crates/telemetrie/src/demo.rs, packages/domaine/tests/declencheurs.test.ts]
-  notes: "Vérifié en démo et en images ; à vérifier en jeu. La cargaison vient des règles Game.log de commerce, pas encore revues en 5.0."
+  tests: [crates/telemetrie/src/demo.rs, packages/domaine/tests/declencheurs.test.ts, packages/domaine/tests/synthese.test.ts]
+  notes: "Refait le 22/12 dans l'identité Verrière (ADR 0011). Revérifié par tests (phrase d'état, conseil du copilote, boucliers coupés) et en images avec un état simulé (croisière, combat, saut, posé, à pied, sans jeu) ; à vérifier en jeu. La cargaison vient des règles Game.log de commerce, pas encore revues en 5.0."
+- id: vol.commandes_rapides
+  nom: Commandes rapides de l'écran Vol (feux, train, VTOL, vol couplé, portes, prêt au vol, leurres) et énergie par système avec priorité des moteurs, boucliers et armes
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-22
+  verifie_par: [tests]
+  depend_de:
+    telemetrie: [ListTriggerableActions, TriggerGameAction, vehicle.state.power, vehicle.state.flight, vehicle.state.doors, vehicle.state.lights_enabled, weapons.countermeasures]
+    donnees: [raccourcis.json, commandes.json]
+  tests: [app/tests/raccourcis.test.ts]
+  notes: "Voir ADR 0011 et 0006. Vérifié par tests : chaque identifiant du paquet existe dans commandes.json (fichiers du jeu 5.0.0). Pas encore essayé en jeu : un bouton reste grisé tant que le jeu n'annonce pas son action. Le jeu ne donne de priorité que pour trois groupes et ne renvoie pas le niveau réglé."
 - id: actions.jeu
   nom: Actions officielles envoyées au jeu sur appui du joueur (verrou 1 s)
   cycle: experimental

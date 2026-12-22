@@ -4,7 +4,8 @@
 // `etat.lieu`, `etat.mission`… directement. À remplacer par un import de
 // @copilote/domaine quand ce paquet est sur la même branche.
 
-export type Ton = 'neutre' | 'accent' | 'info' | 'ok' | 'danger';
+/** `accent` et `info` : le bleu glacier ; `attention` : l'ambre ; `danger` : le rouge. */
+export type Ton = 'neutre' | 'accent' | 'info' | 'ok' | 'attention' | 'danger';
 
 export interface Lieu {
   /** Du système au lieu précis, par exemple ['Stanton', 'ArcCorp', 'Area18']. */

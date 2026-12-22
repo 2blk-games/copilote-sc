@@ -2,7 +2,7 @@
   // L'écran À pied : la silhouette en armure au centre, les constantes à gauche, ce qu'il y a autour à droite.
   // Tout vient de la télémétrie (`etat.pied`). La silhouette est un modèle généré sur le PC depuis le jeu
   // (dossier local des hologrammes) : l'app ne livre aucun modèle. Le jeu ne dit pas quelle armure est portée.
-  import { Pastille, type Ton } from '@copilote/ui';
+  import { Pastille, Tuile, type Ton } from '@copilote/ui';
   import { etat } from '../lib/etat.svelte';
   import { api } from '../lib/api';
   import { Hologramme } from '../lib/hologramme';
@@ -50,7 +50,7 @@
   const p = $derived(etat.pied);
   $effect(() => rendu?.etat(p?.sante ?? null));
 
-  const ton = (x: number): Ton => (x < 0.25 ? 'danger' : x < 0.5 ? 'accent' : 'ok');
+  const ton = (x: number): Ton => (x < 0.25 ? 'danger' : x < 0.5 ? 'attention' : 'ok');
   const constantes = $derived(
     p
       ? ([
@@ -72,15 +72,14 @@
     const bas = constantes.filter(([, v]) => v < 0.25).map(([n]) => n.toLowerCase());
     if (bas.length) return { ton: 'danger' as Ton, texte: `${bas.join(', ')} au plus bas` };
     const moyen = constantes.filter(([, v]) => v < 0.5).map(([n]) => n.toLowerCase());
-    if (moyen.length) return { ton: 'accent' as Ton, texte: `${moyen.join(', ')} à surveiller` };
+    if (moyen.length) return { ton: 'attention' as Ton, texte: `${moyen.join(', ')} à surveiller` };
     return { ton: 'ok' as Ton, texte: 'Tout va bien' };
   });
 </script>
 
 <div class="cadre">
   <div class="pied">
-    <section class="colonne" aria-label="Constantes">
-      <h2>Constantes</h2>
+    <div class="colonne"><Tuile etiquette="Constantes" icone="coeur">
       {#if p}
         {#each constantes as [nom, v] (nom)}
           <div class={['releve', ton(v)]}>
@@ -107,10 +106,10 @@
       {:else}
         <p class="doux">Santé, oxygène, faim, soif et pouls s'affichent ici dès que le jeu est relié.</p>
       {/if}
-    </section>
+    </Tuile></div>
 
     <div class="scene">
-      <div class="socle" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="socle" aria-hidden="true"></div>
       <canvas bind:this={toile} class={{ cache: silhouette !== 'ok' }} aria-label="Silhouette en armure"></canvas>
       {#if silhouette === 'absente' || silhouette === 'sans3d'}
         <svg class="mannequin" viewBox="0 0 120 300" aria-hidden="true">
@@ -124,10 +123,9 @@
       {/if}
     </div>
 
-    <section class="colonne droite" aria-label="Autour de toi">
-      <h2>Autour de toi</h2>
+    <div class="colonne droite"><Tuile etiquette="Autour de toi" icone="temperature">
       {#if p}
-        <div class={['releve', 'simple', p.respirable ? 'ok' : 'accent']}>
+        <div class={['releve', 'simple', p.respirable ? 'ok' : 'attention']}>
           <span class="nom">Air</span>
           <span class="valeur mot">{p.respirable ? 'Respirable' : 'Casque obligatoire'}</span>
         </div>
@@ -158,32 +156,33 @@
       {:else}
         <p class="doux">L'air, la température et la gravité du lieu où tu marches.</p>
       {/if}
-    </section>
+    </Tuile></div>
   </div>
 </div>
 
 <style>
   .cadre { container-type: inline-size; height: 100%; }
-  .pied { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 0.95fr) minmax(0, 1fr); gap: var(--e-5); align-items: stretch; height: 100%; min-height: min(560px, calc(58 * var(--vh, 1vh))); }
-  h2 { margin: 0 0 var(--e-2); font: inherit; font-size: var(--t-petit); color: var(--c-texte-doux); }
-  .colonne { display: flex; flex-direction: column; justify-content: flex-start; padding-block: 7% 0; gap: var(--e-4); min-width: 0; animation: c-arrivee 600ms var(--courbe) backwards; }
-  .colonne.droite { animation-delay: 80ms; }
+  .pied { display: grid; grid-template-columns: minmax(0, 372px) minmax(220px, 1fr) minmax(0, 372px); gap: var(--e-3); align-items: stretch; height: 100%; min-height: min(560px, calc(58 * var(--vh, 1vh))); }
+  .colonne { display: flex; flex-direction: column; min-width: 0; }
+  .colonne :global(.tuile) { flex: 1; gap: 14px; }
+  .colonne.droite :global(.tuile) { flex: none; }
   .doux { color: var(--c-texte-doux); margin: 0; }
 
   /* Un relevé : le nom, la valeur en grand, la barre dessous. */
-  .releve { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 6px var(--e-3); padding-bottom: var(--e-3); border-bottom: 1px solid var(--c-trait); }
+  .releve { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 8px var(--e-3); padding-bottom: 14px; border-bottom: 1px solid rgba(140, 185, 255, 0.1); }
   .releve:last-child { border-bottom: 0; }
   .nom { color: var(--c-texte); }
-  .valeur { font-stretch: var(--etroit); font-weight: 700; font-size: clamp(1.7rem, 5.2cqi, 2.7rem); line-height: 1; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; color: var(--c-texte-fort); }
+  .valeur { font-stretch: var(--etroit); font-weight: 600; font-size: 2.25rem; line-height: 1; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; color: var(--c-texte-fort); }
   .valeur small { font-size: 0.5em; font-weight: 500; color: var(--c-texte-doux); letter-spacing: 0; }
-  .valeur.mot { font-size: clamp(1.15rem, 3.2cqi, 1.6rem); text-align: right; }
-  .simple .valeur { font-size: clamp(1.3rem, 3.8cqi, 2rem); }
+  .valeur.mot { font-size: 1.25rem; text-align: right; }
+  .simple .valeur { font-size: 1.625rem; }
   .simple .valeur small { font-size: 0.62em; }
-  .barre { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: rgba(241, 232, 216, 0.09); overflow: hidden; }
-  .barre i { display: block; height: 100%; border-radius: 3px; background: var(--c-ok); transition: width 700ms var(--courbe), background 300ms; }
-  .accent .barre i { background: var(--c-accent); }
-  .danger .barre i { background: var(--c-danger); }
-  .accent .valeur { color: var(--c-accent-texte); }
+  .barre { grid-column: 1 / -1; position: relative; height: 5px; border-radius: 3px; background: rgba(140, 185, 255, 0.13); }
+  .barre i { position: relative; display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, color-mix(in srgb, var(--c-ok) 30%, transparent), var(--c-ok)); transition: width 400ms linear; }
+  .barre i::after { content: ''; position: absolute; right: -1px; top: -3px; width: 2px; height: 11px; border-radius: 1px; background: #fff; }
+  .attention .barre i { background: linear-gradient(90deg, color-mix(in srgb, var(--c-attention) 30%, transparent), var(--c-attention)); }
+  .danger .barre i { background: linear-gradient(90deg, color-mix(in srgb, var(--c-danger) 30%, transparent), var(--c-danger)); }
+  .attention .valeur { color: var(--c-attention); }
   .danger .valeur { color: var(--c-danger); }
   .ok.simple .valeur { color: var(--c-ok); }
 
@@ -192,23 +191,21 @@
   .trace { display: block; width: 100%; height: 100%; overflow: visible; }
   .trace path { vector-effect: non-scaling-stroke; }
   .trace .repere { stroke: var(--c-trait); stroke-width: 1; stroke-dasharray: 2 4; }
-  .trace .aire { fill: rgba(102, 199, 182, 0.1); stroke: none; }
+  .trace .aire { fill: rgba(127, 208, 255, 0.1); stroke: none; }
   .trace .ligne { fill: none; stroke: var(--c-info); stroke-width: 1.75; stroke-linejoin: round; stroke-linecap: round; }
-  .point { position: absolute; right: 0; width: 9px; height: 9px; margin: -4.5px -4.5px 0 0; border-radius: 50%; background: var(--c-info); box-shadow: 0 0 0 3px rgba(102, 199, 182, 0.25); }
+  .point { position: absolute; right: 0; width: 9px; height: 9px; margin: -4.5px -4.5px 0 0; border-radius: 50%; background: var(--c-info); box-shadow: 0 0 0 3px rgba(127, 208, 255, 0.25); }
   .legende-trace { grid-column: 1 / -1; display: flex; justify-content: space-between; color: var(--c-texte-discret); font-size: 0.75rem; }
   .legende-trace b { font-weight: 500; color: var(--c-texte-doux); font-variant-numeric: tabular-nums; }
 
   /* La silhouette, debout sur son socle de projection. */
-  .scene { position: relative; min-height: 380px; animation: c-arrivee 600ms var(--courbe) backwards; }
-  .scene::before { content: ''; position: absolute; inset: 4% -6% 0; background: radial-gradient(closest-side, rgba(233, 172, 76, 0.1), transparent 72%); pointer-events: none; }
+  .scene { position: relative; min-height: 380px; }
+  .scene::before { content: ''; position: absolute; inset: 4% -6% 0; background: radial-gradient(closest-side, rgba(127, 208, 255, 0.1), transparent 72%); pointer-events: none; }
   canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   canvas.cache { opacity: 0; }
   .socle { position: absolute; left: 50%; bottom: 3%; width: min(78%, 300px); aspect-ratio: 3.4; transform: translateX(-50%); }
-  .socle i { position: absolute; inset: 0; border-radius: 50%; border: 1px solid var(--c-trait-fort); }
-  .socle i:nth-child(2) { inset: 16% 13%; border-color: rgba(233, 172, 76, 0.5); }
-  .socle i:nth-child(3) { inset: 34% 30%; border-color: var(--c-trait); background: radial-gradient(closest-side, rgba(233, 172, 76, 0.22), transparent); }
-  .mannequin { position: absolute; left: 50%; top: 6%; height: 80%; transform: translateX(-50%); fill: none; stroke: var(--c-texte-discret); stroke-width: 1.2; stroke-linejoin: round; opacity: 0.7; }
-  .note { position: absolute; left: 8%; right: 8%; top: 40%; margin: 0; text-align: center; color: var(--c-texte-doux); font-size: var(--t-petit); background: rgba(23, 19, 16, 0.82); padding: var(--e-3); border-radius: var(--r-moyen); }
+  .socle { border-radius: 50%; border: 1px solid rgba(127, 208, 255, 0.45); background: radial-gradient(closest-side, rgba(127, 208, 255, 0.16), transparent 78%); }
+  .mannequin { position: absolute; left: 50%; top: 15%; height: 72%; transform: translateX(-50%); fill: none; stroke: var(--c-texte-discret); stroke-width: 1.2; stroke-linejoin: round; opacity: 0.7; }
+  .note { position: absolute; left: 6%; right: 6%; top: 0; margin: 0; text-align: center; text-wrap: balance; color: var(--c-texte-doux); font-size: var(--t-petit); }
   .etat { position: absolute; left: 0; right: 0; bottom: -4px; display: flex; justify-content: center; }
 
   /* À l'étroit : la silhouette passe au-dessus, les deux colonnes dessous. */

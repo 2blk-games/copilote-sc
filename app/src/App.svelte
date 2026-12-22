@@ -74,7 +74,7 @@
         {#if etat.versionJeu}<EtatConnexion libelle={'Jeu ' + etat.versionJeu} etat="ok" />{/if}
       {/snippet}
     </BarreModules>
-    <main>
+    <main class={{ bord: actif === 'tableau' }}>
       {#if actif === 'tableau'}<TableauDeBord />
       {:else if actif === 'journal'}<Journal />
       {:else if actif === 'trading'}<Trading />
@@ -91,10 +91,12 @@
 
 <style>
   .cadre { display: grid; grid-template-columns: auto 1fr; height: calc(100 * var(--vh, 1vh)); }
-  main { overflow: auto; padding: 22px 28px 28px 12px; min-width: 0; }
-  main.seul { height: calc(100 * var(--vh, 1vh)); padding: 22px 28px 28px; }
-  .plein { height: calc(100 * var(--vh, 1vh)); margin: -22px -28px -28px -12px; }
+  main { overflow: auto; padding: 18px 22px 22px; min-width: 0; }
+  /* Le tableau de bord gère lui-même sa barre du haut, son défilement et son pied. */
+  main.bord { padding: 0; overflow: hidden; }
+  main.seul { height: calc(100 * var(--vh, 1vh)); padding: 0; overflow: hidden; }
+  .plein { height: calc(100 * var(--vh, 1vh)); margin: -18px -22px -22px; }
   .module { max-width: 1500px; }
-  main.panneau { padding: var(--e-4); display: grid; }
-  main.panneau > :global(.tuile) { height: 100%; }
+  main.panneau { padding: var(--e-3); display: grid; overflow: auto; }
+  main.panneau > :global(*) { min-height: 0; }
 </style>

@@ -12,11 +12,11 @@
     ['centrales', 'Centrales'], ['moteurs', 'Moteurs'], ['armes', 'Armes'], ['refroidissement', 'Refroidissement'],
     ['generateursBoucliers', 'Boucliers'], ['capteurs', 'Capteurs'], ['supportVie', 'Support de vie'], ['gravite', 'Gravité'],
   ] as const;
-  const ton = (x: number) => (x < 0.3 ? 'danger' : x < 0.7 ? 'accent' : 'ok');
+  const ton = (x: number) => (x < 0.3 ? 'danger' : x < 0.7 ? 'attention' : 'ok');
   const mode = { nav: 'Navigation', scm: 'Combat', furtif: 'Furtif' } as const;
 </script>
 
-<Tuile etiquette={court ? 'Systèmes du vaisseau' : 'Vaisseau'}>
+<Tuile etiquette={court ? 'Systèmes du vaisseau' : 'Vaisseau'} icone="vaisseau" note={!court && v?.constructeur ? v.constructeur : null}>
   {#if v}
     {#if !court}
       <div class="tete">
@@ -56,7 +56,7 @@
 
 <style>
   .tete { display: flex; align-items: center; justify-content: space-between; gap: var(--e-3); margin-bottom: var(--e-2); }
-  .tete strong { font-family: var(--police-titre); font-stretch: var(--etroit); font-size: var(--t-fort); font-weight: 650; line-height: 1.1; color: var(--c-texte-fort); }
+  .tete strong { font-stretch: var(--etroit); font-size: 1.625rem; font-weight: 600; line-height: 1.1; color: var(--c-texte-fort); }
   .doux { color: var(--c-texte-discret); }
   .jauges { display: grid; grid-template-columns: auto 1fr 3.2em; align-items: center; gap: 8px var(--e-3); font-size: var(--t-petit); color: var(--c-texte-doux); }
   .jauges b { text-align: right; font-weight: 550; font-variant-numeric: tabular-nums; color: var(--c-texte); }
@@ -64,17 +64,17 @@
   /* Le tableau électrique : une case par système, sa lampe allumée ou éteinte. */
   .systemes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 6px; }
   .systemes li { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: var(--r-petit); background: var(--c-creux); font-size: var(--t-legende); line-height: 1.2; color: var(--c-texte-fort); min-width: 0; }
-  .systemes i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--c-ok); box-shadow: 0 0 8px var(--c-ok); }
+  .systemes i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--c-ok); }
   .systemes .etat { margin-left: auto; color: var(--c-texte-discret); font-size: 0.75rem; white-space: nowrap; }
   .systemes li.eteint { color: var(--c-texte-doux); background: none; box-shadow: inset 0 0 0 1px var(--c-trait); }
-  .systemes li.eteint i { background: none; box-shadow: inset 0 0 0 1.5px var(--c-accent); }
-  .systemes li.eteint .etat { color: var(--c-accent-texte); }
+  .systemes li.eteint i { background: none; box-shadow: inset 0 0 0 1.5px var(--c-attention); }
+  .systemes li.eteint .etat { color: var(--c-attention-texte); }
   .portes { display: flex; flex-wrap: wrap; gap: 6px; margin: var(--e-2) 0; }
   .jauges.cache { display: none; }
-  .lampe { display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px; border-radius: var(--r-pilule); background: var(--c-creux); color: var(--c-texte); font-size: var(--t-legende); }
+  .lampe { display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px; border-radius: var(--r-petit); box-shadow: inset 0 0 0 1px var(--c-trait); color: var(--c-texte); font-size: var(--t-mini); }
   .lampe i { width: 7px; height: 7px; border-radius: 50%; background: var(--c-ok); }
-  .lampe.alerte { background: var(--c-accent-fond); color: var(--c-accent-texte); }
-  .lampe.alerte i { background: var(--c-accent); box-shadow: 0 0 8px var(--c-accent); }
+  .lampe.alerte { box-shadow: inset 0 0 0 1px var(--c-attention); background: var(--c-attention-fond); color: var(--c-attention-texte); }
+  .lampe.alerte i { background: var(--c-attention); }
   .lampe.eteinte { color: var(--c-texte-discret); }
   .lampe.eteinte i { background: none; box-shadow: inset 0 0 0 1.5px currentColor; }
 </style>

@@ -10,7 +10,7 @@
   const parents = $derived(lieu ? lieu.chemin.slice(0, -1).reverse().join(', ') : '');
 </script>
 
-<Tuile etiquette="Lieu">
+<Tuile etiquette="Lieu" icone="lieu">
   {#if lieu && nom}
     <Valeur valeur={nom} taille="moyen" />
     {#if parents}<span class="sous">{parents}</span>{/if}
@@ -25,7 +25,7 @@
 </Tuile>
 
 <style>
-  .sous { font-size: var(--t-corps); color: var(--c-texte-doux); }
+  .sous { font-size: var(--t-petit); color: var(--c-texte-doux); }
   .pastilles { display: flex; flex-wrap: wrap; gap: var(--e-2); margin-top: var(--e-1); }
-  .vide { font-size: var(--t-corps); color: var(--c-texte-discret); }
+  .vide { font-size: var(--t-petit); color: var(--c-texte-discret); }
 </style>

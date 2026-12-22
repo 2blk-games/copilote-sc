@@ -59,16 +59,16 @@
   .maj {
     position: fixed; right: 20px; bottom: 20px; z-index: 50; width: 340px;
     padding: 16px 18px; border-radius: 18px;
-    background: var(--plaque, #27211c); color: var(--texte, #f1e8d8);
+    background: var(--plaque, #16243e); color: var(--texte, #eaf2ff);
     box-shadow: 0 12px 40px rgb(0 0 0 / 45%);
     animation: entre 280ms ease-out;
   }
   p { margin: 0 0 8px; }
-  span, .notes { color: var(--sourdine, #ada190); font-size: 0.9em; white-space: pre-line; }
+  span, .notes { color: var(--sourdine, #93a4bf); font-size: 0.9em; white-space: pre-line; }
   .notes { max-height: 120px; overflow: auto; }
   .boutons { display: flex; gap: 8px; margin-top: 10px; }
   .barre { height: 6px; border-radius: 3px; background: rgb(255 255 255 / 10%); overflow: hidden; }
-  .barre i { display: block; height: 100%; background: var(--accent, #e9ac4c); transition: width 200ms; }
+  .barre i { display: block; height: 100%; background: var(--accent, #7fd0ff); transition: width 200ms; }
   @keyframes entre { from { opacity: 0; transform: translateY(12px); } }
   @media (prefers-reduced-motion: reduce) { .maj { animation: none; } }
 </style>

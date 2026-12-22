@@ -3,9 +3,9 @@
 import { add, dot, mul, norme, sub, SYSTEMES, type Atlas, type Genre, type IdSysteme, type Objet, type Trajet, type Vec3 } from '@copilote/carte';
 import { creerGlobes, STYLES, STYLE_DEFAUT, type Globes } from './globes';
 
-const IVO = '241,232,216', LAI = '233,172,76', VDG = '102,199,182', LIC = '169,212,122';
+const IVO = '140,185,255', LAI = '127,208,255', VDG = '127,208,255', LIC = '111,227,176';
 const FOCALE = 1.45, TAU = Math.PI * 2;
-const POLICE = '"Bricolage Grotesque Variable", sans-serif';
+const POLICE = '"Archivo Variable", sans-serif';
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const borne = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
 const doux = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
@@ -420,7 +420,7 @@ export class Moteur {
     }
   }
   private police(p: number, t: number, l = 75) {
-    return `${p} ${l === 75 ? 'condensed ' : ''}${t}px ${POLICE}`;
+    return `${p} ${l === 75 ? 'semi-condensed ' : ''}${t}px ${POLICE}`;
   }
   private boucle(g: CanvasRenderingContext2D, pts: (Pt | null)[], coul: string, l: number) {
     g.beginPath();
@@ -607,7 +607,7 @@ export class Moteur {
         const h = (v: Vec3) => `rgb(${v.map((c) => Math.round(c * 255))})`;
         k.addColorStop(0, h(st.b));
         k.addColorStop(0.6, h(st.a));
-        k.addColorStop(1, '#0d0a08');
+        k.addColorStop(1, '#04070f');
         g.fillStyle = k;
         g.globalAlpha = fo * F * fond;
         g.beginPath();
@@ -703,7 +703,7 @@ export class Moteur {
       if (!petit || fort) {
         G.beginPath();
         G.arc(q.x, q.y, t * 0.86, 0, TAU);
-        G.fillStyle = `rgba(23,19,16,${0.8 * al})`;
+        G.fillStyle = `rgba(6,10,21,${0.8 * al})`;
         G.fill();
         if (fort || o.genre === 'ville') {
           G.strokeStyle = `rgba(${c},${0.8 * al})`;
@@ -765,7 +765,7 @@ export class Moteur {
       g.save();
       g.translate(a.x, a.y);
       g.rotate(an);
-      g.strokeStyle = '#171310';
+      g.strokeStyle = '#060a15';
       g.lineWidth = 1.6;
       g.beginPath();
       if (L < 6000)
@@ -825,7 +825,7 @@ export class Moteur {
         if (pris(b) && e.o !== this.choisi) continue;
         mis.push(b);
         G.textAlign = 'left';
-        G.strokeStyle = 'rgba(23,19,16,.85)';
+        G.strokeStyle = 'rgba(6,10,21,.85)';
         G.lineWidth = 4;
         G.strokeText(e.t, x, y);
         G.fillStyle = e.c;
@@ -889,7 +889,7 @@ export class Moteur {
       for (const m of [p, q]) {
         G.beginPath();
         G.arc(m[0], m[1], 6, 0, TAU);
-        G.fillStyle = '#171310';
+        G.fillStyle = '#060a15';
         G.fill();
         G.strokeStyle = actif ? `rgb(${LAI})` : `rgba(${IVO},.8)`;
         G.lineWidth = 2;
@@ -955,7 +955,7 @@ export class Moteur {
       G.fillText(et.nom, p.x, y);
       const n = this.atlas.parSysteme[s].filter((o) => this.mis.has(o.id)).length;
       G.font = this.police(400, 15, 100);
-      G.fillStyle = n ? `rgb(${LIC})` : 'rgb(173,161,144)';
+      G.fillStyle = n ? `rgb(${LIC})` : 'rgb(147,164,191)';
       G.fillText(
         n
           ? `${n} résultat${n > 1 ? 's' : ''} ici`

@@ -75,15 +75,15 @@
     gap: var(--e-3);
     width: 100%;
     min-height: var(--cible);
-    padding: 0 16px;
+    padding: 0 13px;
     border-radius: var(--r-moyen);
     background: var(--c-creux);
-    box-shadow: inset 0 0 0 1px var(--c-trait), inset 0 2px 6px rgba(0, 0, 0, 0.35);
+    box-shadow: inset 0 0 0 1px var(--c-trait);
     color: var(--c-texte-fort);
     font-weight: 500;
     text-align: left;
   }
-  .bouton:hover:not(:disabled) { background: var(--c-creux); box-shadow: inset 0 0 0 1px var(--c-trait-fort), inset 0 2px 6px rgba(0, 0, 0, 0.35); }
+  .bouton:hover:not(:disabled) { background: var(--c-creux); box-shadow: inset 0 0 0 1px var(--c-trait-fort); }
   .bouton:active:not(:disabled) { transform: none; }
   .choisi { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .chevron { flex: none; color: var(--c-accent); transition: transform 220ms var(--courbe); }
@@ -98,17 +98,17 @@
     max-height: 300px;
     overflow: auto;
     margin: 0;
-    padding: 6px;
+    padding: 5px;
     list-style: none;
-    border-radius: 18px;
-    background: #2e2720;
-    box-shadow: inset 0 1px 0 rgba(241, 232, 216, 0.08), 0 24px 48px -12px rgba(0, 0, 0, 0.85), 0 0 0 1px var(--c-trait);
+    border-radius: var(--r-grand);
+    background: var(--c-opaque);
+    box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(127, 208, 255, 0.45);
     transform-origin: 50% 0;
     animation: c-ouverture 200ms var(--courbe);
   }
-  li { display: flex; align-items: baseline; justify-content: space-between; gap: var(--e-4); padding: 9px 12px; border-radius: 12px; cursor: pointer; white-space: nowrap; color: var(--c-texte); }
+  li { display: flex; align-items: baseline; justify-content: space-between; gap: var(--e-4); padding: 8px 11px; border-radius: var(--r-petit); cursor: pointer; white-space: nowrap; color: var(--c-texte); }
   li small { color: var(--c-texte-discret); font-size: var(--t-legende); }
-  li.survol { background: rgba(241, 232, 216, 0.08); color: var(--c-texte-fort); }
+  li.survol { background: var(--c-voile-fort); color: var(--c-texte-fort); }
   li[aria-selected='true'] { color: var(--c-accent-texte); font-weight: 600; }
   li[aria-selected='true']::after { content: ''; order: 3; width: 7px; height: 7px; border-radius: 50%; background: var(--c-accent); align-self: center; }
 </style>

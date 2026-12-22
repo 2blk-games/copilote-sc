@@ -1,5 +1,5 @@
-// Bricolage Grotesque variable, avec ses axes de largeur et de graisse (les titres sont en largeur 75 %).
-import '@fontsource-variable/bricolage-grotesque/standard.css';
+// Archivo variable, avec ses axes de largeur et de graisse (texte en largeur 94 %, chiffres et titres plus étroits).
+import '@fontsource-variable/archivo/wdth.css';
 import '@copilote/ui/tokens.css';
 import '@copilote/ui/base.css';
 import { mount } from 'svelte';
