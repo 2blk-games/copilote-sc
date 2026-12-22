@@ -31,7 +31,10 @@ def main(profil, loc, sortie, version):
         return table.get(cle[1:].lower()) or None
 
     noeuds = lire(profil)
-    cartes, actions = [], []
+    cartes, actions, internes = [], [], []
+    # Façons d'appuyer définies par le jeu (appui bref, maintien, double appui…).
+    activations = {x['attrs']['name']: {'multi': int(x['attrs'].get('multiTap', 1)), 'delai_s': max(0.0, float(x['attrs'].get('pressTriggerThreshold', -1)))}
+                   for x in noeuds if x['tag'] == 'ActivationMode' and 'name' in x['attrs']}
     for c in noeuds:
         if c['tag'] != 'actionmap':
             continue
@@ -45,7 +48,8 @@ def main(profil, loc, sortie, version):
             b = x['attrs']
             en_lib = lib(b.get('UILabel'), en)
             if not en_lib:
-                continue  # sans libellé = action interne, non réglable dans le menu du jeu
+                internes.append([a['name'], b['name']])  # sans libellé = action interne, non réglable dans le menu du jeu
+                continue
             def touche(k):
                 v = (b.get(k) or '').strip()
                 return v or None
@@ -53,7 +57,8 @@ def main(profil, loc, sortie, version):
                 'carte': a['name'], 'id': b['name'],
                 'nom_fr': lib(b.get('UILabel'), fr), 'nom_en': en_lib,
                 'aide_en': lib(b.get('UIDescription'), en),
-                'clavier': touche('keyboard'), 'souris': touche('mouse'),
+                'clavier': touche('keyboard'), 'souris': touche('mouse'), 'joystick': touche('joystick'),
+                'activation': b.get('activationMode') or b.get('ActivationMode') or b.get('activationmode'),
             })
     paquet = {
         'version_jeu': version,
@@ -61,7 +66,7 @@ def main(profil, loc, sortie, version):
         'lu_le': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
         'confiance': 'haute',
         'remarque': 'Data/Libs/Config/defaultProfile.xml et global.ini du jeu du joueur, lus avec StarBreaker.',
-        'cartes': cartes, 'actions': actions,
+        'activations': activations, 'cartes': cartes, 'actions': actions, 'internes': internes,
     }
     with open(sortie, 'w', encoding='utf-8') as f:
         json.dump(paquet, f, ensure_ascii=False, indent=1)
