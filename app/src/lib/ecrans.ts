@@ -19,6 +19,7 @@ import PanneauMinage from '../panneaux/PanneauMinage.svelte';
 import PanneauCommerce from '../panneaux/PanneauCommerce.svelte';
 import PanneauHologramme from '../panneaux/PanneauHologramme.svelte';
 import PanneauCarte from '../panneaux/PanneauCarte.svelte';
+import PanneauGains from '../panneaux/PanneauGains.svelte';
 import PanneauSituation from '../panneaux/PanneauSituation.svelte';
 
 export interface Panneau {
@@ -34,6 +35,7 @@ export const PANNEAUX: Record<string, Panneau> = {
   situation: { id: 'situation', nom: 'Où tu es', composant: PanneauSituation },
   lieu: { id: 'lieu', nom: 'Lieu', composant: PanneauLieu },
   mission: { id: 'mission', nom: 'Mission suivie', composant: PanneauMission },
+  gains: { id: 'gains', nom: 'À gagner', composant: PanneauGains },
   quantum: { id: 'quantum', nom: 'Quantum', composant: PanneauQuantum },
   solde: { id: 'solde', nom: 'Solde', composant: PanneauSolde },
   vaisseau: { id: 'vaisseau', nom: 'Vaisseau', composant: PanneauVaisseau },
@@ -73,7 +75,7 @@ export interface Ecran {
 }
 
 export const ECRANS: Ecran[] = [
-  { id: 'general', nom: 'Général', haut: 'situation', centre: 'vaisseau', gauche: ['mission', 'quantum'], droite: ['solde', 'journal'], hautColonnes: true },
+  { id: 'general', nom: 'Général', haut: 'situation', centre: 'vaisseau', gauche: ['mission', 'gains', 'quantum'], droite: ['solde', 'journal'], hautColonnes: true },
   {
     id: 'vol', nom: 'Vol', plein: true, centre: 'hologramme', gauche: ['vol'], droite: ['coque', 'armes', 'defense'],
     bas: ['energie', 'commandes', 'journal', 'mission'], basColonnes: '520fr 356fr 328fr 340fr',

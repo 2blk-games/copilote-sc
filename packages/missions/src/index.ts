@@ -114,6 +114,11 @@ export function creerCatalogue(paquet: PaquetMissions): Catalogue {
   for (const p of paquet.plans)
     for (const n of new Set([p.nom, p.nom_fr].filter((x) => x !== undefined).map(normaliser)))
       noms.set(n, [...(noms.get(n) ?? []), p]);
+  const sansCapacite = new Map<string, Plan[]>();
+  for (const [n, l] of noms) {
+    const court = n.replace(/ \(\d+ cap\)$/, '');
+    if (court !== n) sansCapacite.set(court, [...(sansCapacite.get(court) ?? []), ...l]);
+  }
 
   const textes = new WeakMap<object, string>();
   const mots = (x: Nom) => [x.nom, x.nom_fr];
@@ -145,7 +150,8 @@ export function creerCatalogue(paquet: PaquetMissions): Catalogue {
       if (contrat) return { etat: 'connu', contrat };
       return { etat: sansRecompense.has(id) ? 'rien' : 'inconnu' };
     },
-    parNom: (nom) => noms.get(normaliser(nom)) ?? [],
+    // Le journal écrit « Demeco LMG Battery » là où l'objet s'appelle « Demeco LMG Battery (100 cap) ».
+    parNom: (nom) => noms.get(normaliser(nom)) ?? sansCapacite.get(normaliser(nom)) ?? [],
     texte,
   };
 }

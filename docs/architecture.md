@@ -258,7 +258,8 @@ Idées reprises de l'analyse de Spooner Systems (idées seulement, aucun code ni
 - **Calculs** : `packages/missions` (recherche, chance par plan, accès selon le rang, matières qu'il reste à réunir, effet de la qualité).
 - **Contrat en cours** : le Game.log écrit `contractDefinitionId`, qui est l'identifiant du contrat dans les fichiers du jeu. `EtatDirect.contrats` liste tous les contrats acceptés avec cet identifiant. Le jeu répète la ligne à chaque repère : seule la première par mission entre dans le journal.
 - **Limites** : rang de réputation réglé par le joueur (ni la télémétrie ni le Game.log ne le donnent) ; plans reçus lus dans les journaux encore présents, le reste se coche à la main ; montant en aUEC calculé par le serveur.
-- **Reste à faire** : l'écran, dans la nouvelle identité visuelle.
+- **Écran** : `app/src/vues/Plans.svelte` et `app/src/plans/` (Plans, Wikelo, Ma chasse, Mes rangs), panneau « À gagner » dans Général. Les données (1,8 Mo) ne se chargent qu'à la première ouverture ou au premier contrat. Rangs, corrections, chasse et cases restent dans le stockage local. Les lieux de minage viennent de `carte.json` : le lien se fait dans l'app, les deux paquets ne se connaissent pas.
+- **Affichage des contrats** : deux conditions sur la même réputation sont fondues en une (le jeu les exige toutes), et les contrats que rien ne distingue à l'écran font une ligne avec leur nombre de variantes.
 
 ## Structure du dépôt GitHub
 

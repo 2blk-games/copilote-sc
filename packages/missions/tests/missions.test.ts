@@ -143,4 +143,10 @@ describe('qualité', () => {
     expect(cadence(500)).toBeCloseTo(1);
     expect(cadence(1000)).toBeCloseTo(1.12);
   });
+
+  it('reconnaît un chargeur que le journal du jeu écrit sans sa capacité', () => {
+    const { ids, inconnus } = plansRecus(cat, ['LifeGuard Refill', 'Demeco LMG Battery', 'LH86 Pistol Magazine']);
+    expect(inconnus).toEqual([]);
+    expect(ids.size).toBe(3);
+  });
 });

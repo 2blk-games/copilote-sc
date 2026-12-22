@@ -2,7 +2,9 @@
 
 ## À venir · plans, récompenses et Wikelo
 
-- Données 5.0.0 des plans de fabrication, des contrats qui les donnent et des échanges Wikelo, avec recherche, conditions de rang et liste de chasse. L'écran suit.
+- Données 5.0.0 des plans de fabrication, des contrats qui les donnent et des échanges Wikelo, avec recherche, conditions de rang et liste de chasse.
+- Nouvel écran « Plans » : quatre vues, Plans (recette, contrats qui donnent le plan, chance, rang demandé, effet de la qualité), Wikelo (ce qu'il demande, à cocher), Ma chasse (total de ce qu'il reste à réunir et où le miner), Mes rangs (à recopier du mobiGlas). Les plans reçus en jeu se cochent seuls.
+- Panneau « À gagner » dans Général : ce que tes contrats en cours peuvent rapporter.
 - L'app reconnaît le type de chaque contrat accepté (Game.log), donc ses récompenses possibles.
 
 ## 0.7.0 · nouvelle identité « Verrière », écran Vol en scène

@@ -236,3 +236,15 @@
   depend_de: {}
   tests: []
   notes: "Indépendant du jeu. Compilé et vérifié par svelte-check ; le premier vrai passage d'une version à la suivante reste à voir sur le PC de Nate."
+- id: plans.ecran
+  nom: Écran Plans et récompenses (plans, Wikelo, liste de chasse, rangs) et panneau « À gagner »
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-22
+  verifie_par: [tests]
+  depend_de:
+    donnees: [patchs/5.0.0/missions.json, patchs/5.0.0/carte.json]
+    gamelog: [contrat_identifie, contrat_accepte, plan_recu, mission_terminee]
+  tests: [app/tests/plans.test.ts, packages/missions/tests/missions.test.ts]
+  notes: "Vu en image le 22/12 à 1600 × 900 et 1200 × 800 avec un état simulé ; à essayer en jeu. Les plans acquis viennent du journal (les noms de chargeurs y sont écrits sans leur capacité) et se corrigent à la main ; les rangs, la chasse et les cases restent sur le PC."

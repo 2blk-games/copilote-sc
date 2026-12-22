@@ -14,6 +14,7 @@
     "@copilote/carte": "*",
     "@copilote/domaine": "*",
     "@copilote/minage": "*",
+    "@copilote/missions": "*",
     "@copilote/trading": "*",
     "@copilote/ui": "*",
     "@fontsource-variable/archivo": "^5.3.1",
