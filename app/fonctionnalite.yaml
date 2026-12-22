@@ -214,3 +214,13 @@
   depend_de: {}
   tests: [app/tests/echelle.test.ts]
   notes: "Indépendant du jeu. Vu en image à 1600 × 900 (échelle 1) et 2560 × 1380 (échelle 1,53), carte comprise (le clic tombe juste) ; à confirmer sur l'écran de Nate."
+- id: app.mise_a_jour
+  nom: Mise à jour automatique proposée au lancement (versions GitHub signées)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-22
+  verifie_par: [tests]
+  depend_de: {}
+  tests: []
+  notes: "Indépendant du jeu. Compilé et vérifié par svelte-check ; le premier vrai passage d'une version à la suivante reste à voir sur le PC de Nate."

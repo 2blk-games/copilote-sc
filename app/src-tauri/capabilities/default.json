@@ -2,7 +2,10 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
   "description": "Droits des fenêtres de l'app : événements, fenêtres, choix de dossier, ouverture de liens.",
-  "windows": ["principale", "f-*"],
+  "windows": [
+    "principale",
+    "f-*"
+  ],
   "permissions": [
     "core:default",
     "core:window:allow-set-fullscreen",
@@ -10,6 +13,8 @@
     "core:window:allow-set-content-protected",
     "dialog:allow-open",
     "opener:allow-open-url",
-    "opener:allow-open-path"
+    "opener:allow-open-path",
+    "updater:default",
+    "process:allow-restart"
   ]
 }

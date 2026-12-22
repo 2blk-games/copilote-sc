@@ -20,6 +20,7 @@
   import Minage from './modules/Minage.svelte';
   import Commandes from './vues/Commandes.svelte';
   import Parametres from './vues/Parametres.svelte';
+  import MiseAJour from './composants/MiseAJour.svelte';
 
   const route = location.hash.replace(/^#\//, '');
   const panneau = route.startsWith('panneau-') ? PANNEAUX[route.slice(8)] : null;
@@ -85,6 +86,7 @@
       {/if}
     </main>
   </div>
+  <MiseAJour />
 {/if}
 
 <style>

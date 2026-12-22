@@ -363,3 +363,7 @@ Aussi consulté : [Quantum Wake](https://github.com/peans99/QuantumWake), README
 - **Hologramme à la montée à bord** (ADR 0009) : `hologrammes.rs` lance StarBreaker quand la classe du vaisseau (`vaisseau.classe`, télémétrie) n'a pas de modèle ; l'index note `en_cours` puis `fichier` ou `echec`. Chemin de StarBreaker réglable (`starbreaker` dans la config), sinon `<données>\outils\starbreaker\starbreaker.exe`.
 - **EtatDirect** gagne `vaisseau.classe`, `vaisseau.portes`, `armes` (groupe actif, armes alimentées et prêtes, leurres et brouilleurs) et `quantum.armement` / `quantum.calibrage` (champs du SDK `sc-5.0.4`).
 
+
+### Mises à jour (v0.6, 22 décembre 2026)
+
+L'app se met à jour depuis les versions GitHub du dépôt (ADR 0010) : `tauri-plugin-updater` lit `releases/latest/download/latest.json` au lancement et propose la version, signée par la clé du dépôt. Un commit `[version]` publie ; `[installeur]` reste une préversion de test. Composant : `app/src/composants/MiseAJour.svelte` ; script de publication : `outils/versions/publier.ps1`.

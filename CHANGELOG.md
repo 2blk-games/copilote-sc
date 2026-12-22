@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 0.6.0 · mise à jour automatique
+
+Validée pour le jeu : 5.0.0 (aucun changement lié au jeu).
+
+- L'app se met à jour toute seule : au lancement, si une version plus récente est publiée, une bulle propose « Mettre à jour ». Un clic télécharge, installe et relance l'app. Rien ne s'installe sans ce clic. ADR 0010.
+- C'est la dernière fois qu'il faut lancer un installeur à la main.
+
 ## 0.5.3 · l'interface après le premier essai en jeu
 
 Validée pour le jeu : 5.0.0 par tests et état simulé, avec les modèles générés sur le PC de Nate (pas encore d'essai en jeu de cette version).

@@ -61,7 +61,18 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Compiler l'app et l'installeur
-        run: npm run tauri -w app -- build --bundles nsis
+        shell: bash
+        env:
+          # Clé de signature des mises à jour (ADR 0010), rangée dans les secrets du dépôt, jamais dans le code.
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          if [ -n "$TAURI_SIGNING_PRIVATE_KEY" ]; then
+            npm run tauri -w app -- build --bundles nsis
+          else
+            echo "Pas de clé de signature : installeur sans fichiers de mise à jour."
+            npm run tauri -w app -- build --bundles nsis --config '{"bundle":{"createUpdaterArtifacts":false}}'
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: copilote-sc-installeur
@@ -79,3 +90,21 @@ jobs:
           body: |
             Installeur de test de Copilote SC, construit depuis ${{ github.sha }} (branche ${{ github.ref_name }}).
             Préversion : pas encore signée, Windows SmartScreen demandera « Informations complémentaires › Exécuter quand même ».
+      - name: Préparer la version pour la mise à jour automatique
+        id: version
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[version]')
+        shell: pwsh
+        run: ./outils/versions/publier.ps1 -Depot '${{ github.repository }}'
+      - name: Publier la version (l'app la proposera au lancement)
+        if: steps.version.outcome == 'success'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.version.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          name: Copilote SC ${{ steps.version.outputs.version }}
+          prerelease: false
+          make_latest: true
+          files: versions/*
+          body: |
+            Installe `copilote-sc_${{ steps.version.outputs.version }}_x64-setup.exe` la première fois. Ensuite, l'app propose elle-même les nouvelles versions au lancement.
+            Ce qui change : voir CHANGELOG.md.
