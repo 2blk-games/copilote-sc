@@ -1,26 +1,183 @@
-/* Base du second écran : à importer une fois dans l'app, après tokens.css. */
+/* Base des fenêtres de l'app (principale, 2e écran, panneaux détachés) : à importer une fois,
+   après tokens.css. Les contrôles natifs (bouton, liste, champ, case, curseur) prennent ici
+   leur forme « Laiton » ; un écran n'a plus à les redessiner. */
+*, *::before, *::after { box-sizing: border-box; }
 html, body {
   margin: 0;
   background: var(--c-fond);
   color: var(--c-texte);
   font-family: var(--police-texte);
   font-size: 16px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
 }
-button { font: inherit; cursor: pointer; }
-:focus-visible { outline: 2px solid var(--c-info); outline-offset: 2px; }
+/* La lampe : une lueur chaude en haut de la fenêtre, fixe, derrière tout. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60vw 50vh at 50% -10%, rgba(233, 172, 76, 0.1), transparent 70%),
+    radial-gradient(40vw 40vh at 100% 100%, rgba(102, 199, 182, 0.04), transparent 70%);
+}
+/* Titres : étroits, en casse normale. */
+:where(h1, h2, h3):not(:where(.carte *)) { font-family: var(--police-titre); font-stretch: var(--etroit); font-weight: 650; color: var(--c-texte-fort); line-height: 1.1; }
+:where(h1):not(:where(.carte *)) { font-size: var(--t-ecran); margin: 0 0 var(--e-4); }
+:where(h2):not(:where(.carte *)) { font-size: var(--t-fort); }
+:where(h3):not(:where(.carte *)) { font-size: var(--t-titre); }
+:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 3px; }
 a { color: var(--c-info); }
 a:hover { color: var(--c-info-texte); }
+::selection { background: var(--c-accent); color: var(--c-sur-accent); }
+* { scrollbar-width: thin; scrollbar-color: var(--c-trait-fort) transparent; }
 
-/* Tableau de données (routes, missions, bindings) : un <table class="c-tableau"> ordinaire. */
+/* Ces règles ont une spécificité nulle (:where) : le style propre d'un composant gagne toujours.
+   La carte (.carte) garde ses propres contrôles. */
+/* Bouton : une pastille. `.principal` = l'action attendue (laiton plein), `.lien` = discret. */
+:where(button):not(:where(.carte *)) {
+  font: inherit;
+  cursor: pointer;
+  min-height: var(--cible);
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--r-pilule);
+  background: rgba(241, 232, 216, 0.07);
+  box-shadow: inset 0 0 0 1px var(--c-trait);
+  color: var(--c-texte-fort);
+  font-weight: 550;
+  transition: background 160ms, box-shadow 160ms, color 160ms, transform 160ms;
+}
+:where(button:hover:not(:disabled)):not(:where(.carte *)) { background: rgba(241, 232, 216, 0.12); box-shadow: inset 0 0 0 1px var(--c-trait-fort); }
+:where(button:active:not(:disabled)):not(:where(.carte *)) { transform: scale(0.97); }
+:where(button:disabled):not(:where(.carte *)) { opacity: 0.45; cursor: not-allowed; }
+:where(button.actif):not(:where(.carte *)) { background: var(--c-accent-fond); box-shadow: inset 0 0 0 1px var(--c-accent); color: var(--c-accent-texte); }
+:where(button.principal):not(:where(.carte *)) { background: var(--c-accent); box-shadow: none; color: var(--c-sur-accent); font-weight: 650; }
+:where(button.principal:hover:not(:disabled)):not(:where(.carte *)) { background: var(--c-accent-texte); box-shadow: none; }
+:where(button.petit):not(:where(.carte *)) { min-height: 34px; padding: 0 14px; font-size: var(--t-petit); }
+:where(button.lien):not(:where(.carte *)) { min-height: 0; padding: 2px 6px; background: none; box-shadow: none; color: var(--c-info); text-decoration: underline; text-underline-offset: 3px; }
+
+/* Champs et listes : creusés dans la plaque. */
+:where(input[type='text']):not(:where(.carte *)), :where(input[type='password']):not(:where(.carte *)), :where(input[type='number']):not(:where(.carte *)), :where(input[type='search']):not(:where(.carte *)), :where(input:not([type])):not(:where(.carte *)), :where(select):not(:where(.carte *)), :where(textarea):not(:where(.carte *)) {
+  font: inherit;
+  min-height: var(--cible);
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--r-moyen);
+  background: var(--c-creux);
+  box-shadow: inset 0 0 0 1px var(--c-trait), inset 0 2px 6px rgba(0, 0, 0, 0.35);
+  color: var(--c-texte-fort);
+  transition: box-shadow 160ms;
+}
+:where(input:hover):not(:where(.carte *)), :where(select:hover):not(:where(.carte *)), :where(textarea:hover):not(:where(.carte *)) { box-shadow: inset 0 0 0 1px var(--c-trait-fort), inset 0 2px 6px rgba(0, 0, 0, 0.35); }
+:where(input):not(:where(.carte *))::placeholder { color: var(--c-texte-discret); }
+:where(select):not(:where(.carte *)) {
+  appearance: none;
+  padding-right: 42px;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%23e9ac4c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 7 7l5.5-5.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+}
+:where(option):not(:where(.carte *)) { background: var(--c-plaque-haut); color: var(--c-texte-fort); }
+
+/* Case à cocher : une bascule. */
+:where(input[type='checkbox']):not(:where(.carte *)) {
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 44px;
+  height: 26px;
+  margin: 0;
+  border-radius: var(--r-pilule);
+  background: var(--c-creux);
+  box-shadow: inset 0 0 0 1px var(--c-trait-fort);
+  cursor: pointer;
+  vertical-align: middle;
+  transition: background 200ms;
+}
+:where(input[type='checkbox']):not(:where(.carte *))::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--c-texte-doux);
+  transition: transform var(--duree) var(--courbe), background 200ms;
+}
+:where(input[type='checkbox']:checked):not(:where(.carte *)) { background: var(--c-accent); box-shadow: none; }
+:where(input[type='checkbox']:checked):not(:where(.carte *))::before { transform: translateX(18px); background: var(--c-sur-accent); }
+
+/* Curseur : la piste se remplit jusqu'à --p (0 à 100), que le composant Curseur tient à jour. */
+:where(input[type='range']):not(:where(.carte *)) {
+  appearance: none;
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  background: none;
+  cursor: pointer;
+  --p: 50;
+}
+:where(input[type='range']):not(:where(.carte *))::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--c-accent) calc(var(--p) * 1%), var(--c-creux) calc(var(--p) * 1%));
+  box-shadow: inset 0 0 0 1px var(--c-trait);
+}
+:where(input[type='range']):not(:where(.carte *))::-webkit-slider-thumb {
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  margin-top: -8px;
+  border-radius: 50%;
+  background: var(--c-texte-fort);
+  box-shadow: 0 0 0 5px rgba(233, 172, 76, 0.22), 0 4px 10px rgba(0, 0, 0, 0.5);
+  transition: box-shadow 160ms;
+}
+:where(input[type='range']:hover):not(:where(.carte *))::-webkit-slider-thumb { box-shadow: 0 0 0 8px rgba(233, 172, 76, 0.28), 0 4px 10px rgba(0, 0, 0, 0.5); }
+
+/* Dépliant : le triangle natif laisse la place à un chevron qui tourne. */
+:where(summary):not(:where(.carte *)) { cursor: pointer; list-style: none; display: flex; align-items: center; gap: var(--e-2); color: var(--c-texte-doux); }
+:where(summary):not(:where(.carte *))::-webkit-details-marker { display: none; }
+:where(summary):not(:where(.carte *))::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid var(--c-accent);
+  border-bottom: 2px solid var(--c-accent);
+  transform: rotate(-45deg);
+  transition: transform 200ms;
+}
+:where(details[open]):not(:where(.carte *)) > summary::before { transform: rotate(45deg); }
+
+/* Plaque : le bloc posé sur le fond. La classe sert aux écrans qui n'utilisent pas <Tuile>. */
+.c-plaque {
+  background: var(--plaque);
+  box-shadow: var(--ombre-plaque);
+  border-radius: var(--r-grand);
+  padding: var(--e-5) 26px;
+}
+
+/* Tableau de données (journal, commandes) : un <table class="c-tableau"> ordinaire. */
 .c-tableau { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--t-corps); }
 .c-tableau th, .c-tableau td { padding: var(--e-3) 14px; border-bottom: 1px solid var(--c-trait); text-align: left; }
-.c-tableau thead th { font-size: 0.8125rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--c-texte-discret); }
+.c-tableau thead th { font-size: var(--t-legende); font-weight: 500; color: var(--c-texte-discret); }
+.c-tableau tbody tr:hover > * { background: rgba(241, 232, 216, 0.03); }
 .c-tableau tbody tr:last-child > * { border-bottom: 0; }
 .c-tableau .nombre { text-align: right; font-variant-numeric: tabular-nums; }
 
-/* Grille de tuiles : autant de colonnes que la largeur le permet. */
+/* Grille de plaques : autant de colonnes que la largeur le permet. */
 .c-grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: var(--e-4); }
 
-@media (prefers-reduced-motion: no-preference) {
-  .c-jauge-rempli { transition: width 250ms linear; }
+/* Entrée d'un écran : les plaques arrivent une fois, en léger décalé. Rien d'autre ne bouge tout seul. */
+@keyframes c-arrivee { from { opacity: 0; transform: translateY(10px) scale(0.985); } }
+@keyframes c-ouverture { from { opacity: 0; transform: translateY(-6px) scale(0.98); } }
+@keyframes c-onde { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }

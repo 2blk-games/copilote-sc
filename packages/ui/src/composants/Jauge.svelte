@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Barre de progression. `part` va de 0 à 1.
+  // Barre de progression. `part` va de 0 à 1. La barre glisse vers sa nouvelle valeur.
   import type { Ton } from '../types';
 
   let { part, ton = 'info', nom }: { part: number; ton?: Ton; nom: string } = $props();
@@ -11,8 +11,8 @@
 </div>
 
 <style>
-  .jauge { height: 8px; border-radius: var(--r-petit); background: var(--c-trait); overflow: hidden; }
-  .c-jauge-rempli { height: 100%; background: var(--c-info); }
+  .jauge { height: 8px; border-radius: 4px; background: var(--c-creux); box-shadow: inset 0 0 0 1px var(--c-trait); overflow: hidden; }
+  .c-jauge-rempli { height: 100%; border-radius: 4px; background: var(--c-info); transition: width var(--duree) var(--courbe), background 200ms; }
   .accent { background: var(--c-accent); }
   .ok { background: var(--c-ok); }
   .danger { background: var(--c-danger); }

@@ -23,12 +23,12 @@
     <span class="vide">Pas de vaisseau</span>
   {/if}
   {#if quantum?.destination}
-    <span class="sous">vers {quantum.destination}{quantum.distanceM != null ? ` · ${formatDistance(quantum.distanceM)}` : ''}</span>
+    <span class="sous">vers {quantum.destination}{quantum.distanceM != null ? `, ${formatDistance(quantum.distanceM)}` : ''}</span>
   {/if}
 </Tuile>
 
 <style>
-  .etat { font-size: var(--t-fort); font-weight: 600; color: var(--c-texte-fort); }
+  .etat { font-family: var(--police-titre); font-stretch: var(--etroit); font-size: var(--t-chiffre-moyen); font-weight: 650; line-height: 1; color: var(--c-texte-fort); }
   .sous { font-size: var(--t-corps); color: var(--c-texte-doux); }
   .vide { font-size: var(--t-corps); color: var(--c-texte-discret); }
 </style>

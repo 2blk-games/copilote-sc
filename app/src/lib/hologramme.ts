@@ -1,5 +1,6 @@
 // Rendu « hologramme » d'un modèle .glb tiré du jeu du joueur (three.js) : liseré lumineux,
-// lignes de balayage, rotation lente. La couleur vire à l'ambre puis au rouge quand la coque baisse.
+// lignes de balayage, rotation lente. Ivoire en temps normal, la couleur vire au laiton puis au vermillon
+// quand la coque baisse (couleurs de l'identité, voir packages/ui/src/styles/tokens.css).
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
@@ -31,6 +32,8 @@ const fragment = /* glsl */ `
     gl_FragColor = vec4(uCouleur * (0.4 + lisere * 1.2), a);
   }`;
 
+const SAIN = '#e9dcc4';
+
 export class Hologramme {
   private rendu: THREE.WebGLRenderer;
   private scene = new THREE.Scene();
@@ -47,7 +50,7 @@ export class Hologramme {
     this.materiau = new THREE.ShaderMaterial({
       vertexShader: vertex,
       fragmentShader: fragment,
-      uniforms: { uCouleur: { value: new THREE.Color('#5cc8e8') }, uTemps: { value: 0 }, uEchelle: { value: 10 } },
+      uniforms: { uCouleur: { value: new THREE.Color(SAIN) }, uTemps: { value: 0 }, uEchelle: { value: 10 } },
       transparent: true,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
@@ -100,9 +103,9 @@ export class Hologramme {
     this.camera.updateProjectionMatrix();
   }
 
-  /** coque de 0 à 1 : cyan, puis ambre sous 60 %, rouge sous 30 %. */
+  /** coque de 0 à 1 : ivoire, puis laiton sous 60 %, vermillon sous 30 %. */
   etat(coque: number | null) {
-    const c = coque == null || coque > 0.6 ? '#5cc8e8' : coque > 0.3 ? '#f2a93b' : '#ff4c5f';
+    const c = coque == null || coque > 0.6 ? SAIN : coque > 0.3 ? '#e9ac4c' : '#f4604a';
     this.materiau.uniforms.uCouleur.value.set(c);
   }
 

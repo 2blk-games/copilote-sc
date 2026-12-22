@@ -53,9 +53,9 @@
 
   const tele = $derived(etat.connexions.telemetrie);
   const libelleTele = $derived(
-    etat.mode === 'demo' ? 'Démo (partie simulée)' :
-    { inactive: 'Télémétrie coupée', connexion: 'Télémétrie : en attente du jeu', connectee: 'Télémétrie connectée',
-      refusee: 'Télémétrie : mot de passe refusé', deconnectee: 'Télémétrie : jeu fermé' }[tele],
+    etat.mode === 'demo' ? 'Démo, partie simulée' :
+    { inactive: 'Télémétrie coupée', connexion: 'En attente du jeu', connectee: 'Relié au jeu',
+      refusee: 'Mot de passe refusé', deconnectee: 'Jeu fermé' }[tele],
   );
 </script>
 
@@ -67,7 +67,7 @@
   <div class="cadre">
     <BarreModules {modules} {actif} onchoisir={(id: string) => (actif = id)}>
       {#snippet pied()}
-        <EtatConnexion libelle={etat.connexions.gamelog === 'lecture' ? 'Game.log lu' : 'Game.log introuvable'}
+        <EtatConnexion libelle={etat.connexions.gamelog === 'lecture' ? 'Journal du jeu lu' : 'Journal du jeu introuvable'}
           etat={etat.connexions.gamelog === 'lecture' ? 'ok' : 'arret'} />
         <EtatConnexion libelle={libelleTele} etat={tele === 'connectee' ? 'ok' : tele === 'refusee' ? 'attention' : 'arret'} />
         {#if etat.versionJeu}<EtatConnexion libelle={'Jeu ' + etat.versionJeu} etat="ok" />{/if}
@@ -89,10 +89,10 @@
 
 <style>
   .cadre { display: grid; grid-template-columns: auto 1fr; height: 100vh; }
-  main { overflow: auto; padding: var(--e-5, 24px); min-width: 0; }
-  main.seul { height: 100vh; box-sizing: border-box; }
-  .plein { height: 100vh; margin: calc(-1 * var(--e-5, 24px)); }
-  .module { max-width: 900px; }
-  main.panneau { padding: var(--e-3); }
-  main.panneau > :global(.tuile) { height: 100%; box-sizing: border-box; }
+  main { overflow: auto; padding: 22px 28px 28px 12px; min-width: 0; }
+  main.seul { height: 100vh; padding: 22px 28px 28px; }
+  .plein { height: 100vh; margin: -22px -28px -28px -12px; }
+  .module { max-width: 1500px; }
+  main.panneau { padding: var(--e-4); display: grid; }
+  main.panneau > :global(.tuile) { height: 100%; }
 </style>

@@ -25,12 +25,10 @@
 <Ecrans>
   {#snippet outils()}
     <button type="button" onclick={() => basculerDemo(etat.mode !== 'demo')}>{etat.mode === 'demo' ? 'Quitter la démo' : 'Essayer la démo'}</button>
-    <button type="button" onclick={() => api.ouvrirFenetre('ecran')}>Ouvrir sur le 2e écran</button>
+    <button type="button" onclick={() => api.ouvrirFenetre('ecran')} title="Ouvre les écrans dans une fenêtre à part, à poser sur ton 2e écran">Ouvrir sur le 2e écran</button>
   {/snippet}
 </Ecrans>
 
 <style>
   .bandeau { margin-bottom: var(--e-4); }
-  button { min-height: var(--cible, 44px); padding: 0 var(--e-4); border-radius: var(--r-moyen); border: 1px solid var(--c-trait-fort); background: var(--c-surface); color: var(--c-texte); cursor: pointer; font: inherit; }
-  button:hover { border-color: var(--c-accent); }
 </style>

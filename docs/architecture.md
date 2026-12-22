@@ -130,6 +130,7 @@ Le 2e écran est la vue principale de l’app ; le HUD sur le jeu est une petite
 ### Tableau de bord 2e écran
 
 - Une fenêtre détachable, plein écran sur l’écran 2, thème sombre, gros caractères lisibles à un mètre.
+- Identité visuelle « Laiton » ([ADR 0008](adr/0008-identite-laiton.md)) : fond chaud, plaques rondes sans bordure, une seule police, et sur chaque écran un cadran rond au centre (lieu, vaisseau et boucliers, vitaux, verdict de casse, soute) avec les plaques autour. Les couleurs et les formes des contrôles ont une seule source, `packages/ui/src/styles/`.
 - Quatre tuiles fixes au plus : lieu et juridiction, mission suivie et objectif en cours, quantum (destination, temps restant), solde et gain de la session.
 - Un panneau qui change selon ce que tu fais, détecté par la télémétrie (siège, mode opérateur) : trading (route en cours, où vendre), minage, mission, à pied.
 - **Partager** : un bouton produit une image ou un résumé de session (route, profit, durée) à coller dans Discord. La même vue peut s’ouvrir sur une tablette par le réseau local, mais c’est désactivé par défaut : la licence CIG demande de garder la télémétrie sur ton PC et tes périphériques, et interdit de la diffuser à d’autres joueurs.

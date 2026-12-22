@@ -108,14 +108,14 @@
 {/if}
 
 <style>
-  h1 { font-size: var(--t-titre); margin: 0 0 var(--e-2); }
+  h1 { margin: 0 0 var(--e-2); }
   h2 { font-size: var(--t-fort); margin: 0; }
   p { margin: 0; }
   .doux { color: var(--c-texte-doux); max-width: 70ch; margin-bottom: var(--e-4); }
   .petit { color: var(--c-texte-discret); font-size: var(--t-petit); }
   .bloc { margin-bottom: var(--e-4); max-width: 900px; }
-  section { background: var(--c-surface); border: 1px solid var(--c-trait); border-radius: var(--r-grand); padding: var(--e-4) var(--e-5); }
-  section.posee { border-color: var(--c-ok); }
+  section { background: var(--plaque); box-shadow: var(--ombre-plaque); border-radius: var(--r-grand); padding: var(--e-4) var(--e-5); }
+  section.posee { box-shadow: var(--ombre-plaque), inset 0 0 0 1.5px var(--c-ok); }
   .etat { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--e-4); margin-bottom: var(--e-4); }
   .cartes { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--e-4); margin-bottom: var(--e-4); }
   .cartes section { display: flex; flex-direction: column; gap: var(--e-3); }
@@ -128,9 +128,4 @@
   dt { color: var(--c-texte-doux); }
   dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
   ul { margin: 0; padding-left: 1.2em; color: var(--c-texte-doux); }
-  button { min-height: var(--cible, 44px); padding: 0 var(--e-4); border-radius: var(--r-moyen); border: 1px solid var(--c-trait-fort); background: var(--c-surface); color: var(--c-texte); cursor: pointer; font: inherit; }
-  button:hover:not(:disabled) { border-color: var(--c-accent); }
-  button:disabled { opacity: 0.5; cursor: default; }
-  .principal { background: var(--c-accent); color: var(--c-sur-accent); border-color: var(--c-accent); font-weight: 600; }
-  .lien { background: none; border-color: transparent; text-decoration: underline; }
 </style>

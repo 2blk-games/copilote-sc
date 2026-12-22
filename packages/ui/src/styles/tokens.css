@@ -1,48 +1,61 @@
-/* Design tokens du Copilote.
+/* Design tokens du Copilote, identité « Laiton » (docs/adr/0008-identite-laiton.md).
    Une seule source pour les couleurs, la typo, les espacements et les rayons.
    Les composants ne codent aucune couleur en dur : ils lisent ces variables.
-   Contrastes vérifiés sur --c-surface : texte 14,6:1, texte doux 9,8:1, discret 6,6:1. */
+   Contrastes vérifiés sur la plaque (#1e1915) : ivoire 13,9:1, sourdine 6,8:1, discret 5,0:1. */
 :root {
-  /* Fonds, du plus profond au plus proche */
-  --c-fond: #0b0f14;
-  --c-rail: #0f151c;
-  --c-surface: #131a22;
-  --c-trait: #243040;
-  --c-trait-fort: #33455a;
+  color-scheme: dark;
+
+  /* Fonds, du plus profond au plus proche. Le fond est chaud, les plaques sont posées dessus. */
+  --c-fond: #171310;
+  --c-rail: #1b1612;
+  --c-plaque-haut: #27211c;
+  --c-plaque-bas: #1e1915;
+  --c-surface: #231d18;          /* aplat moyen de la plaque, pour ce qui ne prend pas de dégradé */
+  --c-creux: #14100d;            /* champ de saisie, piste de jauge : creusé dans la plaque */
+  --c-trait: rgba(241, 232, 216, 0.09);
+  --c-trait-fort: rgba(241, 232, 216, 0.2);
+  --plaque: linear-gradient(180deg, var(--c-plaque-haut), var(--c-plaque-bas));
+  --ombre-plaque: inset 0 1px 0 rgba(241, 232, 216, 0.06), 0 18px 36px -24px rgba(0, 0, 0, 0.9);
 
   /* Texte */
-  --c-texte-fort: #f3f6fa;
-  --c-texte: #e8eef5;
-  --c-texte-doux: #b9c4d2;
-  --c-texte-discret: #93a1b3;
+  --c-texte-fort: #f1e8d8;       /* ivoire */
+  --c-texte: #e6dccb;
+  --c-texte-doux: #ada190;       /* sourdine */
+  --c-texte-discret: #968b7b;
 
-  /* Tons : chaque ton a un trait (bordure, jauge), un texte et un fond */
-  --c-accent: #f2a93b;          /* ce qui demande l'attention, l'élément actif */
-  --c-accent-texte: #ffd28a;
-  --c-accent-fond: #2a1d0a;
-  --c-sur-accent: #1a1205;      /* texte posé sur un aplat accent */
-  --c-info: #5cc8e8;            /* ce qui est en cours : quantum, objectif */
-  --c-info-texte: #9be0f5;
-  --c-ok: #5fd08a;
-  --c-ok-texte: #8fe0ad;
-  --c-danger: #ff8a75;
-  --c-danger-texte: #ffb3a5;
-  --c-danger-fond: #2a0c06;
+  /* Tons : chaque ton a un trait (jauge, anneau), un texte et un fond */
+  --c-accent: #e9ac4c;           /* laiton : l'élément actif, ce qui demande l'attention */
+  --c-accent-texte: #f3c77e;
+  --c-accent-fond: #382b17;
+  --c-sur-accent: #1c150b;       /* texte posé sur un aplat laiton */
+  --c-info: #66c7b6;             /* vert-de-gris : ce qui est en cours, et la voix du copilote */
+  --c-info-texte: #9adccf;
+  --c-info-fond: #1c2f2b;
+  --c-ok: #a9d47a;               /* lichen */
+  --c-ok-texte: #c0e399;
+  --c-ok-fond: #26301b;
+  --c-danger: #f4604a;           /* vermillon */
+  --c-danger-texte: #ff9c8a;
+  --c-danger-fond: #3a1a14;
 
-  /* Typo. Barlow est à embarquer par l'app (licence OFL) ; le repli système a des métriques proches. */
-  --police-texte: 'Barlow', 'Segoe UI', system-ui, sans-serif;
-  --police-chiffres: 'Barlow Condensed', 'Arial Narrow', 'Segoe UI', sans-serif;
+  /* Typo : une seule famille, Bricolage Grotesque (licence OFL, embarquée par l'app).
+     Titres et chiffres en largeur étroite (--etroit), texte en largeur normale. */
+  --police-texte: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+  --police-chiffres: var(--police-texte);
+  --police-titre: var(--police-texte);
+  --etroit: 75%;
   --police-hud: 'Segoe UI', system-ui, sans-serif; /* police système : rien à charger dans le HUD */
 
   /* Tailles pensées pour un écran lu à un mètre : rien sous 14 px */
-  --t-legende: 0.875rem;   /* 14 : étiquettes en capitales, pastilles */
+  --t-legende: 0.875rem;   /* 14 : légendes, pastilles */
   --t-petit: 0.9375rem;    /* 15 */
-  --t-corps: 1.125rem;     /* 18 */
-  --t-titre: 1.25rem;      /* 20 : titre de panneau */
+  --t-corps: 1.0625rem;    /* 17 */
+  --t-titre: 1.25rem;      /* 20 : titre de plaque */
   --t-fort: 1.5rem;        /* 24 : valeur en texte */
   --t-ecran: 2.125rem;     /* 34 : titre d'écran */
-  --t-chiffre: 3.625rem;   /* 58 : grand chiffre d'une tuile */
+  --t-chiffre: 3.75rem;    /* 60 : grand chiffre d'une plaque */
   --t-chiffre-moyen: 2.5rem;
+  --t-cadran: clamp(3.5rem, 7vw, 6rem); /* le chiffre au centre d'un cadran */
 
   /* Espacements (pas de 4) */
   --e-1: 4px;
@@ -52,11 +65,15 @@
   --e-5: 24px;
   --e-6: 32px;
 
-  /* Rayons */
-  --r-petit: 4px;
-  --r-moyen: 8px;
-  --r-grand: 10px;
+  /* Rayons : tout est rond. Plaque 24, contrôle 14, puce 8. */
+  --r-petit: 8px;
+  --r-moyen: 14px;
+  --r-grand: 24px;
   --r-pilule: 999px;
+
+  /* Mouvement : une seule courbe, celle d'une aiguille qui arrive et se cale. */
+  --courbe: cubic-bezier(0.2, 0.9, 0.25, 1.08);
+  --duree: 420ms;
 
   /* Cible minimale d'un contrôle (souris ou écran tactile posé à côté) */
   --cible: 44px;

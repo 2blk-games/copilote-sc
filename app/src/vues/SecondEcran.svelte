@@ -11,7 +11,7 @@
   const fenetre = getCurrentWindow();
 </script>
 
-<Ecrans>
+<Ecrans marque>
   {#snippet outils()}
     <button type="button" class={{ actif: devant }} onclick={async () => { devant = !devant; await fenetre.setAlwaysOnTop(devant); }}>Toujours devant</button>
     <button type="button" class={{ actif: clavier }} title="Laisse la fenêtre prendre le clavier (sinon le jeu garde le focus)"
@@ -20,7 +20,3 @@
   {/snippet}
 </Ecrans>
 
-<style>
-  button { min-height: var(--cible, 44px); padding: 0 var(--e-4); border-radius: var(--r-moyen); border: 1px solid var(--c-trait-fort); background: var(--c-surface); color: var(--c-texte); cursor: pointer; font: inherit; }
-  button:hover, button.actif { border-color: var(--c-accent); }
-</style>

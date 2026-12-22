@@ -1,4 +1,6 @@
 <script lang="ts">
+  // La mission suivie. Quand elle a un objectif en cours, c'est le copilote qui parle :
+  // la plaque passe en vert-de-gris (« Prochaine étape ») et l'objectif est la phrase principale.
   import Tuile from '../composants/Tuile.svelte';
   import Jauge from '../composants/Jauge.svelte';
   import { formatDuree, part } from '../format';
@@ -9,24 +11,33 @@
   const reste = $derived(mission?.finLe != null ? (mission.finLe - maintenant) / 1000 : null);
 </script>
 
-<Tuile etiquette="Mission suivie">
-  {#if mission}
-    <span class="titre">{mission.titre}</span>
-    {#if mission.objectif}
-      <span class="sous">{mission.total > 0 ? `Objectif ${mission.faits} sur ${mission.total} : ` : ''}{mission.objectif}</span>
-    {/if}
+{#if mission?.objectif}
+  <Tuile etiquette="Prochaine étape" ton="voix">
+    <span class="phrase">{mission.objectif}</span>
+    <span class="sous">{mission.titre}{mission.total > 0 ? `, étape ${Math.min(mission.faits + 1, mission.total)} sur ${mission.total}` : ''}</span>
     {#if mission.total > 0}<Jauge part={part(mission.faits, mission.total)} nom="Avancement de la mission" />{/if}
     {#if reste != null}
       <span class="echeance">{reste > 0 ? `Échéance dans ${formatDuree(reste)}` : 'Échéance dépassée'}</span>
     {/if}
-  {:else}
-    <span class="vide">Aucune mission suivie</span>
-  {/if}
-</Tuile>
+  </Tuile>
+{:else}
+  <Tuile etiquette="Mission suivie">
+    {#if mission}
+      <span class="titre">{mission.titre}</span>
+      {#if mission.total > 0}<Jauge part={part(mission.faits, mission.total)} nom="Avancement de la mission" />{/if}
+      {#if reste != null}
+        <span class="echeance">{reste > 0 ? `Échéance dans ${formatDuree(reste)}` : 'Échéance dépassée'}</span>
+      {/if}
+    {:else}
+      <span class="vide">Aucune mission suivie. Suis-en une dans le mobiGlas, elle s'affiche ici.</span>
+    {/if}
+  </Tuile>
+{/if}
 
 <style>
-  .titre { font-size: 1.375rem; font-weight: 600; line-height: 1.2; color: var(--c-texte-fort); }
-  .sous { font-size: var(--t-corps); color: var(--c-texte-doux); }
-  .echeance { font-size: var(--t-corps); color: var(--c-accent); }
+  .phrase { font-family: var(--police-titre); font-stretch: var(--etroit); font-size: 1.625rem; font-weight: 650; line-height: 1.12; color: var(--c-texte-fort); }
+  .titre { font-family: var(--police-titre); font-stretch: var(--etroit); font-size: 1.5rem; font-weight: 650; line-height: 1.15; color: var(--c-texte-fort); }
+  .sous { font-size: var(--t-petit); color: var(--c-info-texte); margin-bottom: var(--e-1); }
+  .echeance { font-size: var(--t-petit); color: var(--c-accent-texte); }
   .vide { font-size: var(--t-corps); color: var(--c-texte-discret); }
 </style>

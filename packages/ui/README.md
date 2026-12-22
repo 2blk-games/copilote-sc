@@ -29,9 +29,9 @@ Dans la fenêtre HUD, on importe `tokens.css` et `hud.css` (fond transparent) à
 | Fichier | Rôle |
 | --- | --- |
 | `src/styles/tokens.css` | Couleurs, typo, espacements, rayons. Seule source : aucun composant ne code une couleur en dur. |
-| `src/styles/base.css` | Base du second écran, tableau `.c-tableau`, grille de tuiles `.c-grille`. |
+| `src/styles/base.css` | Base des fenêtres : forme des boutons, champs, listes, bascules et curseurs natifs (spécificité nulle), plaque `.c-plaque`, tableau `.c-tableau`, grille `.c-grille`. |
 | `src/styles/hud.css` | Base de la fenêtre HUD. |
-| `src/composants/` | Briques : `Tuile`, `Valeur`, `Pastille`, `Jauge`, `Alerte`, `Onglets`, `BarreModules`, `EtatConnexion`. |
+| `src/composants/` | Briques : `Tuile` (plaque), `Cadran` (pièce ronde centrale et ses arcs), `Valeur`, `Pastille`, `Jauge`, `Curseur`, `ListeDeroulante`, `Alerte`, `Onglets`, `BarreModules`, `EtatConnexion`, `Logo`. |
 | `src/tuiles/` | Les quatre tuiles fixes du tableau de bord, branchées sur l'état : lieu, mission, quantum, solde. |
 | `src/hud/Hud.svelte` | Le HUD, en forme complète, en bande, ou en alerte. |
 | `src/format.ts` | Mise en forme des nombres, durées et distances (testée avec Vitest). |
@@ -39,11 +39,13 @@ Dans la fenêtre HUD, on importe `tokens.css` et `hud.css` (fond transparent) à
 ## Règles
 
 - Lisible à un mètre : aucun texte sous 14 px, grands chiffres à chasse fixe.
-- Trois tons porteurs de sens : ambre pour ce qui demande l'attention et l'élément actif, cyan pour ce qui est en cours, vert et rouge pour bon et mauvais. Un état ne repose jamais sur la couleur seule (texte ou forme en plus).
+- Identité « Laiton » (docs/adr/0008-identite-laiton.md). Quatre tons porteurs de sens : laiton pour ce qui demande l'attention et l'élément actif, vert-de-gris pour ce qui est en cours et pour la voix du copilote, lichen et vermillon pour bon et mauvais. Un état ne repose jamais sur la couleur seule (texte ou forme en plus).
+- Pas de bordure sur les plaques, casse normale partout, titres et chiffres en largeur étroite (`font-stretch: var(--etroit)`).
+- Mouvement : seul ce qui change bouge, avec la courbe `--courbe` ; tout est coupé sous « réduire les animations ».
 - Contrôles d'au moins 44 px, vrais `<button>`, focus visible au clavier.
 - HUD : pas d'ombre, pas de flou, pas d'animation, police système, aucun minuteur dans le composant. Il ne se redessine que si ses props changent.
 - Aucun visuel de CIG, mention « non officiel » dans le menu (licence du SDK).
-- Polices : Barlow et Barlow Condensed (licence OFL) sont à embarquer par l'app, par exemple avec `@fontsource/barlow`. Sans elles, le repli système s'affiche.
+- Police : Bricolage Grotesque variable (licence OFL), à embarquer par l'app avec `@fontsource-variable/bricolage-grotesque/standard.css` (axes de largeur et de graisse). Sans elle, le repli système s'affiche.
 
 ## Vérifier
 

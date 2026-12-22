@@ -82,7 +82,7 @@
       <button type="button" class={{ verrou: true, ouvert: deverrouille }} style:--p={progression}
         onpointerdown={debutMaintien} onpointerup={finMaintien} onpointerleave={finMaintien}
         aria-label={deverrouille ? 'Verrouiller les actions' : 'Garder appuyé 1 seconde pour déverrouiller'}>
-        {deverrouille ? 'Déverrouillé · toucher pour verrouiller' : 'Verrouillé · garder appuyé 1 s'}
+        {deverrouille ? 'Déverrouillé, toucher pour verrouiller' : 'Verrouillé, garder appuyé 1 s'}
       </button>
       {#if dernier}<span class="statut">{joli(dernier.nom)} : {dernier.statut}</span>{/if}
     </div>
@@ -101,14 +101,13 @@
 
 <style>
   .haut { display: flex; align-items: center; gap: var(--e-3); flex-wrap: wrap; }
-  .verrou { position: relative; overflow: hidden; min-height: var(--cible, 44px); padding: 0 var(--e-4); border-radius: var(--r-pilule); border: 1px solid var(--c-trait-fort); background: var(--c-fond); color: var(--c-texte); font: inherit; font-weight: 600; cursor: pointer; user-select: none; touch-action: none; }
-  .verrou::before { content: ''; position: absolute; inset: 0; width: calc(var(--p) * 100%); background: var(--c-accent-fond); z-index: 0; }
-  .verrou.ouvert { border-color: var(--c-accent); color: var(--c-accent-texte); }
+  .verrou { position: relative; overflow: hidden; padding: 0 var(--e-5); font-weight: 600; user-select: none; touch-action: none; }
+  .verrou::before { content: ''; position: absolute; inset: 0; width: calc(var(--p) * 100%); background: rgba(233, 172, 76, 0.35); z-index: 0; }
+  .verrou.ouvert { background: var(--c-accent-fond); box-shadow: inset 0 0 0 1px var(--c-accent); color: var(--c-accent-texte); }
   .statut { color: var(--c-texte-doux); font-size: var(--t-petit); }
-  h3 { margin: var(--e-3) 0 0; font-size: var(--t-legende); text-transform: uppercase; letter-spacing: 0.08em; color: var(--c-texte-discret); }
-  .grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--e-2); }
-  .grille button { min-height: var(--cible, 44px); border-radius: var(--r-moyen); border: 1px solid var(--c-trait-fort); background: var(--c-surface); color: var(--c-texte); font: inherit; cursor: pointer; text-transform: capitalize; }
-  .grille button:hover:not(:disabled) { border-color: var(--c-accent); }
-  .grille button:disabled { opacity: 0.45; cursor: not-allowed; }
+  h3 { margin: var(--e-4) 0 var(--e-1); font-size: var(--t-petit); font-stretch: 100%; font-weight: 500; color: var(--c-texte-doux); }
+  .grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: var(--e-2); }
+  .grille button { border-radius: var(--r-moyen); text-transform: capitalize; }
+  .grille button:hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--c-accent); }
   .doux { color: var(--c-texte-doux); }
 </style>

@@ -138,14 +138,14 @@
   <h2>Affichage et alertes</h2>
   <label class="case"><input type="checkbox" bind:checked={config.demo} /> Mode démo : une partie simulée de 2 minutes en boucle (rien n'est écrit dans le journal)</label>
   <label class="case"><input type="checkbox" bind:checked={config.masquerCaptures} /> Cacher les fenêtres de l'app des captures d'écran et du streaming</label>
-  <label class="case"><input type="checkbox" bind:checked={reglages.ongletAuto} onchange={enregistrerReglages} /> L'onglet du tableau de bord suit la situation (à pied, aux commandes)</label>
+  <label class="case"><input type="checkbox" bind:checked={reglages.ongletAuto} onchange={enregistrerReglages} /> L'écran du tableau de bord suit la situation (à pied, aux commandes, minage, cargaison)</label>
   <label class="case"><input type="checkbox" bind:checked={reglages.voix} onchange={enregistrerReglages} /> Alertes vocales en français</label>
   {#if reglages.voix}
     <div class="voix">
       {#each ALERTES as a (a.id)}
         <label class="case"><input type="checkbox" checked={!reglages.voixCoupees.includes(a.id)} onchange={() => basculerVoix(a.id)} /> {a.nom}</label>
       {/each}
-      <label class="case">Volume <input type="range" min="0" max="1" step="0.1" bind:value={reglages.volume} onchange={enregistrerReglages} />
+      <label class="case">Volume <input type="range" min="0" max="1" step="0.1" bind:value={reglages.volume} style:--p={reglages.volume * 100} onchange={enregistrerReglages} />
         <button type="button" onclick={() => dire('Essai des alertes vocales')}>Essayer</button></label>
     </div>
   {/if}
@@ -167,18 +167,13 @@
 </section>
 
 <style>
-  h1 { font-size: var(--t-titre); margin: 0 0 var(--e-4); }
   h2 { font-size: var(--t-fort); margin: 0 0 var(--e-2); }
-  section { background: var(--c-surface); border: 1px solid var(--c-trait); border-radius: var(--r-grand); padding: var(--e-4) var(--e-5); margin-bottom: var(--e-4); max-width: 900px; }
+  section { background: var(--plaque); box-shadow: var(--ombre-plaque); border-radius: var(--r-grand); padding: var(--e-4) var(--e-5); margin-bottom: var(--e-4); max-width: 900px; }
   .intro, .doux { color: var(--c-texte-doux); }
   .ligne { display: flex; gap: var(--e-3); margin: var(--e-2) 0; }
-  input[type='text'], input[type='password'] { flex: 1; min-height: var(--cible, 44px); padding: 0 var(--e-3); border-radius: var(--r-moyen); border: 1px solid var(--c-trait-fort); background: var(--c-fond); color: var(--c-texte); font: inherit; }
-  button { min-height: var(--cible, 44px); padding: 0 var(--e-4); border-radius: var(--r-moyen); border: 1px solid var(--c-trait-fort); background: var(--c-surface); color: var(--c-texte); cursor: pointer; font: inherit; }
-  button:hover { border-color: var(--c-accent); }
-  .principal { background: var(--c-accent); color: var(--c-sur-accent); border-color: var(--c-accent); font-weight: 600; }
-  .lien { min-height: 0; padding: 2px 6px; background: none; text-decoration: underline; }
+  input[type='text'], input[type='password'] { flex: 1; }
   .pastilles { display: flex; flex-wrap: wrap; gap: var(--e-2); margin-top: var(--e-2); }
-  .case { display: flex; align-items: center; gap: var(--e-2); min-height: var(--cible, 44px); }
+  .case { display: flex; align-items: center; gap: var(--e-3); min-height: var(--cible, 44px); cursor: pointer; }
   .message { margin-bottom: var(--e-4); max-width: 900px; }
   .confidentialite ul { margin: 0; padding-left: 1.2em; color: var(--c-texte-doux); }
   details { margin-top: var(--e-3); }

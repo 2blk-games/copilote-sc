@@ -14,16 +14,16 @@ import PanneauMinage from '../panneaux/PanneauMinage.svelte';
 import PanneauCommerce from '../panneaux/PanneauCommerce.svelte';
 import PanneauHologramme from '../panneaux/PanneauHologramme.svelte';
 import PanneauCarte from '../panneaux/PanneauCarte.svelte';
+import PanneauSituation from '../panneaux/PanneauSituation.svelte';
 
 export interface Panneau {
   id: string;
   nom: string;
   composant: Component;
-  /** Prend toute la largeur de la grille. */
-  large?: boolean;
 }
 
 export const PANNEAUX: Record<string, Panneau> = {
+  situation: { id: 'situation', nom: 'Où tu es', composant: PanneauSituation },
   lieu: { id: 'lieu', nom: 'Lieu', composant: PanneauLieu },
   mission: { id: 'mission', nom: 'Mission suivie', composant: PanneauMission },
   quantum: { id: 'quantum', nom: 'Quantum', composant: PanneauQuantum },
@@ -31,26 +31,37 @@ export const PANNEAUX: Record<string, Panneau> = {
   vaisseau: { id: 'vaisseau', nom: 'Vaisseau', composant: PanneauVaisseau },
   vol: { id: 'vol', nom: 'Instruments de vol', composant: PanneauVol },
   pied: { id: 'pied', nom: 'Vitaux', composant: PanneauPied },
-  alarmes: { id: 'alarmes', nom: 'Alarmes', composant: PanneauAlarmes, large: true },
-  actions: { id: 'actions', nom: 'Actions', composant: PanneauActions, large: true },
-  minage: { id: 'minage', nom: 'Casse de roche', composant: PanneauMinage, large: true },
-  hologramme: { id: 'hologramme', nom: 'Hologramme', composant: PanneauHologramme, large: true },
-  carte: { id: 'carte', nom: 'Carte', composant: PanneauCarte, large: true },
+  alarmes: { id: 'alarmes', nom: 'Alarmes', composant: PanneauAlarmes },
+  actions: { id: 'actions', nom: 'Actions', composant: PanneauActions },
+  minage: { id: 'minage', nom: 'Casse de roche', composant: PanneauMinage },
+  hologramme: { id: 'hologramme', nom: 'Hologramme', composant: PanneauHologramme },
+  carte: { id: 'carte', nom: 'Carte', composant: PanneauCarte },
   commerce: { id: 'commerce', nom: 'Cargaison', composant: PanneauCommerce },
 };
 
+/** Un écran : un cadran au centre, des plaques à gauche et à droite, des bandes en bas.
+ *  Sans cadran, les panneaux de `bas` prennent toute la largeur. */
 export interface Ecran {
   id: string;
   nom: string;
-  panneaux: string[];
+  /** Le panneau rond posé au centre. */
+  centre?: string;
+  gauche?: string[];
+  droite?: string[];
+  bas?: string[];
 }
 
 export const ECRANS: Ecran[] = [
-  { id: 'general', nom: 'Général', panneaux: ['lieu', 'mission', 'quantum', 'solde'] },
-  { id: 'vol', nom: 'Vol', panneaux: ['vol', 'hologramme', 'vaisseau', 'quantum', 'alarmes'] },
-  { id: 'pied', nom: 'À pied', panneaux: ['pied', 'lieu', 'mission', 'solde'] },
-  { id: 'minage', nom: 'Minage', panneaux: ['minage', 'vaisseau', 'lieu'] },
-  { id: 'trading', nom: 'Trading', panneaux: ['commerce', 'quantum', 'solde', 'lieu'] },
-  { id: 'carte', nom: 'Carte', panneaux: ['carte'] },
-  { id: 'actions', nom: 'Actions', panneaux: ['actions'] },
+  { id: 'general', nom: 'Général', centre: 'situation', gauche: ['mission', 'quantum'], droite: ['solde', 'vaisseau'] },
+  { id: 'vol', nom: 'Vol', centre: 'hologramme', gauche: ['vol', 'quantum'], droite: ['vaisseau', 'mission'], bas: ['alarmes'] },
+  { id: 'pied', nom: 'À pied', centre: 'pied', gauche: ['mission', 'lieu'], droite: ['solde'] },
+  { id: 'minage', nom: 'Minage', bas: ['minage'], gauche: ['vaisseau'], droite: ['lieu'] },
+  { id: 'trading', nom: 'Trading', centre: 'commerce', gauche: ['quantum', 'lieu'], droite: ['solde', 'mission'] },
+  { id: 'carte', nom: 'Carte', bas: ['carte'] },
+  { id: 'actions', nom: 'Actions', bas: ['actions'] },
 ];
+
+/** Tous les panneaux d'un écran, dans l'ordre de lecture. */
+export function panneauxDe(e: Ecran): string[] {
+  return [...(e.centre ? [e.centre] : []), ...(e.gauche ?? []), ...(e.droite ?? []), ...(e.bas ?? [])];
+}

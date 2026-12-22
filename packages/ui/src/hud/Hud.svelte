@@ -15,7 +15,7 @@
   } = $props();
 
   const enVoyage = $derived(quantum?.etat === 'voyage' && quantum.etaS != null);
-  const zone = $derived(lieu ? [lieu.juridiction, lieu.armistice ? 'armistice' : null].filter(Boolean).join(' · ') : '');
+  const zone = $derived(lieu ? [lieu.juridiction, lieu.armistice ? 'armistice' : null].filter(Boolean).join(', ') : '');
   const avancement = $derived(mission && mission.total > 0 ? `${mission.faits} sur ${mission.total}` : '');
 </script>
 
@@ -30,13 +30,13 @@
 {:else}
   <div class="hud complet">
     {#if enVoyage}
-      <div class="ligne"><span class="cle">QUANTUM</span><b class="chrono grand">{formatChrono(quantum?.etaS ?? 0)}</b><span class="doux">{quantum?.destination ?? ''}</span></div>
+      <div class="ligne"><span class="cle">Quantum</span><b class="chrono grand">{formatChrono(quantum?.etaS ?? 0)}</b><span class="doux">{quantum?.destination ?? ''}</span></div>
     {/if}
     {#if mission}
-      <div class="ligne"><span class="cle">MISSION</span><span>{mission.objectif ?? mission.titre}{avancement ? ` · ${avancement}` : ''}</span></div>
+      <div class="ligne"><span class="cle">Mission</span><span>{mission.objectif ?? mission.titre}{avancement ? `, ${avancement}` : ''}</span></div>
     {/if}
     {#if zone}
-      <div class="ligne"><span class="cle zone">ZONE</span><span class="zone">{zone}</span></div>
+      <div class="ligne"><span class="cle zone">Zone</span><span class="zone">{zone}</span></div>
     {/if}
   </div>
 {/if}
@@ -45,15 +45,15 @@
   .hud {
     font-family: var(--police-hud);
     color: var(--c-texte);
-    background: rgba(5, 8, 12, 0.78);
+    background: rgba(23, 19, 16, 0.82);
     border: 1px solid var(--c-trait-fort);
-    border-radius: 6px;
+    border-radius: 16px;
     font-size: 16px;
   }
   .complet { width: 330px; box-sizing: border-box; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
   .bande { display: inline-flex; align-items: baseline; gap: 18px; padding: 7px 16px; white-space: nowrap; }
   .ligne { display: flex; align-items: baseline; gap: 10px; line-height: 1.25; }
-  .cle { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; color: var(--c-info); }
+  .cle { font-size: 14px; font-weight: 600; color: var(--c-info); }
   .ligne .cle { width: 86px; flex: none; }
   .chrono { font-variant-numeric: tabular-nums; }
   .grand { font-size: 26px; }
@@ -65,8 +65,8 @@
     padding: 12px 22px;
     font-size: 26px;
     font-weight: 700;
-    color: #ffd9d1;
-    background: rgba(42, 12, 6, 0.86);
+    color: var(--c-danger-texte);
+    background: rgba(58, 26, 20, 0.9);
     border: 2px solid var(--c-danger);
     white-space: nowrap;
   }

@@ -7,12 +7,12 @@
   let { lieu }: { lieu: Lieu | null } = $props();
   // Le lieu précis en grand ; ses parents, du plus proche au plus lointain, en dessous.
   const nom = $derived(lieu?.chemin.at(-1) ?? null);
-  const parents = $derived(lieu ? lieu.chemin.slice(0, -1).reverse().join(' · ') : '');
+  const parents = $derived(lieu ? lieu.chemin.slice(0, -1).reverse().join(', ') : '');
 </script>
 
 <Tuile etiquette="Lieu">
   {#if lieu && nom}
-    <Valeur valeur={nom} />
+    <Valeur valeur={nom} taille="moyen" />
     {#if parents}<span class="sous">{parents}</span>{/if}
     <div class="pastilles">
       {#if lieu.juridiction}<Pastille>Juridiction {lieu.juridiction}</Pastille>{/if}

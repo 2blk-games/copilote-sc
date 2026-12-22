@@ -1,6 +1,5 @@
-import '@fontsource/barlow/400.css';
-import '@fontsource/barlow/600.css';
-import '@fontsource/barlow-condensed/600.css';
+// Bricolage Grotesque variable, avec ses axes de largeur et de graisse (les titres sont en largeur 75 %).
+import '@fontsource-variable/bricolage-grotesque/standard.css';
 import '@copilote/ui/tokens.css';
 import '@copilote/ui/base.css';
 import { mount } from 'svelte';

@@ -45,3 +45,24 @@ export interface ModuleNav {
   /** Attribut `d` d'un tracé SVG 24×24, dessiné au trait. */
   icone: string;
 }
+
+/** Un arc de jauge sur un cadran. Angles en degrés, 0 en haut, sens horaire. */
+export interface ArcCadran {
+  de: number;
+  a: number;
+  /** Remplissage de 0 à 1, depuis `de`. */
+  part: number;
+  ton?: Ton;
+  /** Rayon dans un cadran de rayon 100 (défaut 93). */
+  rayon?: number;
+  epaisseur?: number;
+  /** Nom lu par un lecteur d'écran. */
+  nom?: string;
+}
+
+export interface ChoixListe {
+  id: string;
+  nom: string;
+  /** Précision affichée à droite, en sourdine. */
+  detail?: string;
+}

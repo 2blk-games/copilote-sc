@@ -12,3 +12,4 @@ Modèle : Contexte, Décision, Conséquences, Statut (proposée, acceptée, remp
 | [0004](0004-hud-fenetre-separee.md) | HUD en fenêtre transparente séparée, sans injection | Proposée |
 | [0005](0005-tracabilite-par-patch.md) | Traçabilité par patch, statut calculé par dépendances | Proposée |
 | [0007](0007-traduction-du-jeu.md) | Traduction du jeu installée depuis l'app | Proposée |
+| [0008](0008-identite-laiton.md) | Identité visuelle « Laiton » : plaques rondes, cadran central, une seule police | Proposée |

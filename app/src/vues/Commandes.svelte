@@ -112,8 +112,7 @@
   .controles .doux { grid-column: 2; }
   .doux { color: var(--c-texte-doux); }
   .boutons { display: flex; gap: var(--e-2); flex-wrap: wrap; }
-  button { min-height: 40px; padding: 0 var(--e-3); border-radius: var(--r-moyen); border: 1px solid var(--c-trait-fort); background: var(--c-surface); color: var(--c-texte); font: inherit; cursor: pointer; }
-  input { min-height: 44px; padding: 0 var(--e-3); border-radius: var(--r-moyen); border: 1px solid var(--c-trait-fort); background: var(--c-fond); color: var(--c-texte); font: inherit; font-size: 1.05rem; }
+  input { font-size: 1.05rem; }
   .resultats { max-height: 60vh; overflow: auto; }
   .resultats li { border-bottom: 1px solid var(--c-trait); padding-bottom: var(--e-2); }
   .touches { display: flex; gap: var(--e-3); flex-wrap: wrap; align-items: center; margin-top: 4px; }

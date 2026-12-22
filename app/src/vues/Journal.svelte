@@ -71,10 +71,9 @@
 
 <style>
   header { display: flex; align-items: center; justify-content: space-between; gap: var(--e-4); flex-wrap: wrap; }
-  h1 { font-size: var(--t-titre); margin: 0; }
+  h1 { margin: 0; }
   .actions { display: flex; gap: var(--e-3); }
-  select, button { min-height: var(--cible, 44px); padding: 0 var(--e-3); border-radius: var(--r-moyen); border: 1px solid var(--c-trait-fort); background: var(--c-surface); color: var(--c-texte); }
-  button { cursor: pointer; }
   .doux { color: var(--c-texte-doux); }
   td { word-break: break-word; }
+  table { margin-top: var(--e-3); padding: var(--e-2) var(--e-3); background: var(--plaque); box-shadow: var(--ombre-plaque); border-radius: var(--r-grand); }
 </style>
