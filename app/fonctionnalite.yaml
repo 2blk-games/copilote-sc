@@ -169,3 +169,27 @@
     donnees: [patchs/5.0.0/carte.json, patchs/5.0.0/ceintures.json]
   tests: [app/tests/carte.test.ts, app/tests/globes.test.ts, packages/carte/tests/carte.test.ts]
   notes: "Vérifié en images avec un état simulé. À essayer en jeu : reconnaissance de la position, action v_starmap, collage du nom dans la recherche de la carte, terminaux des garages."
+- id: vol.hologramme_auto
+  nom: Hologramme généré depuis le jeu à la montée dans un vaisseau inconnu
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-22
+  verifie_par: [tests]
+  depend_de:
+    telemetrie: [vehicle.state.class_name, vehicle.state.name]
+    fichiers_jeu: [Data.p4k]
+  tests: [app/src-tauri/src/hologrammes.rs]
+  notes: "StarBreaker non lancé dans les tests (Linux) : à vérifier en jeu, au premier vaisseau inconnu."
+- id: vol.armes_leurres
+  nom: Armes, leurres, portes et lancement du quantum dans l'état en direct
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-22
+  verifie_par: [tests]
+  depend_de:
+    telemetrie: [weapons.weapons, weapons.countermeasures, weapons.preset_name, vehicle.state.doors, vehicle.state.quantum_travel.spool_ratio, vehicle.state.quantum_travel.calibration_ratio]
+  tests: [crates/telemetrie/src/demo.rs]
+  notes: "Champs lus d'après les protos sc-5.0.4, vus en démo seulement."
+

@@ -355,3 +355,9 @@ Question ouverte sur les données : la licence du SDK interdit aux outils connec
 - [Versions de Tauri](https://v2.tauri.app/release/) : Tauri 2.13 en cours
 
 Aussi consulté : [Quantum Wake](https://github.com/peans99/QuantumWake), README (HUD en Borderless Windowed, raccourcis, alertes temporisées).
+
+### État de la v0.5.2 (22 décembre 2026)
+
+- **Hologramme à la montée à bord** (ADR 0009) : `hologrammes.rs` lance StarBreaker quand la classe du vaisseau (`vaisseau.classe`, télémétrie) n'a pas de modèle ; l'index note `en_cours` puis `fichier` ou `echec`. Chemin de StarBreaker réglable (`starbreaker` dans la config), sinon `<données>\outils\starbreaker\starbreaker.exe`.
+- **EtatDirect** gagne `vaisseau.classe`, `vaisseau.portes`, `armes` (groupe actif, armes alimentées et prêtes, leurres et brouilleurs) et `quantum.armement` / `quantum.calibrage` (champs du SDK `sc-5.0.4`).
+

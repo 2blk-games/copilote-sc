@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 0.5.2 · hologramme à la montée à bord, armes et leurres
+
+Validée pour le jeu : 5.0.0 par tests et mode démo.
+
+- Quand tu montes dans un vaisseau qui n'a pas encore d'hologramme, l'app le génère depuis ton jeu (une dizaine de secondes, une seule fois). ADR 0009.
+- Nouvelles données de la télémétrie : classe du vaisseau, portes (ouvertes, verrouillées), armes (alimentées, prêtes, groupe actif), leurres et brouilleurs restants, lancement et calibrage du quantum.
+
 ## 0.5.1 · correctif de la carte
 
 Validée pour le jeu : 5.0.0 par tests et mesure sur le PC de Nate (pas encore d'essai en jeu).

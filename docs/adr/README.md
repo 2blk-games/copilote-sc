@@ -13,3 +13,4 @@ Modèle : Contexte, Décision, Conséquences, Statut (proposée, acceptée, remp
 | [0005](0005-tracabilite-par-patch.md) | Traçabilité par patch, statut calculé par dépendances | Proposée |
 | [0007](0007-traduction-du-jeu.md) | Traduction du jeu installée depuis l'app | Proposée |
 | [0008](0008-identite-laiton.md) | Identité visuelle « Laiton » : plaques rondes, cadran central, une seule police | Proposée |
+| [0009](0009-hologramme-a-la-montee.md) | Hologramme d'un vaisseau généré par l'app à la montée à bord (StarBreaker, sur le PC) | Acceptée |
