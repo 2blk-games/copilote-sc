@@ -2,10 +2,13 @@
 
   python hologrammes.py lister  <5.0-json> <global.ini anglais> <dossier sortie> <version>
   python hologrammes.py generer <starbreaker.exe> <Data.p4k> <dossier sortie> [classe ...]
+  python hologrammes.py pilote  <starbreaker.exe> <Data.p4k> <dossier sortie> [loadout.xml]
 
 `lister` écrit <sortie>/index.json : classe d'entité et nom anglais de chaque vaisseau pilotable.
 `generer` exporte en .glb (StarBreaker, sans intérieur ni matériaux) les classes données,
 ou toutes celles de l'index qui manquent, et note le fichier dans l'index.
+`pilote` exporte la silhouette en armure, debout (pose de l'écran de sélection), sous
+<sortie>/pilote.glb : premier nom que l'app essaie pour l'écran À pied.
 Le Copilote lit seulement ce dossier.
 """
 import datetime, json, os, re, subprocess, sys, time
@@ -76,8 +79,22 @@ def generer(starbreaker, p4k, sortie, classes):
             print((r.stderr or r.stdout)[-400:])
 
 
+ARMURE = r'Data\Scripts\Loadouts\Character\Human\Armor\NPC\UEE\marine_Armor_Heavy.xml'
+POSE = r'Data\Animations\Characters\Human\male_v7\character_select_screen.dba'
+
+
+def pilote(starbreaker, p4k, sortie, loadout=ARMURE):
+    cible = os.path.join(sortie, 'pilote.glb')
+    r = subprocess.run([starbreaker, 'armour', 'export', cible, '--p4k', p4k, '--loadout', loadout,
+                        '--body-anim', POSE, '--body-anim-clip', 'char_customizer_stand_idle_01'],
+                       capture_output=True, text=True)
+    print('pilote.glb', 'ok' if r.returncode == 0 and os.path.exists(cible) else 'ÉCHEC ' + (r.stderr or r.stdout)[-400:])
+
+
 if __name__ == '__main__':
     if sys.argv[1] == 'lister':
         lister(*sys.argv[2:6])
+    elif sys.argv[1] == 'pilote':
+        pilote(*sys.argv[2:6])
     else:
         generer(sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5:])
