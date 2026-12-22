@@ -129,7 +129,7 @@ pub fn lire_profils(dossier_jeu: &Path) -> Vec<FichierTexte> {
                 (date, p)
             })
             .collect();
-    fichiers.sort_by(|a, b| b.0.cmp(&a.0));
+    fichiers.sort_by_key(|a| std::cmp::Reverse(a.0));
     fichiers
         .iter()
         .take(20)
