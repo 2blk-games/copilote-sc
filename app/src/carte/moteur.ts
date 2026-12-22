@@ -142,7 +142,7 @@ export class Moteur {
     this.g1 = opt.fond.getContext('2d')!;
     this.g2 = opt.traits.getContext('2d')!;
     try {
-      this.gl = creerGlobes(opt.globes);
+      this.gl = creerGlobes(opt.globes, () => this.redessiner());
     } catch (e) {
       console.warn('Globes en version simple, sans WebGL2 :', e);
     }
@@ -602,8 +602,7 @@ export class Moteur {
       l = mul(l, 1 / m); // de près, éclairage de lecture : l'heure locale n'est pas connue
       const fond =
         attenue && o.genre !== 'etoile' && !this.mis.has(o.id) && !vus.some((v) => v.autour_de === o.id && this.mis.has(v.id)) ? 0.4 : 1;
-      if (this.gl) this.gl.sphere({ x, y, px, d: z / o.rayon_km!, lum: l, rot: this.rot, style: st, ville: o.ville, fondu: fo * F * fond });
-      else {
+      if (!this.gl?.sphere({ x, y, px, d: z / o.rayon_km!, lum: l, rot: this.rot, style: st, ville: o.ville, fondu: fo * F * fond })) {
         const k = g.createRadialGradient(x + l[0] * px * 0.5, y - l[1] * px * 0.5, px * 0.1, x, y, px);
         const h = (v: Vec3) => `rgb(${v.map((c) => Math.round(c * 255))})`;
         k.addColorStop(0, h(st.b));
@@ -927,7 +926,7 @@ export class Moteur {
         et = this.atlas.etoile(s),
         dess = (o: Objet, x: number, y: number, px: number, lum: Vec3) => {
           const style = STYLES[o.id] || STYLE_DEFAUT;
-          if (this.gl) return this.gl.sphere({ x, y, px, d: 1e5, lum, rot, style, fondu: F });
+          if (this.gl?.sphere({ x, y, px, d: 1e5, lum, rot, style, fondu: F })) return;
           g.beginPath();
           g.arc(x, y, px, 0, TAU);
           g.fillStyle = `rgb(${style.b.map((c) => (c * 255) | 0)})`;
