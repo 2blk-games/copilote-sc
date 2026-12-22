@@ -54,7 +54,7 @@ export interface Ecran {
 export const ECRANS: Ecran[] = [
   { id: 'general', nom: 'Général', centre: 'situation', gauche: ['mission', 'quantum'], droite: ['solde', 'vaisseau'] },
   { id: 'vol', nom: 'Vol', centre: 'hologramme', gauche: ['vol', 'quantum'], droite: ['vaisseau', 'mission'], bas: ['alarmes'] },
-  { id: 'pied', nom: 'À pied', centre: 'pied', gauche: ['mission', 'lieu'], droite: ['solde'] },
+  { id: 'pied', nom: 'À pied', centre: 'pied', bas: ['mission', 'lieu', 'solde'] },
   { id: 'minage', nom: 'Minage', bas: ['minage'], gauche: ['vaisseau'], droite: ['lieu'] },
   { id: 'trading', nom: 'Trading', centre: 'commerce', gauche: ['quantum', 'lieu'], droite: ['solde', 'mission'] },
   { id: 'carte', nom: 'Carte', bas: ['carte'] },

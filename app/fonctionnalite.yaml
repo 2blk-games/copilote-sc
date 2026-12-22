@@ -115,13 +115,36 @@
   cycle: experimental
   cree_pour: 5.0.0
   verifie_pour: 5.0.0
-  verifie_le: 2026-12-21
+  verifie_le: 2026-12-22
   verifie_par: [tests]
   depend_de:
     telemetrie: [vehicle.state.name, vehicle.state.health]
     fichiers_locaux: [hologrammes/index.json]
   tests: [app/tests/hologramme.test.ts]
-  notes: "Rendu vérifié en image avec le Cutlass Black extrait du jeu de Nate."
+  notes: "Rendu (surface pleine, arêtes vives) vérifié en image le 22/12 avec le Cutlass Black extrait du jeu de Nate."
+- id: pied.silhouette
+  nom: Écran À pied (silhouette en armure générée sur le PC depuis le jeu, constantes et environnement en relevés)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-22
+  verifie_par: [tests]
+  depend_de:
+    telemetrie: [actor.vitals, actor.environment]
+    fichiers_locaux: [hologrammes/pilote.glb, hologrammes/pilote_marine_heavy_pose.glb, hologrammes/pilote_marine_heavy.glb]
+  tests: [crates/telemetrie/src/demo.rs]
+  notes: "Rendu vérifié en image le 22/12 avec l'armure lourde extraite du jeu de Nate (pose et articulation). La télémétrie ne dit pas quelle armure est portée : la silhouette est la même pour tous."
+- id: minage.cadran
+  nom: Cadran de puissance du minage (échelle de gaz, aiguille, roche en hologramme dont la taille suit la masse)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-22
+  verifie_par: [tests]
+  depend_de:
+    donnees: [patchs/5.0.0/minage.json]
+  tests: [app/tests/roche.test.ts, packages/minage/tests/calcul.test.ts]
+  notes: "La roche est fabriquée par l'app (aucun modèle du jeu) : le jeu ne donne ni la forme ni la composition de la roche visée."
 - id: trading.pont_jeu
   nom: La page Trading reçoit vaisseau et solde de la télémétrie
   cycle: experimental

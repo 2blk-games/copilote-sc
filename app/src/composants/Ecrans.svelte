@@ -122,7 +122,7 @@
   .scene.sans-centre { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); align-items: start; flex: none; }
   .colonne { display: flex; flex-direction: column; gap: var(--e-4); min-width: 0; }
   .centre { min-width: 0; }
-  .bas { display: flex; flex-direction: column; gap: var(--e-4); }
+  .bas { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--e-4); align-items: start; }
   .case-panneau { display: flex; flex-direction: column; gap: var(--e-2); min-width: 0; }
   .case-panneau > :global(*) { animation-delay: calc(var(--rang) * 70ms); }
   .barre { display: flex; align-items: center; gap: var(--e-2); padding: 0 6px; }

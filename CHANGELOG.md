@@ -3,6 +3,9 @@
 ## 0.5.0 · identité Laiton, carte interactive
 
 - Nouvelle identité visuelle « Laiton » sur toute l'app (ADR 0008).
+- Écran À pied refait : la silhouette en armure au centre (générée sur le PC depuis le jeu, comme les vaisseaux), santé, oxygène, faim, soif et pouls en relevés à gauche, l'air, la température, la gravité et les radiations à droite.
+- Minage : cadran de puissance gradué de 0 à 100 % avec son aiguille, roche en hologramme au centre (sa taille suit la masse), anneaux qui s'emballent quand le verdict change.
+- Hologramme du vaisseau : surface pleine avec arêtes vives au lieu d'un modèle transparent, cadrage plus serré.
 
 Validée pour le jeu : 5.0.0 par tests et état simulé (pas encore d'essai en jeu).
 

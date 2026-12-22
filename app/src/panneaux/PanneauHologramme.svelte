@@ -36,7 +36,7 @@
     charge = fichier;
     message = 'Chargement…';
     api.hologramme(fichier)
-      .then((o) => rendu?.charger(o))
+      .then((o) => rendu?.charger(o, { aretes: 38 }))
       .then(() => (message = ''))
       .catch((e) => (message = `Modèle illisible : ${e}`));
   });
