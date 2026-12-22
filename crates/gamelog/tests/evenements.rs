@@ -17,6 +17,7 @@ fn contenu_des_evenements() {
             "juridiction",
             "quantum_route",
             "quantum_arrivee",
+            "contrat_identifie",
             "contrat_accepte",
             "objectif_nouveau",
             "objectif_termine",
@@ -36,7 +37,7 @@ fn contenu_des_evenements() {
         }
     );
     assert_eq!(
-        lus[7].evenement,
+        lus[8].evenement,
         Evenement::ContratAccepte {
             mission_id: "00000000-0000-4000-8000-0000000000a1".into(),
             titre: "Cease and Desist".into(),
@@ -44,7 +45,7 @@ fn contenu_des_evenements() {
         }
     );
     assert_eq!(
-        lus[10].evenement,
+        lus[11].evenement,
         Evenement::MissionTerminee {
             mission_id: "00000000-0000-4000-8000-0000000000a1".into(),
             issue: "Complete".into(),
@@ -52,7 +53,7 @@ fn contenu_des_evenements() {
         }
     );
     assert_eq!(
-        lus[12].evenement,
+        lus[13].evenement,
         Evenement::AchatBoutique {
             boutique: "SCShop_Novelty_Kiosk_NewBabbage".into(),
             article: "Drink_bottle_vestal_01_a".into(),
@@ -61,12 +62,12 @@ fn contenu_des_evenements() {
         }
     );
     assert_eq!(
-        lus[14].evenement,
+        lus[15].evenement,
         Evenement::VaisseauQuitte {
             vaisseau: "DRAK_Clipper".into()
         }
     );
-    assert_eq!(lus[15].evenement, Evenement::Armistice { dedans: false });
+    assert_eq!(lus[16].evenement, Evenement::Armistice { dedans: false });
     // La ligne indentée qui répète la notification n'est pas comptée deux fois.
     assert_eq!(types.iter().filter(|t| **t == "contrat_accepte").count(), 1);
 }

@@ -1,5 +1,10 @@
 # Journal des versions
 
+## À venir · plans, récompenses et Wikelo
+
+- Données 5.0.0 des plans de fabrication, des contrats qui les donnent et des échanges Wikelo, avec recherche, conditions de rang et liste de chasse. L'écran suit.
+- L'app reconnaît le type de chaque contrat accepté (Game.log), donc ses récompenses possibles.
+
 ## 0.6.0 · mise à jour automatique
 
 Validée pour le jeu : 5.0.0 (aucun changement lié au jeu).

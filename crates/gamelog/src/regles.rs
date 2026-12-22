@@ -142,6 +142,20 @@ static REGLES: LazyLock<Vec<Regle>> = LazyLock::new(|| {
                 })
             },
         ),
+        // Le jeu répète cette ligne à chaque repère affiché : l'app ne garde que la première par mission.
+        r(
+            "contrat_identifie",
+            "contractDefinitionId[",
+            r"missionId \[([0-9a-f-]+)\], generator name \[([^\]]*)\], contract \[([^\]]*)\], contractDefinitionId\[([0-9a-f-]+)\]",
+            |c| {
+                Some(Evenement::ContratIdentifie {
+                    mission_id: texte(c, 1),
+                    generateur: texte(c, 2),
+                    contrat: texte(c, 3),
+                    contrat_id: texte(c, 4),
+                })
+            },
+        ),
         r(
             "mission_terminee",
             "<EndMission>",

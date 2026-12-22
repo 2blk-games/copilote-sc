@@ -249,6 +249,15 @@ Idées reprises de l'analyse de Spooner Systems (idées seulement, aucun code ni
 - **Trading** : la page v1 reçoit vaisseau et solde par `postMessage` (même origine).
 - **Réglages du jeu** (FOIP, VOIP, graphismes) : repoussé. Les réglages sont dans `user/client/0/Profiles/default/attributes.xml`, mais le sens des valeurs (WindowMode, Upscaling, HeadtrackingSource…) n'est écrit ni dans le DataCore ni dans une source sûre : à établir en jeu avant d'écrire quoi que ce soit.
 
+### Plans, récompenses et Wikelo (22 décembre 2026)
+
+- **Demande de Nate** : montrer les plans et les objets gagnables en mission, Wikelo compris. Il a choisi l'onglet complet (recherche de plans, contrats qui les donnent, échanges Wikelo, liste de chasse) plutôt qu'une version limitée au contrat en cours.
+- **Données** : `donnees/patchs/5.0.0/missions.json`, tiré du DataCore par `atelier/missions/extraire_missions.py`, hors de l'app. Un contrat tire un plan dans un lot ; un sous-contrat sans récompense propre hérite de son parent ; les contrats marqués « not for release » sont écartés. Les textes de description du jeu ne sont pas repris.
+- **Calculs** : `packages/missions` (recherche, chance par plan, accès selon le rang, matières qu'il reste à réunir, effet de la qualité).
+- **Contrat en cours** : le Game.log écrit `contractDefinitionId`, qui est l'identifiant du contrat dans les fichiers du jeu. `EtatDirect.contrats` liste tous les contrats acceptés avec cet identifiant. Le jeu répète la ligne à chaque repère : seule la première par mission entre dans le journal.
+- **Limites** : rang de réputation réglé par le joueur (ni la télémétrie ni le Game.log ne le donnent) ; plans reçus lus dans les journaux encore présents, le reste se coche à la main ; montant en aUEC calculé par le serveur.
+- **Reste à faire** : l'écran, dans la nouvelle identité visuelle.
+
 ## Structure du dépôt GitHub
 
 Un seul dépôt privé, `copilote-sc`, contient l’app, les données versionnées, la base de connaissance et la doc. Le SDK de CIG n’est pas copié dedans : il est référencé comme dépendance Rust épinglée sur une version, et mis à jour par une PR quand CIG en publie une nouvelle.

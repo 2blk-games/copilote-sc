@@ -80,6 +80,14 @@ pub enum Evenement {
         titre: String,
         donneur: Option<String>,
     },
+    /// Quel contrat du jeu correspond à une mission : `contrat_id` est l'identifiant du contrat
+    /// dans les fichiers du jeu (paquet `missions.json`), donc ses récompenses.
+    ContratIdentifie {
+        mission_id: String,
+        generateur: String,
+        contrat: String,
+        contrat_id: String,
+    },
     MissionTerminee {
         mission_id: String,
         issue: String,

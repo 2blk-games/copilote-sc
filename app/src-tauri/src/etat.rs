@@ -24,6 +24,8 @@ pub struct EtatDirect {
     pub lieu: Option<Lieu>,
     pub solde: Option<Solde>,
     pub mission: Option<Mission>,
+    /// Tous les contrats en cours (Game.log), suivis ou non.
+    pub contrats: Vec<ContratEnCours>,
     pub quantum: Option<Quantum>,
     pub vaisseau: Option<Vaisseau>,
     pub pied: Option<Pied>,
@@ -85,6 +87,18 @@ pub struct Mission {
     pub fin_le: Option<i64>,
 }
 
+/// Un contrat accepté. `contrat_id` le relie aux récompenses du paquet `missions.json` ; il manque
+/// tant que le jeu n'a affiché aucun repère pour lui.
+#[derive(Clone, Debug, Default, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ContratEnCours {
+    pub mission_id: String,
+    pub contrat_id: Option<String>,
+    pub titre: Option<String>,
+    pub donneur: Option<String>,
+    pub objectif: Option<String>,
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Quantum {
@@ -105,6 +119,7 @@ struct VueLog {
     armistice: bool,
     quantum: Option<&'static str>,
     mission: Option<(String, Mission)>,
+    contrats: Vec<ContratEnCours>,
     vaisseau: Option<String>,
     commerce: Option<Commerce>,
 }
@@ -136,7 +151,33 @@ impl Default for Fusion {
     }
 }
 
+impl VueLog {
+    fn contrat(&mut self, mission_id: &str) -> &mut ContratEnCours {
+        let i = self
+            .contrats
+            .iter()
+            .position(|c| c.mission_id == mission_id)
+            .unwrap_or_else(|| {
+                self.contrats.push(ContratEnCours {
+                    mission_id: mission_id.to_owned(),
+                    ..Default::default()
+                });
+                self.contrats.len() - 1
+            });
+        &mut self.contrats[i]
+    }
+}
+
 impl Fusion {
+    /// Vrai si la ligne répète ce qu'on sait déjà : le jeu réécrit le type d'un contrat à chaque
+    /// repère affiché (des dizaines de fois). À demander avant `appliquer_ligne`.
+    pub fn deja_connu(&self, l: &LigneLue) -> bool {
+        matches!(&l.evenement, Evenement::ContratIdentifie { mission_id, contrat_id, .. }
+        if self.log.contrats.iter().any(|c| {
+            c.mission_id == *mission_id && c.contrat_id.as_ref() == Some(contrat_id)
+        }))
+    }
+
     pub fn version(&self) -> Option<&str> {
         self.version.as_deref()
     }
@@ -185,13 +226,25 @@ impl Fusion {
                     fin_le: None,
                 };
                 v.mission = Some((mission_id.clone(), m));
+                let c = v.contrat(mission_id);
+                c.titre = Some(titre.clone());
+                c.donneur = donneur.clone();
             }
+            Evenement::ContratIdentifie {
+                mission_id,
+                contrat_id,
+                ..
+            } => v.contrat(mission_id).contrat_id = Some(contrat_id.clone()),
             Evenement::ObjectifNouveau { mission_id, texte } => {
+                if let Some(c) = v.contrats.iter_mut().find(|c| c.mission_id == *mission_id) {
+                    c.objectif = Some(texte.clone());
+                }
                 if let Some((_, m)) = v.mission.as_mut().filter(|(id, _)| id == mission_id) {
                     m.objectif = Some(texte.clone());
                 }
             }
             Evenement::MissionTerminee { mission_id, .. } => {
+                v.contrats.retain(|c| c.mission_id != *mission_id);
                 if v.mission.as_ref().is_some_and(|(id, _)| id == mission_id) {
                     v.mission = None;
                 }
@@ -309,6 +362,7 @@ impl Fusion {
             lieu,
             solde,
             mission,
+            contrats: l.contrats.clone(),
             quantum,
             vaisseau,
         }
@@ -364,6 +418,47 @@ mod tests {
             raison: String::new(),
         });
         assert!(f.etat().mission.is_none());
+    }
+
+    #[test]
+    fn les_contrats_en_cours_gardent_leur_type_jusqu_a_la_fin() {
+        let ligne = |evenement| LigneLue {
+            ts_ms: 1,
+            regle: "test",
+            evenement,
+        };
+        let repere = |m: &str| {
+            ligne(Evenement::ContratIdentifie {
+                mission_id: m.into(),
+                generateur: "G".into(),
+                contrat: "C".into(),
+                contrat_id: "def".into(),
+            })
+        };
+        let mut f = Fusion::default();
+        // Le repère arrive quelques millisecondes avant « Contract Accepted ».
+        assert!(!f.deja_connu(&repere("m1")));
+        f.appliquer_ligne(&repere("m1"));
+        assert!(f.deja_connu(&repere("m1")));
+        assert!(!f.deja_connu(&repere("m2")));
+        for m in ["m1", "m2"] {
+            f.appliquer_log(&Evenement::ContratAccepte {
+                mission_id: m.into(),
+                titre: m.into(),
+                donneur: None,
+            });
+        }
+        let c = f.etat().contrats;
+        assert_eq!(c.len(), 2);
+        assert_eq!(c[0].contrat_id.as_deref(), Some("def"));
+        assert_eq!(c[0].titre.as_deref(), Some("m1"));
+        assert_eq!(c[1].contrat_id, None);
+        f.appliquer_log(&Evenement::MissionTerminee {
+            mission_id: "m1".into(),
+            issue: "Complete".into(),
+            raison: String::new(),
+        });
+        assert_eq!(f.etat().contrats.len(), 1);
     }
 
     #[test]

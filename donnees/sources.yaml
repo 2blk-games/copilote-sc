@@ -16,7 +16,7 @@
 - id: gamelog
   nom: Game.log du client
   type: local-fichier
-  couvre: [achats_marchandises, ventes_marchandises, achats_boutique, missions_acceptees, fin_de_mission, plans_de_craft, sauts_quantum, version_jeu]
+  couvre: [achats_marchandises, ventes_marchandises, achats_boutique, missions_acceptees, type_de_contrat, fin_de_mission, plans_de_craft, sauts_quantum, version_jeu]
   remarque: format non documenté, peut changer à chaque patch
   version_jeu: 5.0.0
   fiabilite: moyenne
@@ -44,8 +44,8 @@
 - id: datacore-local
   nom: Fichiers du jeu (Data.p4k, Game2.dcb + global.ini) extraits sur le PC de Nate par StarBreaker
   type: atelier-local
-  couvre: [lasers_minage, modules_minage, gadgets_minage, elements_minables, vaisseaux_minage, liste_des_commandes, positions_lieux, services_lieux, ressources_lieux, noms_lieux]
-  ne_couvre_pas: [prix, stocks, formule_de_casse]
+  couvre: [lasers_minage, modules_minage, gadgets_minage, elements_minables, vaisseaux_minage, liste_des_commandes, positions_lieux, services_lieux, ressources_lieux, noms_lieux, plans_de_craft, recompenses_contrats, echanges_wikelo, echelles_reputation]
+  ne_couvre_pas: [prix, stocks, formule_de_casse, montant_auec_des_contrats]
   remarque: "extraction faite hors de l'app (atelier/), une fois par patch ; seules les valeurs utiles entrent dans le dépôt. Commandes : Data/Libs/Config/defaultProfile.xml (CryXmlB)"
   version_jeu: 5.0.0
   fiabilite: haute

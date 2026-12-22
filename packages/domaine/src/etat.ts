@@ -30,6 +30,16 @@ export interface Mission {
   finLe: number | null;
 }
 
+/** Un contrat accepté (Game.log). `contratId` le relie aux récompenses de `missions.json`. */
+export interface ContratEnCours {
+  missionId: string;
+  /** null tant que le jeu n'a affiché aucun repère pour ce contrat. */
+  contratId: string | null;
+  titre: string | null;
+  donneur: string | null;
+  objectif: string | null;
+}
+
 export interface Quantum {
   etat: 'off' | 'pret' | 'alignement' | 'voyage' | 'refroidissement';
   destination: string | null;
@@ -127,6 +137,8 @@ export interface EtatDirect {
   lieu: Lieu | null;
   solde: Solde | null;
   mission: Mission | null;
+  /** Tous les contrats en cours, suivis ou non. */
+  contrats: ContratEnCours[];
   quantum: Quantum | null;
   vaisseau: Vaisseau | null;
   pied: Pied | null;
@@ -170,6 +182,7 @@ export const ETAT_VIDE: EtatDirect = {
   lieu: null,
   solde: null,
   mission: null,
+  contrats: [],
   quantum: null,
   vaisseau: null,
 };

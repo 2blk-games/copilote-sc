@@ -7,7 +7,7 @@
   verifie_par: [tests]
   depend_de:
     telemetrie: [actor.state.uec_balance, actor.state.location, actor.state.crime_stat, actor.state.tracked_contract, vehicle.state.quantum_travel, vehicle.state.name, game.state]
-    gamelog: [branche_jeu, entree_univers, lieu_inventaire, juridiction, armistice, quantum_route, quantum_arrivee, contrat_accepte, objectif_nouveau, mission_terminee, vaisseau_quitte]
+    gamelog: [branche_jeu, entree_univers, lieu_inventaire, juridiction, armistice, quantum_route, quantum_arrivee, contrat_accepte, contrat_identifie, objectif_nouveau, mission_terminee, vaisseau_quitte]
   tests: [app/src-tauri/src/etat.rs, crates/telemetrie/tests/mock.rs]
   notes: "Télémétrie testée contre le faux jeu du SDK seulement ; à vérifier en jeu."
 - id: journal.evenements
@@ -18,7 +18,7 @@
   verifie_le: 2026-12-21
   verifie_par: [tests]
   depend_de:
-    gamelog: [version_jeu, branche_jeu, entree_univers, lieu_inventaire, achat_marchandise, vente_marchandise, transaction_refusee, achat_boutique, quantum_route, quantum_arrivee, contrat_accepte, mission_terminee, objectif_nouveau, objectif_termine, plan_recu, juridiction, armistice, espace_surveille, vaisseau_quitte]
+    gamelog: [version_jeu, branche_jeu, entree_univers, lieu_inventaire, achat_marchandise, vente_marchandise, transaction_refusee, achat_boutique, quantum_route, quantum_arrivee, contrat_accepte, contrat_identifie, mission_terminee, objectif_nouveau, objectif_termine, plan_recu, juridiction, armistice, espace_surveille, vaisseau_quitte]
     telemetrie: [actor.state.uec_balance, actor.state.location, actor.state.tracked_contract]
   tests: [crates/journal/src/lib.rs, crates/gamelog/tests/evenements.rs]
 - id: config.assistant
