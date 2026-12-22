@@ -1,59 +1,56 @@
 <script lang="ts">
-  // Armes et leurres du vaisseau : le groupe d'armes actif, chaque arme avec sa lampe
-  // (prête, alimentée ou coupée), et le stock de leurres et de brouilleurs. Tout vient de `etat.armes`.
+  // Armes du vaisseau : le groupe actif, puis chaque arme avec son point d'état
+  // (prête, en charge ou coupée). Tout vient de `etat.armes`.
   import { Tuile } from '@copilote/ui';
   import { etat } from '../lib/etat.svelte';
 
   const a = $derived(etat.armes);
-  const LEURRES = { leurre: 'Leurres', brouillage: 'Brouilleurs' } as const;
   const etatArme = (x: { alimentee: boolean; prete: boolean }) => (x.prete ? 'prete' : x.alimentee ? 'alimentee' : 'coupee');
-  const LIBELLE = { prete: 'prête', alimentee: 'en charge', coupee: 'coupée' } as const;
+  const LIBELLE = { prete: 'Prête', alimentee: 'En charge', coupee: 'Coupée' } as const;
   const pretes = $derived(a ? a.liste.filter((x) => x.prete).length : 0);
+  // Les armes identiques dans le même état tiennent sur une ligne (« 2 × CF-337 Panther »).
+  const lignes = $derived.by(() => {
+    const vues = new Map<string, { nom: string; etat: ReturnType<typeof etatArme>; hors: boolean; n: number }>();
+    for (const arme of a?.liste ?? []) {
+      const cle = `${arme.nom}|${etatArme(arme)}|${arme.dansGroupe}`;
+      const l = vues.get(cle);
+      if (l) l.n++;
+      else vues.set(cle, { nom: arme.nom, etat: etatArme(arme), hors: !arme.dansGroupe, n: 1 });
+    }
+    return [...vues.values()];
+  });
 </script>
 
-<Tuile etiquette="Armes et leurres">
-  {#if a}
-    <div class="tete">
-      <strong>{a.groupe || 'Armes'}</strong>
-      {#if a.liste.length}<span class="compte"><b>{pretes}</b> sur {a.liste.length} prêtes</span>{/if}
-    </div>
-    {#if a.liste.length}
-      <ul class="armes">
-        {#each a.liste as arme, i (i)}
-          <li class={[etatArme(arme), { hors: !arme.dansGroupe }]}><i aria-hidden="true"></i><span>{arme.nom}</span><em>{LIBELLE[etatArme(arme)]}</em></li>
-        {/each}
-      </ul>
-    {/if}
-    {#if a.leurres.length}
-      <div class="leurres">
-        {#each a.leurres as l (l.genre)}
-          <div class={{ vide: l.quantite === 0 }}><b>{l.quantite}</b><span>{LEURRES[l.genre]}</span></div>
-        {/each}
-      </div>
-    {/if}
+<Tuile etiquette="Armes" icone="armes" note={a?.liste.length ? `${pretes} sur ${a.liste.length} prêtes` : null}>
+  {#if a?.liste.length}
+    {#if a.groupe}<span class="c-legende">Groupe actif : <b>{a.groupe}</b></span>{/if}
+    <ul>
+      {#each lignes as l (l.nom + l.etat + l.hors)}
+        <li class={[l.etat, { hors: l.hors }]}>
+          <i class={['c-point', { attention: l.etat === 'alimentee', eteint: l.etat === 'coupee' }]} aria-hidden="true"></i>
+          <span>{#if l.n > 1}<b>{l.n} ×</b> {/if}{l.nom}</span>
+          <em class="c-mot">{LIBELLE[l.etat]}</em>
+        </li>
+      {/each}
+    </ul>
+  {:else if a}
+    <span class="c-vide">Ce vaisseau n'annonce aucune arme.</span>
   {:else}
-    <span class="doux">Les armes et les leurres s'affichent ici quand tu es aux commandes.</span>
+    <span class="c-vide">Les armes s'affichent ici quand tu es aux commandes.</span>
   {/if}
 </Tuile>
 
 <style>
-  .tete { display: flex; align-items: baseline; justify-content: space-between; gap: var(--e-3); }
-  .tete strong { font-family: var(--police-titre); font-stretch: var(--etroit); font-size: var(--t-titre); font-weight: 650; color: var(--c-texte-fort); }
-  .compte { color: var(--c-texte-doux); font-size: var(--t-legende); white-space: nowrap; }
-  .compte b { color: var(--c-texte-fort); font-variant-numeric: tabular-nums; }
-  .armes { list-style: none; margin: var(--e-2) 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 4px 6px; }
-  .armes li { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: var(--r-petit); background: var(--c-creux); font-size: var(--t-legende); line-height: 1.2; color: var(--c-texte-fort); min-width: 0; }
-  .armes li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .armes i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--c-ok); box-shadow: 0 0 8px var(--c-ok); }
-  .armes em { margin-left: auto; font-style: normal; font-size: 0.75rem; color: var(--c-texte-discret); white-space: nowrap; }
-  .armes .alimentee i { background: var(--c-accent); box-shadow: none; }
-  .armes .alimentee em { color: var(--c-accent-texte); }
-  .armes .coupee { color: var(--c-texte-doux); background: none; box-shadow: inset 0 0 0 1px var(--c-trait); }
-  .armes .coupee i { background: none; box-shadow: inset 0 0 0 1.5px var(--c-texte-discret); }
-  .armes .hors { opacity: 0.6; }
-  .leurres { display: flex; gap: var(--e-5); margin-top: var(--e-3); padding-top: var(--e-3); border-top: 1px solid var(--c-trait); }
-  .leurres div { display: flex; align-items: baseline; gap: 8px; color: var(--c-texte-doux); font-size: var(--t-legende); }
-  .leurres b { font-stretch: var(--etroit); font-weight: 700; font-size: var(--t-fort); line-height: 1; font-variant-numeric: tabular-nums; color: var(--c-texte-fort); }
-  .leurres .vide b { color: var(--c-danger); }
-  .doux { color: var(--c-texte-discret); font-size: var(--t-petit); }
+  .c-legende b { font-weight: 600; color: var(--c-texte); }
+  ul { list-style: none; margin: 0; padding: 0; overflow: auto; min-height: 0; }
+  ul { scrollbar-width: thin; }
+  li b { margin-right: 4px; font-weight: 600; color: var(--c-accent-texte); }
+  li { display: flex; align-items: center; gap: 10px; min-height: 31px; border-bottom: 1px solid rgba(140, 185, 255, 0.1); font-size: var(--t-legende); color: var(--c-texte-fort); }
+  li:last-child { border-bottom: 0; }
+  li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  em { font-style: normal; }
+  .prete em { color: var(--c-ok); }
+  .alimentee em { color: var(--c-attention); }
+  .coupee { color: var(--c-texte-doux); }
+  .hors { opacity: 0.6; }
 </style>

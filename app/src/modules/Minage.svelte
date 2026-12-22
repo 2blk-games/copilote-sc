@@ -96,7 +96,7 @@
     a_plusieurs: ['À plusieurs lasers', 'Tous les lasers ensemble, au même réglage.'],
     impossible: ['Impossible', 'Pas assez de puissance : laisse-la, ou viens à plusieurs.'],
   } as const;
-  const ton = $derived<Ton>(({ vide: 'neutre', cassable: 'ok', juste: 'accent', trop_fort: 'accent', a_plusieurs: 'accent', impossible: 'danger' } as const)[r.verdict]);
+  const ton = $derived<Ton>(({ vide: 'neutre', cassable: 'ok', juste: 'attention', trop_fort: 'attention', a_plusieurs: 'attention', impossible: 'danger' } as const)[r.verdict]);
   // Le cadran de puissance : une échelle de 0 à 100 % de gaz sur trois quarts de tour.
   // L'arc allumé va jusqu'au gaz à donner et l'aiguille s'y pose.
   const DEPART = -135;
@@ -312,12 +312,12 @@
   .cadran.ok { --teinte: var(--c-ok); }
   .cadran.accent { --teinte: var(--c-accent); }
   .cadran.danger { --teinte: var(--c-danger); }
-  .cadran::before { content: ''; position: absolute; inset: -6%; border-radius: 50%; background: radial-gradient(closest-side, rgba(233, 172, 76, 0.13), rgba(233, 172, 76, 0.04) 58%, transparent 72%); pointer-events: none; }
+  .cadran::before { content: ''; position: absolute; inset: -6%; border-radius: 50%; background: radial-gradient(closest-side, rgba(127, 208, 255, 0.13), rgba(127, 208, 255, 0.04) 58%, transparent 72%); pointer-events: none; }
   .cadran > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
   .echelle path { stroke: var(--c-texte-discret); stroke-width: 0.4; opacity: 0.55; }
   .echelle path.repere { stroke: var(--c-texte-fort); stroke-width: 0.7; opacity: 0.7; }
   .echelle text { fill: var(--c-texte-doux); font-size: 5.4px; font-stretch: var(--etroit); font-weight: 600; text-anchor: middle; dominant-baseline: central; font-variant-numeric: tabular-nums; }
-  .piste { fill: none; stroke: rgba(241, 232, 216, 0.09); stroke-width: 4.5; stroke-linecap: round; }
+  .piste { fill: none; stroke: rgba(140, 185, 255, 0.09); stroke-width: 4.5; stroke-linecap: round; }
   .puissance { fill: none; stroke: var(--teinte); stroke-width: 4.5; stroke-linecap: round; filter: drop-shadow(0 0 3px var(--teinte)); transition: stroke-dasharray 800ms var(--courbe), stroke 300ms, opacity 300ms; }
   .puissance.eteinte, .aiguille.eteinte { opacity: 0; }
   .aiguille, .tour, .elan { transform-origin: 100px 100px; }

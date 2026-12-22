@@ -45,9 +45,9 @@
   .hud {
     font-family: var(--police-hud);
     color: var(--c-texte);
-    background: rgba(23, 19, 16, 0.82);
+    background: rgba(8, 14, 27, 0.84);
     border: 1px solid var(--c-trait-fort);
-    border-radius: 16px;
+    border-radius: 8px;
     font-size: 16px;
   }
   .complet { width: 330px; box-sizing: border-box; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
@@ -58,15 +58,15 @@
   .chrono { font-variant-numeric: tabular-nums; }
   .grand { font-size: 26px; }
   .doux { color: var(--c-texte-doux); }
-  .zone { color: var(--c-accent-texte); }
-  .cle.zone { color: var(--c-accent); }
+  .zone { color: var(--c-attention-texte); }
+  .cle.zone { color: var(--c-attention); }
   .alerte {
     display: inline-block;
     padding: 12px 22px;
     font-size: 26px;
     font-weight: 700;
     color: var(--c-danger-texte);
-    background: rgba(58, 26, 20, 0.9);
+    background: rgba(58, 14, 26, 0.9);
     border: 2px solid var(--c-danger);
     white-space: nowrap;
   }

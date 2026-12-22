@@ -341,7 +341,8 @@ pub fn trame(t: f64, sequence: u64) -> TelemetryStreamResponse {
     }
 }
 
-/// Quelques actions, comme le jeu en propose, pour essayer les boutons en démo.
+/// Quelques actions, comme le jeu en propose, pour essayer les boutons en démo : celles des
+/// commandes rapides de l'écran Vol (donnees/patchs/5.0.0/raccourcis.json) en font partie.
 pub fn actions() -> Vec<ActionJeu> {
     [
         ("v_lights", "Vaisseau"),
@@ -349,7 +350,25 @@ pub fn actions() -> Vec<ActionJeu> {
         ("v_toggle_quantum_mode", "Vaisseau"),
         ("v_master_mode_cycle", "Vaisseau"),
         ("v_ifcs_toggle_cruise_control", "Vol"),
-        ("v_ifcs_toggle_vector_decoupling", "Vol"),
+        ("v_ifcs_vector_decoupling_toggle", "Vol"),
+        ("v_vtol_toggle", "Vol"),
+        ("v_flightready", "Vaisseau"),
+        ("v_toggle_all_doorlocks", "Portes"),
+        ("v_weapon_countermeasure_decoy_launch", "Défense"),
+        ("v_weapon_countermeasure_noise_launch", "Défense"),
+        ("v_power_toggle", "Énergie"),
+        ("v_power_toggle_thrusters", "Énergie"),
+        ("v_power_toggle_shields", "Énergie"),
+        ("v_power_toggle_weapons", "Énergie"),
+        ("v_engineering_assignment_engine_increase", "Énergie"),
+        ("v_engineering_assignment_engine_decrease", "Énergie"),
+        ("v_engineering_assignment_engine_max", "Énergie"),
+        ("v_engineering_assignment_shields_increase", "Énergie"),
+        ("v_engineering_assignment_shields_decrease", "Énergie"),
+        ("v_engineering_assignment_shields_max", "Énergie"),
+        ("v_engineering_assignment_weapons_increase", "Énergie"),
+        ("v_engineering_assignment_weapons_decrease", "Énergie"),
+        ("v_engineering_assignment_weapons_max", "Énergie"),
         ("v_toggle_mining_mode", "Vaisseau"),
         ("v_open_all_doors", "Portes"),
         ("v_close_all_doors", "Portes"),
@@ -361,7 +380,7 @@ pub fn actions() -> Vec<ActionJeu> {
     .map(|(n, c)| ActionJeu {
         nom: n.into(),
         categorie: c.into(),
-        maintien: n == "v_invoke_ping",
+        maintien: n == "v_invoke_ping" || n.ends_with("_max"),
     })
     .collect()
 }

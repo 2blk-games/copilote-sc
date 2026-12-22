@@ -7,8 +7,8 @@
 <div class="ligne" title={libelle}><span class="point {etat}" aria-hidden="true"></span><span class="texte">{libelle}</span></div>
 
 <style>
-  .ligne { display: flex; align-items: flex-start; gap: 6px; font-size: 0.75rem; line-height: 1.2; color: var(--c-texte-doux); padding: 0 4px; }
-  .point { width: 8px; height: 8px; margin-top: 3px; border-radius: 50%; background: var(--c-ok); flex: none; }
-  .attention { background: var(--c-accent); border-radius: 2px; }
-  .arret { background: transparent; border: 2px solid var(--c-texte-discret); }
+  .ligne { display: flex; align-items: flex-start; gap: 6px; font-size: 0.75rem; line-height: 1.2; color: var(--c-texte-doux); padding: 0 6px; }
+  .point { width: 7px; height: 7px; margin-top: 4px; border-radius: 50%; background: var(--c-ok); flex: none; }
+  .attention { background: var(--c-attention); border-radius: 1px; }
+  .arret { background: transparent; box-shadow: inset 0 0 0 1.5px var(--c-texte-discret); }
 </style>

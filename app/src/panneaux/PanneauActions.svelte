@@ -5,18 +5,11 @@
   // Il se reverrouille après 60 s sans appui.
   // Le menu : les familles à gauche (avec leur picto et leur nombre d'actions), les actions à droite,
   // nommées en français d'après les textes du jeu, une recherche, et des favoris gardés sur ce PC.
-  import { onDestroy } from 'svelte';
   import { Tuile, Alerte } from '@copilote/ui';
-  import type { ActionJeu } from '@copilote/domaine';
-  import { api, type StatutAction } from '../lib/api';
   import { etat } from '../lib/etat.svelte';
   import { FAMILLES, filtrerActions, preparerActions, type ActionMenu } from '../lib/actions';
-
-  const LIBELLES: Record<StatutAction, string> = {
-    ok: 'Envoyée', inconnue: 'Inconnue du jeu', carte_inactive: 'Pas disponible ici (mauvais siège ou mode)',
-    trop_rapide: 'Trop rapide, réessaie', echec: 'Refusée par le jeu', maintien_interdit: 'Ne se maintient pas',
-    bloquee: 'Bloquée par le jeu',
-  };
+  import { commande, envoyer as envoyerAction, suivreActions } from '../lib/commande.svelte';
+  import Verrou from '../composants/Verrou.svelte';
 
   // Pictos des familles : tracés au trait, dessinés pour l'app.
   const PICTOS: Record<string, string> = {
@@ -34,15 +27,8 @@
     autres: 'M6 12h.01M12 12h.01M18 12h.01',
   };
 
-  let actions: ActionJeu[] = $state([]);
-  let deverrouille = $state(false);
-  let progression = $state(0);
-  let rappelVerrou = $state(false);
-  let retours = $state<Record<string, { texte: string; ok: boolean }>>({});
   let recherche = $state('');
   let familleChoisie = $state<string | null>(null);
-  let minuteurMaintien: ReturnType<typeof setInterval> | undefined;
-  let minuteurVerrou: ReturnType<typeof setTimeout> | undefined;
 
   // Favoris : gardés sur ce PC, par identifiant d'action.
   const CLE_FAVORIS = 'copilote.actions.favoris';
@@ -60,13 +46,10 @@
     localStorage.setItem(CLE_FAVORIS, JSON.stringify(favoris));
   }
 
-  // Recharge la liste quand le jeu (ou la démo) commence à accepter les actions.
-  $effect(() => {
-    if (etat.actionsDisponibles) api.actionsJeu().then((a) => (actions = a)).catch(() => (actions = []));
-    else actions = [];
-  });
+  // La liste des actions que le jeu accepte, et le verrou, sont communs à toute l'app (lib/commande).
+  $effect(suivreActions);
 
-  const menu = $derived(preparerActions(actions));
+  const menu = $derived(preparerActions(commande.actions));
   const familles = $derived([
     { id: 'favoris', nom: 'Favoris', nombre: menu.filter((a) => favoris.includes(a.nom)).length },
     ...FAMILLES.map((f) => ({ id: f.id, nom: f.nom, nombre: menu.filter((a) => a.famille === f.id).length })).filter((f) => f.nombre > 0),
@@ -84,64 +67,18 @@
     return [...m.entries()];
   });
 
-  function rearmerVerrou() {
-    clearTimeout(minuteurVerrou);
-    minuteurVerrou = setTimeout(() => (deverrouille = false), 60_000);
-  }
-
-  function debutMaintien() {
-    if (deverrouille) { deverrouille = false; return; }
-    const debut = Date.now();
-    clearInterval(minuteurMaintien);
-    minuteurMaintien = setInterval(() => {
-      progression = Math.min(1, (Date.now() - debut) / 1000);
-      if (progression >= 1) {
-        finMaintien();
-        deverrouille = true;
-        rearmerVerrou();
-      }
-    }, 50);
-  }
-
-  function finMaintien() {
-    clearInterval(minuteurMaintien);
-    progression = 0;
-  }
-
-  async function envoyer(a: ActionMenu) {
-    if (!deverrouille) {
-      // on montre le cadenas plutôt que de laisser un bouton muet
-      rappelVerrou = true;
-      setTimeout(() => (rappelVerrou = false), 900);
-      return;
-    }
-    rearmerVerrou();
-    let retour: { texte: string; ok: boolean };
-    try {
-      const statut = await api.declencherAction(a.nom);
-      retour = { texte: LIBELLES[statut] ?? statut, ok: statut === 'ok' };
-    } catch (e) {
-      retour = { texte: String(e), ok: false };
-    }
-    retours[a.nom] = retour;
-    setTimeout(() => { if (retours[a.nom] === retour) delete retours[a.nom]; }, retour.ok ? 1800 : 5000);
-  }
-
-  onDestroy(() => { clearInterval(minuteurMaintien); clearTimeout(minuteurVerrou); });
+  const envoyer = (a: ActionMenu) => envoyerAction(a.nom);
+  const retours = $derived(commande.retours);
+  const deverrouille = $derived(commande.deverrouille);
 </script>
 
-<Tuile etiquette="Actions">
+<Tuile etiquette="Actions" icone="actions">
   {#if !etat.actionsDisponibles}
     <Alerte>Le jeu n'accepte pas encore d'actions. Dans le jeu : Options › Comms, FOIP, VR &amp; Head Tracking › active « Game Telemetry » et « Game Telemetry Actions ». Ou essaie la démo.</Alerte>
   {:else}
     <div class="haut">
       <input type="search" class="recherche" placeholder="Chercher une action : phares, train, portes…" aria-label="Chercher une action" bind:value={recherche} />
-      <button type="button" class={{ verrou: true, ouvert: deverrouille, rappel: rappelVerrou }} style:--p={progression}
-        onpointerdown={debutMaintien} onpointerup={finMaintien} onpointerleave={finMaintien}
-        aria-label={deverrouille ? 'Verrouiller les actions' : 'Garder appuyé 1 seconde pour déverrouiller'}>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={deverrouille ? 'M7 11V8a5 5 0 0 1 9.6-2M5.5 11h13v9h-13z' : 'M7 11V8a5 5 0 0 1 10 0v3M5.5 11h13v9h-13z'} /></svg>
-        <span>{deverrouille ? 'Déverrouillé, toucher pour verrouiller' : 'Verrouillé : garde appuyé 1 s'}</span>
-      </button>
+      <Verrou />
     </div>
 
     <div class="menu">
@@ -192,39 +129,33 @@
 <style>
   .haut { display: flex; align-items: center; gap: var(--e-3); flex-wrap: wrap; }
   .recherche { flex: 1 1 260px; min-width: 0; }
-  .verrou { position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 10px; padding: 0 var(--e-5) 0 var(--e-4); font-weight: 600; user-select: none; touch-action: none; }
-  .verrou::before { content: ''; position: absolute; inset: 0; width: calc(var(--p) * 100%); background: rgba(233, 172, 76, 0.35); }
-  .verrou > * { position: relative; }
-  .verrou.ouvert { background: var(--c-accent-fond); box-shadow: inset 0 0 0 1px var(--c-accent); color: var(--c-accent-texte); }
-  .verrou.rappel { box-shadow: inset 0 0 0 2px var(--c-accent); animation: rappel 450ms var(--courbe) 2; }
-  @keyframes rappel { 50% { transform: translateX(4px); } }
   svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 
   .menu { display: grid; grid-template-columns: minmax(200px, 250px) 1fr; gap: var(--e-5); margin-top: var(--e-4); align-items: start; }
   nav { display: flex; flex-direction: column; gap: 4px; position: sticky; top: 0; }
-  .famille { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; min-height: 46px; padding: 0 14px; border-radius: var(--r-moyen); background: none; box-shadow: none; text-align: left; color: var(--c-texte); font-weight: 500; }
-  .famille:hover { background: rgba(241, 232, 216, 0.05); }
-  .famille b { min-width: 2em; padding: 1px 8px; border-radius: var(--r-pilule); background: var(--c-creux); color: var(--c-texte-doux); font-size: var(--t-legende); font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
+  .famille { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; min-height: 40px; padding: 0 12px; border-radius: var(--r-moyen); background: none; box-shadow: none; text-align: left; color: var(--c-texte); font-weight: 500; }
+  .famille:hover { background: var(--c-voile); }
+  .famille b { min-width: 2em; padding: 1px 7px; border-radius: var(--r-petit); background: var(--c-creux); color: var(--c-texte-doux); font-size: var(--t-legende); font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
   .famille.choisie { background: var(--c-accent); color: var(--c-sur-accent); font-weight: 650; }
-  .famille.choisie b { background: rgba(28, 21, 11, 0.18); color: var(--c-sur-accent); }
+  .famille.choisie b { background: rgba(4, 18, 30, 0.2); color: var(--c-sur-accent); }
 
   .liste { min-width: 0; display: flex; flex-direction: column; gap: var(--e-4); }
   .titre-liste { margin: 0; color: var(--c-texte-doux); }
-  h3 { margin: 0 0 var(--e-2); font: inherit; font-size: var(--t-petit); color: var(--c-texte-doux); }
+  h3 { margin: 0 0 var(--e-2); font: inherit; font-size: var(--t-mini); font-weight: 600; letter-spacing: var(--capitales); text-transform: uppercase; color: var(--c-texte-doux); }
   .grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: var(--e-2); }
   /* Une action : un grand bouton pour l'envoyer, une étoile à part pour la garder en favori. */
   .action { position: relative; display: flex; }
-  .lancer { flex: 1; min-height: 64px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; padding: 10px 46px 10px 16px; border-radius: var(--r-moyen); text-align: left; line-height: 1.2; white-space: normal; }
+  .lancer { flex: 1; min-height: 56px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; padding: 10px 46px 10px 16px; border-radius: var(--r-moyen); text-align: left; line-height: 1.2; white-space: normal; }
   .lancer:hover { box-shadow: inset 0 0 0 1px var(--c-accent); }
   .libelle { font-weight: 600; color: var(--c-texte-fort); }
   .detail, .retour { font-size: var(--t-legende); font-weight: 400; color: var(--c-texte-doux); }
   .verrouillee .libelle { color: var(--c-texte); }
   .envoyee .lancer { box-shadow: inset 0 0 0 1px var(--c-ok); background: var(--c-ok-fond); }
   .envoyee .retour { color: var(--c-ok); }
-  .refusee .lancer { box-shadow: inset 0 0 0 1px var(--c-accent); }
-  .refusee .retour { color: var(--c-accent-texte); }
+  .refusee .lancer { box-shadow: inset 0 0 0 1px var(--c-attention); }
+  .refusee .retour { color: var(--c-attention-texte); }
   .etoile { position: absolute; top: 50%; right: 8px; transform: translateY(-50%); width: 34px; min-height: 34px; height: 34px; padding: 0; display: grid; place-items: center; border-radius: 50%; background: none; box-shadow: none; color: var(--c-texte-discret); }
-  .etoile:hover { color: var(--c-accent-texte); background: rgba(241, 232, 216, 0.06); }
+  .etoile:hover { color: var(--c-accent-texte); background: var(--c-voile); }
   .etoile svg { width: 18px; height: 18px; }
   .etoile.mise { color: var(--c-accent); }
   .etoile.mise svg { fill: currentColor; }

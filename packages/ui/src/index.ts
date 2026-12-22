@@ -2,6 +2,8 @@
 //   import '@copilote/ui/tokens.css'; import '@copilote/ui/base.css';   (second écran)
 //   import '@copilote/ui/tokens.css'; import '@copilote/ui/hud.css';    (fenêtre HUD)
 export { default as Tuile } from './composants/Tuile.svelte';
+export { default as Icone } from './composants/Icone.svelte';
+export { ICONES, type NomIcone } from './icones';
 export { default as Valeur } from './composants/Valeur.svelte';
 export { default as Pastille } from './composants/Pastille.svelte';
 export { default as Jauge } from './composants/Jauge.svelte';

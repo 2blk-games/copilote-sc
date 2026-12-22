@@ -1,6 +1,6 @@
 # 0008 · Identité visuelle « Laiton »
 
-Statut : proposée (22 décembre 2026). Nate a vu la maquette le 21 décembre et a demandé le 22 que l'app lui ressemble ; à confirmer après essai de l'installeur.
+Statut : remplacée par [0011](0011-identite-verriere.md) le 22 décembre 2026, après essai en jeu. Proposée le 22 décembre 2026 : Nate a vu la maquette le 21 décembre et a demandé le 22 que l'app lui ressemble ; à confirmer après essai de l'installeur.
 
 ## Contexte
 

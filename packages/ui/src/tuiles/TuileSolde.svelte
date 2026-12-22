@@ -9,7 +9,7 @@
   const gain = $derived(solde && solde.debutSession != null ? solde.aUEC - solde.debutSession : null);
 </script>
 
-<Tuile etiquette="Solde">
+<Tuile etiquette="Solde" icone="solde">
   {#if solde}
     <Valeur valeur={formatNombre(solde.aUEC)} />
     <span class="sous">aUEC</span>
@@ -22,6 +22,6 @@
 </Tuile>
 
 <style>
-  .sous { font-size: var(--t-corps); color: var(--c-texte-doux); }
-  .vide { font-size: var(--t-corps); color: var(--c-texte-discret); }
+  .sous { font-size: var(--t-petit); color: var(--c-texte-doux); }
+  .vide { font-size: var(--t-petit); color: var(--c-texte-discret); }
 </style>

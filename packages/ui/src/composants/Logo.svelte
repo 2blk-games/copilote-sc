@@ -4,7 +4,7 @@
 </script>
 
 <svg width={taille} height={taille} viewBox="0 0 40 40" fill="none" aria-hidden="true">
-  <path d="M33.6 12.2A15.5 15.5 0 1 0 35.5 20" stroke="var(--c-accent)" stroke-width="3" stroke-linecap="round" />
-  <path d="M11 27.5C17 26 22.5 21 26 13.5" stroke="var(--c-texte-fort)" stroke-width="2.4" stroke-linecap="round" />
-  <circle cx="28.2" cy="9.6" r="3.2" fill="var(--c-info)" />
+  <path d="M33.6 12.2A15.5 15.5 0 1 0 35.5 20" stroke="var(--c-accent)" stroke-width="2.6" stroke-linecap="round" />
+  <path d="M11 27.5C17 26 22.5 21 26 13.5" stroke="var(--c-texte-fort)" stroke-width="2.2" stroke-linecap="round" />
+  <circle cx="28.2" cy="9.6" r="3" fill="var(--c-texte-fort)" />
 </svg>

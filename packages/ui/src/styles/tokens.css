@@ -1,61 +1,76 @@
-/* Design tokens du Copilote, identité « Laiton » (docs/adr/0008-identite-laiton.md).
+/* Design tokens du Copilote, identité « Verrière » (docs/adr/0011-identite-verriere.md).
    Une seule source pour les couleurs, la typo, les espacements et les rayons.
    Les composants ne codent aucune couleur en dur : ils lisent ces variables.
-   Contrastes vérifiés sur la plaque (#1e1915) : ivoire 13,9:1, sourdine 6,8:1, discret 5,0:1. */
+   Contrastes vérifiés sur le verre (#0f1a30) : texte fort 15,1:1, sourdine 6,9:1, discret 4,9:1. */
 :root {
   color-scheme: dark;
 
-  /* Fonds, du plus profond au plus proche. Le fond est chaud, les plaques sont posées dessus. */
-  --c-fond: #171310;
-  --c-rail: #1b1612;
-  --c-plaque-haut: #27211c;
-  --c-plaque-bas: #1e1915;
-  --c-surface: #231d18;          /* aplat moyen de la plaque, pour ce qui ne prend pas de dégradé */
-  --c-creux: #14100d;            /* champ de saisie, piste de jauge : creusé dans la plaque */
-  --c-trait: rgba(241, 232, 216, 0.09);
-  --c-trait-fort: rgba(241, 232, 216, 0.2);
+  /* Fonds : la nuit, du plus profond au plus proche. Les tuiles sont des vitres posées dessus. */
+  --c-fond: #060a15;
+  --c-fond-haut: #15233f;
+  --c-fond-milieu: #0a1224;
+  --c-rail: #080e1d;
+  --c-plaque-haut: rgba(22, 36, 62, 0.78);
+  --c-plaque-bas: rgba(12, 21, 38, 0.78);
+  --c-surface: #101b31;          /* aplat moyen du verre, pour ce qui ne prend pas de dégradé */
+  --c-opaque: #0b1424;           /* volet, liste déroulante : rien ne doit se lire au travers */
+  --c-creux: rgba(3, 8, 18, 0.6); /* champ de saisie, piste de jauge : creusé dans le verre */
+  --c-voile: rgba(140, 185, 255, 0.07);       /* survol, case au repos */
+  --c-voile-fort: rgba(140, 185, 255, 0.13);
+  --c-trait: rgba(140, 185, 255, 0.17);
+  --c-trait-fort: rgba(140, 185, 255, 0.36);
   --plaque: linear-gradient(180deg, var(--c-plaque-haut), var(--c-plaque-bas));
-  --ombre-plaque: inset 0 1px 0 rgba(241, 232, 216, 0.06), 0 18px 36px -24px rgba(0, 0, 0, 0.9);
+  --ombre-plaque: inset 0 0 0 1px var(--c-trait);
+  --reflet: linear-gradient(90deg, transparent, rgba(190, 220, 255, 0.34), transparent);
 
   /* Texte */
-  --c-texte-fort: #f1e8d8;       /* ivoire */
-  --c-texte: #e6dccb;
-  --c-texte-doux: #ada190;       /* sourdine */
-  --c-texte-discret: #968b7b;
+  --c-texte-fort: #eaf2ff;
+  --c-texte: #cfdbee;
+  --c-texte-doux: #93a4bf;       /* sourdine */
+  --c-texte-discret: #7a8cab;
 
-  /* Tons : chaque ton a un trait (jauge, anneau), un texte et un fond */
-  --c-accent: #e9ac4c;           /* laiton : l'élément actif, ce qui demande l'attention */
-  --c-accent-texte: #f3c77e;
-  --c-accent-fond: #382b17;
-  --c-sur-accent: #1c150b;       /* texte posé sur un aplat laiton */
-  --c-info: #66c7b6;             /* vert-de-gris : ce qui est en cours, et la voix du copilote */
-  --c-info-texte: #9adccf;
-  --c-info-fond: #1c2f2b;
-  --c-ok: #a9d47a;               /* lichen */
-  --c-ok-texte: #c0e399;
-  --c-ok-fond: #26301b;
-  --c-danger: #f4604a;           /* vermillon */
-  --c-danger-texte: #ff9c8a;
-  --c-danger-fond: #3a1a14;
+  /* Tons : chaque ton a un trait (jauge, anneau), un texte et un fond.
+     Un seul accent, le bleu glacier ; vert, ambre et rouge ne servent qu'à dire un état. */
+  --c-accent: #7fd0ff;           /* glacier : l'élément actif, ce qu'on peut toucher */
+  --c-accent-texte: #a9e0ff;
+  --c-accent-fond: rgba(127, 208, 255, 0.13);
+  --c-sur-accent: #04121e;       /* texte posé sur un aplat glacier */
+  --c-info: #7fd0ff;             /* ce qui est en cours, et la voix du copilote */
+  --c-info-texte: #a9e0ff;
+  --c-info-fond: rgba(127, 208, 255, 0.11);
+  --c-ok: #6fe3b0;
+  --c-ok-texte: #93eec6;
+  --c-ok-fond: rgba(111, 227, 176, 0.12);
+  --c-attention: #ffc35a;        /* ambre : à surveiller */
+  --c-attention-texte: #ffd68c;
+  --c-attention-fond: rgba(255, 195, 90, 0.13);
+  --c-sur-attention: #231703;
+  --c-danger: #ff6b84;
+  --c-danger-texte: #ff9db0;
+  --c-danger-fond: rgba(255, 107, 132, 0.14);
+  --c-sur-danger: #2a0610;
 
-  /* Typo : une seule famille, Bricolage Grotesque (licence OFL, embarquée par l'app).
-     Titres et chiffres en largeur étroite (--etroit), texte en largeur normale. */
-  --police-texte: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+  /* Typo : une seule famille, Archivo (licence OFL, embarquée par l'app), avec ses axes de
+     largeur et de graisse. Texte un peu resserré, titres et chiffres en largeur étroite (--etroit). */
+  --police-texte: 'Archivo Variable', 'Archivo', 'Segoe UI', system-ui, sans-serif;
   --police-chiffres: var(--police-texte);
   --police-titre: var(--police-texte);
-  --etroit: 75%;
+  --largeur-texte: 94%;
+  --etroit: 86%;
   --police-hud: 'Segoe UI', system-ui, sans-serif; /* police système : rien à charger dans le HUD */
 
-  /* Tailles pensées pour un écran lu à un mètre : rien sous 14 px */
+  /* Tailles pensées pour un écran lu à un mètre : rien sous 13 px */
+  --t-mini: 0.8125rem;     /* 13 : titres de tuile en capitales, mots d'état, unités */
   --t-legende: 0.875rem;   /* 14 : légendes, pastilles */
   --t-petit: 0.9375rem;    /* 15 */
-  --t-corps: 1.0625rem;    /* 17 */
-  --t-titre: 1.25rem;      /* 20 : titre de plaque */
+  --t-corps: 1rem;         /* 16 */
+  --t-titre: 1.25rem;      /* 20 : valeur secondaire */
   --t-fort: 1.5rem;        /* 24 : valeur en texte */
-  --t-ecran: 2.125rem;     /* 34 : titre d'écran */
-  --t-chiffre: 3.75rem;    /* 60 : grand chiffre d'une plaque */
-  --t-chiffre-moyen: 2.5rem;
+  --t-ecran: 1.875rem;     /* 30 : titre d'écran, chiffre moyen */
+  --t-chiffre: 3.5rem;     /* 56 : grand chiffre d'une tuile */
+  --t-chiffre-moyen: 1.875rem;
   --t-cadran: clamp(3.5rem, 7vw, 6rem); /* le chiffre au centre d'un cadran */
+  --capitales: 0.09em;     /* interlettrage des titres en capitales */
 
   /* Espacements (pas de 4) */
   --e-1: 4px;
@@ -65,16 +80,16 @@
   --e-5: 24px;
   --e-6: 32px;
 
-  /* Rayons : tout est rond. Plaque 24, contrôle 14, puce 8. */
-  --r-petit: 8px;
-  --r-moyen: 14px;
-  --r-grand: 24px;
+  /* Rayons : des vitres à peine arrondies. Tuile 8, contrôle 6, puce 4. */
+  --r-petit: 4px;
+  --r-moyen: 6px;
+  --r-grand: 8px;
   --r-pilule: 999px;
 
-  /* Mouvement : une seule courbe, celle d'une aiguille qui arrive et se cale. */
-  --courbe: cubic-bezier(0.2, 0.9, 0.25, 1.08);
-  --duree: 420ms;
+  /* Mouvement : une seule courbe, nette, sans rebond. */
+  --courbe: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --duree: 320ms;
 
   /* Cible minimale d'un contrôle (souris ou écran tactile posé à côté) */
-  --cible: 44px;
+  --cible: 40px;
 }

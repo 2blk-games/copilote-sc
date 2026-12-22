@@ -1,5 +1,18 @@
 # Journal des versions
 
+## 0.7.0 · nouvelle identité « Verrière », écran Vol en scène
+
+Validée pour le jeu : 5.0.0 par tests et état simulé (croisière, combat, saut quantique, vaisseau posé, à pied, sans jeu). Pas encore d'essai en jeu de cette version.
+
+- Toute l'app change d'habit (ADR 0011, qui remplace « Laiton ») : fond bleu nuit, tuiles en verre sombre, un seul accent bleu glacier, vert, ambre et rouge réservés aux états, police Archivo, un picto par titre. Une tuile porte une mesure : grand chiffre, unité, barre fine, mot d'état.
+- Écran Vol refait autour du vaisseau : l'hologramme est posé de trois quarts sur un plateau gradué, dans la bulle alvéolée de son bouclier. Chaque face prend la couleur de son niveau et porte son étiquette ; une face qui encaisse s'illumine. Bandeau pendant un saut quantique ou une alerte missile.
+- Le copilote parle : sous le vaisseau, un conseil (une seule chose, la plus pressante) ; au pied de la fenêtre, une phrase d'état, les dix voyants du vaisseau, la liaison avec le jeu, le solde et l'heure. Tes vitaux (pouls, soif, faim) restent en haut à droite.
+- Instruments à gauche en tuiles : vitesse et boost, altitude, vitesse verticale, ruban de cap, charge en G, hydrogène, carburant quantique. À droite : coque et boucliers, armes (les armes identiques se regroupent), leurres et brouilleurs.
+- Énergie : une ligne par système, avec sa bascule. Moteurs, boucliers et armes ont en plus − / + / Max, qui envoient les réglages de priorité du jeu. Le jeu ne propose aucun réglage pour le refroidissement, les capteurs, le support de vie et la gravité, et il ne renvoie pas le niveau réglé : l'app ne l'affiche donc pas.
+- Commandes rapides : feux, train, VTOL, vol couplé, portes, prêt au vol, largage de leurres et de brouilleurs. Comme pour le menu Actions, rien ne part sans ton appui, verrou ouvert ; un bouton reste grisé tant que le jeu n'annonce pas son action.
+- Les onglets passent dans une barre en haut. Général ouvre sur un bandeau « Tu es ici » (lieu, ta place, mission, gain de la session) ; les grands cadrans ronds de Général et de Trading sont retirés. À pied range les constantes et l'environnement en tuiles. La carte et le menu Actions prennent les nouvelles couleurs.
+- Boucliers éteints (vaisseau posé, émetteurs coupés) : l'app dit « coupés » au lieu de crier « bouclier à 0 % ».
+
 ## 0.6.0 · mise à jour automatique
 
 Validée pour le jeu : 5.0.0 (aucun changement lié au jeu).

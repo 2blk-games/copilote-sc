@@ -12,6 +12,7 @@ Modèle : Contexte, Décision, Conséquences, Statut (proposée, acceptée, remp
 | [0004](0004-hud-fenetre-separee.md) | HUD en fenêtre transparente séparée, sans injection | Proposée |
 | [0005](0005-tracabilite-par-patch.md) | Traçabilité par patch, statut calculé par dépendances | Proposée |
 | [0007](0007-traduction-du-jeu.md) | Traduction du jeu installée depuis l'app | Proposée |
-| [0008](0008-identite-laiton.md) | Identité visuelle « Laiton » : plaques rondes, cadran central, une seule police | Proposée |
+| [0008](0008-identite-laiton.md) | Identité visuelle « Laiton » : plaques rondes, cadran central, une seule police | Remplacée par 0011 |
 | [0009](0009-hologramme-a-la-montee.md) | Hologramme d'un vaisseau généré par l'app à la montée à bord (StarBreaker, sur le PC) | Acceptée |
 | [0010](0010-mise-a-jour-automatique.md) | Mise à jour automatique signée, proposée au lancement depuis les versions GitHub du dépôt | Acceptée |
+| [0011](0011-identite-verriere.md) | Identité visuelle « Verrière » : verre bleu nuit, un seul accent, une mesure par tuile, écran Vol en scène autour du vaisseau | Acceptée |

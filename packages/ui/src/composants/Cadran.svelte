@@ -1,6 +1,6 @@
 <script lang="ts">
-  // Le cadran : la pièce ronde au centre d'un écran. Il est posé directement sur le fond (pas de plaque),
-  // avec ses cercles gravés, sa lueur de lampe et, autour, des arcs de jauge.
+  // Le cadran : la pièce ronde au centre d'un écran. Il est posé directement sur le fond (pas de tuile),
+  // avec ses cercles gravés, sa lueur froide et, autour, des arcs de jauge.
   // Quand `cle` change (nouveau verdict, nouveau vaisseau), la couronne graduée fait un quart de tour
   // et se cale : c'est le geste propre à l'app.
   import { untrack, type Snippet } from 'svelte';
@@ -61,13 +61,13 @@
     container-type: inline-size;
     animation: c-arrivee 600ms var(--courbe) backwards;
   }
-  /* La lampe sous le cadran. */
+  /* La lueur sous le cadran. */
   .cadran::before {
     content: '';
     position: absolute;
     inset: -8%;
     border-radius: 50%;
-    background: radial-gradient(closest-side, rgba(233, 172, 76, 0.13), rgba(233, 172, 76, 0.04) 58%, transparent 72%);
+    background: radial-gradient(closest-side, rgba(96, 140, 255, 0.13), rgba(96, 140, 255, 0.04) 58%, transparent 72%);
     pointer-events: none;
   }
   svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
@@ -76,11 +76,12 @@
   .couronne { transform-origin: 100px 100px; transition: transform 900ms var(--courbe); }
   .couronne path { stroke: var(--c-texte-discret); stroke-width: 0.4; opacity: 0.6; }
   .couronne path.repere { stroke: var(--c-accent); stroke-width: 0.8; opacity: 0.9; }
-  .piste { fill: none; stroke: rgba(241, 232, 216, 0.08); stroke-linecap: round; }
+  .piste { fill: none; stroke: rgba(140, 185, 255, 0.13); stroke-linecap: round; }
   .arc { fill: none; stroke: var(--c-info); stroke-linecap: round; transition: stroke-dasharray 700ms var(--courbe), stroke 300ms, opacity 300ms; }
   .arc.vide { opacity: 0; }
   .arc.accent { stroke: var(--c-accent); }
   .arc.ok { stroke: var(--c-ok); }
+  .arc.attention { stroke: var(--c-attention); }
   .arc.danger { stroke: var(--c-danger); }
   .arc.neutre { stroke: var(--c-texte-doux); }
   .coeur { position: absolute; inset: 9%; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 4px; }

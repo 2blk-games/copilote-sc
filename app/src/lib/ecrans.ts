@@ -6,10 +6,14 @@ import PanneauMission from '../panneaux/PanneauMission.svelte';
 import PanneauQuantum from '../panneaux/PanneauQuantum.svelte';
 import PanneauSolde from '../panneaux/PanneauSolde.svelte';
 import PanneauVaisseau from '../panneaux/PanneauVaisseau.svelte';
+import PanneauCoque from '../panneaux/PanneauCoque.svelte';
 import PanneauArmes from '../panneaux/PanneauArmes.svelte';
+import PanneauDefense from '../panneaux/PanneauDefense.svelte';
+import PanneauEnergie from '../panneaux/PanneauEnergie.svelte';
+import PanneauCommandes from '../panneaux/PanneauCommandes.svelte';
+import PanneauJournal from '../panneaux/PanneauJournal.svelte';
 import PanneauVol from '../panneaux/PanneauVol.svelte';
 import PanneauPied from '../panneaux/PanneauPied.svelte';
-import PanneauAlarmes from '../panneaux/PanneauAlarmes.svelte';
 import PanneauActions from '../panneaux/PanneauActions.svelte';
 import PanneauMinage from '../panneaux/PanneauMinage.svelte';
 import PanneauCommerce from '../panneaux/PanneauCommerce.svelte';
@@ -33,11 +37,14 @@ export const PANNEAUX: Record<string, Panneau> = {
   quantum: { id: 'quantum', nom: 'Quantum', composant: PanneauQuantum },
   solde: { id: 'solde', nom: 'Solde', composant: PanneauSolde },
   vaisseau: { id: 'vaisseau', nom: 'Vaisseau', composant: PanneauVaisseau },
-  systemes: { id: 'systemes', nom: 'Systèmes', composant: PanneauVaisseau, props: { court: true } },
-  armes: { id: 'armes', nom: 'Armes et leurres', composant: PanneauArmes },
+  coque: { id: 'coque', nom: 'Coque et boucliers', composant: PanneauCoque },
+  armes: { id: 'armes', nom: 'Armes', composant: PanneauArmes },
+  defense: { id: 'defense', nom: 'Leurres et brouilleurs', composant: PanneauDefense },
+  energie: { id: 'energie', nom: 'Énergie', composant: PanneauEnergie },
+  commandes: { id: 'commandes', nom: 'Commandes', composant: PanneauCommandes },
+  journal: { id: 'journal', nom: 'Journal', composant: PanneauJournal },
   vol: { id: 'vol', nom: 'Instruments de vol', composant: PanneauVol },
   pied: { id: 'pied', nom: 'Vitaux', composant: PanneauPied },
-  alarmes: { id: 'alarmes', nom: 'Alarmes', composant: PanneauAlarmes },
   actions: { id: 'actions', nom: 'Actions', composant: PanneauActions },
   minage: { id: 'minage', nom: 'Casse de roche', composant: PanneauMinage },
   hologramme: { id: 'hologramme', nom: 'Hologramme', composant: PanneauHologramme },
@@ -45,29 +52,40 @@ export const PANNEAUX: Record<string, Panneau> = {
   commerce: { id: 'commerce', nom: 'Cargaison', composant: PanneauCommerce },
 };
 
-/** Un écran : un cadran au centre, des plaques à gauche et à droite, des bandes en bas.
- *  Sans cadran, les panneaux de `bas` prennent toute la largeur. */
+/** Un écran : une pièce au centre, des tuiles à gauche et à droite, une rangée en bas.
+ *  Sans pièce centrale, les panneaux de `bas` prennent toute la largeur. */
 export interface Ecran {
   id: string;
   nom: string;
-  /** Le panneau rond posé au centre. */
+  /** Un bandeau sur toute la largeur, au-dessus du reste. */
+  haut?: string;
+  /** Le panneau posé au centre. */
   centre?: string;
   gauche?: string[];
   droite?: string[];
   bas?: string[];
+  /** L'écran remplit la fenêtre comme un tableau de bord : colonnes étirées, rangée du bas de hauteur fixe. */
+  plein?: boolean;
+  /** Le centre se cale en haut de sa colonne, comme les tuiles voisines (sinon il est centré en hauteur). */
+  hautColonnes?: boolean;
+  /** Largeurs relatives des panneaux de `bas` (valeur CSS de `grid-template-columns`). */
+  basColonnes?: string;
 }
 
 export const ECRANS: Ecran[] = [
-  { id: 'general', nom: 'Général', centre: 'situation', gauche: ['mission', 'quantum'], droite: ['solde', 'vaisseau'] },
-  { id: 'vol', nom: 'Vol', centre: 'hologramme', gauche: ['vol', 'quantum'], droite: ['systemes', 'armes', 'mission'], bas: ['alarmes'] },
+  { id: 'general', nom: 'Général', haut: 'situation', centre: 'vaisseau', gauche: ['mission', 'quantum'], droite: ['solde', 'journal'], hautColonnes: true },
+  {
+    id: 'vol', nom: 'Vol', plein: true, centre: 'hologramme', gauche: ['vol'], droite: ['coque', 'armes', 'defense'],
+    bas: ['energie', 'commandes', 'journal', 'mission'], basColonnes: '520fr 356fr 328fr 340fr',
+  },
   { id: 'pied', nom: 'À pied', centre: 'pied', bas: ['mission', 'lieu', 'solde'] },
   { id: 'minage', nom: 'Minage', bas: ['minage'], gauche: ['vaisseau'], droite: ['lieu'] },
-  { id: 'trading', nom: 'Trading', centre: 'commerce', gauche: ['quantum', 'lieu'], droite: ['solde', 'mission'] },
+  { id: 'trading', nom: 'Trading', centre: 'commerce', gauche: ['quantum', 'lieu'], droite: ['solde', 'mission'], hautColonnes: true },
   { id: 'carte', nom: 'Carte', bas: ['carte'] },
   { id: 'actions', nom: 'Actions', bas: ['actions'] },
 ];
 
 /** Tous les panneaux d'un écran, dans l'ordre de lecture. */
 export function panneauxDe(e: Ecran): string[] {
-  return [...(e.centre ? [e.centre] : []), ...(e.gauche ?? []), ...(e.droite ?? []), ...(e.bas ?? [])];
+  return [...(e.haut ? [e.haut] : []), ...(e.centre ? [e.centre] : []), ...(e.gauche ?? []), ...(e.droite ?? []), ...(e.bas ?? [])];
 }

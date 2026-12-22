@@ -1,18 +1,39 @@
 <script lang="ts">
-  // Instruments de vol : le ruban de cap, la vitesse et le variomètre, les altitudes, le facteur de charge,
-  // les trois réservoirs en petits cadrans, puis les voyants d'état. Tout vient de `etat.vol`.
+  // Instruments de vol, une tuile par mesure : un grand chiffre, son unité, une barre et un mot d'état.
+  // Vitesse et boost, altitude, vitesse verticale, cap (ruban), facteur de charge, hydrogène et carburant
+  // quantique. Tout vient de `etat.vol` ; rien n'est affiché que la télémétrie ne donne pas.
   import { untrack } from 'svelte';
-  import { Tuile, formatNombre, type Ton } from '@copilote/ui';
+  import { Tuile, formatNombre } from '@copilote/ui';
+  import { tonNiveau } from '@copilote/domaine';
   import { etat } from '../lib/etat.svelte';
 
   const v = $derived(etat.vol);
-  const pct = (x: number) => Math.round(x * 100);
+  const pc = (x: number) => Math.round(Math.min(1, Math.max(0, x)) * 100);
   const nombre = (x: number, d = 1) => x.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
-  const TRAIN = { rentre: 'Train rentré', sortie: 'Train en sortie', sorti: 'Train sorti', rentree: 'Train en rentrée' } as const;
+  const MODES = { nav: 'Mode NAV', scm: 'Mode SCM', furtif: 'Mode furtif' } as const;
+
+  // Vitesse : la télémétrie ne donne pas la vitesse maximale du vaisseau. L'échelle de la barre s'adapte
+  // donc à la vitesse lue (le premier palier qui la contient), et ce palier est écrit sous la barre.
+  const PALIERS = [100, 250, 500, 1000, 1500, 2500, 5000, 10000, 100000, 1000000, 10000000, 100000000, 300000000];
+  const palier = $derived(PALIERS.find((p) => (v?.vitesseMs ?? 0) <= p) ?? PALIERS[PALIERS.length - 1]);
+  // Au-delà de 10 km/s (saut quantique), la vitesse passe en km/s pour rester lisible.
+  const enKm = $derived((v?.vitesseMs ?? 0) >= 10000);
+  const vitesse = (ms: number) => formatNombre(enKm ? ms / 1000 : ms);
+  const boost = $derived(v ? (v.boostCritique ? ['À plat', 'danger'] : v.boostEngage ? ['Engagé', 'accent'] : v.boostReserves < 0.4 ? ['En recharge', 'attention'] : ['Prêt', 'ok']) : null);
+
+  // Altitude : au-dessus du sol en grand ; au-delà de 10 km on passe en kilomètres.
+  const longueur = (m: number) => (Math.abs(m) >= 10000 ? [nombre(m / 1000, Math.abs(m) >= 100000 ? 0 : 1), 'km'] : [formatNombre(m), 'm']);
+  const sol = $derived(v ? longueur(v.altitudeRadarM) : null);
+  const mer = $derived(v?.altitudeM != null ? longueur(v.altitudeM) : null);
+
+  // Verticale : la barre part du milieu. L'échelle se tasse vers les grandes valeurs pour qu'une
+  // petite montée se voie autant qu'une chute rapide.
+  const vario = $derived(v ? Math.sign(v.vitesseVerticaleMs) * Math.min(1, Math.sqrt(Math.abs(v.vitesseVerticaleMs) / 150)) : 0);
+  const pente = $derived(!v || Math.abs(v.vitesseVerticaleMs) < 0.5 ? 'Palier' : v.vitesseVerticaleMs > 0 ? 'Monte' : 'Descend');
 
   // Ruban de cap : une bande graduée qui glisse sous un repère fixe. Le cap est suivi « en continu »
   // (359° puis 0° = 360°) pour que la bande prenne toujours le chemin le plus court.
-  const PAS = 3.2; // unités de dessin par degré
+  const PAS = 3.4; // unités de dessin par degré
   let capContinu = $state(0);
   let saut = $state(false);
   $effect(() => {
@@ -29,161 +50,138 @@
     });
   });
   const POINTS: Record<number, string> = { 0: 'N', 90: 'E', 180: 'S', 270: 'O' };
+  const ROSE = ['Nord', 'Nord-est', 'Est', 'Sud-est', 'Sud', 'Sud-ouest', 'Ouest', 'Nord-ouest'];
   const graduations = Array.from({ length: 145 }, (_, i) => {
     const deg = -180 + i * 5;
     const vrai = ((deg % 360) + 360) % 360;
     return { deg, long: vrai % 15 === 0, texte: vrai % 30 === 0 ? POINTS[vrai] ?? String(vrai).padStart(3, '0') : null, cardinal: vrai % 90 === 0 };
   });
+  const capRond = $derived(Math.round(v?.cap ?? 0) % 360);
 
-  // Variomètre : la barre monte ou descend depuis le milieu. L'échelle se tasse vers les grandes valeurs
-  // pour qu'une petite montée se voie autant qu'une chute rapide.
-  const vario = $derived(v ? Math.sign(v.vitesseVerticaleMs) * Math.min(1, Math.sqrt(Math.abs(v.vitesseVerticaleMs) / 150)) : 0);
   const charge = $derived(v?.g != null && v.gMax ? Math.min(1, Math.abs(v.g) / v.gMax) : null);
-
-  const reservoirs = $derived(
-    v
-      ? ([
-          ['Hydrogène', v.hydrogene, v.hydrogene < 0.2 ? 'danger' : 'info', null],
-          ['Quantum', v.quantumCarburant, (v.quantumCarburant ?? 1) < 0.2 ? 'danger' : 'info', null],
-          ['Boost', v.boostReserves, v.boostCritique ? 'danger' : 'accent', v.boostEngage ? 'engagé' : null],
-        ] as [string, number | null, Ton, string | null][]).filter((r): r is [string, number, Ton, string | null] => r[1] != null)
-      : [],
-  );
+  const MOTS_RESERVE = { ok: 'Correct', attention: 'À surveiller', danger: 'Bas' } as const;
+  const reserve = (x: number) => { const t = x < 0.2 ? 'danger' : x < 0.4 ? 'attention' : 'ok'; return { ton: t, mot: x >= 0.95 ? 'Plein' : MOTS_RESERVE[t] } as const; };
 </script>
 
-<Tuile etiquette="Instruments de vol">
-  {#if v}
-    <div class="cap" role="img" aria-label="Cap {v.cap} degrés">
-      <svg viewBox="0 0 320 46" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        <g class={{ bande: true, saut }} style:transform="translateX({160 - capContinu * PAS}px)">
-          {#each graduations as g (g.deg)}
-            <path class={{ long: g.long }} d="M{g.deg * PAS} 46V{g.long ? 33 : 39}" />
-            {#if g.texte}<text class={{ cardinal: g.cardinal }} x={g.deg * PAS} y="22">{g.texte}</text>{/if}
-          {/each}
-        </g>
-        <path class="repere" d="M160 46l-5-9h10z" />
-      </svg>
-      <span class="lecture"><b>{String(Math.round(v.cap) % 360).padStart(3, '0')}°</b></span>
-    </div>
-
-    <div class="principal">
-      <div class="vitesse">
-        <span class="grand">{formatNombre(v.vitesseMs)}</span>
-        <span class="unite">m/s</span>
+{#if v}
+  <div class="instruments">
+    <Tuile etiquette="Vitesse" icone="vitesse" note={etat.vaisseau?.modeMaitre ? MODES[etat.vaisseau.modeMaitre] : null}>
+      <div class="ligne">
+        <span class="c-n1">{vitesse(v.vitesseMs)}<span class="c-unite">{enKm ? 'km/s' : 'm/s'}</span></span>
+        {#if boost}
+          <div class="boost">
+            <span class="c-legende">Boost</span>
+            <span class="c-n3">{pc(v.boostReserves)}<span class="c-unite">%</span></span>
+            <div class={['c-barre', boost[1] === 'danger' ? 'danger' : boost[1] === 'attention' ? 'attention' : boost[1] === 'ok' ? 'ok' : '']} role="meter" aria-label="Réserve de boost" aria-valuemin="0" aria-valuemax="100" aria-valuenow={pc(v.boostReserves)} style:--p={pc(v.boostReserves)}><i></i></div>
+            <span class="c-mot c-ton-{boost[1]}">{boost[0]}</span>
+          </div>
+        {/if}
       </div>
-      <div class="vario" aria-label="Vitesse verticale {v.vitesseVerticaleMs} mètres par seconde">
-        <span class="colonne-vario" aria-hidden="true">
-          <i class={{ monte: vario > 0, descend: vario < 0 }} style:height="{Math.abs(vario) * 50}%"></i>
-        </span>
-        <span class="chiffres">
-          <small>Montée</small>
-          <b>{v.vitesseVerticaleMs > 0 ? '+' : ''}{formatNombre(v.vitesseVerticaleMs)}<small> m/s</small></b>
-        </span>
-      </div>
-    </div>
+      <div class="c-barre graduee" role="meter" aria-label="Vitesse" aria-valuemin="0" aria-valuemax={palier} aria-valuenow={Math.round(v.vitesseMs)} style:--p={pc(v.vitesseMs / palier)}><i></i></div>
+      <div class="echelle"><span>0</span><span>échelle {vitesse(palier)} {enKm ? 'km/s' : 'm/s'}</span></div>
+    </Tuile>
 
-    <dl>
-      <div><dt>Altitude</dt><dd>{v.altitudeM != null ? formatNombre(v.altitudeM) : '—'}<small> m</small></dd></div>
-      <div><dt>Au-dessus du sol</dt><dd>{formatNombre(v.altitudeRadarM)}<small> m</small></dd></div>
-      {#if v.g != null}
-        <div class="charge">
-          <dt>Charge{#if v.gMax != null}<span> limite {nombre(v.gMax)} G</span>{/if}</dt>
-          <dd>{nombre(v.g)}<small> G</small></dd>
-          <span class="barre" role="meter" aria-label="Facteur de charge" aria-valuemin="0" aria-valuemax={v.gMax ?? 1} aria-valuenow={v.g}>
-            <i class={{ fort: (charge ?? 0) > 0.8 }} style:width="{(charge ?? 0) * 100}%"></i>
-          </span>
+    <div class="paire vario-large">
+      <Tuile etiquette="Altitude" icone="altitude">
+        <span class="c-n2">{sol?.[0]}<span class="c-unite">{sol?.[1]}</span></span>
+        <span class="c-legende">au-dessus du sol{mer && mer[0] !== sol?.[0] ? `, ${mer[0]} ${mer[1]} en altitude` : ''}</span>
+      </Tuile>
+      <Tuile etiquette="Verticale" icone="verticale" note={pente}>
+        <span class="c-n2">{v.vitesseVerticaleMs > 0.5 ? '+' : ''}{formatNombre(v.vitesseVerticaleMs)}<span class="c-unite">m/s</span></span>
+        <div class="vario" role="meter" aria-label="Vitesse verticale" aria-valuemin="-150" aria-valuemax="150" aria-valuenow={Math.round(v.vitesseVerticaleMs)}>
+          <i class={{ monte: vario > 0, descend: vario < 0 }} style:width="{Math.abs(vario) * 50}%"></i>
         </div>
-      {/if}
-    </dl>
+      </Tuile>
+    </div>
 
-    <div class="reservoirs">
-      {#each reservoirs as [nom, part, ton, note] (nom)}
-        <div class={['reservoir', ton]}>
-          <svg viewBox="0 0 60 60" role="meter" aria-label={nom} aria-valuemin="0" aria-valuemax="100" aria-valuenow={pct(part)}>
-            <path class="piste" d="M12.4 47.6A25 25 0 1 1 47.6 47.6" />
-            <path class="niveau" d="M12.4 47.6A25 25 0 1 1 47.6 47.6" pathLength="100" stroke-dasharray="{Math.max(0.01, part * 100)} 200" />
-            <text x="30" y="32">{pct(part)}</text>
-            <text class="pc" x="30" y="43">%</text>
+    <div class="paire large">
+      <Tuile etiquette="Cap" icone="cap">
+        <div class="cap" role="img" aria-label="Cap {capRond} degrés">
+          <svg viewBox="0 0 196 34" aria-hidden="true">
+            <g class={{ bande: true, saut }} style:transform="translateX({98 - capContinu * PAS}px)">
+              {#each graduations as g (g.deg)}
+                <path class={{ long: g.long }} d="M{g.deg * PAS} 34V{g.long ? 25 : 29}" />
+                {#if g.texte}<text class={{ cardinal: g.cardinal }} x={g.deg * PAS} y="17">{g.texte}</text>{/if}
+              {/each}
+            </g>
+            <path class="repere" d="M98 34l-4-7h8z" />
           </svg>
-          <span>{nom}{#if note}<em>{note}</em>{/if}</span>
         </div>
-      {/each}
+        <div class="ligne">
+          <span class="c-n2">{String(capRond).padStart(3, '0')}<span class="c-unite">°</span></span>
+          <span class="c-legende">{ROSE[Math.round(capRond / 45) % 8]}</span>
+        </div>
+      </Tuile>
+      <Tuile etiquette="Charge" icone="charge">
+        {#if v.g != null}
+          <div class="ligne">
+            <span class="c-n2">{nombre(v.g)}<span class="c-unite">G</span></span>
+            <span class="c-legende">{v.gMax != null ? `limite ${nombre(v.gMax, 0)} G` : ''}</span>
+          </div>
+          <div class={['c-barre', (charge ?? 0) > 0.8 ? 'danger' : (charge ?? 0) > 0.55 ? 'attention' : '']} role="meter" aria-label="Facteur de charge" aria-valuemin="0" aria-valuemax={v.gMax ?? 1} aria-valuenow={v.g} style:--p={pc(charge ?? 0)}><i></i></div>
+        {:else}
+          <span class="c-vide">Non transmise par ce vaisseau.</span>
+        {/if}
+      </Tuile>
     </div>
 
-    <div class="voyants">
-      <span class={{ allume: v.atterri }}>Posé</span>
-      {#if v.train}<span class={{ allume: v.train !== 'rentre', laiton: v.train === 'sortie' || v.train === 'rentree' }}>{TRAIN[v.train]}</span>{/if}
-      <span class={{ allume: v.croisiere, info: true }}>Croisière</span>
-      <span class={{ allume: v.decouple, laiton: true }}>Découplé</span>
+    <div class="paire">
+      <Tuile etiquette="Hydrogène" icone="hydrogene">
+        <div class="ligne">
+          <span class="c-n2">{pc(v.hydrogene)}<span class="c-unite">%</span></span>
+          <span class="c-mot c-ton-{reserve(v.hydrogene).ton}">{reserve(v.hydrogene).mot}</span>
+        </div>
+        <div class={['c-barre', reserve(v.hydrogene).ton]} role="meter" aria-label="Hydrogène" aria-valuemin="0" aria-valuemax="100" aria-valuenow={pc(v.hydrogene)} style:--p={pc(v.hydrogene)}><i></i></div>
+      </Tuile>
+      <Tuile etiquette="Quantique" icone="quantum">
+        {#if v.quantumCarburant != null}
+          <div class="ligne">
+            <span class="c-n2">{pc(v.quantumCarburant)}<span class="c-unite">%</span></span>
+            <span class="c-mot c-ton-{reserve(v.quantumCarburant).ton}">{reserve(v.quantumCarburant).mot}</span>
+          </div>
+          <div class={['c-barre', reserve(v.quantumCarburant).ton]} role="meter" aria-label="Carburant quantique" aria-valuemin="0" aria-valuemax="100" aria-valuenow={pc(v.quantumCarburant)} style:--p={pc(v.quantumCarburant)}><i></i></div>
+        {:else}
+          <span class="c-vide">Pas de moteur quantique.</span>
+        {/if}
+      </Tuile>
     </div>
-  {:else}
-    <span class="doux">Pas aux commandes d'un vaisseau.</span>
-  {/if}
-</Tuile>
+  </div>
+{:else}
+  <Tuile etiquette="Instruments de vol" icone="vitesse">
+    <span class="c-vide">Vitesse, altitude, cap et réservoirs s'affichent ici dès que tu es aux commandes d'un vaisseau.</span>
+  </Tuile>
+{/if}
 
 <style>
-  small { font-size: 0.6em; font-weight: 500; color: var(--c-texte-doux); letter-spacing: 0; }
+  .instruments { display: grid; grid-template-rows: 156fr 104fr 122fr 106fr; gap: var(--e-3); height: 100%; min-height: 524px; }
+  .instruments :global(.tuile) { min-height: 0; justify-content: space-between; gap: 6px; padding-bottom: 13px; }
+  .instruments :global(.tuile > .c-barre), .instruments :global(.tuile > .vario) { margin-bottom: 4px; }
+  .paire { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e-3); min-height: 0; }
+  .paire.large { grid-template-columns: 1.15fr 0.85fr; }
+  .paire.vario-large { grid-template-columns: 0.82fr 1.18fr; }
+  .ligne { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--e-2); min-width: 0; }
+  .ligne > .c-mot, .ligne > .c-legende { padding-bottom: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .boost { display: grid; grid-template-columns: auto auto; align-items: baseline; justify-items: end; gap: 4px 8px; min-width: 108px; padding-bottom: 4px; }
+  .boost .c-mot, .boost .c-barre { grid-column: 1 / 3; }
+  .boost .c-barre { justify-self: stretch; margin: 2px 0; }
+  .echelle { display: flex; justify-content: space-between; margin: -2px 0 2px; font-size: var(--t-mini); color: var(--c-texte-doux); }
+
+  /* Verticale : une piste, le zéro au milieu. */
+  .vario { position: relative; flex: none; height: 5px; border-radius: 3px; background: rgba(140, 185, 255, 0.13); }
+  .vario::after { content: ''; position: absolute; left: 50%; top: -3px; width: 1px; height: 11px; background: var(--c-texte-doux); }
+  .vario i { position: absolute; top: 0; bottom: 0; border-radius: 3px; transition: width 250ms linear; }
+  .vario i.monte { left: 50%; background: linear-gradient(90deg, rgba(111, 227, 176, 0.3), var(--c-ok)); }
+  .vario i.descend { right: 50%; background: linear-gradient(270deg, rgba(127, 208, 255, 0.3), var(--c-accent)); }
 
   /* Ruban de cap */
-  .cap { position: relative; margin: 2px calc(var(--e-2) * -1) var(--e-3); border-radius: var(--r-moyen); background: var(--c-creux); overflow: hidden;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); }
-  .cap svg { display: block; width: 100%; height: 48px; }
+  .cap { margin: 0 -6px; border-radius: var(--r-petit); background: var(--c-creux); overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); }
+  .cap svg { display: block; width: 100%; height: auto; aspect-ratio: 196 / 34; }
   .bande { transition: transform 260ms linear; }
   .bande.saut { transition: none; }
   .bande path { stroke: var(--c-texte-discret); stroke-width: 1; opacity: 0.7; }
   .bande path.long { stroke: var(--c-texte); opacity: 0.9; }
-  .bande text { fill: var(--c-texte-doux); font-size: 11px; font-stretch: var(--etroit); font-weight: 600; text-anchor: middle; font-variant-numeric: tabular-nums; }
-  .bande text.cardinal { fill: var(--c-accent-texte); font-size: 13px; font-weight: 700; }
-  .repere { fill: var(--c-accent); }
-  .lecture { position: absolute; left: 50%; top: 2px; transform: translateX(-50%); padding: 0 10px; border-radius: 0 0 10px 10px; background: var(--c-fond); box-shadow: 0 0 0 1px var(--c-trait-fort); line-height: 1.25; }
-  .lecture b { font-stretch: var(--etroit); font-weight: 700; font-size: 1.125rem; font-variant-numeric: tabular-nums; color: var(--c-texte-fort); }
-  /* le repère passe au-dessus des graduations : on ne les montre pas sous la lecture */
-  .bande text { paint-order: stroke; }
-
-  /* Vitesse et variomètre */
-  .principal { display: flex; align-items: stretch; justify-content: space-between; gap: var(--e-4); }
-  .vitesse { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
-  .grand { font-stretch: var(--etroit); font-weight: 700; font-size: clamp(3rem, 22cqi, 4.6rem); line-height: 0.9; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--c-texte-fort); }
-  .unite { color: var(--c-texte-doux); }
-  .vario { display: flex; align-items: center; gap: var(--e-2); }
-  .colonne-vario { position: relative; width: 10px; height: 56px; border-radius: 5px; background: rgba(241, 232, 216, 0.09); overflow: hidden; }
-  .colonne-vario::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--c-texte-doux); }
-  .colonne-vario i { position: absolute; left: 0; right: 0; border-radius: 5px; transition: height 300ms var(--courbe); }
-  .colonne-vario i.monte { bottom: 50%; background: var(--c-ok); }
-  .colonne-vario i.descend { top: 50%; background: var(--c-accent); }
-  .chiffres { display: flex; flex-direction: column; gap: 2px; }
-  .chiffres > small { font-size: var(--t-legende); }
-  .chiffres b { font-stretch: var(--etroit); font-weight: 650; font-size: var(--t-titre); font-variant-numeric: tabular-nums; color: var(--c-texte-fort); white-space: nowrap; }
-
-  dl { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: var(--e-2) var(--e-4); margin: var(--e-3) 0 0; padding-top: var(--e-3); border-top: 1px solid var(--c-trait); }
-  dl div { display: flex; flex-direction: column; min-width: 0; }
-  dt { color: var(--c-texte-doux); font-size: var(--t-legende); white-space: nowrap; }
-  dt span { margin-left: 6px; color: var(--c-texte-discret); font-size: 0.75rem; }
-  dd { margin: 0; font-stretch: var(--etroit); font-size: var(--t-titre); font-weight: 650; font-variant-numeric: tabular-nums; color: var(--c-texte-fort); }
-  .barre { height: 4px; margin-top: 3px; border-radius: 2px; background: rgba(241, 232, 216, 0.09); overflow: hidden; }
-  .barre i { display: block; height: 100%; border-radius: 2px; background: var(--c-texte); transition: width 300ms var(--courbe), background 300ms; }
-  .barre i.fort { background: var(--c-danger); }
-
-  /* Réservoirs : trois petits cadrans */
-  .reservoirs { display: grid; grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); gap: var(--e-3); margin-top: var(--e-3); padding-top: var(--e-3); border-top: 1px solid var(--c-trait); }
-  .reservoir { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; color: var(--c-texte-doux); font-size: var(--t-legende); --teinte: var(--c-info); }
-  .reservoir.accent { --teinte: var(--c-accent); }
-  .reservoir.danger { --teinte: var(--c-danger); }
-  .reservoir svg { width: 100%; max-width: 76px; }
-  .reservoir path { fill: none; stroke-width: 5; stroke-linecap: round; }
-  .reservoir .piste { stroke: rgba(241, 232, 216, 0.09); }
-  .reservoir .niveau { stroke: var(--teinte); transition: stroke-dasharray 600ms var(--courbe), stroke 300ms; }
-  .reservoir text { fill: var(--c-texte-fort); font-size: 17px; font-stretch: var(--etroit); font-weight: 700; text-anchor: middle; font-variant-numeric: tabular-nums; }
-  .reservoir text.pc { fill: var(--c-texte-doux); font-size: 8px; font-weight: 500; }
-  .reservoir em { display: block; font-style: normal; color: var(--c-accent-texte); }
-
-  /* Voyants : éteints, ils restent lisibles ; allumés, ils prennent leur couleur. */
-  .voyants { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--e-3); }
-  .voyants span { display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px; border-radius: var(--r-pilule); background: var(--c-creux); color: var(--c-texte-discret); font-size: var(--t-legende); transition: background 300ms, color 300ms; }
-  .voyants span::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: 0.5; }
-  .voyants .allume { background: rgba(169, 212, 122, 0.14); color: var(--c-ok); }
-  .voyants .allume.laiton { background: var(--c-accent-fond); color: var(--c-accent-texte); }
-  .voyants .allume.info { background: var(--c-info-fond); color: var(--c-info-texte); }
-  .voyants .allume::before { opacity: 1; box-shadow: 0 0 8px currentColor; }
-  .doux { color: var(--c-texte-discret); font-size: var(--t-petit); }
+  .bande text { fill: var(--c-texte-doux); font-size: 10px; font-stretch: var(--etroit); font-weight: 600; text-anchor: middle; font-variant-numeric: tabular-nums; }
+  .bande text.cardinal { fill: var(--c-accent-texte); font-size: 12px; font-weight: 700; }
+  .repere { fill: var(--c-texte-fort); }
 </style>

@@ -35,17 +35,17 @@
     return a ? nomAction(a) : k;
   }
 
-  type Ton = 'ok' | 'accent' | 'neutre';
+  type Ton = 'ok' | 'attention' | 'neutre';
   const controles = $derived<{ nom: string; ton: Ton; detail: string }[]>(e ? [
     { nom: 'Sticks Thrustmaster branchés', ...(e.materiel.sticksThrustmaster == null ? { ton: 'neutre', detail: 'Vérifiable seulement sous Windows' }
       : e.materiel.sticksThrustmaster >= 2 ? { ton: 'ok', detail: `${e.materiel.sticksThrustmaster} vus en USB` }
-      : { ton: 'accent', detail: `${e.materiel.sticksThrustmaster} vu en USB sur 2 : rebranche le stick manquant` }) },
+      : { ton: 'attention', detail: `${e.materiel.sticksThrustmaster} vu en USB sur 2 : rebranche le stick manquant` }) },
     { nom: 'Joystick Gremlin lancé', ...(e.materiel.gremlin == null ? { ton: 'neutre', detail: 'Vérifiable seulement sous Windows' }
-      : e.materiel.gremlin ? { ton: 'ok', detail: 'En marche' } : { ton: 'accent', detail: 'Pas lancé : sans lui, les sticks vJoy ne bougent pas' }) },
+      : e.materiel.gremlin ? { ton: 'ok', detail: 'En marche' } : { ton: 'attention', detail: 'Pas lancé : sans lui, les sticks vJoy ne bougent pas' }) },
     { nom: 'Le jeu voit les deux vJoy', ...(vjoy.length >= 2 ? { ton: 'ok', detail: vjoy.map((v) => `joystick ${v.instance}`).join(' et ') }
-      : { ton: 'accent', detail: `${vjoy.length} vJoy dans les réglages du jeu (il en faut 2, en joystick 1 et 2)` }) },
+      : { ton: 'attention', detail: `${vjoy.length} vJoy dans les réglages du jeu (il en faut 2, en joystick 1 et 2)` }) },
     { nom: 'Commandes identiques à la référence', ...(!reference ? { ton: 'neutre', detail: 'Pas encore de référence : mémorise-la quand tout marche' }
-      : ecarts.length ? { ton: 'accent', detail: `${ecarts.length} commande(s) changée(s)` } : { ton: 'ok', detail: 'Rien n\'a bougé' }) },
+      : ecarts.length ? { ton: 'attention', detail: `${ecarts.length} commande(s) changée(s)` } : { ton: 'ok', detail: 'Rien n\'a bougé' }) },
   ] : []);
 </script>
 
@@ -57,7 +57,7 @@
       {#if e.erreur}<Pastille ton="accent">{e.erreur}</Pastille>{/if}
       <ul class="controles">
         {#each controles as c (c.nom)}
-          <li><Pastille ton={c.ton}>{c.ton === 'ok' ? 'OK' : c.ton === 'accent' ? 'À voir' : '—'}</Pastille><strong>{c.nom}</strong><span class="doux">{c.detail}</span></li>
+          <li><Pastille ton={c.ton}>{c.ton === 'ok' ? 'OK' : c.ton === 'attention' ? 'À voir' : '—'}</Pastille><strong>{c.nom}</strong><span class="doux">{c.detail}</span></li>
         {/each}
       </ul>
       <div class="boutons">

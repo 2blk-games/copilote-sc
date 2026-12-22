@@ -31,21 +31,21 @@ Dans la fenêtre HUD, on importe `tokens.css` et `hud.css` (fond transparent) à
 | `src/styles/tokens.css` | Couleurs, typo, espacements, rayons. Seule source : aucun composant ne code une couleur en dur. |
 | `src/styles/base.css` | Base des fenêtres : forme des boutons, champs, listes, bascules et curseurs natifs (spécificité nulle), plaque `.c-plaque`, tableau `.c-tableau`, grille `.c-grille`. |
 | `src/styles/hud.css` | Base de la fenêtre HUD. |
-| `src/composants/` | Briques : `Tuile` (plaque), `Cadran` (pièce ronde centrale et ses arcs), `Valeur`, `Pastille`, `Jauge`, `Curseur`, `ListeDeroulante`, `Alerte`, `Onglets`, `BarreModules`, `EtatConnexion`, `Logo`. |
+| `src/composants/` | Briques : `Tuile` (plaque de verre, titre et picto), `Icone` (pictos de `src/icones.ts`), `Cadran` (cadran à arcs, pour une vraie mesure), `Valeur`, `Pastille`, `Jauge`, `Curseur`, `ListeDeroulante`, `Alerte`, `Onglets`, `BarreModules`, `EtatConnexion`, `Logo`. |
 | `src/tuiles/` | Les quatre tuiles fixes du tableau de bord, branchées sur l'état : lieu, mission, quantum, solde. |
 | `src/hud/Hud.svelte` | Le HUD, en forme complète, en bande, ou en alerte. |
 | `src/format.ts` | Mise en forme des nombres, durées et distances (testée avec Vitest). |
 
 ## Règles
 
-- Lisible à un mètre : aucun texte sous 14 px, grands chiffres à chasse fixe.
-- Identité « Laiton » (docs/adr/0008-identite-laiton.md). Quatre tons porteurs de sens : laiton pour ce qui demande l'attention et l'élément actif, vert-de-gris pour ce qui est en cours et pour la voix du copilote, lichen et vermillon pour bon et mauvais. Un état ne repose jamais sur la couleur seule (texte ou forme en plus).
-- Pas de bordure sur les plaques, casse normale partout, titres et chiffres en largeur étroite (`font-stretch: var(--etroit)`).
+- Lisible à un mètre : texte à 13 px au moins dans le dessin de référence (1600 × 900, agrandi avec la fenêtre) ; seuls les libellés du menu latéral et les repères gradués descendent sous cette taille. Grands chiffres à chasse fixe.
+- Identité « Verrière » (docs/adr/0011-identite-verriere.md). Un seul accent, bleu glacier, pour l'élément actif et la voix du copilote ; trois tons d'état : `ok` (vert), `attention` (ambre), `danger` (rouge). Un état ne repose jamais sur la couleur seule (mot ou forme en plus).
+- Une tuile porte une mesure : grand chiffre (`c-n1` à `c-n3`), unité (`c-unite`), barre (`c-barre`), mot d'état (`c-mot`). Titres de tuile en petites capitales avec un picto (`Icone`, dessins de `icones.ts`).
 - Mouvement : seul ce qui change bouge, avec la courbe `--courbe` ; tout est coupé sous « réduire les animations ».
-- Contrôles d'au moins 44 px, vrais `<button>`, focus visible au clavier.
+- Boutons d'au moins 40 px, vrais `<button>`, focus visible au clavier. Dans une tuile dense, les petites commandes (bascule, − / +) descendent à 24 px de haut.
 - HUD : pas d'ombre, pas de flou, pas d'animation, police système, aucun minuteur dans le composant. Il ne se redessine que si ses props changent.
 - Aucun visuel de CIG, mention « non officiel » dans le menu (licence du SDK).
-- Police : Bricolage Grotesque variable (licence OFL), à embarquer par l'app avec `@fontsource-variable/bricolage-grotesque/standard.css` (axes de largeur et de graisse). Sans elle, le repli système s'affiche.
+- Police : Archivo variable (licence OFL), à embarquer par l'app avec `@fontsource-variable/archivo/wdth.css` (axes de largeur et de graisse). Sans elle, le repli système s'affiche.
 
 ## Vérifier
 
