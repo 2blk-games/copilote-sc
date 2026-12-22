@@ -11,6 +11,8 @@ export interface Config {
   masquerCaptures: boolean;
   /** StarBreaker pour les hologrammes ; null = dossier des données\outils\starbreaker. */
   starbreaker?: string | null;
+  /** Profil Joystick Gremlin lu par l'écran Commandes ; null = le dernier ouvert dans Joystick Gremlin. */
+  profilGremlin?: string | null;
 }
 
 export interface VueConfig {
@@ -62,7 +64,14 @@ export interface EtatCommandes {
     liaisons: { carte: string; action: string; entree: string }[];
   };
   materiel: { sticksThrustmaster: number | null; gremlin: boolean | null };
+  /** actionmaps.xml tel quel. */
+  actuel: FichierTexte | null;
+  /** Profils exportés (controls/mappings), du plus récent au plus ancien. */
+  profils: FichierTexte[];
+  gremlin: FichierTexte | null;
 }
+
+export interface FichierTexte { nom: string; chemin: string; xml: string }
 
 export interface IndexHologrammes {
   version_jeu: string;
@@ -89,6 +98,8 @@ export const api = {
   hologrammesIndex: () => invoke<IndexHologrammes | null>('hologrammes_index'),
   hologramme: (fichier: string) => invoke<ArrayBuffer>('hologramme', { fichier }),
   etatCommandes: () => invoke<EtatCommandes>('etat_commandes'),
+  /** Écrit `layout_<nom>.xml` à côté des exports du jeu ; rend son chemin. N'écrase rien. */
+  ecrireProfilCommandes: (nom: string, contenu: string) => invoke<string>('ecrire_profil_commandes', { nom, contenu }),
   actionsJeu: () => invoke<ActionJeu[]>('actions_jeu'),
   /** Une action par appui du joueur, jamais automatiquement (licence du SDK). */
   declencherAction: (nom: string, maintienMs?: number) =>

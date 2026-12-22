@@ -1,119 +1,284 @@
 <script lang="ts">
-  // Écran Commandes : l'installation HOSAS est-elle prête, et où est telle commande ?
-  // Lecture seule : l'app ne modifie jamais les commandes du jeu.
+  // Écran Commandes : les deux sticks dessinés, ce que fait chaque bouton dans la situation et la
+  // couche choisies, la recherche d'une action, les contrôles automatiques et les modifications.
+  // L'app n'écrase rien : les modifications partent dans un nouveau profil que le joueur charge en jeu.
   import { onMount } from 'svelte';
-  import { Tuile, Pastille } from '@copilote/ui';
-  import { api, type EtatCommandes } from '../lib/api';
-  import { chercher, estVide, lireEntree, nomAction, nomCarte, paquetCommandes } from '../lib/commandes';
+  import { open } from '@tauri-apps/plugin-dialog';
+  import { Icone, Onglets } from '@copilote/ui';
+  import { contexteDe, lireEntree, nomAction, nomSource, NOMS_FACONS, faconDe, type Constat, type Liaison } from '@copilote/commandes';
+  import { api } from '../lib/api';
+  import { ecran, CONTEXTES, paquet } from '../commandes/etat.svelte';
+  import Stick from '../commandes/Stick.svelte';
+  import Detail from '../commandes/Detail.svelte';
 
-  const CLE_REF = 'copilote.commandes.reference';
-  let e = $state<EtatCommandes | null>(null);
-  let charge = $state(false);
-  let q = $state('');
-  let reference = $state<Record<string, string> | null>(JSON.parse(localStorage.getItem(CLE_REF) ?? 'null'));
+  onMount(() => { if (!ecran.brut) ecran.charger(); });
 
-  async function verifier() {
-    charge = true;
-    try { e = await api.etatCommandes(); } finally { charge = false; }
-  }
-  onMount(verifier);
-
-  const liaisons = $derived(new Map((e?.profil.liaisons ?? []).map((l) => [`${l.carte}/${l.action}`, l.entree])));
+  const situations = [...CONTEXTES.map((c) => ({ id: c.id, nom: c.nom })), { id: 'tous', nom: 'Tout' }];
+  const e = $derived(ecran.brut);
   const vjoy = $derived((e?.profil.peripheriques ?? []).filter((p) => p.genre === 'joystick' && /vjoy/i.test(p.produit)));
-  const resultats = $derived(chercher(q, liaisons));
-  const ecarts = $derived.by(() => {
-    if (!reference || !e) return [];
-    const cles = new Set([...Object.keys(reference), ...liaisons.keys()]);
-    return [...cles].filter((k) => (reference![k] ?? '') !== (liaisons.get(k) ?? '')).map((k) => ({ k, avant: reference![k] ?? '', maintenant: liaisons.get(k) ?? '' }));
-  });
-  function memoriser() {
-    reference = Object.fromEntries(liaisons);
-    localStorage.setItem(CLE_REF, JSON.stringify(reference));
+
+  type Ton = 'ok' | 'attention' | 'eteint';
+  const voyants = $derived<{ nom: string; ton: Ton; detail: string }[]>(e ? [
+    { nom: 'Sticks', ...(e.materiel.sticksThrustmaster == null ? { ton: 'eteint', detail: 'non vérifiable ici' }
+      : e.materiel.sticksThrustmaster >= 2 ? { ton: 'ok', detail: 'les deux branchés' } : { ton: 'attention', detail: `${e.materiel.sticksThrustmaster} sur 2 branché` }) },
+    { nom: 'Joystick Gremlin', ...(e.materiel.gremlin == null ? { ton: 'eteint', detail: 'non vérifiable ici' }
+      : e.materiel.gremlin ? { ton: 'ok', detail: 'lancé' } : { ton: 'attention', detail: 'pas lancé : les sticks n\'envoient rien au jeu' }) },
+    { nom: 'Profil Gremlin', ...(e.gremlin ? { ton: 'ok', detail: e.gremlin.nom } : { ton: 'attention', detail: 'introuvable' }) },
+    { nom: 'Jeu', ...(vjoy.length >= 2 ? { ton: 'ok', detail: 'voit les deux vJoy' } : { ton: 'attention', detail: `voit ${vjoy.length} vJoy sur 2` }) },
+  ] : []);
+
+  // Recherche : la liste s'ouvre sous le champ ; choisir une action la montre sur le schéma.
+  let champ = $state<HTMLInputElement>();
+  let liste = $state(false);
+  function montrer(carte: string, action: string) { ecran.montrer(carte, action); liste = false; }
+  function clavier(ev: KeyboardEvent) {
+    const cible = ev.target as HTMLElement;
+    if (ev.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test(cible.tagName)) { ev.preventDefault(); champ?.focus(); }
+    if (ev.key === 'Escape') {
+      if (ecran.pose) ecran.pose = null;
+      else if (liste) liste = false;
+      else if (ecran.selection) ecran.selection = null;
+      else ecran.volet = null;
+    }
   }
-  function libelle(k: string) {
-    const a = paquetCommandes.actions.find((x) => `${x.carte}/${x.id}` === k);
-    return a ? nomAction(a) : k;
+  const lieu = (carte: string, action: string) => {
+    const s = ecran.ou(carte, action);
+    return s ? `${nomSource(s)}${s.mode !== ecran.montage.modes[0].id ? ` · couche ${ecran.montage.modes.find((m) => m.id === s.mode)?.nom}` : ''}` : null;
+  };
+
+  async function choisirGremlin() {
+    const f = await open({ title: 'Profil Joystick Gremlin', filters: [{ name: 'Profil Joystick Gremlin', extensions: ['xml'] }] });
+    if (typeof f !== 'string') return;
+    const { config } = await api.lireConfig();
+    await api.enregistrerConfig({ ...config, profilGremlin: f });
+    await ecran.charger();
   }
 
-  type Ton = 'ok' | 'attention' | 'neutre';
-  const controles = $derived<{ nom: string; ton: Ton; detail: string }[]>(e ? [
-    { nom: 'Sticks Thrustmaster branchés', ...(e.materiel.sticksThrustmaster == null ? { ton: 'neutre', detail: 'Vérifiable seulement sous Windows' }
-      : e.materiel.sticksThrustmaster >= 2 ? { ton: 'ok', detail: `${e.materiel.sticksThrustmaster} vus en USB` }
-      : { ton: 'attention', detail: `${e.materiel.sticksThrustmaster} vu en USB sur 2 : rebranche le stick manquant` }) },
-    { nom: 'Joystick Gremlin lancé', ...(e.materiel.gremlin == null ? { ton: 'neutre', detail: 'Vérifiable seulement sous Windows' }
-      : e.materiel.gremlin ? { ton: 'ok', detail: 'En marche' } : { ton: 'attention', detail: 'Pas lancé : sans lui, les sticks vJoy ne bougent pas' }) },
-    { nom: 'Le jeu voit les deux vJoy', ...(vjoy.length >= 2 ? { ton: 'ok', detail: vjoy.map((v) => `joystick ${v.instance}`).join(' et ') }
-      : { ton: 'attention', detail: `${vjoy.length} vJoy dans les réglages du jeu (il en faut 2, en joystick 1 et 2)` }) },
-    { nom: 'Commandes identiques à la référence', ...(!reference ? { ton: 'neutre', detail: 'Pas encore de référence : mémorise-la quand tout marche' }
-      : ecarts.length ? { ton: 'attention', detail: `${ecarts.length} commande(s) changée(s)` } : { ton: 'ok', detail: 'Rien n\'a bougé' }) },
-  ] : []);
+  // Profil à écrire
+  const horodatage = () => new Date().toISOString().slice(0, 16).replace(/[-:]/g, '').replace('T', '_');
+  let nomProfil = $state(`copilote_${horodatage()}`);
+  const nomValide = $derived(/^[A-Za-z0-9_-]{1,40}$/.test(nomProfil));
+  const nomLiaison = (l: Liaison) => { const a = paquet.actions.find((x) => x.carte === l.carte && x.id === l.action); return a ? nomAction(a) : l.action; };
+  const facon = (l: Liaison) => NOMS_FACONS[faconDe(l, paquet.actions.find((x) => x.carte === l.carte && x.id === l.action), paquet)];
+  function corriger(c: Constat) { if (c.correction) { ecran.ajouter(...c.correction); ecran.volet = 'modifs'; } }
+  const cote = $derived(ecran.selection?.cote);
 </script>
 
-<div class="grille">
-  <Tuile etiquette="Installation des commandes">
-    {#if !e}
-      <span class="doux">{charge ? 'Vérification…' : ''}</span>
-    {:else}
-      {#if e.erreur}<Pastille ton="accent">{e.erreur}</Pastille>{/if}
-      <ul class="controles">
-        {#each controles as c (c.nom)}
-          <li><Pastille ton={c.ton}>{c.ton === 'ok' ? 'OK' : c.ton === 'attention' ? 'À voir' : '—'}</Pastille><strong>{c.nom}</strong><span class="doux">{c.detail}</span></li>
-        {/each}
-      </ul>
-      <div class="boutons">
-        <button type="button" onclick={verifier} disabled={charge}>{charge ? 'Vérification…' : 'Vérifier à nouveau'}</button>
-        <button type="button" onclick={memoriser} disabled={!e.profil.liaisons.length}>Mémoriser ces commandes comme référence</button>
-      </div>
-      {#if ecarts.length}
-        <details>
-          <summary>Voir les {ecarts.length} changement(s)</summary>
-          <ul class="liste">
-            {#each ecarts as x (x.k)}
-              <li><strong>{libelle(x.k)}</strong> <span class="doux">{x.avant ? lireEntree(x.avant) : 'rien'} → {x.maintenant ? lireEntree(x.maintenant) : 'rien'}</span></li>
-            {/each}
-          </ul>
-        </details>
-      {/if}
-    {/if}
-  </Tuile>
+<svelte:window onkeydown={clavier} />
 
-  <Tuile etiquette="Trouver une commande">
-    <input type="search" placeholder="Ex. : atterrissage, missile, éjecter, bouton 56…" bind:value={q} />
-    {#if q.trim()}
-      <ul class="liste resultats">
-        {#each resultats as a (a.carte + a.id)}
-          <li>
-            <div><strong>{nomAction(a)}</strong> <span class="doux">· {nomCarte(a.carte)}</span></div>
-            <div class="touches">
-              {#each [liaisons.get(`${a.carte}/${a.id}`)] as lie}
-                {#if lie !== undefined}
-                  <Pastille ton={estVide(lie) ? 'neutre' : 'info'}>{estVide(lie) ? 'Retirée' : lireEntree(lie)}</Pastille>
-                {/if}
+<div class="ecran">
+  <header class="barre">
+    <div class="recherche">
+      <input bind:this={champ} type="search" placeholder="Trouver une action : train d'atterrissage, landing gear, missile…  ( / )"
+        bind:value={ecran.q} onfocus={() => (liste = true)} oninput={() => (liste = true)} aria-label="Trouver une action" />
+      {#if liste && ecran.q.trim()}
+        <ul class="resultats">
+          {#each ecran.resultats.slice(0, 12) as a (a.carte + a.id)}
+            {const ou = $derived(lieu(a.carte, a.id))}
+            <li><button type="button" onclick={() => montrer(a.carte, a.id)}>
+              <strong>{nomAction(a)}</strong>
+              <span class="c-legende">{contexteDe(a.carte)?.nom ?? a.carte}{a.nom_fr && a.nom_en !== a.nom_fr ? ` · ${a.nom_en}` : ''}</span>
+              <span class={['ou', { nulle: !ou }]}>{ou ?? 'Pas sur les sticks'}</span>
+            </button></li>
+          {:else}
+            <li class="c-vide">Aucune action de ce nom dans le jeu {paquet.version_jeu}.</li>
+          {/each}
+          {#if ecran.resultats.length > 12}<li class="c-vide">{ecran.resultats.length - 12} autres : précise la recherche.</li>{/if}
+        </ul>
+      {/if}
+    </div>
+    <div class="outils">
+      <button type="button" class={['bouton', { actif: ecran.volet === 'controles', alerte: ecran.problemes > 0 }]} onclick={() => { ecran.selection = null; ecran.volet = ecran.volet === 'controles' ? null : 'controles'; }}>
+        <Icone nom="alerte" /> Contrôles{#if ecran.constats.length}<span class="compte">{ecran.problemes || ecran.constats.length}</span>{/if}
+      </button>
+      <button type="button" class={['bouton', { actif: ecran.volet === 'modifs', plein: ecran.modifs.length > 0 }]} onclick={() => { ecran.selection = null; ecran.volet = ecran.volet === 'modifs' ? null : 'modifs'; }}>
+        <Icone nom="reglages" /> Modifications{#if ecran.modifs.length}<span class="compte">{ecran.modifs.length}</span>{/if}
+      </button>
+    </div>
+    <div class="filtres">
+      <span class="c-mot">Situation</span>
+      <Onglets nom="Situation de jeu" choix={situations} actif={ecran.contexte} onchoisir={(id) => (ecran.contexte = id)} />
+      {#if ecran.montage.modes.length > 1}
+        <span class="c-mot couche">Couche</span>
+        <Onglets nom="Couche des sticks" choix={ecran.montage.modes} actif={ecran.mode} onchoisir={(id) => (ecran.mode = id)} />
+      {/if}
+    </div>
+  </header>
+
+  {#if ecran.pose}
+    <div class="bandeau pose" role="status">
+      <span>Clique le bouton qui doit recevoir <strong>{ecran.pose.nom}</strong>. Change de couche si besoin.</span>
+      <button type="button" onclick={() => (ecran.pose = null)}>Annuler</button>
+    </div>
+  {/if}
+  {#each ecran.erreurs as err (err)}<div class="bandeau erreur" role="alert">{err}</div>{/each}
+  {#if e && !e.gremlin}
+    <div class="bandeau" role="status">
+      <span>Profil Joystick Gremlin introuvable : les boutons sont montrés comme si les sticks parlaient directement au jeu.</span>
+      <button type="button" onclick={choisirGremlin}>Choisir le fichier du profil</button>
+    </div>
+  {/if}
+  {#if ecran.ecrit}
+    <div class="bandeau fait" role="status">
+      <span><strong>Profil « {ecran.ecrit.nom} » écrit.</strong> Dans le jeu : Options, onglet des commandes (Keybindings), puis Profils de contrôle (Control Profiles) en bas de l'écran. Choisis « {ecran.ecrit.nom} » et applique-le aux joysticks 1 et 2. Tes commandes d'avant sont sauvegardées.</span>
+      <button type="button" onclick={() => (ecran.ecrit = null)}>Compris</button>
+    </div>
+  {/if}
+
+  <div class="scene">
+    <div class="defile">
+      {#if !e}
+        <p class="c-vide attente">{ecran.charge ? 'Lecture de tes commandes…' : ''}</p>
+      {:else}
+        <div class="sticks">
+          <Stick cote="G" />
+          <Stick cote="D" />
+        </div>
+      {/if}
+    </div>
+
+    {#if ecran.selection}
+      <div class={['tiroir', cote === 'D' ? 'gauche' : 'droite']}><Detail /></div>
+    {:else if ecran.volet}
+      <div class="tiroir droite">
+        <aside class="volet">
+          <header>
+            <h2>{ecran.volet === 'controles' ? 'Contrôles automatiques' : 'Modifications en attente'}</h2>
+            <button type="button" class="fermer" aria-label="Fermer" onclick={() => (ecran.volet = null)}><Icone nom="fermer" /></button>
+          </header>
+          <div class="corps">
+            {#if ecran.volet === 'controles'}
+              {#if ecran.profils.length}
+                <label class="champ">Comparer le jeu au profil
+                  <select value={ecran.reference ?? ''} onchange={(ev) => ecran.choisirReference(ev.currentTarget.value)}>
+                    <option value="">aucun</option>
+                    {#each ecran.profils as p (p.nom)}<option value={p.nom}>{p.nom}</option>{/each}
+                  </select>
+                </label>
+              {/if}
+              {#each ecran.constats as c, i (i)}
+                <details class={['constat', c.gravite]}>
+                  <summary><span class={['c-point', c.gravite === 'probleme' ? 'danger' : 'attention']}></span>{c.titre}</summary>
+                  <p>{c.detail}</p>
+                  {#if c.liaisons.length}
+                    <ul>
+                      {#each c.liaisons as l (l.carte + l.action + l.entree)}
+                        <li><button type="button" onclick={() => montrer(l.carte, l.action)}><strong>{nomLiaison(l)}</strong>
+                          <span class="c-legende">{contexteDe(l.carte)?.nom ?? l.carte} · {lireEntree(l.entree)} · {facon(l)}</span></button></li>
+                      {/each}
+                    </ul>
+                  {/if}
+                  {#if c.correction}<button type="button" onclick={() => corriger(c)}>{c.genre === 'disparue' ? 'Les retirer du prochain profil' : 'Les remettre dans le prochain profil'}</button>{/if}
+                </details>
+              {:else}
+                <p class="c-vide">Rien à signaler : toutes tes commandes existent en {paquet.version_jeu} et partent bien d'un bouton.</p>
               {/each}
-              {#if a.clavier}<span class="doux">Défaut clavier : {a.clavier}</span>{/if}
-              {#if a.souris}<span class="doux">Défaut souris : {a.souris}</span>{/if}
-            </div>
-          </li>
-        {:else}
-          <li class="doux">Rien trouvé.</li>
-        {/each}
-      </ul>
-    {:else}
-      <p class="doux">{paquetCommandes.actions.length} commandes du jeu ({paquetCommandes.version_jeu}). Les tiennes viennent de ton fichier de commandes : {e?.profil.liaisons.length ?? 0} réglées à la main.</p>
+            {:else}
+              {#each ecran.modifs as m, i (m.carte + m.action)}
+                <div class="modif">
+                  <div>
+                    <strong>{ecran.nomModif(m)}</strong>
+                    <span class="c-legende">{contexteDe(m.carte)?.nom ?? m.carte} · {m.type === 'lier' ? `posée sur ${lireEntree(m.entree)}${m.multiTap === 2 || m.activation === 'double_tap' ? ', en double appui' : ''}` : m.type === 'retirer' ? 'retirée des sticks' : 'ligne supprimée'}</span>
+                  </div>
+                  <button type="button" class="petit" onclick={() => ecran.annuler(i)}>Annuler</button>
+                </div>
+              {:else}
+                <p class="c-vide">Aucune modification. Clique un bouton du schéma pour déplacer, ajouter ou retirer une action.</p>
+              {/each}
+              {#if ecran.modifs.length}
+                <div class="ecriture">
+                  <label class="champ">Nom du nouveau profil
+                    <input type="text" bind:value={nomProfil} maxlength="40" spellcheck="false" />
+                  </label>
+                  {#if !nomValide}<p class="c-ton-attention">Lettres, chiffres, tiret et tiret bas seulement.</p>{/if}
+                  <button type="button" class="principal" disabled={!nomValide} onclick={() => ecran.ecrire(nomProfil).then(() => (nomProfil = `copilote_${horodatage()}`))}>Écrire le profil</button>
+                  <p class="c-legende">L'app crée un nouveau fichier à côté de tes profils exportés et garde une copie de tes commandes actuelles. Elle ne change ni le fichier que le jeu applique ni Joystick Gremlin : c'est toi qui charges le profil en jeu.</p>
+                  {#if ecran.erreurEcriture}<p class="c-ton-danger" role="alert">{ecran.erreurEcriture}</p>{/if}
+                </div>
+              {/if}
+            {/if}
+          </div>
+        </aside>
+      </div>
     {/if}
-  </Tuile>
+  </div>
+
+  <footer class="pied">
+    {#each voyants as v (v.nom)}
+      <span class="voyant"><span class={['c-point', v.ton === 'ok' ? '' : v.ton]}></span><strong>{v.nom}</strong> {v.detail}</span>
+    {/each}
+    <span class="legende"><span class="trait accent"></span>sélection <span class="trait ok"></span>trouvé <span class="trait ambre"></span>change de couche</span>
+    <button type="button" class="petit" onclick={() => ecran.charger()} disabled={ecran.charge}>{ecran.charge ? 'Lecture…' : 'Relire les fichiers'}</button>
+  </footer>
 </div>
 
 <style>
-  .grille { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: var(--e-4); align-items: start; }
-  @media (max-width: 1100px) { .grille { grid-template-columns: 1fr; } }
-  .controles, .liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--e-3); }
-  .controles li { display: grid; grid-template-columns: auto 1fr; gap: 2px var(--e-3); align-items: center; }
-  .controles .doux { grid-column: 2; }
-  .doux { color: var(--c-texte-doux); }
-  .boutons { display: flex; gap: var(--e-2); flex-wrap: wrap; }
-  input { font-size: 1.05rem; }
-  .resultats { max-height: calc(60 * var(--vh, 1vh)); overflow: auto; }
-  .resultats li { border-bottom: 1px solid var(--c-trait); padding-bottom: var(--e-2); }
-  .touches { display: flex; gap: var(--e-3); flex-wrap: wrap; align-items: center; margin-top: 4px; }
+  .ecran { display: flex; flex-direction: column; gap: var(--e-3); height: calc(100 * var(--vh, 1vh)); margin: -18px -22px -22px; padding: 14px 20px 0; min-height: 0; }
+  .barre { display: grid; grid-template-columns: minmax(280px, 520px) 1fr; gap: 10px var(--e-4); align-items: center; }
+  .recherche { position: relative; }
+  .recherche input { width: 100%; height: 40px; font-size: var(--t-corps); }
+  .resultats { position: absolute; z-index: 30; left: 0; right: -120px; top: 44px; margin: 0; padding: 4px; list-style: none; max-height: 60vh; overflow: auto; background: var(--c-opaque); border-radius: var(--r-grand); box-shadow: inset 0 0 0 1px var(--c-trait-fort), 0 18px 48px rgba(0, 0, 0, 0.55); }
+  .resultats button { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: 1fr auto; gap: 1px 14px; width: 100%; padding: 8px 10px; border-radius: var(--r-moyen); }
+  .resultats button:hover, .resultats button:focus-visible { background: var(--c-voile-fort); }
+  .resultats strong { font-weight: 500; color: var(--c-texte-fort); }
+  .resultats .c-legende { grid-column: 1; }
+  .resultats .ou { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-size: var(--t-mini); color: var(--c-ok-texte); text-align: right; }
+  .resultats .ou.nulle { color: var(--c-texte-discret); }
+  .resultats .c-vide { padding: 8px 10px; }
+  .outils { display: flex; gap: var(--e-2); justify-content: flex-end; }
+  .bouton { display: inline-flex; align-items: center; gap: 8px; }
+  .bouton :global(svg) { width: 16px; height: 16px; }
+  .bouton.actif { box-shadow: inset 0 0 0 1px var(--c-accent); color: var(--c-accent-texte); }
+  .compte { min-width: 20px; padding: 1px 6px; border-radius: var(--r-pilule); background: var(--c-voile-fort); font-size: var(--t-mini); font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
+  .bouton.alerte .compte { background: var(--c-danger); color: var(--c-sur-danger); }
+  .bouton.plein .compte { background: var(--c-attention); color: var(--c-sur-attention); }
+  .filtres { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  .filtres .couche { margin-left: var(--e-4); }
+
+  .bandeau { display: flex; align-items: center; justify-content: space-between; gap: var(--e-4); padding: 9px 14px; border-radius: var(--r-grand); background: var(--c-attention-fond); box-shadow: inset 0 0 0 1px rgba(255, 195, 90, 0.4); color: var(--c-attention-texte); font-size: var(--t-petit); }
+  .bandeau.pose { background: var(--c-accent-fond); box-shadow: inset 0 0 0 1px rgba(127, 208, 255, 0.5); color: var(--c-accent-texte); }
+  .bandeau.fait { background: var(--c-ok-fond); box-shadow: inset 0 0 0 1px rgba(111, 227, 176, 0.45); color: var(--c-ok-texte); }
+  .bandeau.erreur { background: var(--c-danger-fond); box-shadow: inset 0 0 0 1px rgba(255, 107, 132, 0.45); color: var(--c-danger-texte); }
+  .bandeau strong { color: var(--c-texte-fort); }
+  .bandeau button { flex: none; }
+
+  .scene { position: relative; flex: 1; min-height: 0; }
+  .defile { height: 100%; overflow: auto; padding-bottom: var(--e-3); }
+  .sticks { display: grid; grid-template-columns: 1fr 1fr; gap: 0 34px; min-width: 1180px; }
+  .attente { padding: var(--e-6); }
+  .tiroir { position: absolute; z-index: 20; top: 0; bottom: var(--e-3); right: 0; width: min(430px, 42%); }
+  .tiroir.gauche { right: auto; left: 0; }
+
+  .volet { display: flex; flex-direction: column; min-height: 0; height: 100%; background: var(--c-opaque); box-shadow: inset 0 0 0 1px var(--c-trait-fort), 0 18px 48px rgba(0, 0, 0, 0.5); border-radius: var(--r-grand); }
+  .volet header { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--c-trait); }
+  .volet h2 { margin: 0; font-size: var(--t-titre); font-weight: 600; color: var(--c-texte-fort); }
+  .fermer { all: unset; cursor: pointer; display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--r-moyen); color: var(--c-texte-doux); }
+  .fermer:hover, .fermer:focus-visible { background: var(--c-voile-fort); color: var(--c-texte-fort); }
+  .volet .corps { overflow: auto; padding: 12px 16px 16px; display: flex; flex-direction: column; gap: var(--e-3); }
+  .champ { display: flex; flex-direction: column; gap: 5px; font-size: var(--t-mini); color: var(--c-texte-doux); }
+  .constat { border-radius: var(--r-moyen); box-shadow: inset 0 0 0 1px var(--c-trait); padding: 0 12px; }
+  .constat summary { display: flex; align-items: center; gap: 10px; padding: 10px 0; cursor: pointer; font-size: var(--t-petit); font-weight: 500; color: var(--c-texte-fort); }
+  .constat p { margin: 0 0 8px; font-size: var(--t-mini); color: var(--c-texte-doux); line-height: 1.45; }
+  .constat ul { list-style: none; margin: 0 0 10px; padding: 0; }
+  .constat li button { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; width: 100%; padding: 5px 8px; border-radius: var(--r-petit); }
+  .constat li button:hover, .constat li button:focus-visible { background: var(--c-voile-fort); }
+  .constat li strong { font-size: var(--t-mini); font-weight: 500; color: var(--c-texte-fort); }
+  .constat > button { margin-bottom: 12px; }
+  .modif { display: flex; align-items: center; gap: var(--e-2); padding-bottom: 10px; border-bottom: 1px solid var(--c-trait); }
+  .modif > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .modif strong { font-size: var(--t-petit); font-weight: 500; color: var(--c-texte-fort); }
+  .petit { min-height: 28px; padding: 0 10px; font-size: var(--t-mini); }
+  .ecriture { display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
+  .ecriture p { margin: 0; line-height: 1.45; }
+  .principal { background: var(--c-accent); color: var(--c-sur-accent); font-weight: 600; box-shadow: none; }
+  .principal:disabled { opacity: 0.45; }
+
+  .pied { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; min-height: 40px; margin: 0 -20px; padding: 4px 20px; border-top: 1px solid var(--c-trait); background: var(--c-rail); font-size: var(--t-mini); color: var(--c-texte-doux); }
+  .voyant { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+  .voyant strong { font-weight: 600; color: var(--c-texte); }
+  .legende { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
+  .trait { display: inline-block; width: 14px; height: 3px; border-radius: 2px; margin-left: 8px; }
+  .trait.accent { background: var(--c-accent); }
+  .trait.ok { background: var(--c-ok); }
+  .trait.ambre { background: var(--c-attention); }
 </style>

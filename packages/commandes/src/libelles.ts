@@ -29,6 +29,15 @@ export function lireEntree(entree: string): string {
 
 export const sansAccent = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
+/** Mots que les joueurs emploient et que les libellés du jeu ne contiennent pas. Aide à la recherche, pas une donnée du jeu. */
+const SYNONYMES: Record<string, string[]> = {
+  train: ['atterrissage', 'landing'], gear: ['landing'], phare: ['lumiere', 'lights'], phares: ['lumiere', 'lights'], lumiere: ['phares', 'lights'],
+  frein: ['brake', 'freiner'], boost: ['afterburner', 'turbo'], postcombustion: ['boost', 'afterburner'], leurre: ['decoy', 'countermeasure'], leurres: ['decoy', 'countermeasure'],
+  quantum: ['quantique'], saut: ['jump', 'quantique'], vtol: ['adav'], adav: ['vtol'], porte: ['door'], portes: ['door'], bouclier: ['shield'], boucliers: ['shield'],
+  minage: ['miniere', 'mining'], laser: ['mining', 'miniere'], recyclage: ['salvage', 'recuperation'], recuperation: ['salvage', 'recyclage'], cible: ['target'], viser: ['target', 'visee'],
+  ejecter: ['eject'], ejection: ['eject'], amarrage: ['docking'], scanner: ['scan'], ping: ['scan'], decouple: ['decoupl'], decoupler: ['decoupl'], moteur: ['engine', 'propulseur'], moteurs: ['engine', 'propulseur'],
+};
+
 /** Cherche une action par son nom français ou anglais, son identifiant, sa carte ou sa touche. */
 export function chercher(q: string, paquet: PaquetCommandes, liaisons: Liaison[], max = 60): ActionJeu[] {
   const mots = sansAccent(q).split(/\s+/).filter(Boolean);
@@ -39,7 +48,7 @@ export function chercher(q: string, paquet: PaquetCommandes, liaisons: Liaison[]
   for (const a of paquet.actions) {
     const nom = sansAccent(`${a.nom_fr ?? ''} ${a.nom_en}`);
     const texte = `${nom} ${a.id.toLowerCase()} ${sansAccent(nomCarte(paquet, a.carte))} ${sansAccent(touches.get(`${a.carte}/${a.id}`) ?? '')}`;
-    if (!mots.every((m) => texte.includes(m))) continue;
+    if (!mots.every((m) => texte.includes(m) || SYNONYMES[m]?.some((x) => texte.includes(x)))) continue;
     // Les actions dont le nom commence par la recherche d'abord, puis celles déjà réglées.
     trouve.push({ a, rang: (nom.startsWith(mots[0]) ? 0 : mots.every((m) => nom.includes(m)) ? 1 : 2) + (touches.has(`${a.carte}/${a.id}`) ? 0 : 0.5) });
   }

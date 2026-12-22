@@ -1,0 +1,35 @@
+- id: commandes.croisement
+  nom: Croisement bouton physique du SOL-R 2, couche Joystick Gremlin et action du jeu, avec la façon d'appuyer
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-22
+  verifie_par: [tests]
+  depend_de:
+    fichiers_jeu: [user/client/0/Profiles/default/actionmaps.xml]
+    donnees: [patchs/5.0.0/commandes.json]
+  tests: [packages/commandes/tests/commandes.test.ts]
+  notes: "Vérifié aussi le 22/12 sur les vrais fichiers de Nate (profil Joystick Gremlin R14 pour deux SOL-R 2, actionmaps.xml 5.0) : 2 commandes sans bouton trouvées, les mêmes que le diagnostic fait à la main. Numéros de boutons du SOL-R 2 relevés dans ce profil ; la place des commandes sur le schéma est approximative."
+- id: commandes.profil
+  nom: Fabrication d'un profil de commandes à charger en jeu (déplacer, ajouter, retirer une action)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-22
+  verifie_par: [tests]
+  depend_de:
+    fichiers_jeu: [user/client/0/controls/mappings]
+    donnees: [patchs/5.0.0/commandes.json]
+  tests: [packages/commandes/tests/commandes.test.ts, app/src-tauri/src/commandes.rs]
+  notes: "ADR 0012. Le profil reprend l'en-tête d'un export du jeu. Pas encore chargé en jeu : à confirmer par Nate au premier profil écrit."
+- id: commandes.controles
+  nom: Contrôles automatiques des commandes (action disparue du patch, entrée sans bouton, actions qui partent ensemble, écart au profil de référence)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-22
+  verifie_par: [tests]
+  depend_de:
+    donnees: [patchs/5.0.0/commandes.json]
+  tests: [packages/commandes/tests/commandes.test.ts]
+  notes: "La liste des actions du patch comprend les actions sans libellé (clé internes de commandes.json), pour ne pas les prendre pour des actions disparues."

@@ -42,7 +42,11 @@ export const MODE_DIRECT = 'direct';
  */
 export function monter(profil: ProfilGremlin | null, js: Record<Cote, number> = { G: 1, D: 2 }): Montage {
   const m: Montage = { gremlin: !!profil, modes: [], emissions: new Map(), sources: new Map(), fonctions: new Map() };
-  m.modes = profil ? profil.modes.map((x) => ({ id: x.nom, nom: NOMS_MODES[x.nom] ?? x.nom })) : [{ id: MODE_DIRECT, nom: 'Normale' }];
+  // La couche de départ d'abord, puis les couches connues dans l'ordre où l'on s'en sert.
+  const rang = (nom: string) => (nom === profil?.demarrage ? -1 : Object.keys(NOMS_MODES).indexOf(nom) + 1 || 99);
+  m.modes = profil
+    ? profil.modes.map((x) => ({ id: x.nom, nom: NOMS_MODES[x.nom] ?? x.nom })).sort((a, b) => rang(a.id) - rang(b.id))
+    : [{ id: MODE_DIRECT, nom: 'Normale' }];
   const nomEntree = (instance: number, genre: string, numero: number) =>
     genre === 'axe' ? `js${instance}_${AXES_JEU[numero - 1] ?? `axis${numero}`}` : `js${instance}_button${numero}`;
   for (const cote of ['G', 'D'] as Cote[])
