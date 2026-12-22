@@ -35,6 +35,9 @@ export interface Quantum {
   destination: string | null;
   etaS: number | null;
   distanceM: number | null;
+  /** Lancement et calibrage du moteur quantique, de 0 à 1 (télémétrie seulement). */
+  armement: number | null;
+  calibrage: number | null;
 }
 
 /** Vitaux et environnement. Ratios de 0 à 1. */
@@ -86,6 +89,8 @@ export interface Energie {
 
 export interface Vaisseau {
   nom: string;
+  /** Classe interne du jeu (ex. RSI_Aurora_MR), pour trouver le modèle 3D. */
+  classe: string;
   constructeur: string;
   coque: number | null;
   /** Faces : avant, arrière, gauche, droite (1, 2 ou 4 selon le vaisseau). */
@@ -93,6 +98,14 @@ export interface Vaisseau {
   energie: Energie | null;
   modeMaitre: 'nav' | 'scm' | 'furtif' | null;
   lumieres: boolean;
+  portes: { ouvertes: boolean; verrouillees: boolean } | null;
+}
+
+export interface Armes {
+  /** Nom du groupe d'armes actif. */
+  groupe: string;
+  liste: { nom: string; alimentee: boolean; prete: boolean; dansGroupe: boolean }[];
+  leurres: { genre: 'leurre' | 'brouillage'; quantite: number }[];
 }
 
 export type Voyant = 'normal' | 'off' | 'mineur' | 'majeur';
@@ -119,6 +132,7 @@ export interface EtatDirect {
   pied: Pied | null;
   vol: Vol | null;
   alarmes: Alarmes | null;
+  armes: Armes | null;
   /** Le jeu accepte des actions (« Game Telemetry Actions »), ou mode démo. */
   actionsDisponibles: boolean;
   /** Commerce de la session lu dans le Game.log. */
@@ -148,6 +162,7 @@ export const ETAT_VIDE: EtatDirect = {
   pied: null,
   vol: null,
   alarmes: null,
+  armes: null,
   actionsDisponibles: false,
   commerce: null,
   connexions: { telemetrie: 'inactive', gamelog: 'introuvable' },

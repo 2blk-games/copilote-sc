@@ -158,6 +158,7 @@ pub async fn boucle(app: AppHandle, p: Arc<Partage>, mut rx: mpsc::UnboundedRece
 
         let mut dernier_apercu: Option<Apercu> = None;
         let mut dernier_emis: Option<EtatDirect> = None;
+        let mut derniere_classe = String::new();
         let mut tour: u64 = 0;
         let mut minuterie = tokio::time::interval(REVEIL);
         minuterie.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
@@ -245,6 +246,36 @@ pub async fn boucle(app: AppHandle, p: Arc<Partage>, mut rx: mpsc::UnboundedRece
             }
 
             let etat = fusion.etat();
+            // Hologramme : à la montée dans un vaisseau sans modèle, on le génère en fond.
+            let classe = etat
+                .vaisseau
+                .as_ref()
+                .map(|v| v.classe.clone())
+                .unwrap_or_default();
+            if etat.mode == "live" && !classe.is_empty() && classe != derniere_classe {
+                let config = p.config.lock().unwrap().clone();
+                let donnees = p.dossier_donnees();
+                if let Some(jeu) = config.dossier_jeu {
+                    crate::hologrammes::assurer(
+                        crate::hologrammes::Outils {
+                            starbreaker: config.starbreaker.unwrap_or_else(|| {
+                                donnees
+                                    .join("outils")
+                                    .join("starbreaker")
+                                    .join("starbreaker.exe")
+                            }),
+                            p4k: jeu.join("Data.p4k"),
+                            dossier: donnees.join("hologrammes"),
+                        },
+                        classe.clone(),
+                        etat.vaisseau
+                            .as_ref()
+                            .map(|v| v.nom.clone())
+                            .unwrap_or_default(),
+                    );
+                }
+            }
+            derniere_classe = classe;
             if dernier_emis.as_ref() != Some(&etat) {
                 let _ = app.emit(EVENEMENT_ETAT, &etat);
                 *p.etat.lock().unwrap() = etat.clone();

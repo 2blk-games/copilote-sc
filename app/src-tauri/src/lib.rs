@@ -3,6 +3,7 @@
 mod commandes;
 mod config;
 mod etat;
+mod hologrammes;
 mod moteur;
 mod secret;
 mod traduction;

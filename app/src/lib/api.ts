@@ -9,6 +9,8 @@ export interface Config {
   assistantFait: boolean;
   demo: boolean;
   masquerCaptures: boolean;
+  /** StarBreaker pour les hologrammes ; null = dossier des données\outils\starbreaker. */
+  starbreaker?: string | null;
 }
 
 export interface VueConfig {

@@ -21,6 +21,9 @@ pub struct Config {
     pub demo: bool,
     /// Cacher les fenêtres de l'app des captures d'écran et des streams (elles montrent où l'on est).
     pub masquer_captures: bool,
+    /// StarBreaker, pour générer l'hologramme d'un vaisseau à la montée à bord.
+    /// Défaut : `<dossier des données>\outils\starbreaker\starbreaker.exe`.
+    pub starbreaker: Option<PathBuf>,
 }
 
 impl Config {

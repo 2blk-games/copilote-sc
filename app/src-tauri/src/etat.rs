@@ -5,7 +5,7 @@
 
 use gamelog::{Evenement, LigneLue};
 use serde::Serialize;
-use telemetrie::{Alarmes, Apercu, EtatConnexion, Pied, Vol};
+use telemetrie::{Alarmes, Apercu, Armes, EtatConnexion, Pied, Vol};
 
 pub use telemetrie::Vaisseau;
 
@@ -29,6 +29,8 @@ pub struct EtatDirect {
     pub pied: Option<Pied>,
     pub vol: Option<Vol>,
     pub alarmes: Option<Alarmes>,
+    /// Armes, groupe actif et leurres (télémétrie, quand le joueur a les commandes de tir).
+    pub armes: Option<Armes>,
     /// Le jeu accepte des actions (option « Game Telemetry Actions » activée), ou mode démo.
     pub actions_disponibles: bool,
     /// Commerce de la session, lu dans le Game.log (achats et ventes de marchandises).
@@ -90,6 +92,9 @@ pub struct Quantum {
     pub destination: Option<String>,
     pub eta_s: Option<u32>,
     pub distance_m: Option<u64>,
+    /// Lancement et calibrage du moteur quantique, de 0 à 1 (télémétrie seulement).
+    pub armement: Option<f32>,
+    pub calibrage: Option<f32>,
 }
 
 /// Ce que le Game.log nous a appris jusqu'ici.
@@ -255,24 +260,30 @@ impl Fusion {
                 destination: q.destination.clone(),
                 eta_s: q.eta_s,
                 distance_m: q.distance_km.map(|k| k * 1000),
+                armement: Some(q.armement),
+                calibrage: Some(q.calibrage),
             }),
             None => l.quantum.map(|e| Quantum {
                 etat: e,
                 destination: None,
                 eta_s: None,
                 distance_m: None,
+                armement: None,
+                calibrage: None,
             }),
         };
         let vaisseau = match t {
             Some(t) => t.vaisseau.clone(),
             None => l.vaisseau.as_ref().map(|v| Vaisseau {
                 nom: lisible(v),
+                classe: v.clone(),
                 constructeur: String::new(),
                 coque: None,
                 boucliers: None,
                 energie: None,
                 mode_maitre: None,
                 lumieres: false,
+                portes: None,
             }),
         };
         EtatDirect {
@@ -283,6 +294,7 @@ impl Fusion {
             pied: t.and_then(|t| t.pied.clone()),
             vol: t.and_then(|t| t.vol.clone()),
             alarmes: t.and_then(|t| t.alarmes.clone()),
+            armes: t.and_then(|t| t.armes.clone()),
             commerce: l.commerce.clone(),
             actions_disponibles: self.actions_disponibles && t.is_some(),
             connexions: Connexions {
@@ -372,6 +384,8 @@ mod tests {
                 destination: Some("ArcCorp".into()),
                 eta_s: Some(42),
                 distance_km: Some(1500),
+                armement: 1.0,
+                calibrage: 1.0,
             }),
             ..Default::default()
         };

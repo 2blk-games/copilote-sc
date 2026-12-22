@@ -8,12 +8,12 @@
 use sc_telemetry_proto::v1::{
     vehicle_annunciator::AnnunciatorState as V, ActorContract, ActorCrewRole, ActorEnvironment,
     ActorFrame, ActorLocation, ActorLocomotionState, ActorOperatorMode, ActorState, ActorVitals,
-    Availability, ContractDetails, ContractObjective, FrameHeader, GameFrame, GameState, Gauge,
-    LocationName, QuantumTravelState, TelemetryStreamResponse, VehicleAnnunciator,
-    VehicleComponentDeploymentState, VehicleFlight, VehicleFlightInstruments,
-    VehicleFlightSettings, VehicleFlightState, VehicleFrame, VehicleMasterMode,
-    VehicleMasterModeState, VehiclePowerState, VehicleQuantumTravel, VehicleShields, VehicleState,
-    VehicleThrusterBoost,
+    Availability, ContractDetails, ContractObjective, Countermeasures, FrameHeader, GameFrame,
+    GameState, Gauge, LocationName, QuantumTravelState, TelemetryStreamResponse,
+    VehicleAnnunciator, VehicleComponentDeploymentState, VehicleDoorState, VehicleFlight,
+    VehicleFlightInstruments, VehicleFlightSettings, VehicleFlightState, VehicleFrame,
+    VehicleMasterMode, VehicleMasterModeState, VehiclePowerState, VehicleQuantumTravel,
+    VehicleShields, VehicleState, VehicleThrusterBoost, WeaponState, WeaponsFrame,
 };
 
 use crate::ActionJeu;
@@ -166,7 +166,10 @@ pub fn trame(t: f64, sequence: u64) -> TelemetryStreamResponse {
                 manufacturer: "Roberts Space Industries".into(),
                 r#type: 1,
                 lights_enabled: true,
-                doors: None,
+                doors: Some(VehicleDoorState {
+                    open_state: if t < 10.0 { 1 } else { 2 },
+                    lock_state: if t < 10.0 { 1 } else { 2 },
+                }),
                 annunciators: Some(VehicleAnnunciator {
                     pwr: ann(false),
                     wpn: ann(false),
@@ -296,7 +299,36 @@ pub fn trame(t: f64, sequence: u64) -> TelemetryStreamResponse {
             ..Default::default()
         }),
         vehicle: vehicule,
-        weapons: None,
+        weapons: (65.0..86.0).contains(&t).then(|| WeaponsFrame {
+            preset_index: 0,
+            preset_name: "Toutes les armes".into(),
+            weapons: [
+                "CF-337 Panther",
+                "CF-337 Panther",
+                "M6A Cannon",
+                "M6A Cannon",
+            ]
+            .iter()
+            .enumerate()
+            .map(|(i, n)| WeaponState {
+                name: (*n).into(),
+                is_powered: true,
+                ready_to_fire: !(i == 3 && (78.0..82.0).contains(&t)),
+                contained_in_preset: true,
+            })
+            .collect(),
+            countermeasures: vec![
+                Countermeasures {
+                    r#type: 1,
+                    amount: if t > 80.0 { 14 } else { 16 },
+                },
+                Countermeasures {
+                    r#type: 2,
+                    amount: 8,
+                },
+            ],
+            ..Default::default()
+        }),
         events: None,
         actor: Some(acteur),
         force_feedback: None,

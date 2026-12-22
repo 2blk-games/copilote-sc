@@ -6,9 +6,11 @@
 
 use sc_telemetry_client::ContractLatch;
 use sc_telemetry_proto::v1::{
-    vehicle_annunciator::AnnunciatorState, ActorCrewRole, ActorLocomotionState, ActorOperatorMode,
-    GameState, Gauge, QuantumTravelState, TelemetryStreamResponse, VehicleComponentDeploymentState,
-    VehicleMasterMode,
+    countermeasures::CountermeasureType,
+    vehicle_annunciator::AnnunciatorState,
+    vehicle_door_state::{DoorLockState, DoorOpenState},
+    ActorCrewRole, ActorLocomotionState, ActorOperatorMode, GameState, Gauge, QuantumTravelState,
+    TelemetryStreamResponse, VehicleComponentDeploymentState, VehicleMasterMode,
 };
 use serde::Serialize;
 
@@ -30,6 +32,10 @@ pub struct Quantum {
     pub destination: Option<String>,
     pub eta_s: Option<u32>,
     pub distance_km: Option<u64>,
+    /// Lancement du moteur quantique, de 0 à 1.
+    pub armement: f32,
+    /// Calibrage vers la cible, de 0 à 1.
+    pub calibrage: f32,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -110,6 +116,8 @@ pub struct Energie {
 #[serde(rename_all = "camelCase")]
 pub struct Vaisseau {
     pub nom: String,
+    /// Classe interne du jeu (ex. `RSI_Aurora_MR`) : sert à trouver le modèle 3D.
+    pub classe: String,
     pub constructeur: String,
     /// Santé globale de 0 à 1, si le jeu la donne.
     pub coque: Option<f32>,
@@ -118,6 +126,40 @@ pub struct Vaisseau {
     /// `nav`, `scm`, `furtif`.
     pub mode_maitre: Option<&'static str>,
     pub lumieres: bool,
+    pub portes: Option<Portes>,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Portes {
+    pub ouvertes: bool,
+    pub verrouillees: bool,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Arme {
+    pub nom: String,
+    pub alimentee: bool,
+    pub prete: bool,
+    /// Dans le groupe d'armes actif.
+    pub dans_groupe: bool,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Leurres {
+    /// `leurre` (fusées contre l'infrarouge) ou `brouillage` (contre le radar).
+    pub genre: &'static str,
+    pub quantite: u32,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Armes {
+    pub groupe: String,
+    pub liste: Vec<Arme>,
+    pub leurres: Vec<Leurres>,
 }
 
 /// Voyants du panneau d'alarmes : `normal`, `off`, `mineur`, `majeur` (clignotant ou fixe confondus,
@@ -154,6 +196,7 @@ pub struct Apercu {
     pub pied: Option<Pied>,
     pub vol: Option<Vol>,
     pub alarmes: Option<Alarmes>,
+    pub armes: Option<Armes>,
 }
 
 fn centieme(x: f32) -> f32 {
@@ -271,6 +314,8 @@ impl Apercu {
                 distance_km: q
                     .remaining_distance_m
                     .map(|m| (m.max(0.0) / 1000.0).round() as u64),
+                armement: centieme(q.spool_ratio),
+                calibrage: centieme(q.calibration_ratio),
             });
 
         let vol = vehicule.and_then(|v| v.flight.as_ref()).map(|f| {
@@ -306,6 +351,7 @@ impl Apercu {
 
         let vaisseau = vehicule.filter(|v| !v.name.is_empty()).map(|v| Vaisseau {
             nom: v.name.clone(),
+            classe: v.class_name.clone(),
             constructeur: v.manufacturer.clone(),
             coque: v.health.map(centieme),
             boucliers: v.shields.as_ref().map(|b| Boucliers {
@@ -332,6 +378,35 @@ impl Apercu {
                 }
             }),
             lumieres: v.lights_enabled,
+            portes: v.doors.as_ref().map(|d| Portes {
+                ouvertes: DoorOpenState::try_from(d.open_state) == Ok(DoorOpenState::Opened),
+                verrouillees: DoorLockState::try_from(d.lock_state) == Ok(DoorLockState::Locked),
+            }),
+        });
+
+        let armes = trame.weapons.as_ref().map(|w| Armes {
+            groupe: w.preset_name.clone(),
+            liste: w
+                .weapons
+                .iter()
+                .map(|a| Arme {
+                    nom: a.name.clone(),
+                    alimentee: a.is_powered,
+                    prete: a.ready_to_fire,
+                    dans_groupe: a.contained_in_preset,
+                })
+                .collect(),
+            leurres: w
+                .countermeasures
+                .iter()
+                .map(|c| Leurres {
+                    genre: match CountermeasureType::try_from(c.r#type) {
+                        Ok(CountermeasureType::Noise) => "brouillage",
+                        _ => "leurre",
+                    },
+                    quantite: c.amount,
+                })
+                .collect(),
         });
 
         let alarmes = vehicule
@@ -374,6 +449,7 @@ impl Apercu {
             pied,
             vol,
             alarmes,
+            armes,
         }
     }
 }
