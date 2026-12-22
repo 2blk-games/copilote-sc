@@ -17,5 +17,6 @@ Nate et quelques amis installent l'app. Retélécharger un installeur à chaque 
 ## Conséquences
 
 - L'adresse des versions est écrite dans l'app : si le dépôt change d'endroit (organisation GitHub), mettre `plugins.updater.endpoints` à jour et publier une version depuis l'ancienne adresse tant que GitHub redirige.
+- Le dépôt a été transféré à l'organisation `2blk-games` le 22 décembre 2026, avant la première version publiée : l'app lit `https://github.com/2blk-games/copilote-sc/releases/latest/download/latest.json` et aucune installation ne dépend de l'ancienne adresse.
 - Le numéro de version doit monter (`tauri.conf.json`, `Cargo.toml`, `package.json`) à chaque `[version]`, sinon l'app ne voit rien de nouveau.
 - Aucune donnée n'est envoyée : l'app télécharge seulement un fichier public de GitHub.

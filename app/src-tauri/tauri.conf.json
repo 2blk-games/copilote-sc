@@ -57,7 +57,7 @@
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDZGQTg3NUY1QkQ4QzNCMTQKUldRVU80eTk5WFdvYjJRUU52NXl1a0NxM25iWTIvdkhicnhYcFRhd0ZlaXFCUlJrMkpObmdRSFgK",
       "endpoints": [
-        "https://github.com/Nathan2BLK/copilote-sc/releases/latest/download/latest.json"
+        "https://github.com/2blk-games/copilote-sc/releases/latest/download/latest.json"
       ],
       "windows": {
         "installMode": "passive"
