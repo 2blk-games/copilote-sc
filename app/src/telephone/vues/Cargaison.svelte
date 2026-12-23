@@ -12,7 +12,7 @@
   const c = $derived(etat.commerce);
   const ilYA = $derived(c ? Math.max(0, (horloge.maintenant - c.dernierLe) / 1000) : 0);
   const gain = $derived(etat.solde?.debutSession != null ? etat.solde.aUEC - etat.solde.debutSession : null);
-  const depart = $derived(bascules(etat).filter((b) => ['portes', 'pret', 'train', 'feux'].includes(b.id)));
+  const depart = $derived(bascules(etat).filter((b) => ['portes', 'verrou', 'train', 'pret'].includes(b.id)));
 </script>
 
 <div class="t-vue cargaison">

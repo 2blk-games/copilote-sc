@@ -4,6 +4,9 @@
 
 Validée pour le jeu : 5.0.0 par tests et en images. Pas encore essayée en jeu. Les durées et le carburant de la vue Quantique sont des estimations.
 
+- Vol, Énergie : les boutons − / + / Max restaient gris parce que Star Citizen ne laisse pas les applications régler la priorité d'énergie. À leur place, l'app montre ta propre commande, sur tes sticks ou au clavier. Les interrupteurs (tout, moteurs, boucliers, armes) restent utilisables. Même chose pour les leurres et les brouilleurs.
+- Commandes du vaisseau (PC et téléphone) : « Portes » ouvre et ferme vraiment les portes. Avant, ce bouton ne faisait que les verrouiller ; le verrou a maintenant sa propre touche.
+- Lancement : « Lien avec le jeu » prévient quand l'option « Game Telemetry Actions » est éteinte dans le jeu. Un bouton gris dit pourquoi il l'est.
 - Le numéro de version est toujours affiché en bas du menu, avec son état : « à jour », « mise à jour », ou « essai 150 » pour un installeur d'essai. Paramètres a une tuile « Version » : d'où vient cette version, quand elle a été compilée, et un bouton « Chercher une mise à jour ».
 - Nouvel écran Lancement : « Préparer et lancer » vérifie tes sticks, les cache au jeu avec HidHide, ouvre Joystick Gremlin avec ton profil déjà actif, contrôle les vJoy, tes commandes et ta webcam, puis ouvre le lanceur RSI. L'écran a la forme des autres : où tu en es en haut, les étapes à gauche, l'étape choisie à droite avec ses réglages. Il s'ouvre sur la première étape qui te demande quelque chose.
 - Lancement : l'app n'attend plus que les sticks dont ton profil se sert (elle comptait aussi les vJoy, d'où « 2 sticks sur 3 »). Un stick manquant est nommé et ne bloque plus la préparation. « Ce que voit le jeu » n'est prêt qu'une fois Gremlin ouvert et tes sticks bougés.
