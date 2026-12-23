@@ -16,9 +16,10 @@ const RACINE = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 
 // Une route = ce que le joueur ouvre. Les fenêtres à part (#/ecran, #/panneau-…) ont une vraie adresse dans l'app ;
 // les autres sont des clics dans la fenêtre principale : bouton du menu, puis onglet.
-const ONGLETS = { general: 'Général', vol: 'Vol', pied: 'À pied', minage: 'Minage', trading: 'Trading', carte: 'Carte', actions: 'Actions' };
-const MODULES = { tableau: 'Tableau de bord', journal: 'Journal', trading: 'Trading', carte: 'Carte', plans: 'Plans', traduction: 'Traduction', minage: 'Minage', commandes: 'Commandes', parametres: 'Paramètres' };
+const ONGLETS = { general: 'Général', vol: 'Vol', pied: 'À pied', minage: 'Minage', trading: 'Trading', carte: 'Carte', actions: 'Actions', session: 'Session' };
+const MODULES = { tableau: 'Tableau de bord', session: 'Session', encyclopedie: 'Encyclopédie', journal: 'Journal', trading: 'Trading', carte: 'Carte', plans: 'Plans', traduction: 'Traduction', minage: 'Minage', commandes: 'Commandes', parametres: 'Paramètres' };
 const VUES_PLANS = { plans: 'Plans', wikelo: 'Wikelo', chasse: 'Ma chasse', rangs: 'Mes rangs' };
+const VUES_SESSION = { bilan: 'Bilan', partage: 'Partage', minuteurs: 'Minuteurs', tournee: 'Tournée', affaires: 'Mes affaires', depart: 'Avant de partir' };
 
 // Ce que `--tout` parcourt : chaque écran, dans les scènes où il a quelque chose à montrer.
 const TOURNEE = [
@@ -31,14 +32,23 @@ const TOURNEE = [
   ...['trading', 'carte', 'minage', 'journal', 'traduction', 'commandes'].flatMap((m) => [[`#/${m}`, 'vide'], [`#/${m}`, m === 'minage' ? 'minage' : 'croisiere']]),
   ...Object.keys(VUES_PLANS).map((v) => [`#/plans/${v}`, 'croisiere']), ['#/plans/plans', 'vide'], ['#/parametres', 'croisiere'],
   ['#/ecran', 'combat'], ['#/ecran', 'vide'],
+  ...Object.keys(VUES_SESSION).flatMap((v) => [[`#/session/${v}`, 'croisiere', { session: true }], [`#/session/${v}`, 'vide']]),
+  ['#/tableau/session', 'croisiere', { session: true }], ['#/tableau/session', 'vide'],
+  ['#/encyclopedie', 'croisiere'], ...['casque', 'P4-AR', 'cutlass black', 'ouratite', 'Daymar', 'zzzz'].map((texte) => ['#/encyclopedie', 'croisiere', { texte }]),
+  ['#/encyclopedie', 'croisiere', { texte: 'cutlass black', 'sans-uex': true }],
+  ['#/palette', 'croisiere'], ['#/palette', 'croisiere', { texte: 'daymar' }], ['#/palette', 'croisiere', { texte: 'où miner de la laranite' }],
+  ...['sans', 'avec', 'erreur', 'plafond', 'lent'].map((ia) => ['#/palette', 'croisiere', { ia, texte: 'par où commencer le minage en solo ?', clic: ia === 'sans' || ia === 'plafond' ? [] : ["Demander à l'IA"] }]),
+  ['#/parametres', 'croisiere', { ia: 'avec', hud: 'complet' }],
 ];
-const PANNEAUX = ['situation', 'lieu', 'mission', 'gains', 'quantum', 'solde', 'vaisseau', 'coque', 'armes', 'defense', 'energie', 'commandes', 'journal', 'vol', 'pied', 'actions', 'minage', 'hologramme', 'carte', 'commerce'];
+const HUDS = [['croisiere', {}], ['croisiere', { session: true }], ['quantum', { session: true }], ['combat', {}], ['missile', {}], ['pied', {}], ['vide', { session: true }], ['menu', { session: true }]];
+const PANNEAUX = ['situation', 'lieu', 'mission', 'gains', 'minuteurs', 'tournee', 'quantum', 'solde', 'vaisseau', 'coque', 'armes', 'defense', 'energie', 'commandes', 'journal', 'vol', 'pied', 'actions', 'minage', 'hologramme', 'carte', 'commerce'];
 
 const { values: o } = parseArgs({ options: {
   scene: { type: 'string', default: 'croisiere' }, route: { type: 'string', default: '#/' }, taille: { type: 'string', default: '1600x900' },
   sortie: { type: 'string', default: 'apercu.png' }, tout: { type: 'string' }, filtre: { type: 'string' }, dist: { type: 'string', default: join(RACINE, 'app/dist') },
   clic: { type: 'string', multiple: true, default: [] }, texte: { type: 'string' }, attente: { type: 'string', default: '900' }, maj: { type: 'string' },
   assistant: { type: 'boolean', default: false }, 'sans-modele': { type: 'boolean', default: false }, 'sans-commandes': { type: 'boolean', default: false }, aide: { type: 'boolean', default: false },
+  ia: { type: 'string', default: 'sans' }, session: { type: 'boolean', default: false }, 'sans-uex': { type: 'boolean', default: false }, hud: { type: 'string' }, fond: { type: 'string', default: 'sombre' },
 } });
 if (o.aide || !SCENES[o.scene]) {
   console.log(readFileSync(join(RACINE, 'outils/apercu/LISEZMOI.md'), 'utf8'));
@@ -54,6 +64,9 @@ function chargerPlaywright() {
 
 // L'app est servie avec la même politique de sécurité que dans la vraie fenêtre : ce qu'elle bloque se voit ici.
 const CSP = JSON.parse(readFileSync(join(RACINE, 'app/src-tauri/tauri.conf.json'), 'utf8')).app.security.csp.replace("default-src 'self'", "default-src 'self'; script-src 'self' 'unsafe-inline'");
+// Ce qu'il y a derrière le HUD : l'espace, ou le sol clair d'une planète en plein jour (le pire cas).
+const fond = (css) => `body::after { content: ''; position: fixed; inset: 0; z-index: -1; background: ${css}; }`;
+const FONDS = { sombre: fond('radial-gradient(circle at 30% 40%, #1b2440, #04060c)'), clair: fond('linear-gradient(170deg, #dfe9f5 0 45%, #f4ead2 45% 70%, #cdb98f)') };
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json' };
 const dist = resolve(o.dist);
 const serveur = createServer((q, r) => {
@@ -86,10 +99,11 @@ function controler() {
   return [...new Set(defauts)];
 }
 
-async function capturer({ route, scene, taille, sortie, clics = [], texte }) {
+async function capturer({ route, scene, taille, sortie, ...plus }) {
+  const p = { ...o, ...plus }, { clic: clics, texte } = p;
   const [width, height] = taille.split('x').map(Number);
   const [module = '', sous] = route.replace(/^#?\/?/, '').split('/');
-  const aPart = module === 'ecran' || module.startsWith('panneau-');
+  const aPart = module === 'ecran' || module === 'hud' || module.startsWith('panneau-');
   const page = await navigateur.newPage({ viewport: { width, height }, deviceScaleFactor: 1, locale: 'fr-FR', timezoneId: 'Europe/Paris', reducedMotion: 'reduce' });
   const erreurs = [];
   page.on('pageerror', (e) => erreurs.push(`exception : ${e.message}`));
@@ -99,21 +113,26 @@ async function capturer({ route, scene, taille, sortie, clics = [], texte }) {
   await page.route((u) => u.origin !== new URL(adresse).origin && !/^(data|blob):/.test(u.protocol), (r) => {
     const u = new URL(r.request().url());
     const entetes = { 'access-control-allow-origin': '*' };
-    if (u.hostname === 'api.uexcorp.uk') return r.fulfill({ json: { status: 'ok', data: uex(u.pathname.replace(/^\/2\.0\//, '')) }, headers: entetes });
+    if (u.hostname === 'api.uexcorp.uk' && !p['sans-uex']) return r.fulfill({ json: { status: 'ok', data: uex(u.pathname.replace(/^\/2\.0\//, ''), RACINE) }, headers: entetes });
     if (u.hostname === 'api.star-citizen.wiki') return r.fulfill({ json: { data: [], meta: { last_page: 1 } }, headers: entetes });
     return r.abort();
   });
-  await page.addInitScript(poserFauxTauri, { ...reponses(RACINE, scene, { maj: o.maj, assistant: o.assistant, sansModele: o['sans-modele'], sansCommandes: o['sans-commandes'] }), etiquette: aPart ? `f-${module}` : 'principale' });
+  await page.addInitScript(poserFauxTauri, { ...reponses(RACINE, scene, { maj: p.maj, assistant: p.assistant, sansModele: p['sans-modele'], sansCommandes: p['sans-commandes'], ia: p.ia, session: p.session, hud: p.hud }), etiquette: module === 'hud' ? 'hud' : aPart ? `f-${module}` : 'principale' });
   if (scene === 'minage') await page.addInitScript(() => localStorage.setItem('copilote.minage.v1', JSON.stringify({ masse: 6200, resistance: 24, instabilite: 0.3 })));
   if (module === 'plans' && sous && sous !== 'plans') await page.addInitScript((l) => localStorage.setItem('copilote.plans.v1', l), chasse());
   await page.goto(adresse + (aPart ? `#/${module}` : ''));
   await page.waitForTimeout(400);
+  if (module === 'hud') await page.addStyleTag({ content: FONDS[p.fond] ?? FONDS.sombre }).catch(() => {});
+  if (module === 'palette') { await page.keyboard.press('Control+k'); await page.locator('.palette .exemples').waitFor({ timeout: 15000 }).catch(() => erreurs.push('palette : données jamais prêtes')); }
   const clic = async (cible) => { await cible.first().click({ timeout: 4000 }).catch((e) => erreurs.push(`introuvable : ${e.message.split('\n')[0]}`)); await page.waitForTimeout(250); };
   if (!aPart && MODULES[module] && module !== 'tableau') await clic(page.getByRole('navigation', { name: 'Modules' }).getByRole('button', { name: MODULES[module], exact: true }));
-  if (sous) await clic(page.getByRole('group', { name: module === 'plans' ? 'Vues' : 'Écrans', exact: true }).getByRole('button', { name: module === 'plans' ? new RegExp(`^${VUES_PLANS[sous]}`) : ONGLETS[sous], exact: true }));
+  const vue = (module === 'plans' ? VUES_PLANS : module === 'session' ? VUES_SESSION : null)?.[sous];
+  if (sous) await clic(page.getByRole('group', { name: vue ? 'Vues' : 'Écrans', exact: true }).getByRole('button', { name: vue ? new RegExp(`^${vue}`) : ONGLETS[sous], exact: true }));
+  if (module === 'encyclopedie') await page.locator('.ecran .deux').waitFor({ timeout: 15000 }).catch(() => erreurs.push('encyclopédie : données jamais prêtes'));
+  if (texte) { await page.locator('main input[type=search], .palette input, main input[type=text]')
+    .last().fill(texte, { timeout: 4000 }).catch(() => erreurs.push('aucun champ de recherche ici')); await page.waitForTimeout(300); }
   for (const c of clics) await clic(c.startsWith('css=') ? page.locator(c.slice(4)) : page.getByRole('button', { name: c }));
-  if (texte) { await page.locator('input[type=search], input[type=text]').first().fill(texte); await page.waitForTimeout(300); }
-  await page.waitForTimeout(Number(o.attente) + (o.maj ? 4200 : 0) + (module === 'trading' ? 1500 : 0));
+  await page.waitForTimeout(Number(o.attente) + (o.maj ? 4200 : 0) + (module === 'trading' ? 1500 : 0) + (/ency|palette/.test(module) ? 500 : 0));
   await page.screenshot({ path: sortie });
   const inconnues = await page.evaluate(() => window.__apercuInconnues);
   const defauts = await page.evaluate(controler);
@@ -132,15 +151,16 @@ const dire = (titre, { erreurs, defauts }) => { console.log(`${erreurs.length ? 
 let rate = 0;
 if (o.tout) {
   mkdirSync(o.tout, { recursive: true });
-  const liste = [...TOURNEE.map(([route, scene]) => ({ route, scene, taille: o.taille })), ...PANNEAUX.map((p) => ({ route: `#/panneau-${p}`, scene: p === 'pied' ? 'pied' : p === 'minage' ? 'minage' : 'combat', taille: '440x340' }))];
+  const liste = [...TOURNEE.map(([route, scene, plus = {}]) => ({ route, scene, taille: o.taille, ...plus })),
+    ...HUDS.flatMap(([scene, plus]) => ['complet', 'bande'].flatMap((hud) => ['sombre', 'clair'].map((fond) => ({ route: '#/hud', scene, taille: hud === 'bande' ? '900x46' : '400x240', hud, fond, ...plus })))), ...PANNEAUX.map((p) => ({ route: `#/panneau-${p}`, scene: p === 'pied' ? 'pied' : p === 'minage' ? 'minage' : 'combat', taille: '440x340', session: /minuteurs|tournee/.test(p) }))];
   for (const c of liste) {
-    const nom = `${c.route.replace(/^#\//, '').replaceAll('/', '-')}_${c.scene}_${c.taille}`;
+    const nom = `${c.route.replace(/^#\//, '').replaceAll('/', '-')}_${c.scene}${['texte', 'ia', 'hud', 'fond'].map((k) => c[k] && `_${c[k]}`).filter(Boolean).join('').normalize('NFD').replace(/[^\w-]+/g, '-')}${c.session ? '_carnet' : ''}${c['sans-uex'] ? '_sans-uex' : ''}_${c.taille}`;
     if (o.filtre && !new RegExp(o.filtre).test(nom)) continue;
     rate += dire(nom, await capturer({ ...c, sortie: join(o.tout, `${nom}.png`) }));
   }
 } else {
   mkdirSync(dirname(resolve(o.sortie)), { recursive: true });
-  rate += dire(`${o.route} (${o.scene}, ${o.taille}) → ${o.sortie}`, await capturer({ route: o.route, scene: o.scene, taille: o.taille, sortie: o.sortie, clics: o.clic, texte: o.texte }));
+  rate += dire(`${o.route} (${o.scene}, ${o.taille}) → ${o.sortie}`, await capturer({ route: o.route, scene: o.scene, taille: o.taille, sortie: o.sortie }));
 }
 await navigateur.close();
 serveur.close();

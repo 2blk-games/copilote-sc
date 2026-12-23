@@ -69,6 +69,7 @@ export const SCENES = {
     lieu: { chemin: ['Stanton', 'Hurston', 'Aberdeen'], juridiction: 'Hurston Dynamics', armistice: false, crimeStat: 0, source: 'telemetrie' }, vol: vol({ vitesseMs: 3, altitudeM: 240, altitudeRadarM: 34 }),
   }),
   cargaison: (m, c) => ({ ...base(m, c), commerce: { scuABord: 96, dernier: 'achat', dernierLe: m - 4 * MIN } }),
+  menu: (m, c) => ({ ...base(m, c), menuOuvert: true }),
   gamelog: (m, c) => ({
     ...SCENES.vide(), connexions: { telemetrie: 'deconnectee', gamelog: 'lecture' }, versionJeu: '5.0.0', contrats: contrats(c),
     lieu: { chemin: ['TheCollectorAsteroid_Stanton4'], juridiction: null, armistice: false, crimeStat: 0, source: 'gamelog' },
@@ -77,23 +78,55 @@ export const SCENES = {
   demo: (m, c) => ({ ...SCENES.combat(m, c), mode: 'demo', connexions: { telemetrie: 'inactive', gamelog: 'lecture' } }),
 };
 
-/** Les derniers événements du journal, du plus récent au plus ancien. */
+/** Les derniers événements du journal, du plus récent au plus ancien : une partie en cours et cinq anciennes. */
 export function evenements(maintenant) {
+  const solde = (min, ecart) => [min, 'telemetrie', 'solde', { ecart }];
   const l = [
-    [0.4, 'telemetrie', 'solde', { aUEC: 1_284_500, ecart: 34_500 }],
+    solde(0.4, 34_500), [0.5, 'gamelog', 'mission_terminee', { mission_id: 'm0', issue: 'Complete' }],
     [1, 'gamelog', 'objectif_termine', { texte: 'Livrer 2 caisses à Lorville' }],
+    [2.6, 'gamelog', 'vaisseau_quitte', { vaisseau: 'RSI_Hermes' }],
     [3, 'telemetrie', 'lieu', { chemin: ['Stanton', 'Hurston', 'Lorville'] }],
     [5, 'gamelog', 'plan_recu', { nom: 'LifeGuard Refill' }],
     [7, 'gamelog', 'quantum_arrivee', { vaisseau: 'RSI_Hermes' }],
     [9, 'gamelog', 'quantum_route', { vaisseau: 'RSI_Hermes', depart: 'ArcCorp', destination_id: '991533450110' }],
-    [14, 'gamelog', 'achat_marchandise', { boutique: 'TDD_Area18', total: 31_500, guid: 'g', quantite_scu: 96 }],
+    solde(13.9, -31_500), [14, 'gamelog', 'achat_marchandise', { boutique: 'TDD_Area18', total: 31_500, guid: 'g', quantite_scu: 96 }],
     [18, 'gamelog', 'contrat_accepte', { mission_id: 'm', titre: 'Cease and Desist (Bill Gallaway)' }],
     [22, 'telemetrie', 'mission_suivie', { titre: 'Livraison : composants médicaux' }],
-    [31, 'gamelog', 'achat_boutique', { boutique: 'SCShop_Novelty_Kiosk', article: 'Drink_bottle_vestal_01_a', prix: 40 }],
+    solde(26, 48_200), [26.1, 'gamelog', 'vente_marchandise', { boutique: 'TDD_Lorville', total: 48_200, guid: 'g', quantite_scu: 64 }],
+    solde(31, -40), [31, 'gamelog', 'achat_boutique', { boutique: 'SCShop_Novelty_Kiosk', article: 'Drink_bottle_vestal_01_a', prix: 40 }],
+    [36, 'gamelog', 'vaisseau_quitte', { vaisseau: 'MISC_Prospector' }], [36.1, 'telemetrie', 'lieu', { chemin: ['Stanton', 'ArcCorp', 'Area18'] }],
     [40, 'gamelog', 'lieu_inventaire', { code: 'TheCollectorAsteroid_Stanton4' }],
+    [44, 'gamelog', 'contrat_accepte', { mission_id: 'm0', titre: 'Livraison : composants médicaux' }],
     [47, 'gamelog', 'entree_univers', {}],
     [48, 'gamelog', 'version_jeu', { version: '5.0.0' }],
   ];
-  const tout = [...l, ...Array.from({ length: 40 }, (_, i) => { const [m, ...r] = l[i % l.length]; return [m + 60 * (1 + i), ...r]; })];
-  return tout.map(([min, source, genre, donnees], i) => ({ id: 1000 - i, ts_ms: Math.round(maintenant - min * MIN), source, genre, version_jeu: '5.0.0', donnees }));
+  const tout = Array.from({ length: 6 }, (_, k) => l.map(([m, ...r]) => [m + k * 60 * 21, ...r])).flat();
+  let aUEC = 1_284_500; // on remonte le temps : chaque solde est celui d'après son écart
+  return tout.map(([min, source, genre, donnees], i) => {
+    const d = genre === 'solde' ? { ...donnees, aUEC } : donnees;
+    if (genre === 'solde') aUEC -= donnees.ecart;
+    return { id: 1000 - i, ts_ms: Math.round(maintenant - min * MIN), source, genre, version_jeu: '5.0.0', donnees: d };
+  });
+}
+
+/** Le carnet de l'écran Session (stockage local) : minuteurs en cours et finis, tournée, équipage, affaires. */
+export function carnet(maintenant) {
+  const lot = (id, marchandise, scu, de, vers, charge = false, livre = false) => ({ id, marchandise, scu, de, vers, charge, livre });
+  return {
+    minuteurs: [
+      { id: 'a', genre: 'raffinage', nom: 'Quantainium, 32 SCU', lieu: 'ARC-L1', debut: maintenant - 95 * MIN, fin: maintenant + 47 * MIN, annonce: false },
+      { id: 'b', genre: 'vaisseau', nom: 'Prospector', lieu: 'Area18', debut: maintenant - 4 * MIN, fin: maintenant + 3 * MIN, annonce: false },
+      { id: 'c', genre: 'rendezvous', nom: 'Départ en groupe', lieu: 'Seraphim Station', debut: maintenant - 30 * MIN, fin: maintenant + 26 * 60 * MIN, annonce: false },
+      { id: 'd', genre: 'raffinage', nom: 'Laranite', lieu: 'HUR-L2', debut: maintenant - 200 * MIN, fin: maintenant - 12 * MIN, annonce: false },
+    ],
+    contrats: [
+      { id: 'c1', nom: 'Livraison : composants médicaux', recompense: 62_000, lots: [lot('l1', 'Medical Supplies', 24, 'Lorville', 'Area18', true), lot('l2', 'Medical Supplies', 16, 'Lorville', 'Port Tressler')] },
+      { id: 'c2', nom: 'Fret planétaire moyen', recompense: 88_500, lots: [lot('l3', 'Titane', 48, 'Area18', 'New Babbage'), lot('l4', 'Quartz', 12.5, 'Baijini Point', 'Hangar de Bob')] },
+      { id: 'c3', nom: 'Petite course', recompense: 9_000, lots: [lot('l5', 'Aluminium', 4, 'Everus Harbor', 'Lorville', true, true)] },
+    ],
+    capacite: 96, equipage: [{ nom: 'Moi', parts: 1.5 }, { nom: 'Équipier 1', parts: 1 }, { nom: 'Équipier 2', parts: 1 }], caisse: 0, gains: 184_000, frais: 12_500,
+    depots: [['Armure lourde complète', '1', 'Lorville'], ['Or raffiné', '12 SCU', 'ARC-L1'], ['Fusil P4-AR et chargeurs', '6', 'Lorville'], ['Stylos médicaux', '20', 'Area18'], ['Prospector (outils de minage)', '', 'Area18']]
+      .map(([quoi, quantite, lieu], i) => ({ id: `d${i}`, quoi, quantite, lieu, noteLe: maintenant - (i + 1) * 9 * 60 * MIN })),
+    notes: 'Reprendre la chasse aux plans à Magda. Vendre le quartz avant de partir.', objectif: { nom: 'Prospector', montant: 2_061_000 },
+  };
 }

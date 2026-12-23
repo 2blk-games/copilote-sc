@@ -2,9 +2,10 @@
 // aux événements et aux plugins. `reponses()` prépare les données côté Node, `poserFauxTauri()` tourne dans la page.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { SCENES, evenements } from './scenes.mjs';
+import { SCENES, carnet, evenements } from './scenes.mjs';
 import { mannequin, vaisseau } from './modele.mjs';
 
+let catalogue = null;
 const lire = (racine, f) => readFileSync(join(racine, f), 'utf8');
 
 /** Deux SOL-R 2 bien remplis : chaque bouton envoie un bouton vJoy, une partie a une couche « Modifier ». */
@@ -47,6 +48,22 @@ function commandes(racine) {
   };
 }
 
+/** L'assistant IA : `ia` = sans (pas de clé), avec, erreur, plafond, lent (reste en cours). */
+function assistantIa(ia) {
+  const vue = {
+    cle: ia !== 'sans', reglages: { modele: 'equilibre', plafondUsd: 5, web: true }, mois: '2026-12', depenseUsd: ia === 'plafond' ? 5.02 : ia === 'sans' ? 0 : 0.84, questions: ia === 'sans' ? 0 : 11, resteUsd: ia === 'plafond' ? 0 : ia === 'sans' ? 5 : 4.16,
+    sites: [{ domaine: 'robertsspaceindustries.com', fiable_pour: 'annonces et notes de version officielles', limite: null }, { domaine: 'starcitizen.tools', fiable_pour: 'histoire, vaisseaux et lieux', limite: 'certaines pages datent d’une version précédente' }],
+  };
+  const etat = { ...vue, depenseUsd: 0.91, resteUsd: 4.09, questions: 12 };
+  return {
+    ia_etat: vue, ia_enregistrer_cle: { ...vue, cle: true }, ia_enregistrer_reglages: vue, ia_resultat_outil: null, ia_annuler: null,
+    ia_demander: {
+      texte: 'Pour débuter le minage, prends la **Prospector** et commence par les lunes de Hurston.\n\n- **Aberdeen** : beaucoup de gisements au sol, mais chaude (prévois la combinaison).\n- **Arial** : moins fréquentée, relief facile.\n\nRaffine ensuite à HUR-L1 : la raffinerie est dans la station, donc sans descendre au sol.',
+      sources: [{ url: 'https://starcitizen.tools/Prospector', titre: 'Prospector - Star Citizen Wiki' }], outils: ['chercher'], coutUsd: 0.071, modele: 'equilibre', fin: 'complete', etat,
+    },
+  };
+}
+
 const qualite = (phrasesFrPct, textesVariablePerdue, accents) => ({ versionJeu: '5.0.0', luLe: '2026-12-21', phrasesFrPct, textesVariablePerdue, accents });
 const TRADUCTIONS = {
   catalogue: [
@@ -58,7 +75,7 @@ const TRADUCTIONS = {
   dossierJeu: 'D:\\Jeux\\Roberts Space Industries\\StarCitizen\\LIVE', versionJeu: '5.0.0', jeuOuvert: false,
 };
 
-/** Toutes les réponses pour une scène. `options` : maj (version proposée), assistant (premier lancement), sansModele. */
+/** Toutes les réponses pour une scène. `options` : maj (version proposée), assistant (premier lancement), sansModele, ia, session, hud. */
 export function reponses(racine, scene, options = {}) {
   const maintenant = Date.now();
   const missions = JSON.parse(lire(racine, 'donnees/patchs/5.0.0/missions.json'));
@@ -70,6 +87,11 @@ export function reponses(racine, scene, options = {}) {
   // Les actions de la démo, lues dans le Rust pour rester à jour avec elle.
   const actions = [...lire(racine, 'crates/telemetrie/src/demo.rs').matchAll(/^\s+\("([a-z_]+)", "([^"]+)"\),$/gm)].map(([, nom, categorie]) => ({ nom, categorie, maintien: nom === 'v_invoke_ping' || nom.endsWith('_max') }));
   return {
+    ia: options.ia ?? 'sans',
+    stockage: {
+      ...(options.session ? { 'copilote.session.v1': JSON.stringify(carnet(maintenant)) } : {}),
+      ...(options.hud ? { 'copilote.reglages.v1': JSON.stringify({ hud: { actif: true, ancre: 'haut-droite', marge: 32, forme: options.hud } }) } : {}),
+    },
     binaires: options.sansModele ? {} : { 'rsi_hermes.glb': vaisseau().toString('base64'), 'misc_prospector.glb': vaisseau().toString('base64'), 'pilote.glb': mannequin().toString('base64') },
     commandes: {
       etat_courant: etat,
@@ -83,7 +105,7 @@ export function reponses(racine, scene, options = {}) {
       derniers_evenements: vide ? [] : journal,
       stats_journal: vide ? { total: 0, parGenre: [], fichier: 'C:\\Users\\joueur\\AppData\\Local\\CopiloteSC\\journal.sqlite' } : { total: 18_432, parGenre, fichier: 'C:\\Users\\joueur\\AppData\\Local\\CopiloteSC\\journal.sqlite' },
       importer_historique: { fichiers: 12, evenements: 3480 },
-      lire_scan: null,
+      lire_scan: null, regler_hud: null, ...assistantIa(options.ia ?? 'sans'),
       hologrammes_index: options.sansModele ? null : { version_jeu: '5.0.0', vaisseaux: { rsi_hermes: { nom: 'RSI Hermes', fichier: 'rsi_hermes.glb', genre: 'vaisseau' }, misc_prospector: { nom: 'MISC Prospector', fichier: 'misc_prospector.glb', genre: 'vaisseau' } } },
       etat_commandes: options.sansCommandes ? { fichier: null, erreur: 'Dossier du jeu non choisi', profil: { peripheriques: [], liaisons: [] }, materiel: { sticksThrustmaster: null, gremlin: null }, actuel: null, profils: [], gremlin: null } : commandes(racine),
       ecrire_profil_commandes: 'D:\\Jeux\\StarCitizen\\LIVE\\user\\client\\0\\controls\\mappings\\layout_essai.xml',
@@ -97,7 +119,8 @@ export function reponses(racine, scene, options = {}) {
 }
 
 /** Tourne dans la page, avant l'app. Autonome : rien d'extérieur n'y est visible. */
-export function poserFauxTauri({ commandes, binaires, etiquette }) {
+export function poserFauxTauri({ commandes, binaires, etiquette, stockage = {}, ia }) {
+  for (const [c, v] of Object.entries(stockage)) if (localStorage.getItem(c) === null) localStorage.setItem(c, v);
   const rappels = new Map(), ecoutes = new Map();
   let n = 0;
   const inconnues = (window.__apercuInconnues = []);
@@ -123,6 +146,14 @@ export function poserFauxTauri({ commandes, binaires, etiquette }) {
         canal({ event: 'Progress', data: { chunkLength: 62 } }, 1);
         return new Promise(() => {}); // reste à 62 %, le temps de la capture
       }
+      if (commande === 'ia_demander') {
+        envoyer('ia-etape', { genre: 'reflexion' });
+        envoyer('ia-etape', { genre: 'outil', nom: 'chercher', entree: { texte: 'Prospector' } });
+        envoyer('ia-outil', { id: 1, nom: 'chercher', entree: { texte: 'Prospector' } });
+        envoyer('ia-etape', { genre: 'web', recherches: 1 });
+        await new Promise((ok) => setTimeout(ok, ia === 'lent' ? 1e9 : 300));
+        if (ia === 'erreur') throw 'La clé API a été refusée par Anthropic. Vérifie-la dans les réglages.';
+      }
       if (commande in commandes) return structuredClone(commandes[commande]);
       if (commande.startsWith('plugin:window|') || commande.startsWith('plugin:resources|')) return null;
       inconnues.push(commande);
@@ -132,12 +163,20 @@ export function poserFauxTauri({ commandes, binaires, etiquette }) {
   window.__TAURI_EVENT_PLUGIN_INTERNALS__ = { unregisterListener: (_, id) => ecoutes.delete(id) };
 }
 
-/** Quelques prix inventés, pour que la page Trading ait des routes sans contacter UEX. */
-export function uex(chemin) {
+/** Quelques prix inventés, à la forme de l'API UEX, pour la page Trading et l'encyclopédie. */
+export function uex(chemin, racine) {
   const lieux = [['Area18', 'ArcCorp'], ['Lorville', 'Hurston'], ['New Babbage', 'microTech'], ['Orison', 'Crusader'], ['Port Tressler', 'microTech'], ['Everus Harbor', 'Hurston'], ['Baijini Point', 'ArcCorp'], ['Seraphim', 'Crusader']];
   const biens = ['Laranite', 'Agricium', 'Gold', 'Titanium', 'Medical Supplies', 'Quartz', 'Tungsten', 'Beryl'];
-  const terminaux = lieux.map(([nickname, orbit_name], i) => ({ id: i + 1, id_orbit: i, moon_name: null, nickname, orbit_name, star_system_name: 'Stanton', faction_name: 'United Empire of Earth', city_name: i < 4 ? nickname : null, space_station_name: i < 4 ? null : nickname, max_container_size: 32, is_auto_load: 1, is_available_live: 1 }));
+  const terminaux = lieux.map(([nickname, orbit_name], i) => ({ id: i + 1, id_orbit: i, moon_name: null, nickname, orbit_name, planet_name: orbit_name, star_system_name: 'Stanton', faction_name: 'United Empire of Earth', city_name: i < 4 ? nickname : null, space_station_name: i < 4 ? null : nickname, max_container_size: 32, is_auto_load: 1, is_available_live: 1 }));
   if (chemin.startsWith('terminals')) return terminaux;
+  if (/^(items|vehicles)/.test(chemin)) {
+    catalogue ??= JSON.parse(lire(racine, 'donnees/patchs/5.0.0/catalogue.json')).objets;
+    const vendus = catalogue.filter((o) => o.genre !== 'vaisseau' && /P4-AR|MedPen|Laser Pointer|Helmet/i.test(o.nom)).slice(0, 120), vaisseaux = catalogue.filter((o) => o.genre === 'vaisseau').sort((a, b) => /Cutlass/.test(b.nom) - /Cutlass/.test(a.nom)).slice(0, 60);
+    const releve = { date_added: 1_700_000_000, date_modified: Math.round(Date.now() / 1000) - 86_400 * 3 };
+    if (chemin.startsWith('items_prices_all')) return vendus.flatMap((o, i) => terminaux.slice(0, 1 + (i % 8)).map((t, k) => ({ id: i * 10 + k, id_item: i, id_terminal: t.id, price_buy: 900 + i * 37 + k * 11, price_sell: 0, item_name: o.nom, item_uuid: o.id, terminal_name: `Boutique ${t.nickname}`, ...releve })));
+    if (chemin.startsWith('vehicles_')) return vaisseaux.flatMap((o, i) => terminaux.slice(0, 1 + (i % 3)).map((t, k) => ({ id: i * 10 + k, id_vehicle: i + 1, id_terminal: t.id, [chemin.includes('rentals') ? 'price_rent' : 'price_buy']: chemin.includes('rentals') ? 21_000 + i * 900 + k : 1_100_000 + i * 73_000, vehicle_name: o.nom.split(' ').slice(1).join(' '), terminal_name: `${chemin.includes('rentals') ? 'Loueur' : 'Vendeur'} ${t.nickname}`, ...releve })));
+    return vaisseaux.map((o, i) => ({ id: i + 1, name: o.nom, uuid: o.id }));
+  }
   if (chemin.startsWith('commodities_prices_history')) return [];
   if (chemin.startsWith('commodities_prices_all')) return biens.flatMap((commodity_name, c) => terminaux.map((t, i) => {
     const achat = (i + c) % 3 === 0, prix = 900 + c * 420;
