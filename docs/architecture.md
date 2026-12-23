@@ -262,6 +262,10 @@ Idées reprises de l'analyse de Spooner Systems (idées seulement, aucun code ni
 - **Écran** : `app/src/vues/Plans.svelte` et `app/src/plans/` (Plans, Wikelo, Ma chasse, Mes rangs), panneau « À gagner » dans Général. Les données (1,8 Mo) ne se chargent qu'à la première ouverture ou au premier contrat. Rangs, corrections, chasse et cases restent dans le stockage local. Les lieux de minage viennent de `carte.json` : le lien se fait dans l'app, les deux paquets ne se connaissent pas.
 - **Affichage des contrats** : deux conditions sur la même réputation sont fondues en une (le jeu les exige toutes), et les contrats que rien ne distingue à l'écran font une ligne avec leur nombre de variantes.
 
+### Assistant et recherche (23 décembre 2026)
+
+Décision : [ADR 0013](adr/0013-assistant-ia.md). Une palette (Ctrl+K) cherche dans les paquets du patch et répond aux questions courantes sans réseau (`packages/assistant`). Sur un clic seulement, une question libre part à l'API Claude avec la clé du joueur, gardée dans le coffre de Windows (`crates/ia`, `app/src-tauri/src/ia_app.rs`). Claude lit les données de l'app par des outils en lecture seule ; la recherche web est limitée aux sites de `donnees/sources-web.yaml`. Ni la position ni la télémétrie ne sont envoyées. Plafonds : 5 $ par mois et 0,50 $ par question par défaut.
+
 ## Structure du dépôt GitHub
 
 Un seul dépôt privé, `copilote-sc`, contient l’app, les données versionnées, la base de connaissance et la doc. Le SDK de CIG n’est pas copié dedans : il est référencé comme dépendance Rust épinglée sur une version, et mis à jour par une PR quand CIG en publie une nouvelle.

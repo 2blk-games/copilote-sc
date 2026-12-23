@@ -110,7 +110,9 @@ export function originesDe(c: Contexte, p: Plan, max = 8): LigneOrigine[] {
   const vus = new Set<string>();
   const lignes: LigneOrigine[] = [];
   for (const o of originesTriees(c.catalogue, p.id, c.mesRangs)) {
-    const titre = titreContrat(o.contrat);
+    // Certains contrats n'ont pas de titre dans les fichiers du jeu (« … ») : le donneur suffit à les retrouver.
+    const brut = titreContrat(o.contrat).trim();
+    const titre = /[\p{L}\p{N}]/u.test(brut) ? brut : 'Contrat sans titre dans les fichiers du jeu';
     const cle = `${titre}|${o.contrat.faction ?? ''}|${pct(o.chance)}`;
     if (vus.has(cle)) continue;
     vus.add(cle);

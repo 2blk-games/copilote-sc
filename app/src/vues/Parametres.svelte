@@ -7,6 +7,7 @@
   import { etat } from '../lib/etat.svelte';
   import { reglages, enregistrer as enregistrerReglages } from '../lib/reglages.svelte';
   import { ALERTES, dire } from '../lib/voix.svelte';
+  import ReglagesIa from '../composants/ReglagesIa.svelte';
 
   function basculerVoix(id: string) {
     reglages.voixCoupees = reglages.voixCoupees.includes(id) ? reglages.voixCoupees.filter((x) => x !== id) : [...reglages.voixCoupees, id];
@@ -156,12 +157,15 @@
 {#if message}<div class="message"><Alerte>{message}</Alerte></div>{/if}
 <p><button type="button" class="principal" onclick={enregistrer}>{assistant ? 'C\'est parti' : 'Enregistrer'}</button></p>
 
+{#if !assistant}<ReglagesIa />{/if}
+
 <section class="confidentialite">
   <h2>Ce que l'app fait de tes données</h2>
   <ul>
     <li>Elle lit Game.log, les anciens journaux, user.cfg et le mot de passe de télémétrie du profil du jeu. Elle n'écrit dans le dossier du jeu que si tu cliques : « L'activer pour moi » ci-dessus, ou les boutons de l'écran Traduction (avec copie de sauvegarde).</li>
     <li>Tout est gardé sur ton PC, dans le dossier de données ci-dessus. La télémétrie n'est envoyée nulle part.</li>
     <li>Deux écrans contactent Internet : Trading (prix publics UEX et Star Citizen Wiki) et Traduction (téléchargement chez l'auteur, quand tu cliques).</li>
+    <li>L'assistant IA n'envoie rien tant que tu n'as pas mis ta clé et cliqué sur « Demander à l'IA ». Il envoie alors ta question à Anthropic, jamais ta position ni ta télémétrie.</li>
     <li>App non officielle, sans lien avec Cloud Imperium Games. Elle n'envoie une action au jeu que quand tu appuies sur un bouton de l'écran Actions, jamais toute seule.</li>
   </ul>
 </section>

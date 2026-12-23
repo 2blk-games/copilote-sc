@@ -1,5 +1,13 @@
 # Journal des versions
 
+## À venir · recherche Ctrl+K et assistant IA
+
+- Recherche partout dans l'app avec Ctrl+K (ou le bouton loupe en bas à droite) : lieux, minerais et plantes, plans, échanges Wikelo, commandes, en français ou en anglais, fautes de frappe tolérées. La fiche s'affiche à côté et Entrée ouvre le bon écran.
+- Réponses toutes faites, calculées sur ton PC et gratuites : « où trouver de l'ouratite », « hadanite à la main », « quelle touche pour le train d'atterrissage », « plan arrowhead », « raffinerie la plus proche », « où réparer ». Les lieux sont triés depuis l'endroit où tu es.
+- Assistant IA en option (ADR 0013) : avec ta clé API Claude, gardée dans le coffre de Windows, tu peux poser une question libre. Elle ne part que si tu cliques sur « Demander à l'IA », le coût estimé est affiché avant et le coût réel après. L'IA lit les données du Copilote et, si tu l'autorises, cherche sur trois sites vérifiés. Ta position et ta télémétrie ne sont jamais envoyées.
+- Réglages dans Paramètres : modèle (Haiku 5.5 par défaut, Sonnet 5.6 ou Opus 5.6), plafond par mois (5 $ par défaut), recherche web. Une réponse déjà payée est gardée : la reposer est gratuit.
+- Pas encore essayé avec une vraie clé ni en jeu : vérifié par tests et avec une API simulée.
+
 ## À venir · plans, récompenses et Wikelo
 
 - Données 5.0.0 des plans de fabrication, des contrats qui les donnent et des échanges Wikelo, avec recherche, conditions de rang et liste de chasse.

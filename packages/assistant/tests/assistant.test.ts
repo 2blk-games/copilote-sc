@@ -152,4 +152,10 @@ describe('consignes et coût', () => {
     expect(coutLisible(0.062)).toBe('6,2 centimes');
     expect(coutLisible(1.2)).toBe('1,20 $');
   });
+
+  it('un outil retrouve un matériau donné par son nom courant', () => {
+    const r = JSON.parse(executerOutil('ou_trouver_materiau', { id: 'quantanium' }, base, source));
+    expect(r.materiau).toBe('quantainium');
+    expect(r.zones.length).toBeGreaterThan(0);
+  });
 });

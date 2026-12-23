@@ -1,0 +1,442 @@
+<script lang="ts">
+  // La recherche du Copilote (Ctrl+K) : fiches et réponses toutes faites, calculées sur ce PC
+  // sans rien dépenser. L'IA n'est appelée que sur un clic, avec son coût affiché avant et après.
+  import { onMount } from 'svelte';
+  import { openUrl } from '@tauri-apps/plugin-opener';
+  import {
+    coutEstime, coutLisible, EXEMPLES, MODELES, NOMS_GENRES, repondre,
+    type Cible, type Fiche, type Reponse, type Trouvee,
+  } from '@copilote/assistant';
+  import { annuler, chargerIa, dejaRepondu, demander, ia, preparer, rafraichir, type Gardee, type Pret } from '../lib/assistant.svelte';
+  import { etat } from '../lib/etat.svelte';
+
+  let { onaller }: { onaller: (module: string) => void } = $props();
+
+  let ouvert = $state(false);
+  let texte = $state('');
+  let pret = $state.raw<Pret | null>(null);
+  let echec = $state('');
+  let choisi = $state(0);
+  let champ: HTMLInputElement | undefined = $state();
+  /** Change quand le lieu ou les touches ont été relus : refait la réponse. */
+  let version = $state(0);
+
+  // ---- réponses de l'IA
+  let reponseIa = $state.raw<Gardee | null>(null);
+  let questionIa = $state('');
+  let deMemoire = $state(false);
+  let erreurIa = $state('');
+  /** Les échanges de la conversation en cours, pour les questions de suivi. */
+  let fil: { question: string; reponse: string }[] = $state([]);
+
+  const question = $derived(texte.trim());
+  const fiches: Trouvee[] = $derived(pret && question.length >= 2 ? pret.source.chercher(question, { max: 8 }) : []);
+  const reponse: Reponse | null = $derived.by(() => {
+    void version;
+    if (!pret || question.length < 3) return null;
+    try {
+      return repondre(question, pret.contexte, pret.source);
+    } catch (e) {
+      console.error(e);
+      return null;
+    }
+  });
+  const fiche = $derived(fiches[Math.min(choisi, fiches.length - 1)]?.fiche ?? null);
+  const detail = $derived(fiche && pret ? pret.source.lire(fiche.id) : null);
+  const reglages = $derived(ia.vue?.reglages ?? null);
+  const plafondAtteint = $derived(!!ia.vue && ia.vue.resteUsd <= 0);
+  /** Une vraie question (plusieurs mots) : c'est là que l'IA peut aider. */
+  const pourIa = $derived(question.split(/\s+/).length >= 2 && question.length >= 8);
+
+  async function ouvrir() {
+    ouvert = true;
+    queueMicrotask(() => champ?.select());
+    void chargerIa();
+    try {
+      pret ??= await preparer();
+      await rafraichir(pret, true);
+      version++;
+    } catch (e) {
+      console.error(e);
+      echec = 'Les données du patch n\'ont pas pu être chargées.';
+    }
+  }
+  const fermer = () => (ouvert = false);
+
+  onMount(() => {
+    const touche = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (ouvert) fermer(); else void ouvrir();
+      }
+    };
+    window.addEventListener('keydown', touche);
+    return () => window.removeEventListener('keydown', touche);
+  });
+
+  $effect(() => {
+    void question;
+    choisi = 0;
+  });
+  // Le lieu du joueur change pendant que la palette est ouverte : les distances suivent.
+  $effect(() => {
+    void etat.lieu?.chemin.join('/');
+    if (ouvert && pret) void rafraichir(pret).then(() => version++);
+  });
+
+  const MODULE_DU_GENRE: Partial<Record<Fiche['genre'], string>> = { lieu: 'carte', plan: 'plans', contrat: 'plans', commande: 'commandes' };
+  const NOMS_MODULES: Record<string, string> = { carte: 'la Carte', plans: 'Plans', commandes: 'Commandes', minage: 'Minage', encyclopedie: 'l\'encyclopédie' };
+
+  /** Ouvre l'écran qui montre la fiche ; l'écran visé reçoit son identifiant. */
+  function aller(cible: Cible | { module: string; fiche?: string }) {
+    if (cible.fiche) window.dispatchEvent(new CustomEvent('copilote:fiche', { detail: { id: cible.fiche } }));
+    if (cible.module !== 'encyclopedie') onaller(cible.module);
+    fermer();
+  }
+  function ouvrirFiche(f: Fiche) {
+    const module = MODULE_DU_GENRE[f.genre];
+    if (module) aller({ module, fiche: f.id });
+  }
+
+  function clavier(e: KeyboardEvent) {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      if (ia.enCours) void annuler(); else fermer();
+    } else if (e.key === 'ArrowDown' && fiches.length) {
+      e.preventDefault();
+      choisi = (choisi + 1) % fiches.length;
+    } else if (e.key === 'ArrowUp' && fiches.length) {
+      e.preventDefault();
+      choisi = (choisi - 1 + fiches.length) % fiches.length;
+    } else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+      e.preventDefault();
+      void poser();
+    } else if (e.key === 'Enter' && fiche) {
+      e.preventDefault();
+      ouvrirFiche(fiche);
+    }
+  }
+
+  /** Le seul endroit qui dépense : un clic sur « Demander à l'IA » (ou Ctrl+Entrée). */
+  async function poser(refaire = false) {
+    if (!pret || !reglages || !ia.vue?.cle || ia.enCours || !pourIa || plafondAtteint) return;
+    const q = question;
+    const suite = reponseIa && !deMemoire && questionIa !== q ? fil : [];
+    erreurIa = '';
+    if (!refaire && !suite.length) {
+      const garde = dejaRepondu(q, pret);
+      if (garde) {
+        reponseIa = garde; questionIa = q; deMemoire = true; fil = [];
+        return;
+      }
+    }
+    try {
+      const r = await demander(q, pret, suite);
+      reponseIa = r; questionIa = q; deMemoire = false;
+      fil = [...suite, { question: q, reponse: r.texte }].slice(-4);
+    } catch (e) {
+      erreurIa = typeof e === 'string' ? e : e instanceof Error ? e.message : String(e);
+    }
+  }
+  function nouvelleQuestion() {
+    reponseIa = null; questionIa = ''; fil = []; erreurIa = '';
+    texte = '';
+    champ?.focus();
+  }
+
+  // ---- mise en forme
+
+  /** Le texte de Claude : des paragraphes, des tirets, du gras. Rien n'est interprété comme du HTML. */
+  function blocs(t: string): { liste: boolean; lignes: { gras: boolean; texte: string }[][] }[] {
+    const sortie: { liste: boolean; lignes: { gras: boolean; texte: string }[][] }[] = [];
+    for (const brut of t.split('\n')) {
+      const ligne = brut.trim();
+      if (!ligne) continue;
+      const puce = /^[-•*]\s+/.test(ligne);
+      const morceaux = ligne.replace(/^[-•*]\s+/, '').replace(/^#+\s*/, '').split('**').map((texte, i) => ({ gras: i % 2 === 1, texte })).filter((m) => m.texte);
+      const dernier = sortie.at(-1);
+      if (puce && dernier?.liste) dernier.lignes.push(morceaux); else sortie.push({ liste: puce, lignes: [morceaux] });
+    }
+    return sortie;
+  }
+
+  const LIBELLES: Record<string, string> = {
+    ou: 'Où', systeme: 'Système', au_sol: 'Au sol', services_du_jeu: 'Services (noms du jeu)', ou_trouver: 'Où en trouver', recolte: 'Récolte',
+    rarete: 'Rareté', recette: 'Recette', contrats_qui_le_donnent: 'Contrats qui le donnent', touche_par_defaut: 'Touche par défaut',
+    tes_touches: 'Tes touches', nom_en: 'Nom anglais', nom_fr: 'Nom français', non_attribuee: 'Sans touche', donnees: 'Origine',
+    chance_pct: 'chance', part_pct: 'part', distance_km: 'distance', scu: 'SCU', quantite: '×',
+  };
+  const libelle = (cle: string) => LIBELLES[cle] ?? cle.charAt(0).toUpperCase() + cle.slice(1).replace(/_/g, ' ');
+  const nombre = (n: number) => n.toLocaleString('fr-FR', { maximumFractionDigits: 2 });
+  /** Une valeur de fiche en une ligne lisible. */
+  function enTexte(v: unknown): string {
+    if (v === null || v === undefined || v === '') return '';
+    if (typeof v === 'number') return nombre(v);
+    if (typeof v === 'boolean') return v ? 'oui' : 'non';
+    if (typeof v === 'string') return /^[a-z]+:[\w/.-]+$/.test(v) ? '' : v;
+    if (Array.isArray(v)) return v.map(enTexte).filter(Boolean).join(', ');
+    return Object.entries(v as Record<string, unknown>).map(([k, x], i) => {
+      const t = enTexte(x);
+      if (!t) return '';
+      if (i === 0 || typeof x === 'string' && !(k in LIBELLES)) return t;
+      if (k === 'distance_km') return `à ${nombre(x as number)} km`;
+      if (k.endsWith('_pct')) return `${t} %`;
+      return `${libelle(k).toLowerCase()} ${t}`;
+    }).filter(Boolean).join(' · ');
+  }
+  const CACHEES = new Set(['id', 'genre', 'nom', 'description', 'remarque']);
+  const champs = $derived(detail ? Object.entries(detail).filter(([k, v]) => !CACHEES.has(k) && enTexte(v)) : []);
+  const estListe = (v: unknown): v is unknown[] => Array.isArray(v) && v.some((x) => x && typeof x === 'object');
+  const dateCourte = (iso: string) => new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
+</script>
+
+{#if !ouvert}
+  <button type="button" class="appel" onclick={ouvrir} aria-label="Rechercher ou poser une question (Ctrl+K)" title="Rechercher ou poser une question (Ctrl+K)">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>
+  </button>
+{:else}
+  <div class="voile" role="presentation" onclick={(e) => { if (e.target === e.currentTarget) fermer(); }}>
+    <div class="palette" role="dialog" aria-modal="true" aria-label="Recherche et assistant">
+      <div class="saisie">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>
+        <!-- svelte-ignore a11y_autofocus -->
+        <input bind:this={champ} bind:value={texte} onkeydown={clavier} autofocus type="text" spellcheck="false" autocomplete="off"
+          placeholder="Un lieu, un minerai, un plan, une touche… ou une question" aria-label="Recherche" />
+        <button type="button" class="fermer" onclick={fermer} aria-label="Fermer la recherche"><kbd>Échap</kbd></button>
+      </div>
+
+      <div class="corps">
+        {#if echec}
+          <p class="vide">{echec}</p>
+        {:else if !pret}
+          <p class="vide">Chargement des données du patch…</p>
+        {:else if !question}
+          <div class="accueil">
+            <p class="c-mot">Essaie par exemple</p>
+            <div class="exemples">
+              {#each EXEMPLES as e (e)}<button type="button" onclick={() => { texte = e; champ?.focus(); }}>{e}</button>{/each}
+            </div>
+            <p class="doux">La recherche et ces réponses sont calculées sur ton PC à partir des données du jeu {pret.contexte.versionJeu} : elles ne coûtent rien et marchent sans Internet.
+              {#if ia.vue?.cle}L'IA ne répond que si tu cliques sur « Demander à l'IA ».{:else if ia.vue}Pour les questions plus libres, ajoute ta clé API Claude dans <button type="button" class="lien" onclick={() => aller({ module: 'parametres' })}>Paramètres</button>.{/if}</p>
+          </div>
+        {:else}
+          {#if reponseIa || ia.enCours || erreurIa}
+            <section class="ia" aria-live="polite">
+              <header>
+                <span class="c-mot">Réponse de l'IA</span>
+                {#if reponseIa && !ia.enCours}<span class="doux">à « {questionIa} »</span>{/if}
+              </header>
+              {#if ia.enCours}
+                <ol class="etapes">
+                  {#each ia.etapes as e, i (i)}<li class={{ fait: i < ia.etapes.length - 1 }}>{e}</li>{:else}<li>Envoie la question</li>{/each}
+                </ol>
+                <button type="button" onclick={() => annuler()}>Arrêter</button>
+              {:else if erreurIa}
+                <p class="erreur">{erreurIa}</p>
+              {:else if reponseIa}
+                <div class="texte">
+                  {#each blocs(reponseIa.texte) as b, i (i)}
+                    {#if b.liste}
+                      <ul>{#each b.lignes as l, j (j)}<li>{#each l as m, k (k)}{#if m.gras}<strong>{m.texte}</strong>{:else}{m.texte}{/if}{/each}</li>{/each}</ul>
+                    {:else}
+                      <p>{#each b.lignes[0] as m, k (k)}{#if m.gras}<strong>{m.texte}</strong>{:else}{m.texte}{/if}{/each}</p>
+                    {/if}
+                  {/each}
+                </div>
+                {#if reponseIa.fin === 'coupee'}<p class="note">Réponse coupée : elle atteignait la longueur maximale.</p>
+                {:else if reponseIa.fin === 'plafond'}<p class="note">Réponse arrêtée : la question atteignait le plafond de dépense par question.</p>
+                {:else if reponseIa.fin === 'refus'}<p class="note">Claude n'a pas répondu à cette question.</p>{/if}
+                {#if reponseIa.sources.length}
+                  <p class="sources"><span class="c-mot">Sources web</span>
+                    {#each reponseIa.sources as s (s.url)}<button type="button" class="lien" onclick={() => openUrl(s.url)} title={s.url}>{s.titre || new URL(s.url).hostname}</button>{/each}
+                  </p>
+                {/if}
+                <footer>
+                  <span>{MODELES[reponseIa.modele].nom}</span>
+                  {#if deMemoire}
+                    <span>gardée du {dateCourte(reponseIa.le)}, gratuite</span>
+                    <button type="button" class="lien" onclick={() => poser(true)}>Redemander ({coutLisible(coutEstime(reglages!.modele, reglages!.web))} environ)</button>
+                  {:else}
+                    <span>a coûté {coutLisible(reponseIa.coutUsd)}</span>
+                    {#if ia.vue}<span>{coutLisible(ia.vue.depenseUsd)} ce mois-ci sur {coutLisible(ia.vue.reglages.plafondUsd)}</span>{/if}
+                  {/if}
+                  <button type="button" class="lien" onclick={nouvelleQuestion}>Nouvelle question</button>
+                </footer>
+                <p class="doux petit">Une IA peut se tromper : les chiffres marqués « données du jeu » viennent du Copilote, le reste est à vérifier en jeu.</p>
+              {/if}
+            </section>
+          {/if}
+
+          {#if reponse}
+            <section class="reponse">
+              <header>
+                <h2>{reponse.titre}</h2>
+                {#if reponse.cible && reponse.cible.module !== 'encyclopedie'}<button type="button" class="lien" onclick={() => aller(reponse.cible!)}>Ouvrir dans {NOMS_MODULES[reponse.cible.module]}</button>{/if}
+              </header>
+              {#if reponse.sous_titre}<p class="doux">{reponse.sous_titre}</p>{/if}
+              <ul class="lignes">
+                {#each reponse.lignes as l, i (i)}
+                  <li>
+                    {#if l.cible}
+                      <button type="button" class="ligne" onclick={() => aller(l.cible!)}>
+                        <span><b>{l.texte}</b>{#if l.detail}<small>{l.detail}</small>{/if}</span>{#if l.valeur}<span class="valeur">{l.valeur}</span>{/if}
+                      </button>
+                    {:else}
+                      <div class="ligne">
+                        <span><b>{l.texte}</b>{#if l.detail}<small>{l.detail}</small>{/if}</span>{#if l.valeur}<span class="valeur">{l.valeur}</span>{/if}
+                      </div>
+                    {/if}
+                  </li>
+                {/each}
+              </ul>
+              {#if reponse.note}<p class="note">{reponse.note}</p>{/if}
+              <p class="doux petit">Calculé sur ton PC · {reponse.origine} · gratuit</p>
+            </section>
+          {/if}
+
+          {#if fiches.length}
+            <div class="deux">
+              <ul class="fiches" role="listbox" aria-label="Fiches trouvées">
+                {#each fiches as t, i (t.fiche.id)}
+                  <li role="option" aria-selected={i === choisi}>
+                    <button type="button" class={{ choisi: i === choisi }} onmouseenter={() => (choisi = i)} onfocus={() => (choisi = i)} onclick={() => { choisi = i; ouvrirFiche(t.fiche); }}>
+                      <span class="genre">{NOMS_GENRES[t.fiche.genre]}</span>
+                      <span class="nom"><b>{t.fiche.nom_fr ?? t.fiche.nom}</b><small>{[t.fiche.nom_fr ? t.fiche.nom : '', t.fiche.sous_titre].filter(Boolean).join(' · ')}</small></span>
+                    </button>
+                  </li>
+                {/each}
+              </ul>
+              {#if fiche && detail}
+                <article class="detail">
+                  <p class="c-mot">{NOMS_GENRES[fiche.genre]}</p>
+                  <h3>{fiche.nom_fr ?? fiche.nom}</h3>
+                  <dl>
+                    {#each champs as [cle, v] (cle)}
+                      <dt>{libelle(cle)}</dt>
+                      <dd>
+                        {#if estListe(v)}
+                          <ul>{#each v.slice(0, 6) as x, i (i)}<li>{enTexte(x)}</li>{/each}</ul>
+                          {#if v.length > 6}<small>et {v.length - 6} de plus</small>{/if}
+                        {:else}{enTexte(v)}{/if}
+                      </dd>
+                    {/each}
+                  </dl>
+                  {#if typeof detail.remarque === 'string'}<p class="note">{detail.remarque}</p>{/if}
+                  {#if MODULE_DU_GENRE[fiche.genre]}
+                    <button type="button" onclick={() => ouvrirFiche(fiche)}>Ouvrir dans {NOMS_MODULES[MODULE_DU_GENRE[fiche.genre]!]} <kbd>Entrée</kbd></button>
+                  {/if}
+                </article>
+              {/if}
+            </div>
+          {:else if !reponse && !reponseIa && !ia.enCours}
+            <p class="vide">Rien dans les données du Copilote pour « {question} ».{#if question.length < 3} Continue à écrire.{/if}</p>
+          {/if}
+        {/if}
+      </div>
+
+      {#if pret && question && ia.vue}
+        <div class="pied">
+          {#if !ia.vue.cle}
+            <span class="doux">Pour une question plus libre, l'IA répond avec ta clé API Claude.</span>
+            <button type="button" onclick={() => aller({ module: 'parametres' })}>Ajouter ma clé</button>
+          {:else if plafondAtteint}
+            <span class="doux">Plafond du mois atteint ({coutLisible(ia.vue.reglages.plafondUsd)}). Il se règle dans Paramètres.</span>
+          {:else}
+            <span class="doux">
+              {MODELES[ia.vue.reglages.modele].nom}{ia.vue.reglages.web ? ', avec recherche web sur les sites vérifiés' : ', sans recherche web'} ·
+              environ {coutLisible(coutEstime(ia.vue.reglages.modele, ia.vue.reglages.web))} · {coutLisible(ia.vue.depenseUsd)} dépensés ce mois-ci
+            </span>
+            <button type="button" class="principal" disabled={!pourIa || ia.enCours} onclick={() => poser()}
+              title={pourIa ? 'Envoie la question à Claude avec ta clé. Ta position et ta partie ne sont pas envoyées.' : 'Écris une question complète'}>
+              {reponseIa && !deMemoire && questionIa !== question ? 'Poser la suite à l\'IA' : 'Demander à l\'IA'} <kbd>Ctrl ↵</kbd>
+            </button>
+          {/if}
+        </div>
+      {/if}
+    </div>
+  </div>
+{/if}
+
+<style>
+  svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; flex: none; }
+  kbd { font: inherit; font-size: var(--t-mini); padding: 1px 6px; border-radius: var(--r-petit); background: var(--c-voile-fort); color: var(--c-texte-doux); white-space: nowrap; }
+  .doux { color: var(--c-texte-doux); }
+  .petit { font-size: var(--t-legende); margin: var(--e-2) 0 0; }
+  .lien { background: none; border: 0; padding: 0; min-height: 0; color: var(--c-accent-texte); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; box-shadow: none; font: inherit; }
+
+  .appel {
+    /* Au-dessus du pied du tableau de bord, là où aucun écran ne pose de bouton. */
+    position: fixed; right: 18px; bottom: 54px; z-index: 40; display: grid; place-items: center;
+    width: 44px; height: 44px; min-height: 0; padding: 0; border-radius: 50%; border: 0; cursor: pointer;
+    background: var(--c-opaque); color: var(--c-accent-texte); box-shadow: inset 0 0 0 1px var(--c-trait-fort), 0 6px 20px rgb(0 0 0 / 45%);
+  }
+  .appel:hover { color: var(--c-texte-fort); box-shadow: inset 0 0 0 1px var(--c-accent), 0 6px 20px rgb(0 0 0 / 45%); }
+  .appel svg { width: 20px; height: 20px; }
+
+  .voile { position: fixed; inset: 0; z-index: 60; background: rgba(2, 5, 12, 0.62); display: flex; justify-content: center; align-items: flex-start; padding-top: calc(9 * var(--vh, 1vh)); }
+  .palette {
+    width: min(920px, calc(100vw - 48px)); max-height: calc(80 * var(--vh, 1vh)); display: flex; flex-direction: column;
+    background: var(--c-opaque); border-radius: 14px; box-shadow: inset 0 0 0 1px var(--c-trait-fort), 0 24px 80px rgb(0 0 0 / 60%);
+    animation: entre 160ms var(--courbe);
+  }
+  @keyframes entre { from { opacity: 0; transform: translateY(-8px); } }
+  @media (prefers-reduced-motion: reduce) { .palette { animation: none; } }
+
+  .saisie { display: flex; align-items: center; gap: var(--e-3); padding: var(--e-3) var(--e-4); border-bottom: 1px solid var(--c-trait); color: var(--c-texte-doux); }
+  .saisie input { flex: 1; min-width: 0; background: none; border: 0; box-shadow: none; outline: none; font-size: var(--t-titre); color: var(--c-texte-fort); padding: var(--e-1) 0; }
+  .fermer { background: none; border: 0; box-shadow: none; padding: 0; min-height: 0; cursor: pointer; }
+
+  .corps { overflow: auto; padding: var(--e-4); display: grid; gap: var(--e-4); min-height: 120px; }
+  .vide { color: var(--c-texte-doux); margin: var(--e-4) 0; text-align: center; }
+  .accueil p { margin: 0 0 var(--e-3); }
+  .exemples { display: flex; flex-wrap: wrap; gap: var(--e-2); margin-bottom: var(--e-4); }
+
+  section { border-radius: var(--r-grand); padding: var(--e-4); background: var(--plaque); box-shadow: var(--ombre-plaque); }
+  section header { display: flex; align-items: baseline; gap: var(--e-3); justify-content: space-between; }
+  h2 { font-size: var(--t-titre); margin: 0; color: var(--c-texte-fort); }
+  section > p { margin: var(--e-1) 0 0; }
+  .note { color: var(--c-attention-texte); font-size: var(--t-legende); margin-top: var(--e-3); }
+
+  .lignes { list-style: none; margin: var(--e-3) 0 0; padding: 0; display: grid; gap: 2px; }
+  .ligne { display: flex; justify-content: space-between; align-items: center; gap: var(--e-4); width: 100%; text-align: left; padding: 6px var(--e-3); min-height: 0; border: 0; border-radius: var(--r-moyen); background: var(--c-voile); color: var(--c-texte); box-shadow: none; font: inherit; }
+  button.ligne { cursor: pointer; }
+  button.ligne:hover { background: var(--c-voile-fort); }
+  .ligne b, .nom b { display: block; font-weight: 600; color: var(--c-texte-fort); }
+  small { display: block; color: var(--c-texte-doux); font-size: var(--t-legende); }
+  .valeur { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--c-accent-texte); white-space: nowrap; }
+
+  .ia { box-shadow: inset 0 0 0 1px rgba(127, 208, 255, 0.4); }
+  .ia header { justify-content: flex-start; }
+  .texte { margin-top: var(--e-2); max-width: 72ch; }
+  .texte p { margin: 0 0 var(--e-2); }
+  .texte ul { margin: 0 0 var(--e-2); padding-left: 1.2em; }
+  .texte strong { color: var(--c-texte-fort); }
+  .erreur { color: var(--c-danger-texte); }
+  .etapes { margin: var(--e-2) 0 var(--e-3); padding-left: 1.4em; color: var(--c-texte); }
+  .etapes li.fait { color: var(--c-texte-doux); }
+  .etapes li:last-child { color: var(--c-info-texte); }
+  .sources { display: flex; flex-wrap: wrap; gap: var(--e-3); align-items: baseline; }
+  .ia footer { display: flex; flex-wrap: wrap; gap: var(--e-2) var(--e-4); margin-top: var(--e-3); color: var(--c-texte-doux); font-size: var(--t-legende); }
+
+  .deux { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--e-4); align-items: start; }
+  .fiches { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .fiches button { display: grid; grid-template-columns: 84px 1fr; gap: var(--e-3); align-items: baseline; width: 100%; text-align: left; padding: 7px var(--e-3); min-height: 0; border: 0; border-radius: var(--r-moyen); background: none; box-shadow: none; color: var(--c-texte); cursor: pointer; font: inherit; }
+  .fiches button.choisi { background: var(--c-accent-fond); box-shadow: inset 2px 0 0 var(--c-accent); }
+  .genre { font-size: var(--t-mini); letter-spacing: 0.07em; text-transform: uppercase; color: var(--c-texte-discret); }
+  .nom small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .nom { min-width: 0; }
+
+  .detail { border-radius: var(--r-grand); padding: var(--e-4); background: var(--plaque); box-shadow: var(--ombre-plaque); position: sticky; top: 0; }
+  .detail p { margin: 0; }
+  h3 { margin: 2px 0 var(--e-3); font-size: var(--t-titre); color: var(--c-texte-fort); }
+  dl { margin: 0 0 var(--e-3); display: grid; grid-template-columns: max-content 1fr; gap: 6px var(--e-4); font-size: var(--t-petit); }
+  dt { color: var(--c-texte-doux); }
+  dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+  dd ul { margin: 0; padding-left: 1.1em; }
+
+  .pied { display: flex; align-items: center; justify-content: space-between; gap: var(--e-4); padding: var(--e-3) var(--e-4); border-top: 1px solid var(--c-trait); font-size: var(--t-legende); }
+  .pied button { flex: none; }
+  .pied kbd { background: rgb(0 0 0 / 18%); color: inherit; }
+
+  @media (max-width: 760px) { .deux { grid-template-columns: 1fr; } .detail { position: static; } }
+</style>

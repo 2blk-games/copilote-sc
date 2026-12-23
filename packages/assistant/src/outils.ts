@@ -78,10 +78,21 @@ export function executerOutil(nom: string, entree: Record<string, unknown>, c: C
       return JSON.stringify(d);
     }
     case 'ou_trouver_materiau': {
-      const id = texte(entree.id).replace(/^materiau:/, '');
-      const lignes = gisementsDe(c, id, typeof entree.mode === 'string' ? entree.mode : undefined);
+      const demande = texte(entree.id).replace(/^materiau:/, '');
+      const mode = typeof entree.mode === 'string' ? entree.mode : undefined;
+      let id = demande;
+      let lignes = gisementsDe(c, id, mode);
+      if (!lignes.length) {
+        // Un nom au lieu d'un identifiant (« quantanium » pour « quantainium ») : on retrouve la fiche.
+        const proche = source.chercher(demande, { genres: ['materiau'], max: 1 })[0];
+        if (proche && proche.note >= 0.45) {
+          id = proche.fiche.id.replace(/^materiau:/, '');
+          lignes = gisementsDe(c, id, mode);
+        }
+      }
       if (!lignes.length) throw new Error(`aucun gisement connu pour « ${id} » dans les données ${c.gisements.version_jeu}`);
       return JSON.stringify({
+        materiau: id,
         position_du_joueur_connue: !!c.ici,
         zones: lignes.slice(0, 12).map(({ lieu: _lieu, ...l }) => l),
         remarque: 'part_pct = part du matériau parmi les gisements de la zone pour ce mode ; ni densité ni chance par roche.',
