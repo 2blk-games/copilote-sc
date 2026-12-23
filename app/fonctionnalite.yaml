@@ -340,7 +340,7 @@
     fichiers_jeu: [user/client/0/Profiles/default/actionmaps.xml]
     donnees: [commandes.json, suivi_visage.json]
   tests: [app/tests/lancement.test.ts, app/src-tauri/src/lancement.rs, app/src-tauri/src/hidhide.rs]
-  notes: "ADR 0017. Options de Joystick Gremlin (R14.3, R15, 16.2) et sortie de HidHideCLI relevées dans leur code source, pas sur un PC. À vérifier chez Nate : HidHide, ouverture de Gremlin, lecture des vJoy, lanceur."
+  notes: "ADR 0017. Options de Joystick Gremlin (R14.3, R15, 16.2) et sortie de HidHideCLI relevées dans leur code source, pas sur un PC. Vu chez Nate le 23/12 (essai 167) : HidHide, vJoy, commandes et lanceur lus correctement ; faux « 2 sticks sur 3 » corrigé ensuite, revérifié par tests. À vérifier : ouverture de Gremlin par l'app et essai en bougeant les sticks."
 - id: app.outils_du_joueur
   nom: Choix du premier démarrage (joysticks, webcam) qui retire de l'app ce qui ne sert pas au joueur
   cycle: experimental

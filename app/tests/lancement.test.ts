@@ -87,9 +87,17 @@ describe('constats', () => {
     expect(constatGremlin(gremlin({ exe: null, profils: [] }), false).statut).toBe('absent');
   });
   it('sticks, commandes et jeu', () => {
-    expect(constatSticks(1, 2)).toMatchObject({ statut: 'probleme', resume: '1 stick branché sur 2' });
-    expect(constatSticks(2, 2).statut).toBe('pret');
-    expect(constatSticks(0, 0).statut).toBe('absent');
+    const deux = ['Stick [L]', 'Stick [R]'];
+    expect(constatSticks([], deux).statut).toBe('probleme');
+    expect(constatSticks(deux, deux).statut).toBe('pret');
+    expect(constatSticks([], []).statut).toBe('absent');
+    // Un stick en trop dans le profil (cas de Nate, 23/12) : signalé par son nom, sans rien bloquer.
+    const c = constatSticks(['stick [l] ', 'Stick [R]'], [...deux, 'Palonnier']);
+    expect(c).toMatchObject({ statut: 'attention', resume: '2 sticks branchés, ton profil en utilise 3' });
+    expect(c.detail).toContain('Palonnier');
+    expect(c.detail).not.toContain('Stick [L]');
+    // Des noms différents entre HidHide et Gremlin ne font pas une alerte.
+    expect(constatSticks(['SOL-R G', 'SOL-R D'], deux).statut).toBe('pret');
     expect(constatCommandes(true, 1, 2, 0).statut).toBe('attention');
     expect(constatCommandes(true, 2, 2, 3).resume).toBe('3 points à voir dans tes commandes');
     expect(constatCommandes(true, 2, 2, 0).statut).toBe('pret');
@@ -105,5 +113,9 @@ describe('constats', () => {
     expect([...essai.bouges]).toEqual([0]);
     expect(constatEssai([m(0, 0), m(1, 0)], 2, 2).resume).toBe('Les 2 sticks répondent');
     expect(constatEssai([m(0, 0)], 2, 0).statut).toBe('attention');
+    // Des vJoy visibles ne prouvent rien : il faut un geste, et Gremlin ouvert.
+    expect(constatEssai([m(0, 0), m(1, 0)], 2, 0)).toMatchObject({ statut: 'attention', resume: 'Bouge tes sticks pour confirmer' });
+    expect(constatEssai([m(0, 0), m(1, 0)], 2, 1).resume).toBe('1 stick sur 2 répond : bouge l\'autre');
+    expect(constatEssai([m(0, 0), m(1, 0)], 2, 2, true)).toMatchObject({ statut: 'attention', resume: expect.stringContaining('fermé') });
   });
 });

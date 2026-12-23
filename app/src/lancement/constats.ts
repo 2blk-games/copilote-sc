@@ -19,14 +19,27 @@ export function sticksACacher(h: EtatHidHide, profil: ProfilGremlin | null, choi
   return [...new Set((duProfil.length ? duProfil : vrais.filter((a) => a.cle.startsWith(THRUSTMASTER))).map((a) => a.cle))];
 }
 
-export function constatSticks(vus: number | null, attendus: number): Constat {
+/** `branches` : noms des sticks branchés (null : pas su). `attendus` : ceux dont le profil se sert.
+ *  Un stick qui manque se signale sans arrêter la préparation ; aucun stick du tout l'arrête. */
+export function constatSticks(branches: string[] | null, attendus: string[]): Constat {
+  const vus = branches?.length ?? null;
   if (vus === null) return { statut: 'attention', resume: 'Impossible de compter les sticks ici' };
-  if (vus === 0 && !attendus) return { statut: 'absent', resume: 'Aucun stick : clavier et souris' };
-  if (vus < attendus) return {
-    statut: 'probleme', resume: vus ? `${vus} stick${s(vus)} branché${s(vus)} sur ${attendus}` : 'Aucun stick branché',
-    detail: 'Rebranche le stick manquant, si possible sur la même prise USB, puis vérifie de nouveau.',
+  if (vus === 0 && !attendus.length) return { statut: 'absent', resume: 'Aucun stick : clavier et souris' };
+  if (!vus) return { statut: 'probleme', resume: 'Aucun stick branché', detail: 'Branche tes sticks, si possible sur les mêmes prises USB, puis vérifie de nouveau.' };
+  const manquants = sticksManquants(branches!, attendus);
+  if (manquants.length) return {
+    statut: 'attention', resume: `${vus} stick${s(vus)} branché${s(vus)}, ton profil en utilise ${attendus.length}`,
+    detail: `Pas trouvé${s(manquants.length)} : ${manquants.join(', ')}. Si tu t'en sers, rebranche-le puis vérifie de nouveau. Sinon, dis-le une fois et l'app n'en parlera plus.`,
   };
   return { statut: 'pret', resume: `${vus} stick${s(vus)} branché${s(vus)}` };
+}
+
+/** Les sticks du profil qui ne sont pas là. Les noms donnés par HidHide et par Gremlin peuvent différer :
+ *  s'il y a assez de sticks branchés, rien ne manque ; si aucun nom ne correspond, on ne sait pas lequel manque. */
+export function sticksManquants(branches: string[], attendus: string[]): string[] {
+  if (branches.length >= attendus.length) return [];
+  const vus = branches.map((n) => n.trim().toLowerCase());
+  return attendus.filter((n) => !vus.includes(n.trim().toLowerCase()));
 }
 
 export function constatHidHide(h: EtatHidHide, g: EtatGremlin, cles: string[]): Constat {
@@ -61,13 +74,15 @@ export function constatGremlin(g: EtatGremlin, aRelancer: boolean): Constat {
   return { statut: 'pret', resume: `Ouvert avec « ${nom} »` };
 }
 
-/** `attendus` : le nombre de vJoy que le jeu connaît. `bouges` : ceux qui ont réagi pendant l'essai. */
-export function constatEssai(m: Manette[], attendus: number, bouges: number): Constat {
+/** `attendus` : le nombre de vJoy que le jeu connaît. `bouges` : ceux qui ont réagi pendant l'essai.
+ *  `gremlinFerme` : rien ne remplit les vJoy. « Prêt » seulement quand un geste est arrivé jusqu'au vJoy. */
+export function constatEssai(m: Manette[], attendus: number, bouges: number, gremlinFerme = false): Constat {
   const vjoy = m.filter((x) => x.vjoy).length;
   if (!vjoy) return attendus ? { statut: 'attention', resume: 'Windows ne montre aucun vJoy', detail: 'Ouvre « Configure vJoy » et vérifie que les appareils 1 et 2 sont activés.' } : { statut: 'absent', resume: 'Pas de vJoy sur ce PC' };
   if (vjoy < attendus) return { statut: 'attention', resume: `${vjoy} vJoy visible${s(vjoy)}, le jeu en attend ${attendus}`, detail: 'Ouvre « Configure vJoy » et active l\'appareil manquant.' };
+  if (gremlinFerme) return { statut: 'attention', resume: 'Joystick Gremlin est fermé : le jeu ne recevrait rien', detail: 'Règle d\'abord l\'étape Joystick Gremlin, puis bouge tes sticks ici.' };
   if (bouges >= Math.max(1, attendus)) return { statut: 'pret', resume: bouges > 1 ? `Les ${bouges} sticks répondent` : 'Le stick répond' };
-  return { statut: 'pret', resume: `${vjoy} vJoy visible${s(vjoy)} : bouge tes sticks pour confirmer` };
+  return { statut: 'attention', resume: bouges ? `${bouges} stick${s(bouges)} sur ${attendus} répond${bouges > 1 ? 'ent' : ''} : bouge l'autre` : 'Bouge tes sticks pour confirmer' };
 }
 
 export function constatCommandes(lues: boolean, vjoys: number, attendus: number, problemes: number): Constat {
