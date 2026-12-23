@@ -152,7 +152,9 @@ export interface VueTelephone {
   codeS: number | null;
   appareils: { id: string; nom: string; ajouteLe: number; vuLe: number; connecte: boolean }[];
 }
-export interface InvitationTelephone { adresse: string; qr: { taille: number; trace: string } }
+/** Ce que le pare-feu de Windows laisse passer ; `inconnu` : on n'affirme rien. */
+export type PareFeu = 'ouvert' | 'ferme' | 'inconnu';
+export interface InvitationTelephone { adresse: string; /** Sans avertissement du navigateur. */ directe: boolean; qr: { taille: number; trace: string } }
 
 export const api = {
   telephoneEtat: () => invoke<VueTelephone>('telephone_etat'),
@@ -161,6 +163,9 @@ export const api = {
   telephoneRetirer: (id: string) => invoke<VueTelephone>('telephone_retirer', { id }),
   /** Le QR code d'appairage ; `nouveau` : un code neuf, l'ancien ne marche plus. */
   telephoneInviter: (ip: string, nouveau: boolean) => invoke<InvitationTelephone>('telephone_inviter', { ip, nouveau }),
+  telephonePareFeu: () => invoke<PareFeu>('telephone_pare_feu'),
+  /** Windows demande l'accord du joueur. */
+  telephoneOuvrirPareFeu: () => invoke<PareFeu>('telephone_ouvrir_pare_feu'),
   telephoneCarnet: (carnet: unknown) => invoke<void>('telephone_carnet', { carnet }),
   lireVisage: () => invoke<VueVisage>('lire_visage'),
   /** Jeu fermé seulement. N'écrit que les réglages donnés. */

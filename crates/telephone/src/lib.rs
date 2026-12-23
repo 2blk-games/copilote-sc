@@ -10,6 +10,7 @@
 
 pub mod certificat;
 pub mod direct;
+pub mod pare_feu;
 pub mod registre;
 pub mod reseau;
 pub mod serveur;
@@ -19,6 +20,7 @@ use std::pin::Pin;
 
 use serde_json::Value;
 
+pub use pare_feu::PareFeu;
 pub use registre::{AppareilVu, Registre};
 pub use reseau::{adresses, Adresse};
 pub use serveur::{demarrer, Diffusion, Serveur};

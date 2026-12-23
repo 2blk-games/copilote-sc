@@ -9,8 +9,10 @@ use std::sync::Arc;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use tauri::{AppHandle, Emitter, Listener, Manager, State};
-use telephone::{Adresse, AppareilVu, Diffusion, Fichier, Moteur, Registre, Reponse, Serveur};
-use tokio::sync::Mutex;
+use telephone::{
+    Adresse, AppareilVu, Diffusion, Fichier, Moteur, PareFeu, Registre, Reponse, Serveur,
+};
+use tokio::sync::{Mutex, OnceCell};
 
 use crate::moteur::{Partage, EVENEMENT_ETAT};
 
@@ -23,6 +25,8 @@ pub struct Central {
     registre: Arc<Registre>,
     diffusion: Arc<Diffusion>,
     dossier: PathBuf,
+    /// La page publique est en ligne. Demandé une fois par lancement, au premier QR code.
+    page: OnceCell<bool>,
     /// Le serveur en marche, et la dernière erreur au démarrage.
     serveur: Mutex<(Option<Serveur>, Option<String>)>,
 }
@@ -123,6 +127,7 @@ pub fn installer(app: &tauri::App) -> tauri::Result<()> {
         registre: Arc::new(Registre::ouvrir(dossier.join("telephone.json"))),
         diffusion: Arc::new(Diffusion::default()),
         dossier,
+        page: OnceCell::new(),
         serveur: Mutex::default(),
     });
     app.manage(Arc::clone(&central));
@@ -230,6 +235,8 @@ pub async fn telephone_retirer(c: Tel<'_>, id: String) -> Result<VueTelephone, S
 pub struct Invitation {
     /// Adresse sans le code, à montrer.
     adresse: String,
+    /// Liaison directe par la page publique : le navigateur n'affiche aucun avertissement.
+    directe: bool,
     qr: telephone::reseau::Qr,
 }
 
@@ -240,19 +247,75 @@ pub async fn telephone_inviter(
     ip: Ipv4Addr,
     nouveau: bool,
 ) -> Result<Invitation, String> {
-    let port = {
-        let s = c.serveur.lock().await;
-        s.0.as_ref().map(|s| s.port)
-    }
-    .ok_or("Le panneau du téléphone est éteint.")?;
+    let directe = page_en_ligne(&c).await;
+    let s = c.serveur.lock().await;
+    let serveur = s.0.as_ref().ok_or("Le panneau du téléphone est éteint.")?;
     let code = match c.registre.code() {
         Some((code, _)) if !nouveau => code,
         _ => c.registre.nouveau_code(),
     };
-    let adresse = format!("https://{ip}:{port}/");
     // Le code est après le « # » : le navigateur ne l'écrit dans aucune requête.
-    let qr = telephone::reseau::qr(&format!("{adresse}#{code}"))?;
-    Ok(Invitation { adresse, qr })
+    let (adresse, complete) = if directe {
+        (telephone::PAGE.to_owned(), serveur.invitation(ip, &code))
+    } else {
+        let a = format!("https://{ip}:{}/", serveur.port);
+        (a.clone(), format!("{a}#{code}"))
+    };
+    let qr = telephone::reseau::qr(&complete)?;
+    Ok(Invitation {
+        adresse,
+        directe,
+        qr,
+    })
+}
+
+/// La page publique répond-elle ? Sinon (pas d'Internet, page retirée) le QR code mène à la page
+/// servie par le PC, avec l'avertissement du navigateur. Une réponse négative est redemandée.
+async fn page_en_ligne(c: &Central) -> bool {
+    let demander = || async {
+        tauri::async_runtime::spawn_blocking(|| {
+            let agent: ureq::Agent = ureq::Agent::config_builder()
+                .https_only(true)
+                .timeout_global(Some(std::time::Duration::from_secs(4)))
+                .user_agent("copilote-sc")
+                .build()
+                .into();
+            // Le fichier qui fait la liaison, pas seulement un site qui répond.
+            agent
+                .get(format!("{}accueil.js", telephone::PAGE))
+                .call()
+                .ok()?
+                .body_mut()
+                .read_to_string()
+                .ok()
+                .filter(|t| t.contains("serverCertificateHashes"))
+                .map(|_| true)
+        })
+        .await
+        .ok()
+        .flatten()
+        .ok_or(())
+    };
+    c.page.get_or_try_init(demander).await.is_ok()
+}
+
+/// L'état du pare-feu de Windows pour cette app. Lecture seule.
+#[tauri::command]
+pub async fn telephone_pare_feu() -> Result<PareFeu, String> {
+    tauri::async_runtime::spawn_blocking(telephone::pare_feu::lire)
+        .await
+        .map_err(|e| e.to_string())
+}
+
+/// Ouvre le pare-feu à cette app, sur un clic : Windows demande l'accord du joueur.
+#[tauri::command]
+pub async fn telephone_ouvrir_pare_feu() -> Result<PareFeu, String> {
+    tauri::async_runtime::spawn_blocking(|| {
+        telephone::pare_feu::ouvrir()?;
+        Ok(telephone::pare_feu::lire())
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 /// Ce que la fenêtre principale partage avec le téléphone : minuteurs et actions favorites.

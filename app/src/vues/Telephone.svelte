@@ -3,12 +3,13 @@
   // Éteint par défaut : tant qu'il l'est, l'app n'écoute rien sur le réseau.
   import { onMount } from 'svelte';
   import { Alerte, Icone, Pastille } from '@copilote/ui';
-  import { api, type InvitationTelephone, type VueTelephone } from '../lib/api';
+  import { api, type InvitationTelephone, type PareFeu, type VueTelephone } from '../lib/api';
   import { ecouter } from '../lib/pont';
 
   let vue = $state<VueTelephone | null>(null);
   let invitation = $state<InvitationTelephone | null>(null);
   let ip = $state('');
+  let pareFeu = $state<PareFeu>('inconnu');
   let erreur = $state('');
   let occupe = $state(false);
 
@@ -39,10 +40,20 @@
     occupe = true;
     await suivre(api.telephoneActiver(!vue?.actif));
     occupe = false;
+    if (vue?.port != null) lirePareFeu();
+  }
+
+  async function lirePareFeu() {
+    try { pareFeu = await api.telephonePareFeu(); } catch { pareFeu = 'inconnu'; }
+  }
+  async function ouvrirPareFeu() {
+    occupe = true;
+    try { pareFeu = await api.telephoneOuvrirPareFeu(); erreur = ''; } catch (e) { erreur = String(e); }
+    occupe = false;
   }
 
   onMount(() => {
-    suivre(api.telephoneEtat());
+    suivre(api.telephoneEtat()).then(() => { if (vue?.port != null) lirePareFeu(); });
     // Un téléphone arrive ou part : le moteur le dit. Le minuteur sert au code, qui périme en dix minutes.
     const relire = () => suivre(api.telephoneEtat());
     const arret = ecouter('telephone-change', relire);
@@ -67,6 +78,13 @@
         {/if}
       </section>
 
+      {#if vue.port != null && pareFeu === 'ferme'}
+        <section class="bloque">
+          <h2>Windows bloque ton téléphone</h2>
+          <p>Le pare-feu ne laisse pas encore passer le Copilote sur ce réseau. Un clic l'ouvre, pour cette app et les appareils de ton réseau local seulement. Windows demandera ton accord.</p>
+          <button type="button" class="principal" disabled={occupe} onclick={ouvrirPareFeu}>Autoriser dans Windows</button>
+        </section>
+      {/if}
       {#if vue.port != null}
         <section>
           <h2>Relier un téléphone</h2>
@@ -77,11 +95,15 @@
               <svg viewBox="-3 -3 {invitation.qr.taille + 6} {invitation.qr.taille + 6}" role="img" aria-label="QR code à scanner avec le téléphone" shape-rendering="crispEdges"><rect x="-3" y="-3" width="100%" height="100%" fill="#fff" /><path d={invitation.qr.trace} fill="#000" /></svg>
               <ol>
                 <li>Mets le téléphone sur le même Wi-Fi que le PC, puis scanne ce code avec l'appareil photo.</li>
+                {#if invitation.directe}
+                  <li>Touche <b>Relier</b>. Si le navigateur demande l'accès aux appareils du réseau local, touche <b>Autoriser</b>.</li>
+                {:else}
                 <li>Le navigateur prévient que la connexion n'est pas privée. C'est normal : le PC chiffre avec son propre certificat, qu'aucun site ne peut garantir. Touche <b>Paramètres avancés</b>, puis <b>Continuer vers le site</b>.</li>
-                <li>Touche <b>Afficher le panneau</b> et pose le téléphone.</li>
+                {/if}
+                <li>Touche <b>Afficher le panneau</b> et pose le téléphone.{#if invitation.directe} Ajoute l'icône à l'écran d'accueil : elle le rouvre d'un toucher, sans QR code.{/if}</li>
               </ol>
             </div>
-            <p class="doux">Adresse : {invitation.adresse} · code valable une fois, encore {Math.max(1, Math.ceil((vue.codeS ?? 0) / 60))} min. Ne partage pas ce QR code.</p>
+            <p class="doux">{#if !invitation.directe}Adresse : {invitation.adresse} · {/if}Code valable une fois, encore {Math.max(1, Math.ceil((vue.codeS ?? 0) / 60))} min. Ne partage pas ce QR code.</p>
           {/if}
           {#if vue.adresses.length}
             <div class="ligne">
@@ -115,16 +137,16 @@
       <section>
         <h2>La page ne s'ouvre pas ?</h2>
         <ul class="aide">
-          <li>La première fois, Windows demande si le Copilote peut communiquer sur le réseau : coche « Réseaux privés » et autorise. Si tu as refusé : Sécurité Windows › Pare-feu › Autoriser une application, puis coche Copilote SC.</li>
+          <li>Si Windows demande si le Copilote peut communiquer sur le réseau, autorise-le. {#if pareFeu === 'ouvert'}<b>Vérifié : le pare-feu laisse passer.</b>{/if}</li>
           <li>Le téléphone doit être sur le Wi-Fi de la maison, pas en 4G ni sur un Wi-Fi invité.</li>
-          <li>Dans Windows, ton réseau doit être en profil « Privé » (Paramètres › Réseau et Internet › propriétés du réseau).</li>
-          <li>Le téléphone redemandera d'accepter le certificat de temps en temps (Chrome l'oublie au bout d'une semaine).</li>
+          {#if invitation && !invitation.directe}<li>Le téléphone redemandera d'accepter le certificat de temps en temps (Chrome l'oublie au bout d'une semaine).</li>{/if}
+          <li>Rien ne vient ? Un VPN allumé sur le PC ou le téléphone coupe souvent le réseau local.</li>
         </ul>
       </section>
       <section>
         <h2>Ce qui circule</h2>
         <ul class="aide">
-          <li>Seulement entre ce PC et les téléphones que tu as reliés, chiffré, sur ton réseau local. Rien ne passe par Internet.</li>
+          <li>Seulement entre ce PC et les téléphones que tu as reliés, chiffré, sur ton réseau local. L'état du jeu et tes actions ne passent jamais par Internet.</li>
           <li>Une action part au jeu quand tu touches un bouton, verrou ouvert, jamais toute seule.</li>
           <li>Retirer un téléphone le coupe aussitôt. Décocher la première case les coupe tous.</li>
         </ul>
@@ -134,6 +156,8 @@
 {/if}
 
 <style>
+  .bloque { box-shadow: var(--ombre-plaque), inset 0 0 0 1px var(--c-attention); }
+  .bloque p { margin: 0 0 var(--e-3); }
   h2 { font-size: var(--t-fort); margin: 0 0 var(--e-2); }
   .colonnes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(520px, 100%), 1fr)); gap: 0 var(--e-4); align-items: start; }
   .colonnes > div { min-width: 0; }

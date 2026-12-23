@@ -60,6 +60,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Pare-feu de Windows et liaison du téléphone
+        run: cargo test -p telephone -- --include-ignored
       - name: Compiler l'app et l'installeur
         shell: bash
         env:

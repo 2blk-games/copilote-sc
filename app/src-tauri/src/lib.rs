@@ -540,6 +540,8 @@ pub fn run() {
             telephone_app::telephone_retirer,
             telephone_app::telephone_inviter,
             telephone_app::telephone_carnet,
+            telephone_app::telephone_pare_feu,
+            telephone_app::telephone_ouvrir_pare_feu,
         ]);
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {

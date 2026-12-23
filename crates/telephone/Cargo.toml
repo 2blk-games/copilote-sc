@@ -17,6 +17,7 @@ wtransport = { version = "0.7", default-features = false, features = ["aws-lc-rs
 rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs"] }
 time = { version = "0.3", default-features = false, features = ["std"] }
 getrandom = "0.3"
+base64 = "0.22"
 if-addrs = "0.13"
 qrcode = { version = "0.14", default-features = false }
 serde.workspace = true
