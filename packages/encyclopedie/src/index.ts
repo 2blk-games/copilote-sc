@@ -600,7 +600,11 @@ export function nomTable(id: string, contexte = ''): string {
 }
 
 function butinParObjet(index: Index) {
-  if (index.butinParObjet) return index.butinParObjet;
+  return (index.butinParObjet ??= chancesButin(index, (uuid) => index.parUuid.get(uuid)));
+}
+
+/** Chances de butin, table par table, cumulées sous la clé que `cleDe` donne à chaque objet. */
+function chancesButin(index: Index, cleDe: (uuid: string) => string | undefined) {
   const sortie = new Map<string, { table: string; contexte: string; chance: number }[]>();
   const butin = index.sources.butin;
   if (butin) {
@@ -612,7 +616,7 @@ function butinParObjet(index: Index) {
       for (const c of a.choix) {
         if (!total || !c.objets.length) continue;
         c.objets.forEach((uuid, i) => {
-          const fiche = index.parUuid.get(uuid);
+          const fiche = cleDe(uuid);
           if (!fiche) return;
           const part = c.parts_pct ? c.parts_pct[i] / 100 : 1 / c.objets.length;
           chances.set(fiche, (chances.get(fiche) ?? 0) + (c.poids / total) * part);
@@ -631,7 +635,6 @@ function butinParObjet(index: Index) {
       }
     }
   }
-  index.butinParObjet = sortie;
   return sortie;
 }
 
@@ -641,11 +644,34 @@ const arrondi = (x: number) => (x >= 10 ? Math.round(x) : x >= 1 ? Math.round(x 
 
 /** Où acheter, louer, ramasser ou miner ce que décrit la fiche. Boutiques d'abord (moins cher d'abord), puis butin et gisements (meilleure chance d'abord). */
 export function ouTrouver(index: Index, id: string): Trouvaille[] {
+  return trouver(index, id, index.boutiques.get(id) ?? [], () => butinParObjet(index).get(id) ?? []);
+}
+
+/**
+ * Où trouver exactement cet objet du jeu. Une fiche réunit les objets de même nom ; une mission, elle,
+ * n'accepte que le sien (deux « Berry Blend Smoothie » existent, un seul convient à Wikelo).
+ */
+export function ouTrouverObjet(index: Index, uuid: string): Trouvaille[] {
+  const id = index.parUuid.get(uuid);
+  if (!id) return [];
+  const releves = (index.boutiques.get(id) ?? []).filter((r) => !r.uuid || r.uuid === uuid);
+  return trouver(index, id, releves, () => chancesButin(index, (u) => (u === uuid ? u : undefined)).get(uuid) ?? []);
+}
+
+/** Les autres objets du jeu qui portent le même nom sur la même fiche : le mauvais est facile à acheter. */
+export function aDesHomonymes(index: Index, uuid: string): boolean {
+  const id = index.parUuid.get(uuid);
+  if (!id) return false;
+  for (const [autre, fiche] of index.parUuid) if (fiche === id && autre !== uuid) return true;
+  return false;
+}
+
+function trouver(index: Index, id: string, releves: Releve[], butin: () => { table: string; contexte: string; chance: number }[]): Trouvaille[] {
   const e = index.parId.get(id);
   if (!e) return [];
   const sortie: Trouvaille[] = [];
 
-  const boutiques = (index.boutiques.get(id) ?? [])
+  const boutiques = releves
     .filter((r) => r.prix_achat || r.prix_location)
     .sort((a, b) => (a.prix_achat || Infinity) - (b.prix_achat || Infinity) || (a.prix_location || 0) - (b.prix_location || 0));
   for (const r of boutiques)
@@ -680,7 +706,7 @@ export function ouTrouver(index: Index, id: string): Trouvaille[] {
       }
     sortie.push(...lignes.sort((a, b) => (b.chance_pct ?? 0) - (a.chance_pct ?? 0)));
   } else if (e.fiche.genre === 'objet') {
-    const lignes = (butinParObjet(index).get(id) ?? []).map(
+    const lignes = butin().map(
       (b): Trouvaille => ({
         lieuId: `butin:${b.table}`,
         nom: nomTable(b.table, b.contexte),

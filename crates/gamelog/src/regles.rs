@@ -29,6 +29,11 @@ fn nombre(c: &Captures, i: usize) -> Option<f64> {
 /// indentée qui la répète ne commence pas par ce texte).
 const NOTIF: &str = r#"<SHUDEvent_OnNotification> Added notification ""#;
 
+/// Le texte des notifications suit la langue du jeu. Chaque règle qui en lit une connaît l'anglais, le
+/// français officiel et la traduction Circuspes, dont les accents changent d'une version à l'autre
+/// (« Contrat Accepte », « EntrÉ dans la juridiction »). Le mot-clé est donc le préfixe commun.
+const MOT_NOTIF: &str = "<SHUDEvent_OnNotification> Added notification";
+
 static REGLES: LazyLock<Vec<Regle>> = LazyLock::new(|| {
     let r = |id, mot_cle, motif: &str, construire| Regle {
         id,
@@ -95,14 +100,16 @@ static REGLES: LazyLock<Vec<Regle>> = LazyLock::new(|| {
         ),
         r(
             "achat_boutique",
-            "SendShopBuyRequest",
-            r"SendShopBuyRequest.*shopName\[([^\]]*)\].*client_price\[([\d.]+)\].*itemName\[([^\]]*)\].*quantity\[(\d+)\]",
+            // Deux émetteurs selon le kiosque (« SendShopBuyRequest », « SendStandardItemBuyRequest »), même texte.
+            "Sending SShopBuyRequest",
+            r"Sending SShopBuyRequest.*shopName\[([^\]]*)\].*client_price\[([\d.]+)\].*itemClassGUID\[([0-9a-fA-F-]+)\].*itemName\[([^\]]*)\].*quantity\[(\d+)\]",
             |c| {
                 Some(Evenement::AchatBoutique {
                     boutique: texte(c, 1),
                     prix: nombre(c, 2)?,
-                    article: texte(c, 3),
-                    quantite: texte(c, 4).parse().ok()?,
+                    objet: texte(c, 3).to_lowercase(),
+                    article: texte(c, 4),
+                    quantite: texte(c, 5).parse().ok()?,
                 })
             },
         ),
@@ -130,9 +137,9 @@ static REGLES: LazyLock<Vec<Regle>> = LazyLock::new(|| {
         ),
         r(
             "contrat_accepte",
-            "Contract Accepted:",
+            MOT_NOTIF,
             &format!(
-                r#"{NOTIF}Contract Accepted:\s+(.+?)(?: - \(([^)]*)\))?:\s*" .*MissionId: \[([0-9a-f-]+)\]"#
+                r#"{NOTIF}(?i:Contract Accepted|Contrat Accept[eé])\s*:\s+(.+?)(?: - \(([^)]*)\))?:\s*" .*MissionId: \[([0-9a-f-]+)\]"#
             ),
             |c| {
                 Some(Evenement::ContratAccepte {
@@ -142,17 +149,22 @@ static REGLES: LazyLock<Vec<Regle>> = LazyLock::new(|| {
                 })
             },
         ),
-        // Le jeu répète cette ligne à chaque repère affiché : l'app ne garde que la première par mission.
+        // Le jeu répète cette ligne à chaque repère affiché : le journal ne garde que la première par mission.
         r(
             "contrat_identifie",
             "contractDefinitionId[",
-            r"missionId \[([0-9a-f-]+)\], generator name \[([^\]]*)\], contract \[([^\]]*)\], contractDefinitionId\[([0-9a-f-]+)\]",
+            r"missionId \[([0-9a-f-]+)\], generator name \[([^\]]*)\], contract \[([^\]]*)\], contractDefinitionId\[([0-9a-f-]+)\](?:, objectiveId \[([^\]]*)\].*position \[x: (-?[\d.]+), y: (-?[\d.]+), z: (-?[\d.]+)\])?",
             |c| {
                 Some(Evenement::ContratIdentifie {
                     mission_id: texte(c, 1),
                     generateur: texte(c, 2),
                     contrat: texte(c, 3),
                     contrat_id: texte(c, 4),
+                    objectif_id: c.get(5).map(|m| m.as_str().to_owned()),
+                    position: nombre(c, 6)
+                        .zip(nombre(c, 7))
+                        .zip(nombre(c, 8))
+                        .map(|((x, y), z)| [x, y, z]),
                 })
             },
         ),
@@ -170,50 +182,82 @@ static REGLES: LazyLock<Vec<Regle>> = LazyLock::new(|| {
         ),
         r(
             "objectif_nouveau",
-            "New Objective:",
-            &format!(r#"{NOTIF}New Objective:\s*(.+?):\s*" .*MissionId: \[([0-9a-f-]+)\]"#),
+            MOT_NOTIF,
+            &format!(
+                r#"{NOTIF}(?i:New Objective|Nouvel Objectif)\s*:\s*(.+?):\s*" \[.*MissionId: \[([0-9a-f-]+)\](?:, ObjectiveId: \[([^\]]*)\])?"#
+            ),
             |c| {
                 Some(Evenement::ObjectifNouveau {
                     texte: texte(c, 1),
                     mission_id: texte(c, 2),
+                    objectif_id: c
+                        .get(3)
+                        .map(|m| m.as_str().to_owned())
+                        .filter(|t| !t.is_empty()),
                 })
             },
         ),
+        // Message du serveur, le même dans toutes les langues. Le texte de l'objectif n'y est pas.
+        r(
+            "objectif_etat",
+            "Received Objective",
+            r"Received Objective(?:Upserted|Complete) push message for: mission_id ([0-9a-f-]+) - objective_id (\S+) - state MISSION_OBJECTIVE_STATE_(\w+)",
+            |c| {
+                Some(Evenement::ObjectifEtat {
+                    mission_id: texte(c, 1),
+                    objectif_id: texte(c, 2),
+                    etat: texte(c, 3).to_lowercase(),
+                })
+            },
+        ),
+        // La fin de la notification (« : " [24] to queue… ») est écrite sur la ligne suivante.
         r(
             "objectif_termine",
-            "Objective Complete:",
-            &format!(r#"{NOTIF}Objective Complete:\s*([^:"]+)"#),
+            MOT_NOTIF,
+            &format!(
+                r#"{NOTIF}(?i:Objective Complete|Objectif Termin[eé])\s*:\s*(.+?)(?:\s*:\s*" \[\d+\] to queue.*)?$"#
+            ),
             |c| Some(Evenement::ObjectifTermine { texte: texte(c, 1) }),
         ),
         r(
             "plan_recu",
-            "Received Blueprint:",
-            &format!(r#"{NOTIF}Received Blueprint:\s*(.+?):\s*""#),
+            MOT_NOTIF,
+            &format!(r#"{NOTIF}(?i:Received Blueprint|Plan Reçu)\s*:\s*(.+?):\s*""#),
             |c| Some(Evenement::PlanRecu { nom: texte(c, 1) }),
         ),
         r(
             "juridiction",
-            "Jurisdiction:",
-            &format!(r#"{NOTIF}Entered (.+?) Jurisdiction:"#),
-            |c| Some(Evenement::Juridiction { nom: texte(c, 1) }),
+            MOT_NOTIF,
+            &format!(
+                r#"{NOTIF}(?:Entered (.+?) Jurisdiction:|(?i:Entr[eé]e? dans la juridiction|Juridiction actuelle)\s*:\s*(.+?)\s*:?\s*" \[)"#
+            ),
+            |c| {
+                Some(Evenement::Juridiction {
+                    nom: texte(c, if c.get(1).is_some() { 1 } else { 2 }),
+                })
+            },
         ),
         r(
             "armistice",
-            "Armistice Zone",
-            &format!(r#"{NOTIF}(Entering|Leaving) Armistice Zone"#),
+            MOT_NOTIF,
+            &format!(
+                r#"{NOTIF}(?i:(Entering Armistice|Entr[eé]e (?:en|dans une) zone d['’]armistice)|(?:Leaving|Exiting) Armistice|Sortie de la zone d['’]armistice)"#
+            ),
             |c| {
                 Some(Evenement::Armistice {
-                    dedans: &c[1] == "Entering",
+                    dedans: c.get(1).is_some(),
                 })
             },
         ),
         r(
             "espace_surveille",
-            "Monitored Space:",
-            &format!(r#"{NOTIF}(Entered|Exited) Monitored Space:"#),
+            MOT_NOTIF,
+            &format!(
+                r#"{NOTIF}(?i:(Entered Monitored Space|Vous Entrez dans un Espace Surveill[eé]|[àa] portée du CommLink)|Exited Monitored Space|Vous Sortez d['’]un Espace Surveill[eé]|Hors de portée du CommLink)"#
+            ),
             |c| {
                 Some(Evenement::EspaceSurveille {
-                    dedans: &c[1] == "Entered",
+                    dedans: c.get(1).is_some(),
                 })
             },
         ),

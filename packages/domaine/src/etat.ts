@@ -38,6 +38,18 @@ export interface ContratEnCours {
   titre: string | null;
   donneur: string | null;
   objectif: string | null;
+  /** Tous les objectifs annoncés par le jeu, dans l'ordre. */
+  objectifs: ObjectifContrat[];
+  /** Où le jeu a posé des repères : mètres, dans le système pour une station, dans l'astre pour un lieu au sol. */
+  reperes: { objectifId: string; position: [number, number, number] }[];
+  /** Articles achetés en boutique depuis que le contrat est suivi (identifiant du jeu). */
+  achats: { objet: string; quantite: number }[];
+}
+
+export interface ObjectifContrat {
+  id: string | null;
+  texte: string;
+  fait: boolean;
 }
 
 export interface Quantum {

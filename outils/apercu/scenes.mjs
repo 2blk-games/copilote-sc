@@ -22,8 +22,8 @@ const armes = (a = {}) => ({
 
 /** Un contrat qui rapporte des plans, choisi dans le paquet missions.json par faux-jeu.mjs. */
 const contrats = (contratId) => [
-  { missionId: 'm1', contratId, titre: 'Cease and Desist (Bill Gallaway)', donneur: 'Foxwell Enforcement', objectif: 'Neutraliser les 6 cibles près de Magda' },
-  { missionId: 'm2', contratId: null, titre: 'Livraison : composants médicaux', donneur: 'Covalex Shipping', objectif: 'Livrer 4 caisses à Area18' },
+  { missionId: 'm1', contratId, titre: 'Cease and Desist (Bill Gallaway)', donneur: 'Foxwell Enforcement', objectif: 'Neutraliser les 6 cibles près de Magda', objectifs: [{ id: 'a', texte: 'Neutraliser les 6 cibles près de Magda', fait: false }], reperes: [], achats: [] },
+  { missionId: 'm2', contratId: null, titre: 'Livraison : composants médicaux', donneur: 'Covalex Shipping', objectif: 'Livrer 4 caisses à Area18', objectifs: [{ id: 'b', texte: 'Livrer 4 caisses à Area18', fait: false }], reperes: [], achats: [] },
 ];
 
 const base = (maintenant, contratId) => ({
@@ -67,6 +67,16 @@ export const SCENES = {
   minage: (m, c) => ({
     ...base(m, c), operateur: 'minage', vaisseau: vaisseau({ nom: 'MISC Prospector', classe: 'MISC_Prospector', constructeur: 'Musashi Industrial and Starflight Concern', boucliers: { niveau: 1, faces: [1] } }),
     lieu: { chemin: ['Stanton', 'Hurston', 'Aberdeen'], juridiction: 'Hurston Dynamics', armistice: false, crimeStat: 0, source: 'telemetrie' }, vol: vol({ vitesseMs: 3, altitudeM: 240, altitudeRadarM: 34 }),
+  }),
+  // « Très affamé » de Wikelo, tel que le jeu l'annonce : à la première étape, un objet déjà acheté.
+  wikelo: (m, c) => ({
+    ...SCENES.pied(m, c), lieu: { chemin: ['Stanton', 'microTech', 'Port Tressler'], juridiction: 'microTech', armistice: true, crimeStat: 0, source: 'telemetrie' },
+    mission: { titre: 'Très faim', donneur: 'Wikelo', objectif: 'Livrer 0/1 Smoothie aux fruits rouges à Wikelo', faits: 0, total: 2, finLe: null },
+    contrats: [{
+      missionId: 'w1', contratId: '2597ef18-f1d5-4d97-bba4-8b6f900ded50', titre: 'Très faim', donneur: 'Wikelo', objectif: 'Livrer 0/1 Smoothie aux fruits rouges à Wikelo',
+      objectifs: [{ id: 'dropoff_x_0', texte: 'Livrer 0/1 Smoothie aux fruits rouges à Wikelo', fait: false }, { id: 'dropoff_x_1', texte: 'Livrer 0/1 Glace légère d’Ermer Family Farms à Wikelo', fait: false }],
+      reperes: [], achats: [{ objet: '7441f131-fa39-452c-89a7-ef23b41fee52', quantite: 1 }],
+    }, ...contrats(c)],
   }),
   cargaison: (m, c) => ({ ...base(m, c), commerce: { scuABord: 96, dernier: 'achat', dernierLe: m - 4 * MIN } }),
   menu: (m, c) => ({ ...base(m, c), menuOuvert: true }),

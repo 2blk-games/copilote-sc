@@ -3,5 +3,7 @@ nom: "Nouvel objectif de mission"
 cree_pour: 5.0.0
 vu_en: [5.0.0]
 verifie_pour: 5.0.0
-verifie_le: 2026-12-21
+verifie_le: 2026-12-23
 exemple: "<2026-12-20T19:53:28.045Z> [Notice] <SHUDEvent_OnNotification> Added notification \"New Objective: Go to Dropshot's Lab: \" [16] to queue. New queue size: 2, MissionId: [00000000-0000-4000-8000-0000000000a1], ObjectiveId: [00000000-0000-4000-8000-0000000000b1] [Team_CoreGameplayFeatures][Missions][Comms]"
+autres_exemples: # jeu en français (Circuspes), ou autre émetteur
+  - "<2026-12-23T21:57:36.561Z> [Notice] <SHUDEvent_OnNotification> Added notification \"Nouvel Objectif : Besoin de 0/1 Glace Light \"Ermer Familly Farms\": \" [15] to queue. New queue size: 1, MissionId: [00000000-0000-4000-8000-0000000000c1], ObjectiveId: [dropoff_00000000-0000-4000-8000-0000000000d1_1] [Team_CoreGameplayFeatures][Missions][Comms]"

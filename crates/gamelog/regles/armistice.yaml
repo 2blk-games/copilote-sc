@@ -3,5 +3,7 @@ nom: "Entrée ou sortie de zone d'armistice"
 cree_pour: 5.0.0
 vu_en: [5.0.0]
 verifie_pour: 5.0.0
-verifie_le: 2026-12-21
+verifie_le: 2026-12-23
 exemple: "<2026-12-20T19:29:36.204Z> [Notice] <SHUDEvent_OnNotification> Added notification \"Entering Armistice Zone - Combat Prohibited: \" [0] to queue. New queue size: 1, MissionId: [00000000-0000-0000-0000-000000000000], ObjectiveId: [] [Team_CoreGameplayFeatures][Missions][Comms]"
+autres_exemples: # jeu en français (Circuspes), ou autre émetteur
+  - "<2026-12-23T21:23:01.000Z> [Notice] <SHUDEvent_OnNotification> Added notification \"Entree en zone d'armistice - Combat interdit: \" [9] to queue. New queue size: 1, MissionId: [00000000-0000-0000-0000-000000000000], ObjectiveId: [] [Team_CoreGameplayFeatures][Missions][Comms]"

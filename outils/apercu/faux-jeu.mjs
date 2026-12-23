@@ -151,7 +151,7 @@ export function reponses(racine, scene, options = {}) {
         config: { dossierJeu: 'D:\\Jeux\\Roberts Space Industries\\StarCitizen\\LIVE', dossierDonnees: null, telemetrie: true, assistantFait: !options.assistant, demo: scene === 'demo', masquerCaptures: false, starbreaker: null, profilGremlin: null },
         dossierDonnees: 'C:\\Users\\joueur\\AppData\\Local\\CopiloteSC', fichierConfig: 'C:\\Users\\joueur\\AppData\\Roaming\\CopiloteSC\\config.json',
       },
-      enregistrer_config: null, enregistrer_mot_de_passe: null, activer_telemetrie_user_cfg: null, ouvrir_fenetre: null, fenetre_focusable: null,
+      noms_du_jeu: {}, enregistrer_config: null, enregistrer_mot_de_passe: null, activer_telemetrie_user_cfg: null, ouvrir_fenetre: null, fenetre_focusable: null,
       detecter_jeu: ['D:\\Jeux\\Roberts Space Industries\\StarCitizen\\LIVE'],
       inspecter_dossier_jeu: { valide: true, gameLog: true, version: '5.0.0', sauvegardes: 42, motDePasseTrouve: true, telemetrieUserCfg: true, actionsAutorisees: true },
       derniers_evenements: vide ? [] : journal,
@@ -236,7 +236,7 @@ export function uex(chemin, racine) {
   if (chemin.startsWith('terminals')) return terminaux;
   if (/^(items|vehicles)/.test(chemin)) {
     catalogue ??= JSON.parse(lire(racine, 'donnees/patchs/5.0.0/catalogue.json')).objets;
-    const vendus = catalogue.filter((o) => o.genre !== 'vaisseau' && /P4-AR|MedPen|Laser Pointer|Helmet/i.test(o.nom)).slice(0, 120), vaisseaux = catalogue.filter((o) => o.genre === 'vaisseau').sort((a, b) => /Cutlass|Hermes/.test(b.nom) - /Cutlass|Hermes/.test(a.nom)).slice(0, 60);
+    const vendus = catalogue.filter((o) => o.genre !== 'vaisseau' && /P4-AR|MedPen|Laser Pointer|Helmet/i.test(o.nom)).slice(0, 120).concat(catalogue.filter((o) => /Smoothie|Fat Free Ice/.test(o.nom))), vaisseaux = catalogue.filter((o) => o.genre === 'vaisseau').sort((a, b) => /Cutlass|Hermes/.test(b.nom) - /Cutlass|Hermes/.test(a.nom)).slice(0, 60);
     const releve = { date_added: 1_700_000_000, date_modified: Math.round(Date.now() / 1000) - 86_400 * 3 };
     if (chemin.startsWith('items_prices_all')) return vendus.flatMap((o, i) => terminaux.slice(0, 1 + (i % 8)).map((t, k) => ({ id: i * 10 + k, id_item: i, id_terminal: t.id, price_buy: 900 + i * 37 + k * 11, price_sell: 0, item_name: o.nom, item_uuid: o.id, terminal_name: `Boutique ${t.nickname}`, ...releve })));
     if (chemin.startsWith('vehicles_')) return vaisseaux.flatMap((o, i) => terminaux.slice(0, 1 + (i % 3)).map((t, k) => ({ id: i * 10 + k, id_vehicle: i + 1, id_terminal: t.id, [chemin.includes('rentals') ? 'price_rent' : 'price_buy']: chemin.includes('rentals') ? 21_000 + i * 900 + k : 1_100_000 + i * 73_000, vehicle_name: o.nom.split(' ').slice(1).join(' '), terminal_name: `${chemin.includes('rentals') ? 'Loueur' : 'Vendeur'} ${t.nickname}`, ...releve })));

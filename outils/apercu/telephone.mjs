@@ -30,7 +30,10 @@ const { commandes } = reponses(RACINE, 'croisiere', {});
 // Ce que le jeu 5.0 ouvre vraiment aux applis (lu le 23/12/2026) : ni leurres, ni répartition d'énergie.
 const actions = commandes.actions_jeu.filter((a) => !/^v_(weapon_countermeasure|engineering)/.test(a.nom));
 poserScene('croisiere');
-const poserCarnet = (plus) => { writeFileSync(`${fichiers[1]}.neuf`, JSON.stringify({ minuteurs: carnet(Date.now()).minuteurs, favoris: actions.slice(0, 9).map((a) => a.nom), roche: ROCHE, ...plus })); renameSync(`${fichiers[1]}.neuf`, fichiers[1]); };
+// La fiche courte de « Très faim » (Wikelo), telle que le PC la prépare ; lieux et boutiques inventés.
+const FICHES = [{ missionId: 'w1', titre: 'Très faim', etapes: [{ texte: 'Réunir ce que la mission demande', encours: true }, { texte: "Tout livrer dans l'un des 3 lieux", encours: false }],
+  demandes: [{ texte: 'Smoothie aux fruits rouges', etat: 'a_trouver', ou: 'Boutique Area18, Area18' }, { texte: 'Glace légère d’Ermer Family Farms', etat: 'reuni', ou: null }], objectifs: [] }];
+const poserCarnet = (plus) => { writeFileSync(`${fichiers[1]}.neuf`, JSON.stringify({ minuteurs: carnet(Date.now()).minuteurs, favoris: actions.slice(0, 9).map((a) => a.nom), roche: ROCHE, fiches: FICHES, ...plus })); renameSync(`${fichiers[1]}.neuf`, fichiers[1]); };
 poserCarnet({});
 writeFileSync(fichiers[2], JSON.stringify(actions));
 
@@ -117,7 +120,7 @@ await page.evaluate(() => document.exitFullscreen());
 
 const VUES = [['vol', 'croisiere', 'Vol'], ['trajet', 'croisiere', 'Vol'], ['combat', 'combat', 'Combat'], ['missile', 'missile', 'Combat'], ['saut', 'quantum', 'Vol'], ['pose', 'pose', 'Vol'], ['pied', 'pied', 'À pied'], ['ferme', 'vide', 'Vol'],
   ['minage', 'minage', 'Minage'], ['cargaison', 'cargaison', 'Cargaison'], ['menu', 'croisiere', null],
-  ['actions', 'croisiere', 'Actions'], ['mission', 'croisiere', 'Mission'], ['minuteurs', 'croisiere', 'Minuteurs']];
+  ['actions', 'croisiere', 'Actions'], ['mission', 'croisiere', 'Mission'], ['fiche', 'wikelo', 'Mission'], ['minuteurs', 'croisiere', 'Minuteurs']];
 for (const [t, taille] of Object.entries(TAILLES)) {
   await page.setViewportSize(taille);
   for (const [nom, scene, ong] of VUES) {
