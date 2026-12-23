@@ -19,7 +19,7 @@ Ce relevé aide, il ne remplace pas de regarder les images.
   `#/parametres/<reglages|traduction>`, `#/session/<bilan|partage|minuteurs|tournee|affaires|depart|journal>`, `#/encyclopedie`,
   `#/hangar/<equipement|armes|quantique|flotte|armes-pied|armures>`,
   `#/palette` (recherche rapide ouverte), `#/hud` (fenêtre posée sur le jeu), `#/ecran` (2e écran) et `#/panneau-<id>` (panneau détaché).
-- **Options** : `--setup <pret|a-faire|double|sans>` (écran Lancement), `--outils <tous|sticks|webcam|aucun|question>` (ce que le joueur utilise ; `question` : premier démarrage), `--telephone <eteint|code|relie>` (Paramètres › Téléphone), `--session` (carnet rempli : minuteurs dont un échu, tournée, objectif), `--flotte` (Hangar : quatre vaisseaux), `--sans-uex` (UEX
+- **Options** : `--setup <pret|a-faire|double|sans>` (écran Lancement), `--outils <tous|sticks|webcam|aucun|question>` (ce que le joueur utilise ; `question` : premier démarrage), `--telephone <eteint|code|secours|bloque|relie>` (Paramètres › Téléphone), `--session` (carnet rempli : minuteurs dont un échu, tournée, objectif), `--flotte` (Hangar : quatre vaisseaux), `--sans-uex` (UEX
   injoignable), `--ia <sans|avec|erreur|plafond|lent>`, `--hud <complet|bande>`, `--fond <sombre|clair>`,
   `--maj 0.9.0` (version disponible), `--assistant` (premier lancement), `--sans-modele`
   (pas d'hologramme), `--sans-commandes` (pas de profil), `--modele-stick <fichier.glb>` (le modèle 3D du
@@ -40,3 +40,8 @@ Sur une machine chargée ou sans carte graphique, un écran en 3D (Commandes, Vo
     node outils/apercu/telephone.mjs --sortie /tmp/tel --echelle 2
 
 Le vrai serveur Rust (`crates/telephone/examples/vitrine.rs`) sert le panneau à un téléphone simulé : jumelage, plein écran, verrou de veille, verrou des actions, coupure du PC. Le script signale les textes coupés et les cibles trop petites.
+
+Deux autres scripts, mêmes préparatifs :
+
+- `node outils/apercu/telephone-direct.mjs` : la liaison directe (page publique, WebTransport), sans avertissement, avec PC relancé, adresse changée, réouverture sans Internet. Il faut une adresse privée sur la machine.
+- `node outils/apercu/telephone-veille.mjs` : l'écran reste-t-il allumé quand le téléphone refuse ou reprend le verrou, et pendant trois heures simulées.

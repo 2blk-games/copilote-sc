@@ -47,7 +47,7 @@ const TOURNEE = [
   ['#/trading/livraisons', 'croisiere', { texte: 'everus', clic: ['css=.champ .liste button', 'Là où je suis'] }], ['#/trading/livraisons', 'croisiere', { texte: 'zzzz' }],
   ...['plans', 'journal', 'doc'].map((v) => [`#/trading/${v}`, 'croisiere']), ['#/minage/pied', 'croisiere'],
   ['#/lancement', 'vide'], ...['a-faire', 'double', 'sans'].map((setup) => ['#/lancement', 'vide', { setup }]), ['#/lancement', 'vide', { outils: 'aucun' }], ['#/', 'vide', { outils: 'question' }],
-  ...['eteint', 'code', 'relie'].map((telephone) => ['#/parametres/telephone', 'vide', { telephone }]),
+  ...['eteint', 'code', 'secours', 'bloque', 'relie'].map((telephone) => ['#/parametres/telephone', 'vide', { telephone }]),
   ['#/session/journal', 'vide'], ['#/parametres/visage', 'vide'], ['#/parametres/visage', 'croisiere'], ['#/parametres/visage', 'vide', { clic: ['Régler pour ma webcam', 'Allumer la webcam'] }], ['#/parametres/traduction', 'vide'], ['#/parametres/traduction', 'croisiere'],
   ['#/commandes', 'croisiere', { clic: ['Gauche', 'css=[data-commande="gachette"] .titre'] }],
   ['#/palette', 'croisiere'], ['#/palette', 'croisiere', { texte: 'daymar' }], ['#/palette', 'croisiere', { texte: 'où miner de la laranite' }],

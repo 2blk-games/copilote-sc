@@ -16,8 +16,8 @@ let code = null;
 let invitation = null;
 
 export function lireInvitation(texte) {
-  const m = /^(\d{1,3}(?:\.\d{1,3}){3})\.(\d{1,5})\.([0-9a-f]{32})((?:\.[\w-]{43})+)$/.exec(texte);
-  return m && { hote: m[1], port: +m[2], code: m[3], empreintes: m[4].slice(1).split('.') };
+  const m = /^((?:\d{1,3}(?:\.\d{1,3}){3},?)+)\.(\d{1,5})\.([0-9a-f]{32})((?:\.[\w-]{43})+)$/.exec(texte);
+  return m && { hotes: m[1].split(',').filter(Boolean), port: +m[2], code: m[3], empreintes: m[4].slice(1).split('.') };
 }
 
 function montrer({ titre, texte = '', aide = '', bouton = null, secours = null }) {
@@ -166,10 +166,10 @@ const RAISONS = {
   ecriture: 'Le PC n\'a pas pu enregistrer ce téléphone. Regarde l\'écran Téléphone du Copilote.',
 };
 const SCANNER = 'Sur le PC, ouvre Paramètres › Téléphone dans le Copilote, puis scanne le QR code avec l\'appareil photo.';
-const secours = () => invitation && code && `https://${invitation.hote}:${invitation.port}/#${code}`;
+const secours = () => invitation && code && `https://${invitation.hotes[0]}:${invitation.port}/#${code}`;
 
 async function connecter() {
-  montrer({ titre: 'Connexion au PC…', texte: (await autorisation()) === 'prompt' ? 'Si le navigateur demande l\'accès aux appareils du réseau local, touche « Autoriser ».' : '' });
+  montrer({ titre: 'Connexion au PC…', texte: (await autorisation()) === 'prompt' ? 'Si le navigateur demande l\'accès aux appareils du réseau local, touche «\u00a0Autoriser\u00a0».' : '' });
   // La question du navigateur peut rester ouverte un moment : on laisse le temps de la lire.
   const patience = (await autorisation()) === 'prompt' ? 60000 : 6000;
   try {
@@ -178,7 +178,7 @@ async function connecter() {
     if ((await autorisation()) === 'denied') {
       return montrer({ titre: 'Accès au réseau local refusé', texte: 'Touche l\'icône à gauche de l\'adresse, puis Autorisations, et autorise le réseau local.', bouton: ['Réessayer', connecter], secours: secours() });
     }
-    montrer({ titre: 'Le PC ne répond pas', texte: 'Vérifie que le Copilote est ouvert, et que le téléphone est sur le même Wi-Fi que le PC.', aide: 'Je réessaie tout seul. Rien ne change ? Dans Windows, autorise Copilote SC sur les réseaux privés.', bouton: ['Réessayer', () => location.reload()], secours: secours() });
+    montrer({ titre: 'Le PC ne répond pas', texte: 'Vérifie que le Copilote est ouvert, et que le téléphone est sur le même Wi-Fi que le PC.', aide: 'Je réessaie tout seul. Rien ne change ? L\'écran Téléphone du Copilote dit si Windows bloque.', bouton: ['Réessayer', () => location.reload()], secours: secours() });
     await attendre(2500);
     return document.hidden ? document.addEventListener('visibilitychange', () => connecter(), { once: true }) : connecter();
   }
@@ -209,7 +209,7 @@ async function demarrer() {
   if (location.hash) history.replaceState(null, '', location.pathname);
   if (invitation) {
     // Le même téléphone rescanne : son ancien jeton part avec la demande, le PC remplace l'entrée.
-    pc = { hotes: [invitation.hote], port: invitation.port, empreintes: invitation.empreintes, jeton: pc?.jeton };
+    pc = { hotes: invitation.hotes, port: invitation.port, empreintes: invitation.empreintes, jeton: pc?.jeton };
     code = invitation.code;
   }
   if (!pc || (!pc.jeton && !code)) return montrer({ titre: 'Relier ce téléphone au Copilote', texte: SCANNER });
@@ -219,13 +219,18 @@ async function demarrer() {
   }
   // Le navigateur ne pose sa question qu'après un appui.
   if ((await autorisation()) === 'prompt') {
-    return montrer({ titre: 'Relier ce téléphone au PC', texte: 'Le navigateur va demander l\'accès aux appareils du réseau local. Touche « Autoriser » : c\'est ainsi qu\'il parle à ton PC.', bouton: ['Relier', connecter], secours: null });
+    return montrer({ titre: 'Relier ce téléphone au PC', texte: 'Le navigateur va demander l\'accès aux appareils du réseau local. Touche «\u00a0Autoriser\u00a0» : c\'est ainsi qu\'il parle à ton PC.', bouton: ['Relier', connecter], secours: null });
   }
   connecter();
 }
 
-if (typeof document !== 'undefined') {
-  window.addEventListener('hashchange', () => { if (lireInvitation(location.hash.slice(1))) location.reload(); });
-  demarrer();
-  navigator.serviceWorker?.register('sw.js').catch(() => {});
-}
+/** L'icône sur l'écran d'accueil : le navigateur la propose, le panneau montre le bouton. */
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  window.__copiloteInstaller = e;
+  window.dispatchEvent(new Event('copilote:installer'));
+});
+
+window.addEventListener('hashchange', () => { if (lireInvitation(location.hash.slice(1))) location.reload(); });
+demarrer();
+navigator.serviceWorker?.register('sw.js').catch(() => {});

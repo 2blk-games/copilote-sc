@@ -342,7 +342,7 @@
   tests: [app/tests/outils.test.ts]
   notes: "ADR 0018. Vérifié par tests et en images (question, aucun outil, webcam seule, sticks seuls, tout). La détection qui coche d'avance reste à voir sur un vrai PC."
 - id: telephone.panneau
-  nom: Panneau tactile sur un téléphone du réseau local (état en direct, actions, mission, minuteurs), écran tenu allumé
+  nom: Panneau tactile sur un téléphone du réseau local (pages qui suivent la situation, actions, mission, minuteurs), écran tenu allumé
   cycle: experimental
   cree_pour: 5.0.0
   verifie_pour: 5.0.0
@@ -350,5 +350,5 @@
   verifie_par: [tests]
   depend_de:
     donnees: [patchs/5.0.0/raccourcis.json]
-  tests: [crates/telephone/tests/serveur.rs, app/tests/bascules.test.ts]
-  notes: "ADR 0020. Vérifié avec un téléphone simulé et le vrai serveur (outils/apercu/telephone.mjs) : jumelage, acceptation du certificat, plein écran, verrou de veille, verrou des actions, coupure du PC. À vérifier : vrai téléphone, pare-feu de Windows, en jeu."
+  tests: [crates/telephone/tests/serveur.rs, crates/telephone/tests/direct.rs, packages/domaine/tests/panneau-auto.test.ts, app/tests/bascules.test.ts]
+  notes: "ADR 0020. Vérifié avec un téléphone simulé et le vrai serveur (outils/apercu/telephone.mjs, telephone-direct.mjs, telephone-veille.mjs) : jumelage, liaison directe sans avertissement, secours HTTPS, pages automatiques, écran tenu allumé (verrou refusé, repris, trois heures simulées), verrou des actions, coupure du PC. Règle du pare-feu créée et relue sur un vrai Windows (CI). À vérifier : vrai téléphone, en jeu."

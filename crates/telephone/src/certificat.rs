@@ -8,7 +8,7 @@ use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
 
-use rcgen::{CertificateParams, DnType, KeyPair, SanType};
+use rcgen::{CertificateParams, DnType, KeyPair, SanType, PKCS_ECDSA_P256_SHA256};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use tokio_rustls::rustls::crypto::aws_lc_rs;
@@ -138,7 +138,8 @@ impl Certificats {
                 (c, cle)
             }
             None => {
-                let cle = KeyPair::generate().map_err(dire)?;
+                // P-256 : la seule courbe que tous les navigateurs acceptent ici.
+                let cle = KeyPair::generate_for(&PKCS_ECDSA_P256_SHA256).map_err(dire)?;
                 let c = Self {
                     cle: crate::hexa(&cle.serialize_der()),
                     suite: Vec::new(),
@@ -217,13 +218,8 @@ impl ResolvesServerCert for DuJour {
 }
 
 fn base64url(o: &[u8]) -> String {
-    const A: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
-    o.chunks(3)
-        .flat_map(|t| {
-            let n = t.iter().fold(0u32, |n, b| n << 8 | u32::from(*b)) << (8 * (3 - t.len()));
-            (0..=t.len()).map(move |i| A[(n >> (18 - 6 * i) & 63) as usize] as char)
-        })
-        .collect()
+    use base64::Engine;
+    base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(o)
 }
 
 #[cfg(test)]
@@ -258,11 +254,5 @@ mod tests {
         for (jour, i) in [(20_022, 0), (20_032, 0), (20_033, 1), (20_050, 2)] {
             assert!(Arc::ptr_eq(&r.choisir(jour).unwrap(), &r.0[i].1), "{jour}");
         }
-    }
-
-    #[test]
-    fn base64_pour_les_url() {
-        assert_eq!(base64url(&[0xfb, 0xff, 0xfe, 0x01]), "-__-AQ");
-        assert_eq!(base64url(&[0; 32]).len(), 43);
     }
 }

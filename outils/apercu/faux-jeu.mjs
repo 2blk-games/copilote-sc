@@ -102,7 +102,7 @@ function lancement(setup) {
   };
 }
 
-/** Panneau sur téléphone : `eteint`, `code` (QR code affiché) ou `relie`. Le QR code est un dessin d'aperçu, il ne mène nulle part. */
+/** Panneau sur téléphone : `eteint`, `code` (QR code affiché), `secours` (page publique absente), `bloque` (pare-feu fermé) ou `relie`. Le QR code est un dessin d'aperçu, il ne mène nulle part. */
 function telephone(cas) {
   const taille = 33, repere = (x, y) => [[0, 0], [taille - 7, 0], [0, taille - 7]].find(([a, b]) => x >= a - 1 && x <= a + 7 && y >= b - 1 && y <= b + 7);
   let trace = '', graine = 7;
@@ -113,9 +113,9 @@ function telephone(cas) {
     if (r ? bord !== 2 && bord !== 4 : graine % 97 < 47) trace += `M${x} ${y}h1v1h-1z`;
   }
   const marche = cas !== 'eteint';
-  const vue = { actif: marche, port: marche ? 29420 : null, erreur: null, actions: true, adresses: [{ ip: '192.168.1.24', carte: 'Ethernet' }, { ip: '192.168.56.1', carte: 'VirtualBox' }], codeS: cas === 'code' ? 540 : null,
+  const vue = { actif: marche, port: marche ? 29420 : null, erreur: null, actions: true, adresses: [{ ip: '192.168.1.24', carte: 'Ethernet' }, { ip: '192.168.56.1', carte: 'VirtualBox' }], codeS: ['code', 'secours', 'bloque'].includes(cas) ? 540 : null,
     appareils: cas === 'relie' ? [{ id: 'a', nom: 'Android · Chrome', ajouteLe: Date.now() - 864e5, vuLe: Date.now(), connecte: true }, { id: 'b', nom: 'iPad · Safari', ajouteLe: Date.now() - 9 * 864e5, vuLe: Date.now() - 3 * 864e5, connecte: false }] : [] };
-  return { telephone_etat: vue, telephone_activer: vue, telephone_actions: vue, telephone_retirer: vue, telephone_carnet: null, telephone_inviter: { adresse: 'https://192.168.1.24:29420', qr: { taille, trace } } };
+  return { telephone_etat: vue, telephone_activer: vue, telephone_actions: vue, telephone_retirer: vue, telephone_carnet: null, telephone_inviter: { adresse: 'https://192.168.1.24:29420', directe: cas !== 'secours', qr: { taille, trace } }, telephone_pare_feu: cas === 'bloque' ? 'ferme' : 'ouvert', telephone_ouvrir_pare_feu: 'ouvert' };
 }
 
 /** Toutes les réponses pour une scène. `options` : maj (version proposée), assistant (premier lancement), sansModele, ia, session, hud. */
