@@ -116,6 +116,9 @@ pub struct InfoDossierJeu {
     pub mot_de_passe_trouve: bool,
     /// `user.cfg` contient `server.game.telemetry.enabled = 1`.
     pub telemetrie_user_cfg: bool,
+    /// Le jeu laisse les applications envoyer des actions (« Game Telemetry Actions », option du
+    /// profil ou ligne de `user.cfg`).
+    pub actions_autorisees: bool,
 }
 
 /// Les `max` premiers octets d'un fichier (tout le fichier s'il est plus court).
@@ -151,24 +154,28 @@ pub fn inspecter(d: &Path) -> InfoDossierJeu {
         sauvegardes,
         mot_de_passe_trouve: telemetrie::passphrase_du_profil(d).is_some(),
         telemetrie_user_cfg: user_cfg_active(d),
+        actions_autorisees: telemetrie::actions_du_profil(d)
+            || std::fs::read(d.join("user.cfg")).is_ok_and(|o| ligne_presente(&o, LIGNE_ACTIONS)),
     }
 }
 
 const LIGNE_TELEMETRIE: &str = "server.game.telemetry.enabled = 1";
+const LIGNE_ACTIONS: &str = "server.game.telemetry.trigger.actions.enabled = 1";
 
 fn user_cfg_active(d: &Path) -> bool {
-    std::fs::read(d.join("user.cfg")).is_ok_and(|o| ligne_telemetrie_presente(&o))
+    std::fs::read(d.join("user.cfg")).is_ok_and(|o| ligne_presente(&o, LIGNE_TELEMETRIE))
 }
 
 /// Recherche sur les octets : `user.cfg` n'est pas toujours en UTF-8 (Bloc-notes, Windows-1252).
-fn ligne_telemetrie_presente(octets: &[u8]) -> bool {
+fn ligne_presente(octets: &[u8], attendue: &str) -> bool {
+    let attendue = attendue.replace(' ', "");
     octets.split(|o| matches!(o, b'\n' | b'\r')).any(|l| {
         let l: Vec<u8> = l
             .iter()
             .copied()
             .filter(|o| !o.is_ascii_whitespace())
             .collect();
-        l.eq_ignore_ascii_case(b"server.game.telemetry.enabled=1")
+        l.eq_ignore_ascii_case(attendue.as_bytes())
     })
 }
 
@@ -180,7 +187,7 @@ pub fn activer_telemetrie_user_cfg(d: &Path) -> std::io::Result<()> {
     let cfg = d.join("user.cfg");
     let mut contenu = match std::fs::read(&cfg) {
         Ok(octets) => {
-            if ligne_telemetrie_presente(&octets) {
+            if ligne_presente(&octets, LIGNE_TELEMETRIE) {
                 return Ok(());
             }
             let horodatage = chrono::Local::now().format("%Y%m%d-%H%M%S");
@@ -240,6 +247,32 @@ mod tests {
             .map(|e| e.path())
             .filter(|f| f.extension().is_some_and(|x| x == "bak"))
             .collect()
+    }
+
+    #[test]
+    fn lit_l_autorisation_des_actions() {
+        let d = std::env::temp_dir().join(format!("copilote-actions-{}", std::process::id()));
+        let profil = d.join("user/client/0/Profiles/default");
+        std::fs::create_dir_all(&profil).unwrap();
+        assert!(!inspecter(&d).actions_autorisees);
+        let ecrire = |v: &str| {
+            let xml = format!(
+                r#"<Attributes><Attr name="GameTelemetryTriggerActions" value="{v}"/></Attributes>"#
+            );
+            std::fs::write(profil.join("attributes.xml"), xml).unwrap();
+        };
+        ecrire("0");
+        assert!(!inspecter(&d).actions_autorisees);
+        ecrire("1");
+        assert!(inspecter(&d).actions_autorisees);
+        ecrire("0");
+        std::fs::write(
+            d.join("user.cfg"),
+            "server.game.telemetry.trigger.actions.enabled=1\r\n",
+        )
+        .unwrap();
+        assert!(inspecter(&d).actions_autorisees);
+        std::fs::remove_dir_all(&d).ok();
     }
 
     #[test]

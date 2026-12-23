@@ -82,6 +82,10 @@ export function constatLien(info: InfoDossierJeu | null, voulue: boolean): Const
   if (!info?.valide) return { statut: 'attention', resume: 'Dossier du jeu à choisir', detail: 'Sans lui, le Copilote ne peut pas suivre ta partie.' };
   if (!voulue) return { statut: 'pret', resume: 'Journal du jeu seul, télémétrie coupée dans tes réglages' };
   // Le mot de passe est créé par le jeu quand la télémétrie est activée dans ses options.
+  if ((info.telemetrieUserCfg || info.motDePasseTrouve) && !info.actionsAutorisees) return {
+    statut: 'attention', resume: 'Le jeu refuse les actions du Copilote',
+    detail: 'Tu vois tout, mais tes boutons (énergie, feux, train) resteront gris. Dans le jeu : Options › Comms, FOIP, VR & Head Tracking, tout en bas, active « Game Telemetry Actions ».',
+  };
   if (info.telemetrieUserCfg || info.motDePasseTrouve) return { statut: 'pret', resume: `Dossier et télémétrie trouvés${info.version ? `, jeu ${info.version}` : ''}` };
   return { statut: 'a_faire', resume: 'La télémétrie du jeu est coupée', detail: 'L\'app ajoute une ligne à user.cfg et garde une copie de l\'ancien fichier. Tu peux aussi l\'activer dans les options du jeu.' };
 }

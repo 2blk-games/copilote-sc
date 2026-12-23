@@ -33,6 +33,8 @@ export interface InfoDossierJeu {
   sauvegardes: number;
   motDePasseTrouve: boolean;
   telemetrieUserCfg: boolean;
+  /** Option du jeu « Game Telemetry Actions » : les applications peuvent envoyer des actions. */
+  actionsAutorisees: boolean;
 }
 
 export interface Traduction {

@@ -18,3 +18,7 @@ Le SDK officiel (`sc-5.0.4`) permet de lister les actions que le jeu accepte (`L
 
 - La v0.2 n'envoie rien tant que le joueur n'a pas activé l'option dans le jeu et déverrouillé l'écran.
 - Un futur Stream Deck ou boîtier passerait par la même commande, avec les mêmes garde-fous.
+
+## Précision du 23 décembre 2026
+
+Liste relevée sur le jeu 5.0 en partie, option allumée : 191 actions (`donnees/patchs/5.0.0/actions-telemetrie.json`). Les interrupteurs d'énergie y sont ; les priorités d'énergie (`v_engineering_assignment_*`) et les leurres (`v_weapon_countermeasure_*`) n'y sont pas. L'app ne simule pas de touche pour les envoyer quand même : la section 4 de la licence limite les outils aux commandes documentées de l'interface officielle. Elle montre la commande du joueur à la place, et les boutons reviennent d'eux-mêmes si un patch ouvre ces actions.

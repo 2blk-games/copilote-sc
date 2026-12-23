@@ -5,6 +5,7 @@
   import { etat } from '../lib/etat.svelte';
   import { bascules } from '../lib/bascules';
   import { commande, envoyer, proposee, suivreActions } from '../lib/commande.svelte';
+  import { raisonRefus } from '../lib/touchesJeu.svelte';
   import Verrou from '../composants/Verrou.svelte';
 
   $effect(suivreActions);
@@ -18,7 +19,7 @@
     {#each liste as c (c.id)}
       {const retour = $derived(commande.retours[c.action])}
       <button type="button" class={['c-bascule', { allume: c.allume === true && !c.alerte, alerte: c.alerte }]} disabled={!proposee(c.action)} aria-pressed={c.allume ?? undefined}
-        title={!proposee(c.action) ? "Le jeu ne propose pas cette action pour l'instant." : commande.deverrouille ? '' : "Ouvre d'abord le verrou pour envoyer la commande."}
+        title={!proposee(c.action) ? raisonRefus() : commande.deverrouille ? '' : "Ouvre d'abord le verrou pour envoyer la commande."}
         onclick={() => envoyer(c.action)}>
         <Icone nom={c.icone} />
         <span class="texte"><b>{c.nom}</b><small class={retour ? (retour.ok ? 'c-ton-ok' : 'c-ton-attention') : ''}>{retour ? retour.texte : c.mot}</small></span>
