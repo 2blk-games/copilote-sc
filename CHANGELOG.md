@@ -6,6 +6,8 @@ Validée pour le jeu : 5.0.0 par tests, et pour la première fois par une tourn�
 
 - Hangar : les armes à distorsion ont leurs dégâts (le jeu les range dans l'explosion du projectile, pas dans son impact) ; le radar factice du jeu ne figure plus parmi les composants.
 - Hangar : les armes vanduul (WEAK, WAR, WARLORD, WRATH…) ne sont plus proposées sur les autres vaisseaux : leur fiche dans le jeu exige un vaisseau précis. Les SF7E et SF7B restent proposées en taille 7 : leur fiche n'exige rien.
+- Journal : une action envoyée au jeu porte le nom du menu Actions (« Lampe torche (ON/OFF) ») au lieu de son identifiant.
+- Vérifié dans l'app lancée sur Windows, sans erreur : les quinze écrans, la recherche Ctrl+K, l'Encyclopédie avec les prix UEX, l'écran Commandes avec le vrai profil Joystick Gremlin, le 2e écran et un panneau détaché (plus de gel), le HUD (au-dessus des autres fenêtres, clics traversants, sans prendre le clavier). Reste à voir en jeu : le HUD par-dessus Star Citizen, les écrans en vol avec la télémétrie, un profil de commandes écrit par l'app.
 
 ## 0.9.0 · la nuit du 23 décembre : six nouveaux écrans et une grande relecture
 
