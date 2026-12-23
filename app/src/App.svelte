@@ -15,7 +15,7 @@
   import SecondEcran from './vues/SecondEcran.svelte';
   import Journal from './vues/Journal.svelte';
   import Trading from './vues/Trading.svelte';
-  import Carte from './vues/Carte.svelte';
+  import CarteDiffere from './composants/CarteDiffere.svelte';
   import Traduction from './vues/Traduction.svelte';
   import Minage from './modules/Minage.svelte';
   import Plans from './vues/Plans.svelte';
@@ -50,6 +50,7 @@
   ];
   let actif = $state('tableau');
   let assistant = $state(false);
+  let palette: { basculer: () => void } | undefined = $state();
 
   onMount(() => {
     // Une fiche demandée d'ailleurs (palette, assistant) ouvre l'écran Encyclopédie.
@@ -88,7 +89,7 @@
   <main class="seul"><SecondEcran /></main>
 {:else}
   <div class="cadre">
-    <BarreModules {modules} {actif} onchoisir={(id: string) => (actif = id)}>
+    <BarreModules {modules} {actif} onchoisir={(id: string) => (actif = id)} onrechercher={() => palette?.basculer()}>
       {#snippet pied()}
         <EtatConnexion libelle={etat.connexions.gamelog === 'lecture' ? 'Journal du jeu lu' : 'Journal du jeu introuvable'}
           etat={etat.connexions.gamelog === 'lecture' ? 'ok' : 'arret'} />
@@ -101,7 +102,7 @@
       {:else if actif === 'session'}<Session />
       {:else if actif === 'journal'}<Journal />
       {:else if actif === 'trading'}<Trading />
-      {:else if actif === 'carte'}<div class="plein"><Carte /></div>
+      {:else if actif === 'carte'}<div class="plein"><CarteDiffere /></div>
       {:else if actif === 'plans'}<Plans />
       {:else if actif === 'encyclopedie'}<Encyclopedie />
       {:else if actif === 'traduction'}<Traduction />
@@ -113,7 +114,7 @@
   </div>
   <MiseAJour />
   <AnnoncesMinuteurs />
-  <Palette onaller={(id) => (actif = id)} />
+  <Palette bind:this={palette} onaller={(id) => (actif = id)} />
 {/if}
 
 <style>

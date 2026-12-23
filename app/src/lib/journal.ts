@@ -43,7 +43,7 @@ export function genreJournal(genre: string): { nom: string; ton: TonJournal } {
 export const sourceJournal = (source: string) => SOURCES[source] ?? source;
 
 /** Un code du jeu rendu lisible : « TDD_Area18 » → « TDD Area18 ». */
-const lisible = (x: unknown) => String(x).replaceAll('_', ' ').trim();
+export const lisible = (x: unknown) => String(x).replaceAll('_', ' ').trim();
 /** Un identifiant (guid, numéro d'objet) ne dit rien au joueur. */
 const estIdentifiant = (cle: string, x: unknown) => /(^|_)(id|guid)$/.test(cle) || (typeof x === 'string' && /^[0-9a-f-]{20,}$/i.test(x));
 

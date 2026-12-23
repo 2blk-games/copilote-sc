@@ -58,7 +58,7 @@
 {/if}
 
 <style>
-  .deux { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(320px, 1fr); gap: var(--e-4); align-items: start; overflow: auto; }
+  .deux { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(320px, 1fr); gap: var(--e-4); overflow: auto; }
   .cibles { columns: 2 320px; column-gap: var(--e-3); }
   .cibles section { break-inside: avoid; margin-bottom: var(--e-3); padding: 13px 16px 6px; }
   header { display: flex; align-items: center; gap: var(--e-2); color: var(--c-accent); margin-bottom: 4px; }

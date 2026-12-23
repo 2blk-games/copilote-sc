@@ -1,9 +1,9 @@
 <script lang="ts">
   // La carte en panneau du 2e écran ou en fenêtre détachée.
-  import Carte from '../vues/Carte.svelte';
+  import CarteDiffere from '../composants/CarteDiffere.svelte';
 </script>
 
-<div class="panneau-carte"><Carte /></div>
+<div class="panneau-carte"><CarteDiffere /></div>
 
 <style>
   .panneau-carte { min-height: 420px; border: 1px solid var(--c-trait); border-radius: var(--r-grand); overflow: hidden; }

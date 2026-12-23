@@ -29,7 +29,7 @@ body::before {
 :where(h1):not(:where(.carte *)) { font-size: var(--t-ecran); margin: 0 0 var(--e-4); }
 :where(h2):not(:where(.carte *)) { font-size: var(--t-fort); }
 :where(h3):not(:where(.carte *)) { font-size: var(--t-titre); }
-:focus-visible { outline: 2px solid var(--c-texte-fort); outline-offset: 2px; }
+:where(:focus-visible) { outline: 2px solid var(--c-texte-fort); outline-offset: 2px; }
 a { color: var(--c-accent); }
 a:hover { color: var(--c-accent-texte); }
 ::selection { background: var(--c-accent); color: var(--c-sur-accent); }

@@ -1,14 +1,15 @@
 <script lang="ts">
   // Rail de gauche : la marque, puis un bouton par module, son nom dessous. Le module actif porte
-  // un trait glacier sur son bord. `pied` reçoit ce qui va en bas du rail (état des connexions).
+  // un trait glacier sur son bord. `onrechercher` ajoute le bouton de recherche en tête. `pied` reçoit ce qui va en bas du rail (état des connexions).
   import type { Snippet } from 'svelte';
   import type { ModuleNav } from '../types';
   import Logo from './Logo.svelte';
 
-  let { modules, actif, onchoisir, pied }: {
+  let { modules, actif, onchoisir, onrechercher, pied }: {
     modules: ModuleNav[];
     actif: string;
     onchoisir: (id: string) => void;
+    onrechercher?: () => void;
     pied?: Snippet;
   } = $props();
 </script>
@@ -16,6 +17,12 @@
 <nav aria-label="Modules">
   <div class="marque" title="Copilote SC, application non officielle"><Logo taille={32} /><span class="mention">non officiel</span></div>
   <div class="liste">
+    {#if onrechercher}
+      <button type="button" class="recherche" onclick={onrechercher} title="Rechercher ou poser une question (Ctrl+K)">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM16 16l4.5 4.5" /></svg>
+        <span class="nom">Rechercher</span>
+      </button>
+    {/if}
     {#each modules as m (m.id)}
       <button type="button" class={{ actif: m.id === actif }} aria-current={m.id === actif ? 'page' : undefined} onclick={() => onchoisir(m.id)}>
         <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d={m.icone} /></svg>
@@ -28,6 +35,7 @@
 
 <style>
   nav {
+    container-type: size;
     width: 92px;
     height: calc(100 * var(--vh, 1vh));
     padding: 12px 0 10px;
@@ -48,10 +56,10 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 5px;
+    gap: 4px;
     width: 100%;
     min-height: 0;
-    padding: 10px 2px 9px;
+    padding: 8px 2px 7px;
     border-radius: 0;
     background: none;
     box-shadow: none;
@@ -66,5 +74,12 @@
   button.actif { background: linear-gradient(90deg, rgba(127, 208, 255, 0.16), rgba(127, 208, 255, 0)); color: var(--c-texte-fort); }
   button.actif svg { color: var(--c-accent); }
   button.actif::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--c-accent); box-shadow: 0 0 10px var(--c-accent); }
+  button.recherche svg { color: var(--c-accent-texte); }
   .pied { margin-top: auto; display: flex; flex-direction: column; gap: 6px; width: 100%; padding-top: var(--e-3); }
+  /* Fenêtre basse : le rail se resserre pour garder toutes ses entrées visibles. */
+  @container (max-height: 860px) {
+    .mention { display: none; }
+    button { padding: 5px 2px; gap: 2px; }
+    button svg { width: 19px; height: 19px; }
+  }
 </style>

@@ -5,7 +5,7 @@ import butin from '../../../donnees/patchs/5.0.0/butin.json';
 import gisements from '../../../donnees/patchs/5.0.0/gisements.json';
 import carte from '../../../donnees/patchs/5.0.0/carte.json';
 import missions from '../../../donnees/patchs/5.0.0/missions.json';
-import { ajouterBoutiques, chercher, creerIndex, lireDescription, lireFiche, nomTable, nomZone, normaliser, ouTrouver, type Sources } from '../src/index';
+import { ajouterBoutiques, chercher, creerIndex, lireDescription, lireFiche, traduireLigne, nomTable, nomZone, normaliser, ouTrouver, type Sources } from '../src/index';
 
 const index = creerIndex({ catalogue, butin, gisements, carte, missions } as unknown as Sources);
 const premier = (texte: string, genres?: Parameters<typeof chercher>[2]) => chercher(index, texte, genres)[0]?.fiche;
@@ -139,6 +139,12 @@ describe('lireFiche', () => {
 });
 
 describe('noms lisibles', () => {
+  it('redit en français les lignes de description que le jeu laisse en anglais', () => {
+    expect(traduireLigne(['Item Type', 'Assault Rifle'])).toEqual(['Type', "Fusil d'assaut"]);
+    expect(traduireLigne(['Attachments', 'Optics (S2), Barrel (S2), Underbarrel (S1)'])).toEqual(['Accessoires', 'viseur (T2), canon (T2), sous le canon (T1)']);
+    expect(traduireLigne(['Parallax', 'Very Low'])).toEqual(['Parallaxe', 'Très faible']);
+    expect(traduireLigne(['Clé inconnue', '12 m'])).toEqual(['Clé inconnue', '12 m']);
+  });
   it('traduit les identifiants des tables et des zones', () => {
     expect(nomTable('loottable_container_weapons_small_rare')).toBe('Caisse armes petite rare');
     expect(nomTable('v3loottable_actor_sniper', 'contestedzone/npc')).toBe("Zone contestée, PNJ · PNJ tireur d'élite");

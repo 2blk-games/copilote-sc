@@ -75,6 +75,15 @@
     // Dans l'app, la page s'appelle comme l'entrée du menu.
     const titre = doc.querySelector('.brand')?.firstChild;
     if (titre) titre.textContent = 'Trading';
+    // « Suivi en direct » de la v1 : l'app lit déjà le jeu (solde, vaisseau, Bilan de session). Le bloc ne sert plus
+    // qu'au carnet de ventes de la page : il va dans son onglet Journal, et revient en tête une fois le dossier relié
+    // (il dit alors où revendre ce qui est en soute).
+    const bloc = doc.querySelector<HTMLElement>('.live'), bouton = doc.getElementById('liveconnect'), carnet = doc.getElementById('v-journal');
+    const routes = bloc?.parentElement, suivant = bloc?.nextSibling ?? null;
+    if (!bloc || !bouton || !carnet || !routes) return;
+    const ranger = () => (bouton.hidden ? routes.insertBefore(bloc, suivant) : carnet.prepend(bloc));
+    ranger();
+    new MutationObserver(ranger).observe(bouton, { attributes: true, attributeFilter: ['hidden'] });
   }
 </script>
 

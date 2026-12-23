@@ -66,5 +66,5 @@
   .ecran { height: calc(100 * var(--vh, 1vh) - 40px); display: flex; flex-direction: column; gap: var(--e-3); }
   header { flex: none; display: flex; align-items: center; gap: var(--e-5); flex-wrap: wrap; }
   h1 { margin: 0; }
-  .corps { flex: 1; min-height: 0; overflow: auto; }
+  .corps { flex: 1; min-height: 0; overflow: auto; container-type: inline-size; }
 </style>

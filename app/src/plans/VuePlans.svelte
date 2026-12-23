@@ -107,7 +107,7 @@
   .noms small { font-size: var(--t-mini); color: var(--c-texte-doux); }
   .rien { padding: var(--e-4) 10px; }
   .plus { margin: var(--e-2) 10px; }
-  .fiche { min-width: 0; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: var(--e-3); }
+  .fiche { container-type: inline-size; min-width: 0; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: var(--e-3); }
   header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--e-4); flex-wrap: wrap; }
   h2 { margin: 0 0 4px; font-size: var(--t-ecran); }
   p { margin: 0; }
@@ -118,5 +118,5 @@
   .effets { list-style: none; margin: 0; padding: 0; }
   .effets li { display: flex; justify-content: space-between; gap: var(--e-3); padding: 5px 0; font-size: var(--t-petit); }
   .effets b { color: var(--c-texte-fort); font-weight: 600; font-variant-numeric: tabular-nums; }
-  @media (max-width: 1300px) { .tuiles { grid-template-columns: 1fr; } }
+  @container (max-width: 760px) { .tuiles { grid-template-columns: 1fr; } }
 </style>

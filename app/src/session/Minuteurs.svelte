@@ -114,5 +114,5 @@
   .tete strong { color: var(--c-texte-fort); }
   .tete button { margin-left: auto; align-self: center; }
   .compte { display: flex; align-items: baseline; gap: var(--e-3); }
-  @media (max-width: 1100px) { .grille { grid-template-columns: 1fr; } }
+  @container (max-width: 900px) { .grille { grid-template-columns: 1fr; } }
 </style>

@@ -2,16 +2,29 @@
   // Écran Commandes : les deux sticks dessinés, ce que fait chaque bouton dans la situation et la
   // couche choisies, la recherche d'une action, les contrôles automatiques et les modifications.
   // L'app n'écrase rien : les modifications partent dans un nouveau profil que le joueur charge en jeu.
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import { open } from '@tauri-apps/plugin-dialog';
   import { Icone, Onglets } from '@copilote/ui';
   import { contexteDe, lireEntree, nomAction, nomSource, NOMS_FACONS, faconDe, type Constat, type Liaison } from '@copilote/commandes';
   import { api } from '../lib/api';
+  import { prendreFiche } from '../lib/demande.svelte';
   import { ecran, CONTEXTES, paquet } from '../commandes/etat.svelte';
   import Stick from '../commandes/Stick.svelte';
   import Detail from '../commandes/Detail.svelte';
 
   onMount(() => { if (!ecran.brut) ecran.charger(); });
+  // Une action demandée par la recherche rapide : on la montre, et la liste dit si elle n'est pas sur les sticks.
+  $effect(() => {
+    if (!ecran.brut) return;
+    const [, carte, action] = /^commande:([^/]+)\/(.+)$/.exec(prendreFiche('commandes') ?? '') ?? [];
+    if (!action) return;
+    untrack(() => {
+      const a = paquet.actions.find((x) => x.carte === carte && x.id === action);
+      if (a) ecran.q = nomAction(a);
+      ecran.montrer(carte, action);
+      liste = !ecran.ou(carte, action);
+    });
+  });
 
   const situations = [...CONTEXTES.map((c) => ({ id: c.id, nom: c.nom })), { id: 'tous', nom: 'Tout' }];
   const e = $derived(ecran.brut);
@@ -33,7 +46,7 @@
   function montrer(carte: string, action: string) { ecran.montrer(carte, action); liste = false; }
   function clavier(ev: KeyboardEvent) {
     const cible = ev.target as HTMLElement;
-    if (ev.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test(cible.tagName)) { ev.preventDefault(); champ?.focus(); }
+    if (ev.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test(cible.tagName)) { ev.preventDefault(); champ?.select(); }
     if (ev.key === 'Escape') {
       if (ecran.pose) ecran.pose = null;
       else if (liste) liste = false;
@@ -68,6 +81,7 @@
 
 <div class="ecran">
   <header class="barre">
+    <h1>Commandes</h1>
     <div class="recherche">
       <input bind:this={champ} type="search" placeholder="Trouver une action : train d'atterrissage, landing gear, missile…  ( / )"
         bind:value={ecran.q} onfocus={() => (liste = true)} oninput={() => (liste = true)} aria-label="Trouver une action" />
@@ -214,7 +228,8 @@
 
 <style>
   .ecran { display: flex; flex-direction: column; gap: var(--e-3); height: calc(100 * var(--vh, 1vh)); margin: -18px -22px -22px; padding: 14px 20px 0; min-height: 0; }
-  .barre { display: grid; grid-template-columns: minmax(280px, 520px) 1fr; gap: 10px var(--e-4); align-items: center; }
+  .barre { display: grid; grid-template-columns: auto minmax(280px, 520px) 1fr; gap: 10px var(--e-4); align-items: center; }
+  h1 { margin: 0 var(--e-2) 0 0; }
   .recherche { position: relative; }
   .recherche input { width: 100%; height: 40px; font-size: var(--t-corps); }
   .resultats { position: absolute; z-index: 30; left: 0; right: -120px; top: 44px; margin: 0; padding: 4px; list-style: none; max-height: calc(60 * var(--vh, 1vh)); overflow: auto; background: var(--c-opaque); border-radius: var(--r-grand); box-shadow: inset 0 0 0 1px var(--c-trait-fort), 0 18px 48px rgba(0, 0, 0, 0.55); }
@@ -243,7 +258,7 @@
   .bandeau button { flex: none; }
 
   .scene { position: relative; flex: 1; min-height: 0; }
-  .defile { height: 100%; overflow: auto; padding-bottom: var(--e-3); }
+  .defile { height: 100%; overflow: auto; }
   .sticks { display: grid; grid-template-columns: 1fr 1fr; gap: 0 34px; min-width: 1180px; }
   .attente { padding: var(--e-6); }
   .tiroir { position: absolute; z-index: 20; top: 0; bottom: var(--e-3); right: 0; width: min(430px, 42%); }

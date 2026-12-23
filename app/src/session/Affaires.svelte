@@ -112,5 +112,5 @@
   .depots li { display: flex; align-items: center; gap: var(--e-3); min-height: 40px; padding: 0 0 0 11px; border-bottom: 1px solid rgba(140, 185, 255, 0.1); }
   .depots .quoi { flex: 1; min-width: 0; color: var(--c-texte-fort); }
   .depots b { font-variant-numeric: tabular-nums; font-weight: 600; }
-  @media (max-width: 1100px) { .grille { grid-template-columns: 1fr; } }
+  @container (max-width: 900px) { .grille { grid-template-columns: 1fr; } }
 </style>

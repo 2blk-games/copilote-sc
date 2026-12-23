@@ -1,7 +1,7 @@
 <script lang="ts">
   // Écran Carte : les trois systèmes à leur vraie échelle, la recherche, la fiche d'un lieu et le trajet.
   // Le dessin est dans carte/moteur.ts, les calculs dans @copilote/carte.
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import {
     astresAvec, Atlas, BESOINS, chercherNom, lieuDansTexte, lieuxPour, parDistance, SORTIR_VEHICULE, sortirVaisseau, stationDuPortail,
     portailVers, TAILLES, titre, trajet, trouverDestination, trouverLieu, type Besoin, type Genre, type Objet, type PaquetCarte, type Trajet,
@@ -12,6 +12,7 @@
   import { distanceEtoile, FILTRES, GENRES, graduation, ICONE_BESOIN, ICONES, km, MODES, ressource, service } from '../carte/libelles';
   import BoutonMaintien from '../composants/BoutonMaintien.svelte';
   import { api } from '../lib/api';
+  import { prendreFiche } from '../lib/demande.svelte';
   import { etat } from '../lib/etat.svelte';
 
   type Filtre = { type: 'besoin'; besoin: Besoin } | { type: 'ressource'; nom: string } | { type: 'texte' } | null;
@@ -207,6 +208,13 @@
     moteur = m;
     m.aller(atlas.etoile((depart ?? m.foyer!).systeme), { vite: true });
     return () => m.detruire();
+  });
+
+  // Un lieu demandé par la recherche rapide s'ouvre sur sa fiche.
+  $effect(() => {
+    if (!moteur) return;
+    const o = atlas.objets.get((prendreFiche('carte') ?? '').replace(/^lieu:/, ''));
+    if (o) untrack(() => choisir(o));
   });
 
   function remonter() { effacerRoute(); choisi = null; if (moteur) { moteur.choisi = null; moteur.remonter(); } }

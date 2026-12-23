@@ -18,25 +18,25 @@
 
   const enVoyage = $derived(quantum?.etat === 'voyage' && quantum.etaS != null);
   const zone = $derived(lieu ? [lieu.juridiction, lieu.armistice ? 'armistice' : null].filter(Boolean).join(', ') : '');
-  const avancement = $derived(mission && mission.total > 0 ? `${mission.faits} sur ${mission.total}` : '');
+  const avancement = $derived(mission && mission.total > 0 ? `${mission.faits}\u00a0sur\u00a0${mission.total}` : '');
 </script>
 
 {#if alerte}
-  <div class="hud alerte" role="alert">{alerte}</div>
+  <div class={['hud alerte', forme]} role="alert">{alerte}</div>
 {:else if forme === 'bande'}
   <div class="hud bande">
     {#if enVoyage}<span><b class="cle">QT</b> <b class="chrono">{formatChrono(quantum?.etaS ?? 0)}</b> {quantum?.destination ?? ''}</span>{/if}
     {#if mission}<span class="doux">Mission {avancement}</span>{/if}
     {#if zone}<span class="zone">{zone}</span>{/if}
-    {#each lignes as l (l.cle)}<span><b class="cle">{l.cle}</b> {l.valeur ? l.valeur + ' · ' : ''}{l.texte}</span>{/each}
+    {#each lignes as l (l.cle)}<span class="texte"><b class="cle">{l.cle}</b> {l.valeur ? l.valeur + ' · ' : ''}{l.texte}</span>{/each}
   </div>
 {:else}
   <div class="hud complet">
     {#if enVoyage}
-      <div class="ligne"><span class="cle">Quantum</span><b class="chrono grand">{formatChrono(quantum?.etaS ?? 0)}</b><span class="doux">{quantum?.destination ?? ''}</span></div>
+      <div class="ligne"><span class="cle">Quantum</span><b class="chrono grand">{formatChrono(quantum?.etaS ?? 0)}</b><span class="doux texte">{quantum?.destination ?? ''}</span></div>
     {/if}
     {#if mission}
-      <div class="ligne"><span class="cle">Mission</span><span>{mission.objectif ?? mission.titre}{avancement ? `, ${avancement}` : ''}</span></div>
+      <div class="ligne"><span class="cle">Mission</span><span class="objectif">{mission.objectif ?? mission.titre}{avancement ? `, ${avancement}` : ''}</span></div>
     {/if}
     {#if zone}
       <div class="ligne"><span class="cle zone">Zone</span><span class="zone">{zone}</span></div>
@@ -57,24 +57,32 @@
     font-size: 16px;
   }
   .complet { width: 330px; box-sizing: border-box; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
-  .bande { display: inline-flex; align-items: baseline; gap: 18px; padding: 7px 16px; white-space: nowrap; }
+  .bande { display: inline-flex; align-items: baseline; gap: 18px; max-width: 100%; box-sizing: border-box; padding: 7px 16px; white-space: nowrap; }
+  .bande > span { flex: none; }
+  .bande > .texte { flex: 0 1 auto; }
   .ligne { display: flex; align-items: baseline; gap: 10px; line-height: 1.25; }
   .cle { font-size: 14px; font-weight: 600; color: var(--c-info); }
   .ligne .cle { width: 86px; flex: none; }
   .chrono { font-variant-numeric: tabular-nums; }
   .grand { font-size: 26px; }
   .doux { color: var(--c-texte-doux); }
+  /* Un objectif long tient sur deux lignes : la fenêtre a une hauteur fixe. */
+  .objectif { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
   .texte { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .zone { color: var(--c-attention-texte); }
   .cle.zone { color: var(--c-attention); }
   .alerte {
     display: inline-block;
+    max-width: 100%;
+    box-sizing: border-box;
     padding: 12px 22px;
     font-size: 26px;
     font-weight: 700;
     color: var(--c-danger-texte);
     background: rgba(58, 14, 26, 0.9);
     border: 2px solid var(--c-danger);
-    white-space: nowrap;
+    line-height: 1.2;
   }
+  /* La bande n'a qu'une ligne de haut : l'alerte y tient aussi. */
+  .alerte.bande { display: block; padding: 5px 16px; font-size: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 </style>

@@ -63,7 +63,7 @@
       {#each proposes.slice(0, 3) as t (t)}
         <button type="button" class="petit" onclick={() => ajouterContrat(t)} title="Contrat accepté dans le jeu">+ {t}</button>
       {/each}
-      {#if finis}<button type="button" class="petit fin" onclick={retirerFinis}>Retirer les {finis > 1 ? `${finis} contrats livrés` : 'contrat livré'}</button>{/if}
+      {#if finis}<button type="button" class="petit fin" onclick={retirerFinis}>{finis > 1 ? `Retirer les ${finis} contrats livrés` : 'Retirer le contrat livré'}</button>{/if}
     </div>
     {#each carnet.contrats as c, i (c.id)}
       <Tuile etiquette={c.nom || `Contrat ${i + 1}`} icone="contrat" note={contratFini(c) ? 'Livré' : null}>
@@ -165,5 +165,5 @@
   .arret button { margin-left: auto; }
   .rang { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--c-trait-fort); font-size: var(--t-mini); font-weight: 600; }
   .quoi { display: grid; grid-template-columns: 68px 1fr; gap: var(--e-2); align-items: baseline; }
-  @media (max-width: 1200px) { .grille { grid-template-columns: 1fr; } }
+  @container (max-width: 1150px) { .grille { grid-template-columns: 1fr; } }
 </style>
