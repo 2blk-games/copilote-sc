@@ -304,3 +304,15 @@
   depend_de: {}
   tests: []
   notes: "Vérifié par la tournée en images de tous les écrans le 23/12."
+- id: lancement.sequence
+  nom: Lancement centralisé (sticks, HidHide, Joystick Gremlin et son profil, essai des sticks, commandes, webcam, lanceur RSI)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-23
+  verifie_par: [tests]
+  depend_de:
+    fichiers_jeu: [user/client/0/Profiles/default/actionmaps.xml]
+    donnees: [commandes.json, suivi_visage.json]
+  tests: [app/tests/lancement.test.ts, app/src-tauri/src/lancement.rs, app/src-tauri/src/hidhide.rs]
+  notes: "ADR 0017. Options de Joystick Gremlin (R14.3, R15, 16.2) et sortie de HidHideCLI relevées dans leur code source, pas sur un PC. À vérifier chez Nate : HidHide, ouverture de Gremlin, lecture des vJoy, lanceur."

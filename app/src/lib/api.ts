@@ -13,6 +13,11 @@ export interface Config {
   starbreaker?: string | null;
   /** Profil Joystick Gremlin lu par l'écran Commandes ; null = le dernier ouvert dans Joystick Gremlin. */
   profilGremlin?: string | null;
+  /** joystick_gremlin.exe et RSI Launcher.exe ; null = trouvés par l'app. */
+  gremlinExe?: string | null;
+  lanceurRsi?: string | null;
+  /** Sticks que l'écran Lancement cache au jeu ; null = ceux du profil Joystick Gremlin. */
+  sticksCaches?: string[] | null;
 }
 
 export interface VueConfig {
@@ -70,6 +75,22 @@ export interface EtatCommandes {
   profils: FichierTexte[];
   gremlin: FichierTexte | null;
 }
+
+/** Écran Lancement (app/src-tauri/src/lancement.rs et hidhide.rs). */
+export interface ProfilGremlin { nom: string; chemin: string; modifieMs: number; sticks: string[]; modes: string[] }
+export interface EtatGremlin {
+  exe: string | null;
+  lance: boolean;
+  /** Dernier profil ouvert par Joystick Gremlin. */
+  charge: string | null;
+  /** Profil à utiliser : choisi dans l'app, sinon le dernier ouvert. */
+  choisi: string | null;
+  profils: ProfilGremlin[];
+}
+export interface AppareilHid { cle: string; nom: string; vjoy: boolean; cache: boolean; visible: boolean | null }
+export interface EtatHidHide { installe: boolean; actif: boolean; inverse: boolean; applis: string[]; appareils: AppareilHid[]; erreur: string | null }
+export interface EtatJeu { lance: boolean; lanceur: string | null; lanceurOuvert: boolean }
+export interface Manette { index: number; vjoy: boolean; axes: number[]; boutons: number; chapeau: number }
 
 export interface FichierTexte { nom: string; chemin: string; xml: string }
 
@@ -161,6 +182,17 @@ export const api = {
   etatCommandes: () => invoke<EtatCommandes>('etat_commandes'),
   /** Écrit `layout_<nom>.xml` à côté des exports du jeu ; rend son chemin. N'écrase rien. */
   ecrireProfilCommandes: (nom: string, contenu: string) => invoke<string>('ecrire_profil_commandes', { nom, contenu }),
+  lancementGremlin: () => invoke<EtatGremlin>('lancement_gremlin'),
+  /** `regler` : fenêtre ouverte pour modifier le profil ; sinon profil actif, fenêtre réduite. */
+  lancementOuvrirGremlin: (profil: string | null, regler: boolean) => invoke<void>('lancement_ouvrir_gremlin', { profil, regler }),
+  lancementFermerGremlin: (forcer: boolean) => invoke<void>('lancement_fermer_gremlin', { forcer }),
+  lancementCopierProfil: (profil: string, nom: string) => invoke<string>('lancement_copier_profil', { profil, nom }),
+  lancementHidHide: () => invoke<EtatHidHide>('lancement_hidhide'),
+  lancementMasquer: (masquer: boolean, cles: string[]) => invoke<EtatHidHide>('lancement_masquer', { masquer, cles }),
+  /** Les manettes que voit un programme ordinaire, donc le jeu. `relire` : refaire la liste. */
+  lancementManettes: (relire: boolean) => invoke<Manette[]>('lancement_manettes', { relire }),
+  lancementJeu: () => invoke<EtatJeu>('lancement_jeu'),
+  lancementOuvrirLanceur: () => invoke<void>('lancement_ouvrir_lanceur'),
   actionsJeu: () => invoke<ActionJeu[]>('actions_jeu'),
   /** Une action par appui du joueur, jamais automatiquement (licence du SDK). */
   declencherAction: (nom: string, maintienMs?: number) =>

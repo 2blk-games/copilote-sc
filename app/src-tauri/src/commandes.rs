@@ -322,7 +322,7 @@ mod tests {
         });
         let c = lire_config_gremlin(&json);
         assert_eq!(c.dernier, Some(ici.clone()));
-        assert_eq!(c.recents, [ici.clone()]);
+        assert_eq!(c.recents, std::slice::from_ref(&ici));
         assert_eq!(
             lire_config_gremlin(&serde_json::json!({ "x": 1 })),
             ConfigGremlin::default()

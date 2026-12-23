@@ -1,9 +1,13 @@
 # Journal des versions
 
-## À paraître · Webcam et suivi de la tête
+## À paraître · Lancement centralisé, webcam et suivi de la tête
 
 Validée pour le jeu : 5.0.0 par tests et en images. Pas encore essayée en jeu.
 
+- Nouvel écran Lancement : « Préparer et lancer » vérifie tes sticks, les cache au jeu avec HidHide, ouvre Joystick Gremlin avec ton profil déjà actif, contrôle les vJoy, tes commandes et ta webcam, puis ouvre le lanceur RSI. Chaque étape se déplie pour être réglée seule.
+- Profils Joystick Gremlin : choisir celui du lancement, le dupliquer, l'ouvrir dans Gremlin pour le modifier.
+- Essai des sticks en direct, vu comme le jeu les voit. Bouton pour remontrer tes sticks aux autres jeux.
+- En option : tout préparer dès l'ouverture du Copilote.
 - Paramètres, nouvelle vue « Webcam et tête » : l'app lit tes réglages FOIP et suivi de la tête, dit ce qui bloque et propose un réglage pour une simple webcam. Sensibilité, zones sans effet et moments où la tête est suivie se règlent au même endroit.
 - Essai de la webcam dans l'app : image tournée comme dans le jeu, repère pour la tête, avis sur la lumière.
 - Enregistrement sur un clic, jeu fermé, avec un bouton pour remettre les réglages d'avant.

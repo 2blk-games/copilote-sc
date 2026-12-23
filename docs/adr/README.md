@@ -21,3 +21,4 @@ Modèle : Contexte, Décision, Conséquences, Statut (proposée, acceptée, remp
 | [0014](0014-sticks-en-volume-et-menu-par-groupes.md) | Sticks modélisés en volume par l'app (remplacé par 0015), hologramme d'objet sur un clic, menu en quatre groupes, livraisons par trajet | Acceptée |
 | [0015](0015-modele-3d-du-stick-telecharge-sur-un-clic.md) | Vrai modèle 3D du SOL-R (HOTAS Uplink) téléchargé chez son auteur sur un clic, jamais livré avec l'app ; remplace les sticks modélisés de la 0014 | Acceptée |
 | [0016](0016-foip-et-suivi-du-visage.md) | FOIP et suivi de la tête réglés depuis l'app : réglages du joueur seulement, sur un clic, jeu fermé, avec retour en arrière | Acceptée |
+| [0017](0017-lancement-centralise.md) | Lancement centralisé : une séquence d'étapes prépare Joystick Gremlin, HidHide, les réglages et le lanceur RSI sur un clic, par les moyens officiels de chaque outil | Acceptée |

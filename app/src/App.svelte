@@ -17,6 +17,8 @@
   import CarteDiffere from './composants/CarteDiffere.svelte';
   import EcranMinage from './vues/EcranMinage.svelte';
   import Plans from './vues/Plans.svelte';
+  import Lancement from './vues/Lancement.svelte';
+  import { preparerAOuverture } from './lancement/deroule.svelte';
   import Session from './vues/Session.svelte';
   import Hangar from './vues/Hangar.svelte';
   import Commandes from './vues/Commandes.svelte';
@@ -38,6 +40,7 @@
 
   // Le menu, rangé par usage : ce qui suit la partie, les métiers, le vaisseau, le savoir.
   const modules = [
+    { id: 'lancement', groupe: 'En jeu', nom: 'Lancement', icone: 'M12 3c4 3 5.5 7 5 12l-2.5 2h-5L7 15c-.5-5 1-9 5-12zM12 9v3M7 15l-3 4M17 15l3 4M12 19v2' },
     { id: 'tableau', groupe: 'En jeu', nom: 'Tableau de bord', icone: 'M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z' },
     { id: 'session', groupe: 'En jeu', nom: 'Session', icone: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3.5 2' },
     { id: 'trading', groupe: 'Métiers', nom: 'Trading', icone: 'M4 17l5-5 4 4 7-8M15 8h5v5' },
@@ -75,6 +78,8 @@
       if (!config.assistantFait) {
         assistant = true;
         aller('parametres', 'reglages');
+      } else {
+        await preparerAOuverture();
       }
     }
   });
@@ -105,6 +110,7 @@
     </BarreModules>
     <main class={{ bord: actif === 'tableau' }}>
       {#if actif === 'tableau'}<TableauDeBord />
+      {:else if actif === 'lancement'}<Lancement />
       {:else if actif === 'session'}<Session />
       {:else if actif === 'hangar'}<Hangar />
       {:else if actif === 'trading'}<Trading />
