@@ -68,3 +68,15 @@
     donnees: [patchs/5.0.0/armurerie.json]
   tests: [packages/equipement/tests/pied.test.ts]
   notes: "480 pièces lues dans les fiches du jeu 5.0.0, regroupées en ensembles par leur nom de série. Protection = fiche de la classe (légère 20 %, moyenne 30 %, lourde 40 % de dégâts en moins). La plage d'un ensemble est la plus étroite de ses pièces ; la façon dont le jeu combine armure et sous-combinaison n'est pas dans les fiches. À vérifier en jeu : comparer la plage affichée par le casque avec celle de l'écran pour une armure que l'on porte."
+- id: equipement.comparer
+  nom: Comparateur de vaisseaux (jusqu'à quatre côte à côte, équipement d'origine)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-23
+  verifie_par: [tests]
+  depend_de:
+    donnees: [patchs/5.0.0/equipement.json]
+    telemetrie: [vehicle.class_name]
+  tests: [packages/equipement/tests/comparer.test.ts]
+  notes: "Vitesses, blindage, soute, hydrogène et encombrement lus dans les fiches du jeu 5.0.0. Soutes recalculées égales aux valeurs connues en jeu pour le Cutlass Black (46), le Freelancer (66), le Caterpillar (576), le C2 (696) et le Hull C (4 608). Points de structure de la coque et vitesses de rotation non donnés. À vérifier en jeu : SCM et vitesse maximale d'un vaisseau que l'on pilote."

@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Écran Hangar : l'équipement de combat d'un vaisseau (celui du jeu, puis le tien), le comparateur d'armes,
+  // Écran Hangar : l'équipement de combat d'un vaisseau (celui du jeu, puis le tien), le comparateur d'armes, le comparateur de vaisseaux,
   // le voyage quantique, ta flotte, et l'équipement à pied (armes et armures). Les chiffres viennent des fiches du jeu du patch ; rien n'est réglé dans le jeu depuis ici.
   import { onMount } from 'svelte';
   import { Onglets, formatJour } from '@copilote/ui';
@@ -8,6 +8,7 @@
   import Armes from '../hangar/Armes.svelte';
   import Flotte from '../hangar/Flotte.svelte';
   import Quantique from '../hangar/Quantique.svelte';
+  import Comparer from '../hangar/Comparer.svelte';
   import ArmesPied from '../hangar/ArmesPied.svelte';
   import Armures from '../hangar/Armures.svelte';
 
@@ -19,6 +20,7 @@
     { id: 'equipement', nom: 'Équipement' },
     { id: 'armes', nom: 'Armes' },
     { id: 'quantique', nom: 'Quantique' },
+    { id: 'comparer', nom: 'Comparer' },
     { id: 'flotte', nom: maFlotte.liste.length ? `Ma flotte (${maFlotte.liste.length})` : 'Ma flotte' },
     { id: 'armes-pied', nom: 'Armes à pied' },
     { id: 'armures', nom: 'Armures' },
@@ -46,6 +48,7 @@
     {:else if regard.vue === 'equipement'}<Equipement ars={hangar.arsenal} />
     {:else if regard.vue === 'armes'}<Armes ars={hangar.arsenal} />
     {:else if regard.vue === 'quantique'}<Quantique ars={hangar.arsenal} />
+    {:else if regard.vue === 'comparer'}<Comparer ars={hangar.arsenal} />
     {:else}<Flotte ars={hangar.arsenal} />{/if}
   </div>
 </div>

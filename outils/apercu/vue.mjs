@@ -19,7 +19,7 @@ const RACINE = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const ONGLETS = { general: 'Général', vol: 'Vol', pied: 'À pied', minage: 'Minage', trading: 'Trading', carte: 'Carte', actions: 'Actions', session: 'Session' };
 const MODULES = { tableau: 'Tableau de bord', session: 'Session', encyclopedie: 'Encyclopédie', hangar: 'Hangar', trading: 'Trading', carte: 'Carte', plans: 'Plans', minage: 'Minage', commandes: 'Commandes', lancement: 'Lancement', parametres: 'Paramètres' };
 const VUES_PLANS = { plans: 'Plans', wikelo: 'Wikelo', chasse: 'Ma chasse', rangs: 'Mes rangs' };
-const VUES_HANGAR = { equipement: 'Équipement', armes: 'Armes', quantique: 'Quantique', flotte: 'Ma flotte', 'armes-pied': 'Armes à pied', armures: 'Armures' };
+const VUES_HANGAR = { equipement: 'Équipement', armes: 'Armes', quantique: 'Quantique', comparer: 'Comparer', flotte: 'Ma flotte', 'armes-pied': 'Armes à pied', armures: 'Armures' };
 const VUES_TRADING = { routes: 'Routes', plans: 'Enchaînements', livraisons: 'Livraisons', journal: 'Carnet de ventes', doc: 'Méthode' };
 const VUES_MINAGE = { casse: 'Casse de roche', pied: 'À pied et au ROC' };
 const VUES_PARAMETRES = { reglages: 'Réglages', visage: 'Webcam et tête', telephone: 'Téléphone', traduction: 'Traduction du jeu' };
@@ -136,6 +136,7 @@ async function capturer({ route, scene, taille, sortie, ...plus }) {
   await page.addInitScript(poserFauxTauri, { ...reponses(RACINE, scene, { maj: p.maj, assistant: p.assistant, sansModele: p['sans-modele'], sansCommandes: p['sans-commandes'], ia: p.ia, setup: p.setup, outils: p.outils, telephone: p.telephone, session: p.session, hud: p.hud, modeleStick: !!o['modele-stick'] }), etiquette: module === 'hud' ? 'hud' : aPart ? `f-${module}` : 'principale' });
   if (scene === 'minage') await page.addInitScript(() => localStorage.setItem('copilote.minage.v1', JSON.stringify({ masse: 6200, resistance: 24, instabilite: 0.3 })));
   if (module === 'plans' && sous && sous !== 'plans') await page.addInitScript((l) => localStorage.setItem('copilote.plans.v1', l), chasse());
+  if (module === 'hangar' && sous === 'comparer') await page.addInitScript(() => localStorage.setItem('copilote.comparer.v1', JSON.stringify(['DRAK_Cutlass_Black', 'MISC_Freelancer', 'AEGS_Gladius'])));
   if (p.flotte) await page.addInitScript((l) => localStorage.getItem('copilote.hangar.v1') ?? localStorage.setItem('copilote.hangar.v1', l), flotte());
   await page.goto(adresse + (aPart ? `#/${module}` : ''));
   await page.waitForTimeout(400);

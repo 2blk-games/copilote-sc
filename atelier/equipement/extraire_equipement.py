@@ -279,6 +279,34 @@ def capacite_reservoir(d):
     c = (composant(d, 'ResourceContainer') or {}).get('capacity') or {}
     return c.get('standardCargoUnits') or (c.get('centiSCU') or 0) / 100 or (c.get('microSCU') or 0) / 1e6
 
+def capacite_soute(d):
+    """SCU d'une grille de soute : ses dimensions intérieures comptées en caisses de 1,25 m de côté."""
+    chemin = ref_vers_chemin((composant(d, 'SCItemInventoryContainerComponentParams') or {}).get('containerParams'))
+    if not chemin or not os.path.exists(chemin):
+        return 0
+    dim = (charger(chemin).get('_RecordValue_') or {}).get('interiorDimensions') or {}
+    n = 1
+    for axe in ('x', 'y', 'z'):
+        n *= int(((dim.get(axe) or 0) + 1e-6) // 1.25)
+    return n
+
+def lire_vol(d):
+    """Vitesses du contrôleur de vol (IFCSParams)."""
+    i = composant(d, 'IFCSParams') or {}
+    # Les vitesses de rotation de speedProfile sont les mêmes sur presque tous les vaisseaux (60, 60, 200) :
+    # ce ne sont pas celles que l'on sent en jeu, on ne les garde pas.
+    r = {'scm_m_s': i.get('scmSpeed'), 'boost_avant_m_s': i.get('boostSpeedForward'), 'boost_arriere_m_s': i.get('boostSpeedBackward'),
+         'max_m_s': i.get('maxSpeed')}
+    return {k: v for k, v in r.items() if v}
+
+def lire_blindage(d):
+    """Points du blindage et part des dégâts qu'il laisse passer (SCItemVehicleArmorParams)."""
+    a = composant(d, 'SCItemVehicleArmorParams') or {}
+    m = a.get('damageMultiplier') or {}
+    r = {'points': (composant(d, 'SHealthComponentParams') or {}).get('Health'),
+         'degats_recus': {fr: m.get(k) for k, fr in GENRES_DEGATS.items() if m.get(k) is not None and fr in ('physique', 'energie', 'distorsion')}}
+    return r if r['points'] else None
+
 AUTRES = {'PowerPlant': 'generateurs', 'Cooler': 'refroidisseurs', 'QuantumDrive': 'quantum', 'Radar': 'radars'}
 composants_vus = {}
 
@@ -321,6 +349,18 @@ def parcourir(chargement, v, parent=None, poste='pilote', port_racine=None):
             v['boucliers'].append(boucliers[cid]['id'])
         elif t == 'QuantumFuelTank':
             v['reservoir_quantique_scu'] = round(v.get('reservoir_quantique_scu', 0) + capacite_reservoir(d), 4)
+        elif t == 'FuelTank':
+            v['hydrogene_scu'] = round(v.get('hydrogene_scu', 0) + capacite_reservoir(d), 4)
+        elif t == 'CargoGrid':
+            v['soute_scu'] = v.get('soute_scu', 0) + capacite_soute(d)
+        elif t == 'FlightController' and 'vol' not in v:
+            vol = lire_vol(d)
+            if vol:
+                v['vol'] = vol
+        elif t == 'Armor' and 'blindage' not in v:
+            b = lire_blindage(d)
+            if b:
+                v['blindage'] = b
         elif t in AUTRES and not interdit(os.path.basename(chemin)):
             fb = fiche_base(d, chemin)
             if fb['nom']:
@@ -345,6 +385,10 @@ for f in sorted(os.listdir(base)):
     v = {'id': classe(d), 'nom': n_en, 'nom_fr': n_fr, 'fabricant': fabricant(vc.get('manufacturer')),
          'equipage': vc.get('crewSize'), 'role': nom(vc.get('vehicleRole'))[0], 'source': rel(chemin),
          'armes': [], 'missiles': {}, 'boucliers': [], 'generateurs': [], 'refroidisseurs': [], 'quantum': [], 'radars': []}
+    boite = vc.get('maxBoundingBoxSize') or {}
+    if boite.get('y'):
+        # Boîte qui contient le vaisseau. L'ordre des axes change d'une fiche à l'autre : du plus grand au plus petit.
+        v['dimensions_m'] = sorted([boite.get('x') or 0, boite.get('y') or 0, boite.get('z') or 0], reverse=True)
     parcourir((composant(d, 'SEntityComponentDefaultLoadoutParams') or {}).get('loadout'), v)
     vaisseaux.append(v)
 

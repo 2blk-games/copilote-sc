@@ -60,3 +60,33 @@ export function regarder(id: string, cle: string | null = null) {
 }
 
 export const nouvelleCle = () => Math.random().toString(36).slice(2, 10);
+
+// --- Comparateur : les vaisseaux mis côte à côte, gardés sur ce PC. ---
+const CLE_COMPARER = 'copilote.comparer.v1';
+export const MAX_COMPARES = 4;
+
+function lireCompares(): string[] {
+  try {
+    const x = JSON.parse(localStorage.getItem(CLE_COMPARER) ?? '[]');
+    return Array.isArray(x) ? x.filter((i) => typeof i === 'string').slice(0, MAX_COMPARES) : [];
+  } catch {
+    return [];
+  }
+}
+
+export const compares: { ids: string[] } = $state({ ids: lireCompares() });
+
+function garderCompares() {
+  try { localStorage.setItem(CLE_COMPARER, JSON.stringify(compares.ids)); } catch { /* stockage local refusé : la liste vit le temps de la session */ }
+}
+
+export function ajouterCompare(id: string) {
+  if (compares.ids.includes(id) || compares.ids.length >= MAX_COMPARES) return;
+  compares.ids = [...compares.ids, id];
+  garderCompares();
+}
+
+export function retirerCompare(id: string) {
+  compares.ids = compares.ids.filter((i) => i !== id);
+  garderCompares();
+}

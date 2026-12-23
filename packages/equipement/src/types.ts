@@ -90,6 +90,16 @@ export interface Vaisseau {
   /** Capacité du ou des réservoirs de carburant quantique, en SCU. */
   reservoir_quantique_scu?: number;
   radars: string[];
+  /** Vitesses du contrôleur de vol : croisière de combat (SCM), postcombustion, vitesse maximale. */
+  vol?: { scm_m_s?: number; boost_avant_m_s?: number; boost_arriere_m_s?: number; max_m_s?: number };
+  /** Blindage : ses points, et la part des dégâts qu'il laisse passer par genre (1 = tout passe). */
+  blindage?: { points: number; degats_recus: Degats };
+  /** Soute, en SCU : somme des grilles de chargement d'origine. Absent : pas de grille. */
+  soute_scu?: number;
+  /** Réservoirs d'hydrogène, en SCU. */
+  hydrogene_scu?: number;
+  /** Boîte qui contient le vaisseau, du plus grand côté au plus petit, en mètres. */
+  dimensions_m?: number[];
 }
 
 export interface PaquetEquipement {

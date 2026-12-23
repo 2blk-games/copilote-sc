@@ -21,6 +21,7 @@ Validée pour le jeu : 5.0.0 par tests et en images. Pas encore essayée en jeu.
 - Tableau des moteurs de la même taille (vitesse, mise en route, repos, carburant, autonomie) avec « Essayer » pour voir ce que chacun change sur ton trajet.
 - Hangar, nouvelle vue « Armes à pied » : les 45 armes de poing et d'épaule du jeu comparées (dégâts par tir et par seconde, cadence, chargeur, portée), avec un curseur « Distance de la cible » qui montre ce qu'il reste des dégâts de loin.
 - Hangar, nouvelle vue « Armures » : ce que chaque classe arrête, et les ensembles triés par froid ou chaleur supportés. Tape la température qu'il fait dehors pour ne garder que les armures qui tiennent.
+- Hangar, nouvelle vue « Comparer » : jusqu'à quatre vaisseaux côte à côte (dégâts, missiles, boucliers, blindage, vitesses, saut quantique, hydrogène, soute), la meilleure valeur de chaque ligne mise en avant. Ton vaisseau du moment et ceux de ta flotte s'ajoutent d'un clic.
 
 ## 0.11.0 · Le Trading et le minage à pied refaits dans l'app
 
