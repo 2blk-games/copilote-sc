@@ -270,3 +270,37 @@
     donnees: [patchs/5.0.0/catalogue.json, patchs/5.0.0/butin.json, patchs/5.0.0/gisements.json, patchs/5.0.0/carte.json, patchs/5.0.0/missions.json, patchs/5.0.0/livraisons.json]
   tests: [packages/encyclopedie/tests/encyclopedie.test.ts, packages/encyclopedie/tests/livraisons.test.ts, app/tests/uex.test.ts]
   notes: "Vu en image le 23/12 à 1600 × 900 avec un état simulé et des réponses UEX inventées à la forme de l'API ; la vraie demande à UEX depuis l'app installée reste à voir chez Nate. Les prix sont demandés à UEX sans jeton à l'ouverture de l'écran et gardés un jour sur le PC ; rien du joueur n'est envoyé."
+- id: commandes.sticks_3d
+  nom: Les deux SOL-R 2 en volume sur l'écran Commandes (modèle fait par l'app, pièces cliquables, vue qu'on tourne)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-23
+  verifie_par: [tests]
+  depend_de:
+    donnees: [patchs/5.0.0/commandes.json]
+    fichiers_locaux: [controls/mappings, profil Joystick Gremlin]
+  tests: [app/tests/ecranCommandes.test.ts, packages/commandes/tests/commandes.test.ts]
+  notes: "Vérifié en images le 23/12 (deux sticks, un seul stick, pièce choisie, fils à l'échelle 1,2). Place des pièces approchée d'après des photos du produit. Pas encore vu dans l'app installée."
+- id: plans.apercu_3d
+  nom: Hologramme de l'objet d'un plan, généré depuis le jeu sur un clic
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-23
+  verifie_par: [tests]
+  depend_de:
+    donnees: [patchs/5.0.0/missions.json, patchs/5.0.0/catalogue.json]
+    fichiers_locaux: [hologrammes/index.json]
+  tests: [app/tests/hologramme.test.ts]
+  notes: "Vu en image le 23/12 avec un index et un modèle simulés (bouton, attente, modèle affiché). L'export d'un objet par StarBreaker n'a pas été essayé sur un vrai jeu : 1 692 des 1 720 plans ont une classe d'objet au catalogue."
+- id: app.navigation
+  nom: Menu en quatre groupes, vues rangées par métier (Journal dans Session, Traduction dans Paramètres, minage à pied dans Minage, Livraisons dans Trading)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-23
+  verifie_par: [tests]
+  depend_de: {}
+  tests: []
+  notes: "Vérifié par la tournée en images de tous les écrans le 23/12."

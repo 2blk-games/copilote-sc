@@ -29,7 +29,7 @@
 </div>
 
 <style>
-  .ecran { height: calc(100 * var(--vh, 1vh) - 40px); display: flex; flex-direction: column; gap: var(--e-4); }
+  .ecran { height: calc(100 * var(--vh, 1vh) - var(--page-haut) - var(--page-bas)); display: flex; flex-direction: column; gap: var(--e-4); }
   header { flex: none; display: flex; align-items: center; gap: var(--e-5); flex-wrap: wrap; }
   header .c-legende { margin-left: auto; }
   h1 { margin: 0; }

@@ -124,11 +124,13 @@
 
 <style>
   .cadre { display: grid; grid-template-columns: auto 1fr; height: calc(100 * var(--vh, 1vh)); }
-  main { overflow: auto; padding: 18px 22px 22px; min-width: 0; }
+  main { overflow: auto; padding: var(--page-haut) var(--page-cote) var(--page-bas); min-width: 0; }
+  /* Dans une page, les tuiles respirent ; le tableau de bord et les panneaux gardent leur gabarit serré. */
+  main:not(.bord, .seul, .panneau) { --tuile-marge: 18px 22px 20px; --tuile-tete: 18px 22px 0; --tuile-ecart: var(--e-3); --tuile-bord: 22px; line-height: 1.45; }
   /* Le tableau de bord gère lui-même sa barre du haut, son défilement et son pied. */
   main.bord { padding: 0; overflow: hidden; }
   main.seul { height: calc(100 * var(--vh, 1vh)); padding: 0; overflow: hidden; }
-  .plein { height: calc(100 * var(--vh, 1vh)); margin: -18px -22px -22px; }
+  .plein { height: calc(100 * var(--vh, 1vh)); margin: calc(-1 * var(--page-haut)) calc(-1 * var(--page-cote)) calc(-1 * var(--page-bas)); }
   /* Un panneau détaché remplit sa fenêtre ; s'il est plus haut qu'elle, la fenêtre défile au lieu de le rogner. */
   main.panneau { padding: var(--e-3); display: grid; grid-template-rows: minmax(min-content, 1fr); overflow: auto; container-type: inline-size; }
 </style>

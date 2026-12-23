@@ -17,7 +17,7 @@
   --c-creux: rgba(3, 8, 18, 0.6); /* champ de saisie, piste de jauge : creusé dans le verre */
   --c-voile: rgba(140, 185, 255, 0.07);       /* survol, case au repos */
   --c-voile-fort: rgba(140, 185, 255, 0.13);
-  --c-trait: rgba(140, 185, 255, 0.17);
+  --c-trait: rgba(140, 185, 255, 0.13);
   --c-trait-fort: rgba(140, 185, 255, 0.36);
   --plaque: linear-gradient(180deg, var(--c-plaque-haut), var(--c-plaque-bas));
   --ombre-plaque: inset 0 0 0 1px var(--c-trait);
@@ -79,11 +79,15 @@
   --e-4: 16px;
   --e-5: 24px;
   --e-6: 32px;
+  /* Marges d'une page (hors tableau de bord et panneaux détachés) : de l'air autour du contenu. */
+  --page-haut: 24px;
+  --page-cote: 32px;
+  --page-bas: 26px;
 
   /* Rayons : des vitres à peine arrondies. Tuile 8, contrôle 6, puce 4. */
   --r-petit: 4px;
-  --r-moyen: 6px;
-  --r-grand: 8px;
+  --r-moyen: 7px;
+  --r-grand: 12px;
   --r-pilule: 999px;
 
   /* Mouvement : une seule courbe, nette, sans rebond. */

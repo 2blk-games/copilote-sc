@@ -110,14 +110,20 @@
       </button>
     </div>
     <div class="filtres">
-      <span class="c-mot">Situation</span>
-      <Onglets nom="Situation de jeu" choix={situations} actif={ecran.contexte} onchoisir={(id) => (ecran.contexte = id)} />
+      <div class="lot">
+        <span class="c-mot">Situation</span>
+        <Onglets nom="Situation de jeu" choix={situations} actif={ecran.contexte} onchoisir={(id) => (ecran.contexte = id)} />
+      </div>
       {#if ecran.montage.modes.length > 1}
-        <span class="c-mot couche">Couche</span>
-        <Onglets nom="Couche des sticks" choix={ecran.montage.modes} actif={ecran.mode} onchoisir={(id) => (ecran.mode = id)} />
+        <div class="lot">
+          <span class="c-mot">Couche</span>
+          <Onglets nom="Couche des sticks" choix={ecran.montage.modes} actif={ecran.mode} onchoisir={(id) => (ecran.mode = id)} />
+        </div>
       {/if}
-      <span class="c-mot couche">Sticks</span>
-      <Onglets nom="Sticks montrés" choix={[{ id: 'deux', nom: 'Les deux' }, { id: 'G', nom: 'Gauche' }, { id: 'D', nom: 'Droit' }]} actif={ecran.sticks} onchoisir={(id) => (ecran.sticks = id as 'deux' | 'G' | 'D')} />
+      <div class="lot">
+        <span class="c-mot">Sticks</span>
+        <Onglets nom="Sticks montrés" choix={[{ id: 'deux', nom: 'Les deux' }, { id: 'G', nom: 'Gauche' }, { id: 'D', nom: 'Droit' }]} actif={ecran.sticks} onchoisir={(id) => (ecran.sticks = id as 'deux' | 'G' | 'D')} />
+      </div>
       <label class="libres"><input type="checkbox" bind:checked={ecran.libres} /> Montrer les commandes libres</label>
     </div>
   </header>
@@ -230,7 +236,7 @@
 </div>
 
 <style>
-  .ecran { display: flex; flex-direction: column; gap: var(--e-3); height: calc(100 * var(--vh, 1vh)); margin: -18px -22px -22px; padding: 14px 20px 0; min-height: 0; }
+  .ecran { display: flex; flex-direction: column; gap: var(--e-3); height: calc(100 * var(--vh, 1vh)); margin: calc(-1 * var(--page-haut)) calc(-1 * var(--page-cote)) calc(-1 * var(--page-bas)); padding: 20px 28px 0; min-height: 0; }
   .barre { display: grid; grid-template-columns: auto minmax(280px, 520px) 1fr; gap: 10px var(--e-4); align-items: center; }
   h1 { margin: 0 var(--e-2) 0 0; }
   .recherche { position: relative; }
@@ -250,8 +256,9 @@
   .compte { min-width: 20px; padding: 1px 6px; border-radius: var(--r-pilule); background: var(--c-voile-fort); font-size: var(--t-mini); font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
   .bouton.alerte .compte { background: var(--c-danger); color: var(--c-sur-danger); }
   .bouton.plein .compte { background: var(--c-attention); color: var(--c-sur-attention); }
-  .filtres { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-  .filtres .couche { margin-left: var(--e-4); }
+  .filtres { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px var(--e-5); }
+  /* Un libellé ne quitte jamais ses onglets quand la ligne se replie. */
+  .lot { display: flex; align-items: center; gap: 12px; }
 
   .bandeau { display: flex; align-items: center; justify-content: space-between; gap: var(--e-4); padding: 9px 14px; border-radius: var(--r-grand); background: var(--c-attention-fond); box-shadow: inset 0 0 0 1px rgba(255, 195, 90, 0.4); color: var(--c-attention-texte); font-size: var(--t-petit); }
   .bandeau.pose { background: var(--c-accent-fond); box-shadow: inset 0 0 0 1px rgba(127, 208, 255, 0.5); color: var(--c-accent-texte); }

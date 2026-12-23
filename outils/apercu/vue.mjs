@@ -137,7 +137,7 @@ async function capturer({ route, scene, taille, sortie, ...plus }) {
   await page.waitForTimeout(400);
   if (module === 'hud') await page.addStyleTag({ content: FONDS[p.fond] ?? FONDS.sombre }).catch(() => {});
   if (module === 'palette') { await page.keyboard.press('Control+k'); await page.locator('.palette .exemples').waitFor({ timeout: 15000 }).catch(() => erreurs.push('palette : données jamais prêtes')); }
-  const clic = async (cible) => { await cible.first().click({ timeout: 4000 }).catch((e) => erreurs.push(`introuvable : ${e.message.split('\n')[0]}`)); await page.waitForTimeout(250); };
+  const clic = async (cible) => { await cible.first().click({ timeout: 12000 }).catch((e) => erreurs.push(`introuvable : ${e.message.split('\n').slice(0, 6).join(' | ')}`)); await page.waitForTimeout(250); };
   if (!aPart && MODULES[module] && module !== 'tableau') await clic(page.getByRole('navigation', { name: 'Modules' }).getByRole('button', { name: MODULES[module], exact: true }));
   const vue = { plans: VUES_PLANS, session: VUES_SESSION, hangar: VUES_HANGAR, trading: VUES_TRADING, minage: VUES_MINAGE, parametres: VUES_PARAMETRES }[module]?.[sous];
   if (sous) await clic(page.getByRole('group', { name: vue ? 'Vues' : 'Écrans', exact: true }).getByRole('button', { name: vue ? new RegExp(`^${vue}`) : ONGLETS[sous], exact: true }));

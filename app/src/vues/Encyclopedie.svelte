@@ -263,7 +263,7 @@
 </div>
 
 <style>
-  .ecran { height: calc(100 * var(--vh, 1vh) - 40px); display: flex; flex-direction: column; gap: var(--e-3); }
+  .ecran { height: calc(100 * var(--vh, 1vh) - var(--page-haut) - var(--page-bas)); display: flex; flex-direction: column; gap: var(--e-4); }
   .ecran > header { display: flex; align-items: center; gap: var(--e-5); flex-wrap: wrap; }
   h1 { margin: 0; }
   .droite { margin-left: auto; display: flex; align-items: center; gap: var(--e-3); }

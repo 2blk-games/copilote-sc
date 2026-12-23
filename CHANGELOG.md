@@ -1,5 +1,23 @@
 # Journal des versions
 
+## 0.10.0 · Sticks en 3D, livraisons par trajet, menu rangé et pages aérées
+
+Validée pour le jeu : 5.0.0 par tests et en images (tous les écrans photographiés avec un jeu simulé). Rien de cette version n'a encore été essayé dans l'app installée ni en jeu.
+
+- Commandes : tes deux SOL-R 2 sont maintenant en volume. Glisse pour tourner un stick, clique une pièce (gâchette, chapeau, molette…) pour voir ce qu'elle fait dans toutes les couches ; le stick se tourne seul vers la pièce choisie. Tu peux n'afficher qu'un stick, et les commandes libres sont masquées tant que tu ne les demandes pas. Les fils des étiquettes ne partent plus de travers.
+- Trading › Livraisons : dis « Je pars de » et « Je vais à » (un lieu, ou un astre et ses alentours) : l'app liste les contrats de transport faisables sur ce trajet, à l'aller et au retour. « Là où je suis » remplit le départ, et les contrats que tu as déjà acceptés sont marqués.
+- Plans : la fiche d'un plan a un aperçu. « Voir en 3D » sort le modèle de l'objet depuis ton jeu, sur ton PC, et le garde pour la suite.
+- Menu : dix écrans rangés en quatre groupes (En jeu, Métiers, Vaisseau, Savoir). Le Journal est dans Session, la Traduction dans Paramètres, le minage à pied et au ROC dans Minage, les Livraisons dans Trading.
+- Toutes les pages ont plus d'air : marges plus larges, tuiles moins serrées, traits plus doux, tableaux alignés sur leur titre.
+- Mise à jour : si tu as la 0.9.x, l'app te propose cette version toute seule au lancement.
+
+### Ce qu'il faut savoir
+
+- Le modèle des sticks est fait par l'app d'après des photos du produit : la place d'un bouton est approchée.
+- Le jeu ne dit pas à l'app quels contrats sont proposés en ce moment : Livraisons montre ceux qui peuvent tomber sur ton trajet d'après les fichiers du jeu, à chercher ensuite au terminal.
+- L'aperçu 3D d'un plan n'a pas encore été essayé sur un vrai jeu : si l'outil d'extraction ne sait pas sortir un objet, la fiche le dit.
+- Trading garde ses calculs d'avant (routes, enchaînements, carnet) : seule l'enveloppe change dans cette version.
+
 ## 0.9.1 · Hangar plus juste, et ce que la première vraie tournée sous Windows a montré
 
 Validée pour le jeu : 5.0.0 par tests, et pour la première fois par une tournée de tous les écrans dans l'app lancée sur Windows (sans le jeu).

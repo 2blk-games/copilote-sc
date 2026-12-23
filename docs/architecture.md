@@ -174,9 +174,13 @@ Chaque enregistrement d’un paquet porte quatre champs : `source`, `lu_le`, `ve
 
 Limite constatée le 21 décembre : l’API Star Citizen Wiki est encore en 4.10.3, trois jours après la sortie de la 5.0, et aucune source de missions ou de crafting n’a d’API. Le paquet 5.0.0 ne pourra donc pas être complet tout de suite. Pour combler ce retard, le dossier `outils/` peut accueillir un extracteur local des fichiers du jeu (`Data.p4k`, avec unp4k ou StarBreaker, sous licence MIT), lancé à la main sur ton PC, dont la sortie passe par la même PR et le même rapport de diff.
 
+## Navigation (v0.10, 23 décembre 2026)
+
+Dix écrans en quatre groupes (ADR 0014) : **En jeu** (Tableau de bord, Session avec le Journal), **Métiers** (Trading avec les Livraisons par trajet, Minage avec le minage à pied, Plans), **Vaisseau** (Hangar, Commandes), **Savoir** (Carte, Encyclopédie), puis Paramètres (avec la Traduction du jeu). Un écran ouvre une vue par `aller(module, vue)` (`app/src/lib/navigation.svelte.ts`) ; les anciens noms (`journal`, `traduction`, `livraisons`) y sont renvoyés. Les marges d'une page sont des jetons (`--page-haut`, `--page-cote`, `--page-bas`, `--tuile-marge`) : une page ne les écrit plus en dur.
+
 ## Module mappings HOSAS SOL-R 2
 
-Le module lit tes bindings réels, les montre sur un schéma de tes deux SOL-R 2 et propose des corrections, sans jamais écrire dans le jeu pendant qu’il tourne. Ton installation actuelle est la base : preset Subliminal « \[4.8.1\]\[LIVE\]\[ENH\] TM SOL-R 2 », Joystick Gremlin R15, vJoy 1 = stick gauche, vJoy 2 = stick droit.
+Le module lit tes bindings réels, les montre sur tes deux SOL-R 2 modélisés en volume par l'app (ADR 0014 : on tourne le stick à la souris, chaque commande est une pièce cliquable) et propose des corrections, sans jamais écrire dans le jeu pendant qu’il tourne. Ton installation actuelle est la base : preset Subliminal « \[4.8.1\]\[LIVE\]\[ENH\] TM SOL-R 2 », Joystick Gremlin R15, vJoy 1 = stick gauche, vJoy 2 = stick droit.
 
 Ce qu’il lit :
 
