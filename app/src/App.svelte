@@ -27,6 +27,7 @@
   import MiseAJour from './composants/MiseAJour.svelte';
   import AnnoncesMinuteurs from './composants/AnnoncesMinuteurs.svelte';
   import { ecouterMinuteurs } from './lib/session.svelte';
+  import { partagerAvecTelephone } from './lib/telephone.svelte';
   import { appliquerHud } from './lib/hud-fenetre';
   import { enregistrer as enregistrerReglages, reglages } from './lib/reglages.svelte';
   import VueHud from './vues/Hud.svelte';
@@ -72,6 +73,7 @@
     if (principale) {
       ecouterAlertes();
       ecouterMinuteurs();
+      partagerAvecTelephone();
       appliquerHud().catch((e) => {
         // Le réglage dit ce qui est à l'écran : pas de HUD, case décochée dans Paramètres.
         console.error('HUD', e);

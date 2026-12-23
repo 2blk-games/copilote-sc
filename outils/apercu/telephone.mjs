@@ -1,0 +1,130 @@
+// Le panneau du téléphone vu dans un Chromium réglé comme un Pixel, servi par le vrai serveur Rust
+// (exemple `vitrine` de crates/telephone) : appairage par le code, flux, commandes, captures.
+//   npm run build -w app && cargo build -p telephone --example vitrine
+//   node outils/apercu/telephone.mjs --sortie /tmp/tel [--filtre vol] [--echelle 2]
+import { createRequire } from 'node:module';
+import { execSync, spawn } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
+import { reponses } from './faux-jeu.mjs';
+import { SCENES, carnet } from './scenes.mjs';
+
+const RACINE = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+const { values: o } = parseArgs({ options: { sortie: { type: 'string', default: '/tmp/telephone' }, filtre: { type: 'string', default: '' }, echelle: { type: 'string', default: '2' } } });
+const { chromium } = createRequire(join(execSync('npm root -g').toString().trim(), 'x.js'))('playwright');
+
+const tmp = mkdtempSync(join(tmpdir(), 'vitrine-'));
+const fichiers = ['scene', 'carnet', 'actions'].map((n) => join(tmp, `${n}.json`));
+const poserScene = (nom) => writeFileSync(fichiers[0], JSON.stringify(SCENES[nom](Date.now(), 'x')));
+const { commandes } = reponses(RACINE, 'croisiere', {});
+const actions = commandes.actions_jeu;
+poserScene('croisiere');
+writeFileSync(fichiers[1], JSON.stringify({ minuteurs: carnet(Date.now()).minuteurs, favoris: actions.slice(0, 9).map((a) => a.nom) }));
+writeFileSync(fichiers[2], JSON.stringify(actions));
+
+const serveur = spawn(join(RACINE, 'target/debug/examples/vitrine'), [join(RACINE, 'app/dist'), ...fichiers]);
+let journal = '';
+serveur.stdout.on('data', (d) => (journal += d));
+serveur.stderr.pipe(process.stderr);
+process.on('exit', () => serveur.kill());
+while (!/adresse (\S+)\n/.test(journal)) await new Promise((ok) => setTimeout(ok, 50));
+const adresse = /adresse (\S+)\n/.exec(journal)[1];
+
+const navigateur = await chromium.launch();
+const TAILLES = { paysage: { width: 832, height: 384 }, portrait: { width: 412, height: 839 }, petit: { width: 640, height: 320 } };
+const contexte = await navigateur.newContext({ ignoreHTTPSErrors: true, viewport: TAILLES.paysage, deviceScaleFactor: Number(o.echelle), isMobile: true, hasTouch: true, locale: 'fr-FR', timezoneId: 'Europe/Paris',
+  userAgent: 'Mozilla/5.0 (Linux; Android 16; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Mobile Safari/537.36' });
+// Sans écran, Chromium refuse la permission que Chrome donne d'office sur un téléphone.
+await contexte.grantPermissions(['screen-wake-lock']).catch((e) => console.log(e.message.split('\n')[0]));
+const page = await contexte.newPage();
+const erreurs = [];
+page.on('pageerror', (e) => erreurs.push(`exception : ${e.message}`));
+page.on('console', (m) => { if (/error|warning/.test(m.type())) erreurs.push(`console : ${m.text()}`); });
+mkdirSync(o.sortie, { recursive: true });
+const verifier = (vrai, quoi) => { console.log(`${vrai ? '✓' : '✗'} ${quoi}`); if (!vrai) process.exitCode = 1; };
+const onglet = (nom) => page.getByRole('navigation').getByRole('button', { name: nom, exact: true }).tap();
+
+/** Texte coupé ou bloc rogné. */
+const defauts = () => page.evaluate(() => [...document.querySelectorAll('.panneau *')].flatMap((e) => {
+  const s = getComputedStyle(e), dx = e.scrollWidth - e.clientWidth, dy = e.scrollHeight - e.clientHeight, t = e.textContent.trim().slice(0, 40);
+  if (!e.clientWidth || e.closest('svg')) return [];
+  const r = [];
+  if (s.textOverflow === 'ellipsis' && dx > 1) r.push(`coupé : ${t}`);
+  if (s.overflowY === 'hidden' && s.textOverflow !== 'ellipsis' && dy > 2) r.push(`rogné (${dy}) : ${e.className} ${t}`);
+  if (/^(SECTION|LI|BUTTON|MAIN)$/.test(e.tagName) && s.overflowY === 'visible' && (dy > 2 || dx > 2)) r.push(`déborde (${dx},${dy}) : ${e.tagName} ${t}`);
+  if (e.tagName === 'BUTTON' && e.offsetParent && Math.min(e.offsetWidth, e.offsetHeight) < 36) r.push(`cible petite ${e.offsetWidth}×${e.offsetHeight} : ${t || e.ariaLabel}`);
+  return r;
+}).filter((x, i, l) => l.indexOf(x) === i));
+
+await page.goto(adresse);
+await page.getByRole('heading', { name: 'Relié à ton PC' }).waitFor();
+verifier(!page.url().includes('#'), 'appairé, le code a quitté l\'adresse');
+verifier(await page.evaluate(() => isSecureContext && 'wakeLock' in navigator), 'page chiffrée : l\'écran peut rester allumé');
+await page.screenshot({ path: join(o.sortie, 'accueil.png') });
+await page.getByRole('button', { name: 'Afficher le panneau' }).tap();
+await page.waitForTimeout(300);
+verifier(await page.evaluate(() => !!document.fullscreenElement), 'plein écran');
+verifier(await page.getByRole('button', { name: /écran peut s'éteindre/ }).count() === 0, 'écran tenu allumé (verrou de veille obtenu)');
+// Chromium ne redimensionne pas une page en plein écran.
+await page.evaluate(() => document.exitFullscreen());
+
+const VUES = [['vol', 'croisiere', 'Direct'], ['combat', 'combat', 'Direct'], ['missile', 'missile', 'Direct'], ['saut', 'quantum', 'Direct'], ['pose', 'pose', 'Direct'], ['pied', 'pied', 'Direct'], ['ferme', 'vide', 'Direct'],
+  ['actions', 'croisiere', 'Actions'], ['mission', 'croisiere', 'Mission'], ['minuteurs', 'croisiere', 'Minuteurs']];
+for (const [t, taille] of Object.entries(TAILLES)) {
+  await page.setViewportSize(taille);
+  for (const [nom, scene, ong] of VUES) {
+    const titre = `${nom}-${t}`;
+    if (o.filtre && !new RegExp(o.filtre).test(titre)) continue;
+    poserScene(scene);
+    await onglet(ong);
+    await page.waitForTimeout(650);
+    await page.screenshot({ path: join(o.sortie, `${titre}.png`) });
+    if (nom === 'actions') {
+      await page.getByRole('button', { name: 'Favoris', exact: true }).tap();
+      await page.waitForTimeout(150);
+      await page.screenshot({ path: join(o.sortie, `favoris-${t}.png`) });
+      await page.getByRole('button', { name: 'Énergie', exact: true }).tap();
+    }
+    const d = await defauts();
+    console.log(`  ${titre}${d.length ? '\n    · ' + d.join('\n    · ') : ''}`);
+  }
+}
+
+// Le verrou : fermé, un appui n'envoie rien ; gardé 1 s, un appui envoie une action et une seule.
+await page.setViewportSize(TAILLES.paysage);
+poserScene('croisiere');
+await onglet('Direct');
+await page.waitForTimeout(500);
+const envois = () => (journal.match(/commande declencher_action/g) ?? []).length;
+const feux = page.getByRole('button', { name: /^Feux/ });
+await feux.tap();
+await page.waitForTimeout(300);
+verifier(envois() === 0, 'verrou fermé : rien ne part');
+await page.screenshot({ path: join(o.sortie, 'verrou-ferme.png') });
+const verrou = await page.getByRole('button', { name: /déverrouiller/ }).boundingBox();
+await page.mouse.move(verrou.x + 20, verrou.y + 20);
+await page.mouse.down();
+await page.waitForTimeout(1150);
+await page.mouse.up();
+await feux.tap();
+await page.waitForTimeout(300);
+verifier(envois() === 1, 'verrou ouvert : un appui, une action');
+await page.screenshot({ path: join(o.sortie, 'verrou-ouvert.png') });
+await onglet('Minuteurs');
+await page.getByRole('button', { name: '15 min' }).tap();
+await page.waitForTimeout(200);
+verifier(/commande minuteur .*"dureeS":900/.test(journal), 'minuteur demandé au PC');
+
+// Le PC s'arrête : le panneau le dit et cesse d'être utilisable.
+await onglet('Direct');
+serveur.kill();
+await page.getByText('PC injoignable').waitFor({ timeout: 15000 });
+verifier(await page.locator('main[inert]').count() === 1, 'PC arrêté : panneau grisé');
+await page.screenshot({ path: join(o.sortie, 'perdu.png') });
+const vraies = erreurs.filter((e) => !/ERR_CONNECTION|Failed to load resource/.test(e));
+verifier(!vraies.length, `aucune erreur de page ${vraies.join(' | ')}`);
+await navigateur.close();
+process.exit();

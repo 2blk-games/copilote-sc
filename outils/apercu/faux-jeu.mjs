@@ -102,6 +102,22 @@ function lancement(setup) {
   };
 }
 
+/** Panneau sur téléphone : `eteint`, `code` (QR code affiché) ou `relie`. Le QR code est un dessin d'aperçu, il ne mène nulle part. */
+function telephone(cas) {
+  const taille = 33, repere = (x, y) => [[0, 0], [taille - 7, 0], [0, taille - 7]].find(([a, b]) => x >= a - 1 && x <= a + 7 && y >= b - 1 && y <= b + 7);
+  let trace = '', graine = 7;
+  for (let y = 0; y < taille; y++) for (let x = 0; x < taille; x++) {
+    graine = (graine * 1103515245 + 12345) % 2147483648;
+    const r = repere(x, y);
+    const bord = r && Math.max(Math.abs(x - r[0] - 3), Math.abs(y - r[1] - 3));
+    if (r ? bord !== 2 && bord !== 4 : graine % 97 < 47) trace += `M${x} ${y}h1v1h-1z`;
+  }
+  const marche = cas !== 'eteint';
+  const vue = { actif: marche, port: marche ? 29420 : null, erreur: null, actions: true, adresses: [{ ip: '192.168.1.24', carte: 'Ethernet' }, { ip: '192.168.56.1', carte: 'VirtualBox' }], codeS: cas === 'code' ? 540 : null,
+    appareils: cas === 'relie' ? [{ id: 'a', nom: 'Android · Chrome', ajouteLe: Date.now() - 864e5, vuLe: Date.now(), connecte: true }, { id: 'b', nom: 'iPad · Safari', ajouteLe: Date.now() - 9 * 864e5, vuLe: Date.now() - 3 * 864e5, connecte: false }] : [] };
+  return { telephone_etat: vue, telephone_activer: vue, telephone_actions: vue, telephone_retirer: vue, telephone_carnet: null, telephone_inviter: { adresse: 'https://192.168.1.24:29420', qr: { taille, trace } } };
+}
+
 /** Toutes les réponses pour une scène. `options` : maj (version proposée), assistant (premier lancement), sansModele, ia, session, hud. */
 export function reponses(racine, scene, options = {}) {
   const maintenant = Date.now();
@@ -141,7 +157,7 @@ export function reponses(racine, scene, options = {}) {
       modele_stick_present: !!options.modeleStick, telecharger_modele_stick: null,
       etat_commandes: options.sansCommandes ? { fichier: null, erreur: 'Dossier du jeu non choisi', profil: { peripheriques: [], liaisons: [] }, materiel: { sticksThrustmaster: null, gremlin: null }, actuel: null, profils: [], gremlin: null } : commandes(racine),
       ecrire_profil_commandes: 'D:\\Jeux\\StarCitizen\\LIVE\\user\\client\\0\\controls\\mappings\\layout_essai.xml',
-      ...lancement(options.setup ?? 'pret'),
+      ...lancement(options.setup ?? 'pret'), ...telephone(options.telephone ?? 'eteint'),
       actions_jeu: etat.actionsDisponibles ? actions : [],
       declencher_action: 'ok',
       // Un vrai profil 5.0 (22 décembre 2026) : image tournée de 90°, FOIP jamais choisie, suivi éteint.

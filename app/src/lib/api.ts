@@ -1,5 +1,5 @@
 // Les commandes du moteur Rust (app/src-tauri/src/lib.rs), typées.
-import { invoke } from '@tauri-apps/api/core';
+import { invoke } from './pont';
 import type { ActionJeu, EvenementJournal } from '@copilote/domaine';
 
 export interface Config {
@@ -139,7 +139,29 @@ export interface VueVisage {
   peutRevenir: boolean;
 }
 
+/** Panneau sur un téléphone (app/src-tauri/src/telephone_app.rs). */
+export interface VueTelephone {
+  actif: boolean;
+  /** null : le serveur ne tourne pas. */
+  port: number | null;
+  erreur: string | null;
+  /** Les téléphones peuvent envoyer des actions au jeu. */
+  actions: boolean;
+  adresses: { ip: string; carte: string }[];
+  /** Secondes restantes du code d'appairage, null sans code. */
+  codeS: number | null;
+  appareils: { id: string; nom: string; ajouteLe: number; vuLe: number; connecte: boolean }[];
+}
+export interface InvitationTelephone { adresse: string; qr: { taille: number; trace: string } }
+
 export const api = {
+  telephoneEtat: () => invoke<VueTelephone>('telephone_etat'),
+  telephoneActiver: (actif: boolean) => invoke<VueTelephone>('telephone_activer', { actif }),
+  telephoneActions: (actif: boolean) => invoke<VueTelephone>('telephone_actions', { actif }),
+  telephoneRetirer: (id: string) => invoke<VueTelephone>('telephone_retirer', { id }),
+  /** Le QR code d'appairage ; `nouveau` : un code neuf, l'ancien ne marche plus. */
+  telephoneInviter: (ip: string, nouveau: boolean) => invoke<InvitationTelephone>('telephone_inviter', { ip, nouveau }),
+  telephoneCarnet: (carnet: unknown) => invoke<void>('telephone_carnet', { carnet }),
   lireVisage: () => invoke<VueVisage>('lire_visage'),
   /** Jeu fermé seulement. N'écrit que les réglages donnés. */
   enregistrerVisage: (valeurs: Record<string, number>) => invoke<VueVisage>('enregistrer_visage', { valeurs }),

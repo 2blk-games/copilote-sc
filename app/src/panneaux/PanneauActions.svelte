@@ -10,6 +10,7 @@
   import { FAMILLES, filtrerActions, preparerActions, type ActionMenu } from '../lib/actions';
   import { commande, envoyer as envoyerAction, suivreActions } from '../lib/commande.svelte';
   import Verrou from '../composants/Verrou.svelte';
+  import { CLE_FAVORIS, FAVORIS_CHANGES } from '../lib/telephone.svelte';
 
   // Pictos des familles : tracés au trait, dessinés pour l'app.
   const PICTOS: Record<string, string> = {
@@ -30,8 +31,7 @@
   let recherche = $state('');
   let familleChoisie = $state<string | null>(null);
 
-  // Favoris : gardés sur ce PC, par identifiant d'action.
-  const CLE_FAVORIS = 'copilote.actions.favoris';
+  // Favoris : gardés sur ce PC, par identifiant d'action, et partagés avec le téléphone relié.
   let favoris = $state<string[]>(lireFavoris());
   function lireFavoris(): string[] {
     try {
@@ -44,6 +44,7 @@
   function basculerFavori(nom: string) {
     favoris = favoris.includes(nom) ? favoris.filter((f) => f !== nom) : [...favoris, nom];
     localStorage.setItem(CLE_FAVORIS, JSON.stringify(favoris));
+    window.dispatchEvent(new Event(FAVORIS_CHANGES));
   }
 
   // La liste des actions que le jeu accepte, et le verrou, sont communs à toute l'app (lib/commande).

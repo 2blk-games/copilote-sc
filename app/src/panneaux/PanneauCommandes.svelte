@@ -1,28 +1,15 @@
 <script lang="ts">
   // Commandes du vaisseau : six bascules qui disent l'état lu dans le jeu et, verrou ouvert, envoient
   // l'action du jeu correspondante. Rien ne part sans l'appui du joueur (licence du SDK).
-  // Le VTOL n'a pas d'état dans la télémétrie : sa case ne montre que le bouton.
-  import { Tuile, Icone, type NomIcone } from '@copilote/ui';
+  import { Tuile, Icone } from '@copilote/ui';
   import { etat } from '../lib/etat.svelte';
-  import { commande, envoyer, proposee, suivreActions, RACCOURCIS } from '../lib/commande.svelte';
+  import { bascules } from '../lib/bascules';
+  import { commande, envoyer, proposee, suivreActions } from '../lib/commande.svelte';
   import Verrou from '../composants/Verrou.svelte';
 
   $effect(suivreActions);
 
-  const v = $derived(etat.vaisseau);
-  const vol = $derived(etat.vol);
-  /** `allume` : null quand le jeu ne transmet pas cet état. `alerte` : l'état mérite un coup d'œil. */
-  const liste = $derived<{ id: string; nom: string; icone: NomIcone; action: string; allume: boolean | null; mot: string; alerte?: boolean }[]>([
-    { id: 'feux', nom: 'Feux', icone: 'feux', action: RACCOURCIS.commandes.feux, allume: v ? v.lumieres : null, mot: !v ? 'État non transmis' : v.lumieres ? 'Allumés' : 'Éteints' },
-    { id: 'train', nom: 'Train', icone: 'train', action: RACCOURCIS.commandes.train, allume: vol?.train ? vol.train !== 'rentre' : null,
-      mot: vol?.train ? ({ rentre: 'Rentré', sortie: 'En sortie', sorti: 'Sorti', rentree: 'En rentrée' } as const)[vol.train] : 'État non transmis' },
-    { id: 'vtol', nom: 'VTOL', icone: 'vtol', action: RACCOURCIS.commandes.vtol, allume: null, mot: 'État non transmis' },
-    { id: 'couple', nom: 'Vol couplé', icone: 'couple', action: RACCOURCIS.commandes.couple, allume: vol ? !vol.decouple : null, mot: !vol ? 'État non transmis' : vol.decouple ? 'Découplé' : 'Couplé', alerte: !!vol?.decouple },
-    { id: 'portes', nom: 'Portes', icone: 'portes', action: RACCOURCIS.commandes.portes, allume: v?.portes ? v.portes.verrouillees : null,
-      mot: v?.portes ? (v.portes.ouvertes ? 'Ouvertes' : v.portes.verrouillees ? 'Verrouillées' : 'Sans verrou') : 'État non transmis', alerte: !!v?.portes?.ouvertes && !!vol && !vol.atterri },
-    { id: 'pret', nom: 'Prêt au vol', icone: 'pret', action: RACCOURCIS.commandes.pret, allume: v?.energie ? v.energie.centrales && v.energie.moteurs : null,
-      mot: v?.energie ? (v.energie.centrales && v.energie.moteurs ? 'Allumé' : 'En veille') : 'État non transmis' },
-  ]);
+  const liste = $derived(bascules(etat));
 </script>
 
 <Tuile etiquette="Commandes" icone="commandes">

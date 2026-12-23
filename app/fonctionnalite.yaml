@@ -326,3 +326,14 @@
   depend_de: {}
   tests: [app/tests/outils.test.ts]
   notes: "ADR 0018. Vérifié par tests et en images (question, aucun outil, webcam seule, sticks seuls, tout). La détection qui coche d'avance reste à voir sur un vrai PC."
+- id: telephone.panneau
+  nom: Panneau tactile sur un téléphone du réseau local (état en direct, actions, mission, minuteurs), écran tenu allumé
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-23
+  verifie_par: [tests]
+  depend_de:
+    donnees: [patchs/5.0.0/raccourcis.json]
+  tests: [crates/telephone/tests/serveur.rs, app/tests/bascules.test.ts]
+  notes: "ADR 0019. Vérifié avec un téléphone simulé et le vrai serveur (outils/apercu/telephone.mjs) : jumelage, acceptation du certificat, plein écran, verrou de veille, verrou des actions, coupure du PC. À vérifier : vrai téléphone, pare-feu de Windows, en jeu."

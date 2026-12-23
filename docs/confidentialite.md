@@ -15,15 +15,16 @@ Copilote SC est une app personnelle et locale. Cette page dit ce qu'elle lit, ce
 - Le mot de passe de télémétrie et le jeton UEX éventuel dans le coffre de Windows, jamais en clair.
 - La copie des fichiers de langue et de `user.cfg` d'avant l'installation d'une traduction, dans le dossier de données de l'app (`%APPDATA%`).
 - Tes réglages FOIP et suivi de la tête d'avant le premier changement fait par l'app, au même endroit.
+- Si tu relies un téléphone : son nom, la date et l'empreinte de son jeton (`telephone.json`), et le certificat du PC avec sa clé, dans le dossier de configuration de l'app. « Retirer » efface le téléphone.
 - Suppression : effacer le dossier de l'app suffit ; un bouton le fait depuis les Paramètres.
 
 ## Ce qui sort du PC
 
 - Des requêtes de données publiques (prix UEX, données de jeu) vers les sources listées dans `donnees/sources.yaml`, chacune désactivable.
 - Le téléchargement d'une traduction chez son auteur (site Circuspes ou GitHub), seulement quand tu cliques dans l'écran Traduction.
-- Rien de la télémétrie : elle reste sur le PC, conformément à la licence du SDK CIG. Aucune donnée n'est regroupée avec celle d'autres joueurs.
-- La vue tablette par le réseau local est désactivée par défaut ; l'activer expose le tableau de bord aux appareils du réseau.
+- Rien de la télémétrie vers Internet : elle reste sur le PC et sur les téléphones que tu relies toi-même, conformément à la licence du SDK CIG. Aucune donnée n'est regroupée avec celle d'autres joueurs.
+- Le panneau sur téléphone est éteint par défaut. Allumé, il n'envoie l'état du jeu, tes minuteurs et tes actions favorites qu'aux téléphones jumelés par QR code, chiffrés, sur le réseau local. Un autre appareil du réseau ne reçoit que la page vide de jumelage.
 
 ## Actions vers le jeu
 
-Désactivées par défaut. Une fois activées, une action n'est envoyée que sur un clic ou une touche du joueur, jamais automatiquement.
+Désactivées par défaut. Une fois activées, une action n'est envoyée que sur un clic ou une touche du joueur, sur le PC ou sur un téléphone relié, jamais automatiquement.

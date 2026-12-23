@@ -7,5 +7,7 @@ export default defineConfig({
   clearScreen: false,
   server: { port: 1420, strictPort: true, watch: { ignored: ['**/src-tauri/**'] } },
   envPrefix: ['VITE_', 'TAURI_ENV_'],
-  build: { target: 'chrome120', sourcemap: false, chunkSizeWarningLimit: 800 },
+  build: { target: 'chrome120', sourcemap: false, chunkSizeWarningLimit: 800,
+    // Deux pages : l'app du PC, et le panneau que le PC sert au téléphone (ADR 0019).
+    rollupOptions: { input: ['index.html', 'telephone.html'] } },
 });

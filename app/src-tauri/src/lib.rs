@@ -11,6 +11,7 @@ mod lancement;
 mod modele_stick;
 mod moteur;
 mod secret;
+mod telephone_app;
 mod traduction;
 mod visage;
 
@@ -400,6 +401,10 @@ fn fenetre_focusable(fenetre: tauri::WebviewWindow, focusable: bool) -> Result<(
 /// Les actions que le jeu accepte (liste blanche du jeu), ou celles de la démo.
 #[tauri::command]
 fn actions_jeu(p: Etat) -> Vec<telemetrie::ActionJeu> {
+    liste_actions(&p)
+}
+
+fn liste_actions(p: &Partage) -> Vec<telemetrie::ActionJeu> {
     if p.demo.load(Ordering::Relaxed) {
         return telemetrie::demo::actions();
     }
@@ -418,6 +423,16 @@ async fn declencher_action(
     p: Etat<'_>,
     nom: String,
     maintien_ms: Option<u32>,
+) -> Result<&'static str, String> {
+    envoyer_action(&p, nom, maintien_ms, "pc").await
+}
+
+/// Le seul chemin vers `TriggerGameAction`, pour le PC comme pour le téléphone (`depuis`).
+async fn envoyer_action(
+    p: &Partage,
+    nom: String,
+    maintien_ms: Option<u32>,
+    depuis: &str,
 ) -> Result<&'static str, String> {
     {
         let mut dernieres = p.derniere_action.lock().unwrap();
@@ -446,7 +461,7 @@ async fn declencher_action(
             source: "app".into(),
             genre: "action_envoyee".into(),
             version_jeu: None,
-            donnees: serde_json::json!({ "action": nom, "statut": statut }),
+            donnees: serde_json::json!({ "action": nom, "statut": statut, "depuis": depuis }),
         }]);
     }
     Ok(statut)
@@ -455,7 +470,7 @@ async fn declencher_action(
 /// Quelle fenêtre peut appeler quelle commande de l'app. Les `capabilities` ne couvrent que les
 /// greffons : sans cette règle, toutes les fenêtres auraient toutes les commandes.
 /// Le HUD ne fait que lire l'état ; l'IA (payante), le réglage du HUD, ceux du jeu et le lancement
-/// (programmes ouverts, sticks cachés) sont à la principale.
+/// (programmes ouverts, sticks cachés) sont à la principale, comme l'appairage d'un téléphone.
 fn commande_permise(fenetre: &str, commande: &str) -> bool {
     match fenetre {
         "principale" => true,
@@ -463,6 +478,7 @@ fn commande_permise(fenetre: &str, commande: &str) -> bool {
         _ => {
             !commande.starts_with("ia_")
                 && !commande.starts_with("lancement_")
+                && !commande.starts_with("telephone_")
                 && !commande.ends_with("_visage")
                 && commande != "regler_hud"
         }
@@ -518,6 +534,12 @@ pub fn run() {
             lancement::lancement_manettes,
             lancement::lancement_jeu,
             lancement::lancement_ouvrir_lanceur,
+            telephone_app::telephone_etat,
+            telephone_app::telephone_activer,
+            telephone_app::telephone_actions,
+            telephone_app::telephone_retirer,
+            telephone_app::telephone_inviter,
+            telephone_app::telephone_carnet,
         ]);
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
@@ -556,6 +578,7 @@ pub fn run() {
             });
             app.manage(Arc::clone(&partage));
             app.manage(Arc::new(ia_app::EtatIa::default()));
+            telephone_app::installer(app)?;
             tauri::async_runtime::spawn(moteur::boucle(app.handle().clone(), partage, rx));
             Ok(())
         })
@@ -603,6 +626,7 @@ mod tests {
             "declencher_action",
             "regler_hud",
             "lancement_masquer",
+            "telephone_inviter",
         ] {
             assert!(!commande_permise(hud::ETIQUETTE, c), "{c}");
             assert!(commande_permise("principale", c), "{c}");
@@ -610,6 +634,7 @@ mod tests {
         assert!(!commande_permise("f-ecran", "ia_demander"));
         assert!(!commande_permise("f-ecran", "lancement_ouvrir_gremlin"));
         assert!(!commande_permise("f-ecran", "enregistrer_visage"));
+        assert!(!commande_permise("f-ecran", "telephone_inviter"));
         assert!(commande_permise("f-ecran", "fenetre_focusable"));
         assert!(commande_permise("f-panneau-actions", "declencher_action"));
     }
