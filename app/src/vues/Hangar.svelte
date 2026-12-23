@@ -1,18 +1,20 @@
 <script lang="ts">
-  // Écran Hangar : l'équipement de combat d'un vaisseau (celui du jeu, puis le tien), le comparateur d'armes
-  // et ta flotte. Les chiffres viennent des fiches du jeu du patch ; rien n'est réglé dans le jeu depuis ici.
+  // Écran Hangar : l'équipement de combat d'un vaisseau (celui du jeu, puis le tien), le comparateur d'armes,
+  // le voyage quantique et ta flotte. Les chiffres viennent des fiches du jeu du patch ; rien n'est réglé dans le jeu depuis ici.
   import { onMount } from 'svelte';
   import { Onglets } from '@copilote/ui';
   import { chargerArsenal, hangar, maFlotte, regard } from '../lib/hangar.svelte';
   import Equipement from '../hangar/Equipement.svelte';
   import Armes from '../hangar/Armes.svelte';
   import Flotte from '../hangar/Flotte.svelte';
+  import Quantique from '../hangar/Quantique.svelte';
 
   onMount(() => { chargerArsenal(); });
 
   const onglets = $derived([
     { id: 'equipement', nom: 'Équipement' },
     { id: 'armes', nom: 'Armes' },
+    { id: 'quantique', nom: 'Quantique' },
     { id: 'flotte', nom: maFlotte.liste.length ? `Ma flotte (${maFlotte.liste.length})` : 'Ma flotte' },
   ]);
 </script>
@@ -32,6 +34,7 @@
       <p class="c-vide">Lecture des fiches du jeu…</p>
     {:else if regard.vue === 'equipement'}<Equipement ars={hangar.arsenal} />
     {:else if regard.vue === 'armes'}<Armes ars={hangar.arsenal} />
+    {:else if regard.vue === 'quantique'}<Quantique ars={hangar.arsenal} />
     {:else}<Flotte ars={hangar.arsenal} />{/if}
   </div>
 </div>

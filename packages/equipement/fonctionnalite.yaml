@@ -34,3 +34,15 @@
     telemetrie: [actor.state.location]
   tests: [packages/equipement/tests/equipement.test.ts]
   notes: "Le jeu ne donne pas la liste des vaisseaux possédés : la flotte est saisie et gardée sur le PC (stockage local copilote.hangar.v1). L'app propose d'ajouter les modèles pilotés d'après le journal."
+- id: equipement.quantique
+  nom: Voyage quantique (moteurs comparés, autonomie d'un plein, temps et carburant d'un trajet)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-23
+  verifie_par: [tests]
+  depend_de:
+    donnees: [patchs/5.0.0/equipement.json, patchs/5.0.0/carte.json]
+    telemetrie: [vehicle.class_name, actor.state.location]
+  tests: [packages/equipement/tests/quantum.test.ts, app/tests/quantique.test.ts]
+  notes: "Vitesse, accélérations, mise en route et réservoir lus dans les fiches du jeu 5.0.0. Durée = modèle simple (rampe régulière) ; carburant = quantumFuelRequirement lu comme millième de SCU par mégamètre (unité non écrite dans les fiches, confiance moyenne). Exemple calculé : Lorville vers New Babbage en Cutlass Black, 38 Gm, 3 min 16, 9 % du plein. À vérifier en jeu : chronométrer un saut et lire la jauge avant et après."

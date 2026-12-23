@@ -1,5 +1,12 @@
 # Journal des versions
 
+## À paraître · Hangar, voyage quantique
+
+Validé pour le jeu : 5.0.0 par tests et en image. Les durées et le carburant sont des estimations, pas encore comparées à un saut chronométré en jeu.
+
+- Hangar, nouvelle vue « Quantique » : le moteur quantique de ton vaisseau, la distance qu'il franchit avec un plein, et pour un trajet (« Je pars de », « Je vais à ») le temps de saut, le carburant brûlé et la part du plein. L'app prévient quand un plein ne suffit pas.
+- Tableau des moteurs de la même taille (vitesse, mise en route, repos, carburant, autonomie) avec « Essayer » pour voir ce que chacun change sur ton trajet.
+
 ## À paraître · Lancement centralisé, webcam et suivi de la tête
 
 Validée pour le jeu : 5.0.0 par tests et en images. Pas encore essayée en jeu.
