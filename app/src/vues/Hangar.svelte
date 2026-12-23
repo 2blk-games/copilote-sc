@@ -41,5 +41,5 @@
   header { flex: none; display: flex; align-items: center; gap: var(--e-5); flex-wrap: wrap; }
   header .c-legende { margin-left: auto; }
   h1 { margin: 0; }
-  .corps { flex: 1; min-height: 0; overflow: auto; }
+  .corps { flex: 1; min-height: 0; overflow: auto; container-type: inline-size; }
 </style>

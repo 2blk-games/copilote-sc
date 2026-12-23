@@ -1,6 +1,7 @@
 // La flotte du joueur : la liste de ses vaisseaux, tenue par lui (le jeu ne la donne pas),
 // avec pour chacun un surnom, une note et l'équipement qu'il lui a monté.
 import { Arsenal, bilan, nettoyerChoix, type Bilan, type Choix } from './loadout';
+import { correspond, nomRole } from './noms';
 import type { Vaisseau } from './types';
 
 export interface VaisseauPossede {
@@ -14,16 +15,32 @@ export interface VaisseauPossede {
   ajouteLe: number;
 }
 
-const sansAccent = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const objet = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
+const texte = (x: unknown) => (typeof x === 'string' ? x : '');
+
+/**
+ * La flotte gardée sur le PC, relue sans jamais lever d'erreur : une ligne abîmée est réparée si elle a encore
+ * son modèle, écartée sinon ; deux lignes de même clé en reçoivent chacune une.
+ */
+export function lireFlotte(brut: string | null): VaisseauPossede[] {
+  let lu: unknown;
+  try { lu = JSON.parse(brut ?? 'null'); } catch { return []; }
+  const lignes = Array.isArray(lu) ? lu : objet(lu) && Array.isArray(lu.flotte) ? lu.flotte : [];
+  const cles = new Set<string>();
+  return lignes.filter((l): l is Record<string, unknown> => objet(l) && !!texte(l.id)).map((l, rang) => {
+    let cle = texte(l.cle) || `ligne-${rang}`;
+    while (cles.has(cle)) cle += `-${rang}`;
+    cles.add(cle);
+    const choix: Choix = {};
+    if (objet(l.choix)) for (const [r, id] of Object.entries(l.choix)) if (/^\d+$/.test(r) && texte(id)) choix[Number(r)] = texte(id);
+    return { cle, id: texte(l.id), surnom: texte(l.surnom), note: texte(l.note), choix, ajouteLe: typeof l.ajouteLe === 'number' ? l.ajouteLe : 0 };
+  });
+}
 
 /** Vaisseaux du paquet dont le nom, le constructeur ou le rôle contient tous les mots tapés. */
-export function chercherVaisseaux(ars: Arsenal, texte: string, limite = 12): Vaisseau[] {
-  const mots = sansAccent(texte).split(/\s+/).filter(Boolean);
-  if (!mots.length) return [];
-  const trouves = ars.paquet.vaisseaux.filter((v) => {
-    const foin = sansAccent(`${v.nom} ${v.nom_fr ?? ''} ${v.id.replace(/_/g, ' ')} ${v.role ?? ''}`);
-    return mots.every((m) => foin.includes(m));
-  });
+export function chercherVaisseaux(ars: Arsenal, recherche: string, limite = 12): Vaisseau[] {
+  if (!recherche.trim()) return [];
+  const trouves = ars.paquet.vaisseaux.filter((v) => correspond(`${v.nom} ${v.nom_fr ?? ''} ${v.id} ${v.role ?? ''} ${nomRole(v.role) ?? ''}`, recherche));
   return trouves.sort((a, b) => a.nom.length - b.nom.length || a.nom.localeCompare(b.nom)).slice(0, limite);
 }
 

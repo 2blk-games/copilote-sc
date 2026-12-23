@@ -1,6 +1,6 @@
 // L'équipement d'un vaisseau : celui du jeu par défaut, les armes que le joueur met à la place,
 // et le bilan chiffré de l'ensemble. Le joueur choisit ; l'app ne règle rien dans le jeu.
-import { alpha, dpsParGenre, somme } from './armes';
+import { dpsParGenre, nomAffiche, pression, somme } from './armes';
 import type { Arme, Bouclier, Degats, Emplacement, Missile, PaquetEquipement, Vaisseau } from './types';
 
 /** Accès par identifiant, sans tenir compte de la casse (la télémétrie et le DataCore n'ont pas toujours la même). */
@@ -16,10 +16,20 @@ export class Arsenal {
     for (const m of paquet.missiles) this.missiles.set(m.id.toLowerCase(), m);
     for (const b of paquet.boucliers) this.boucliers.set(b.id.toLowerCase(), b);
     for (const v of paquet.vaisseaux) this.vaisseaux.set(v.id.toLowerCase(), v);
-    for (const c of paquet.composants) this.noms.set(c.id.toLowerCase(), c.nom);
+    for (const c of paquet.composants) this.noms.set(c.id.toLowerCase(), nomAffiche(c));
   }
   arme = (id: string | undefined) => (id ? this.armes.get(id.toLowerCase()) : undefined);
   vaisseau = (id: string | undefined | null) => (id ? this.vaisseaux.get(id.toLowerCase()) : undefined);
+}
+
+/**
+ * Qui tire avec cet emplacement. Le paquet range parmi les tourelles tout canon posé sur un support orientable du jeu,
+ * même quand le pilote le commande (nez du Mustang, canons latéraux du Freelancer). On se fie au nom de l'emplacement et
+ * à l'équipage : seul à bord, tout est au pilote ; hors d'une tourelle aussi ; une tourelle d'un grand équipage, non.
+ */
+export function posteDe(v: Vaisseau, e: Emplacement): Emplacement['poste'] {
+  if (v.equipage === 1 || !/turret/i.test(e.port) || /pilot/i.test(e.port)) return 'pilote';
+  return (v.equipage ?? 0) > 2 ? 'tourelle' : e.poste;
 }
 
 /** Choix du joueur : rang de l'emplacement dans `vaisseau.armes` → identifiant de l'arme posée. */
@@ -35,8 +45,9 @@ export function taillesAcceptees(ars: Arsenal, e: Emplacement): [number, number]
 const convient = (ars: Arsenal, e: Emplacement, a: Arme) => {
   const [mini, maxi] = taillesAcceptees(ars, e);
   const origine = a.id.toLowerCase() === e.arme.toLowerCase();
+  // L'arme d'origine va toujours, même plus petite que la monture (nez de l'Avenger Titan Renegade).
   // Une arme propre à un vaisseau ne se monte pas ailleurs ; et son emplacement ne prend qu'elle.
-  if (ars.arme(e.arme)?.propre || a.propre) return origine;
+  if (origine || ars.arme(e.arme)?.propre || a.propre) return origine;
   return a.taille !== null && a.taille >= mini && a.taille <= maxi;
 };
 
@@ -62,7 +73,7 @@ export interface Bilan {
   /** Dégâts d'une pression sur toutes les armes du pilote. */
   alphaPilote: number;
   parGenre: Degats;
-  /** Nombre d'armes dont la cadence n'est pas connue : leur DPS n'est pas dans le total. */
+  /** Nombre d'armes dont la cadence ou les dégâts ne sont pas connus : leur DPS n'est pas dans le total. */
   nonComptees: number;
   boucliers: { points: number; regen: number; nombre: number };
   missiles: { nombre: number; degats: number };
@@ -74,10 +85,12 @@ export function bilan(ars: Arsenal, v: Vaisseau, choix: Choix = {}): Bilan {
   v.armes.forEach((e, rang) => {
     const a = armePosee(ars, v, rang, choix);
     if (!a) return;
+    const pilote = posteDe(v, e) === 'pilote';
+    if (pilote) b.alphaPilote += pression(a) ?? 0;
     const d = dpsParGenre(a);
     if (!d) { b.nonComptees += 1; return; }
     const total = somme(d);
-    if (e.poste === 'pilote') { b.dpsPilote += total; b.alphaPilote += alpha(a) ?? 0; } else b.dpsTourelles += total;
+    if (pilote) b.dpsPilote += total; else b.dpsTourelles += total;
     for (const [g, x] of Object.entries(d)) b.parGenre[g] = (b.parGenre[g] ?? 0) + x;
   });
   b.dps = b.dpsPilote + b.dpsTourelles;
@@ -96,11 +109,6 @@ export function bilan(ars: Arsenal, v: Vaisseau, choix: Choix = {}): Bilan {
   return b;
 }
 
-/** Nom lisible d'un emplacement : « hardpoint_Left_Wing_Weapon » → « Left Wing Weapon ». */
-export function nomPort(port: string): string {
-  return port.replace(/^hardpoint_/i, '').replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
-}
-
 /** Ne garde du choix que ce qui change vraiment l'équipement par défaut. */
 export function nettoyerChoix(ars: Arsenal, v: Vaisseau, choix: Choix): Choix {
   const net: Choix = {};
@@ -117,7 +125,7 @@ export function poserPartout(ars: Arsenal, v: Vaisseau, choix: Choix, idArme: st
   if (!a || a.taille === null) return choix;
   const suite = { ...choix };
   v.armes.forEach((e, rang) => {
-    if (e.poste === poste && convient(ars, e, a)) suite[rang] = a.id;
+    if (posteDe(v, e) === poste && convient(ars, e, a)) suite[rang] = a.id;
   });
   return nettoyerChoix(ars, v, suite);
 }

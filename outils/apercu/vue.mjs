@@ -17,8 +17,10 @@ const RACINE = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 // Une route = ce que le joueur ouvre. Les fenêtres à part (#/ecran, #/panneau-…) ont une vraie adresse dans l'app ;
 // les autres sont des clics dans la fenêtre principale : bouton du menu, puis onglet.
 const ONGLETS = { general: 'Général', vol: 'Vol', pied: 'À pied', minage: 'Minage', trading: 'Trading', carte: 'Carte', actions: 'Actions', session: 'Session' };
-const MODULES = { tableau: 'Tableau de bord', session: 'Session', encyclopedie: 'Encyclopédie', journal: 'Journal', trading: 'Trading', carte: 'Carte', plans: 'Plans', traduction: 'Traduction', minage: 'Minage', commandes: 'Commandes', parametres: 'Paramètres' };
+const MODULES = { tableau: 'Tableau de bord', session: 'Session', encyclopedie: 'Encyclopédie', hangar: 'Hangar', journal: 'Journal', trading: 'Trading', carte: 'Carte', plans: 'Plans', traduction: 'Traduction', minage: 'Minage', commandes: 'Commandes', parametres: 'Paramètres' };
 const VUES_PLANS = { plans: 'Plans', wikelo: 'Wikelo', chasse: 'Ma chasse', rangs: 'Mes rangs' };
+const VUES_HANGAR = { equipement: 'Équipement', armes: 'Armes', flotte: 'Ma flotte' };
+const VUES_ENCYCLOPEDIE = { livraisons: 'Livraisons' };
 const VUES_SESSION = { bilan: 'Bilan', partage: 'Partage', minuteurs: 'Minuteurs', tournee: 'Tournée', affaires: 'Mes affaires', depart: 'Avant de partir' };
 
 // Ce que `--tout` parcourt : chaque écran, dans les scènes où il a quelque chose à montrer.
@@ -36,6 +38,10 @@ const TOURNEE = [
   ['#/tableau/session', 'croisiere', { session: true }], ['#/tableau/session', 'vide'],
   ['#/encyclopedie', 'croisiere'], ...['casque', 'P4-AR', 'cutlass black', 'ouratite', 'Daymar', 'zzzz'].map((texte) => ['#/encyclopedie', 'croisiere', { texte }]),
   ['#/encyclopedie', 'croisiere', { texte: 'cutlass black', 'sans-uex': true }],
+  ['#/hangar/equipement', 'vide'], ['#/hangar/equipement', 'croisiere'], ...['Mustang Alpha', 'Hammerhead', 'Freelancer DUR'].map((texte) => ['#/hangar/equipement', 'vide', { texte, clic: ['css=.champ li button'] }]),
+  ['#/hangar/armes', 'vide'], ['#/hangar/armes', 'vide', { texte: 'sledge' }], ['#/hangar/armes', 'vide', { texte: 'zzzz' }],
+  ['#/hangar/flotte', 'vide'], ['#/hangar/flotte', 'croisiere', { flotte: true }],
+  ['#/encyclopedie/livraisons', 'croisiere'], ['#/encyclopedie/livraisons', 'croisiere', { texte: 'everus' }], ['#/encyclopedie/livraisons', 'croisiere', { texte: 'zzzz' }],
   ['#/palette', 'croisiere'], ['#/palette', 'croisiere', { texte: 'daymar' }], ['#/palette', 'croisiere', { texte: 'où miner de la laranite' }],
   ...['sans', 'avec', 'erreur', 'plafond', 'lent'].map((ia) => ['#/palette', 'croisiere', { ia, texte: 'par où commencer le minage en solo ?', clic: ia === 'sans' || ia === 'plafond' ? [] : ["Demander à l'IA"] }]),
   ['#/parametres', 'croisiere', { ia: 'avec', hud: 'complet' }],
@@ -48,7 +54,7 @@ const { values: o } = parseArgs({ options: {
   sortie: { type: 'string', default: 'apercu.png' }, tout: { type: 'string' }, filtre: { type: 'string' }, dist: { type: 'string', default: join(RACINE, 'app/dist') },
   clic: { type: 'string', multiple: true, default: [] }, texte: { type: 'string' }, attente: { type: 'string', default: '900' }, maj: { type: 'string' },
   assistant: { type: 'boolean', default: false }, 'sans-modele': { type: 'boolean', default: false }, 'sans-commandes': { type: 'boolean', default: false }, aide: { type: 'boolean', default: false },
-  ia: { type: 'string', default: 'sans' }, session: { type: 'boolean', default: false }, 'sans-uex': { type: 'boolean', default: false }, hud: { type: 'string' }, fond: { type: 'string', default: 'sombre' },
+  ia: { type: 'string', default: 'sans' }, session: { type: 'boolean', default: false }, flotte: { type: 'boolean', default: false }, 'sans-uex': { type: 'boolean', default: false }, hud: { type: 'string' }, fond: { type: 'string', default: 'sombre' },
 } });
 if (o.aide || !SCENES[o.scene]) {
   console.log(readFileSync(join(RACINE, 'outils/apercu/LISEZMOI.md'), 'utf8'));
@@ -120,16 +126,18 @@ async function capturer({ route, scene, taille, sortie, ...plus }) {
   await page.addInitScript(poserFauxTauri, { ...reponses(RACINE, scene, { maj: p.maj, assistant: p.assistant, sansModele: p['sans-modele'], sansCommandes: p['sans-commandes'], ia: p.ia, session: p.session, hud: p.hud }), etiquette: module === 'hud' ? 'hud' : aPart ? `f-${module}` : 'principale' });
   if (scene === 'minage') await page.addInitScript(() => localStorage.setItem('copilote.minage.v1', JSON.stringify({ masse: 6200, resistance: 24, instabilite: 0.3 })));
   if (module === 'plans' && sous && sous !== 'plans') await page.addInitScript((l) => localStorage.setItem('copilote.plans.v1', l), chasse());
+  if (p.flotte) await page.addInitScript((l) => localStorage.getItem('copilote.hangar.v1') ?? localStorage.setItem('copilote.hangar.v1', l), flotte());
   await page.goto(adresse + (aPart ? `#/${module}` : ''));
   await page.waitForTimeout(400);
   if (module === 'hud') await page.addStyleTag({ content: FONDS[p.fond] ?? FONDS.sombre }).catch(() => {});
   if (module === 'palette') { await page.keyboard.press('Control+k'); await page.locator('.palette .exemples').waitFor({ timeout: 15000 }).catch(() => erreurs.push('palette : données jamais prêtes')); }
   const clic = async (cible) => { await cible.first().click({ timeout: 4000 }).catch((e) => erreurs.push(`introuvable : ${e.message.split('\n')[0]}`)); await page.waitForTimeout(250); };
   if (!aPart && MODULES[module] && module !== 'tableau') await clic(page.getByRole('navigation', { name: 'Modules' }).getByRole('button', { name: MODULES[module], exact: true }));
-  const vue = (module === 'plans' ? VUES_PLANS : module === 'session' ? VUES_SESSION : null)?.[sous];
-  if (sous) await clic(page.getByRole('group', { name: vue ? 'Vues' : 'Écrans', exact: true }).getByRole('button', { name: vue ? new RegExp(`^${vue}`) : ONGLETS[sous], exact: true }));
+  const vue = (module === 'plans' ? VUES_PLANS : module === 'session' ? VUES_SESSION : module === 'hangar' ? VUES_HANGAR : module === 'encyclopedie' ? VUES_ENCYCLOPEDIE : null)?.[sous];
+  if (sous) await clic(page.getByRole('group', { name: module === 'encyclopedie' ? 'Vue' : vue ? 'Vues' : 'Écrans', exact: true }).getByRole('button', { name: vue ? new RegExp(`^${vue}`) : ONGLETS[sous], exact: true }));
   if (module === 'encyclopedie') await page.locator('.ecran .deux').waitFor({ timeout: 15000 }).catch(() => erreurs.push('encyclopédie : données jamais prêtes'));
-  if (texte) { await page.locator('main input[type=search], .palette input, main input[type=text]')
+  if (module === 'hangar') await page.locator('.corps input, .corps .tuile').first().waitFor({ timeout: 15000 }).catch(() => erreurs.push('hangar : données jamais prêtes'));
+  if (texte) { await page.locator(module === 'hangar' ? 'main input[type=search]' : 'main input[type=search], .palette input, main input[type=text]')
     .last().fill(texte, { timeout: 4000 }).catch(() => erreurs.push('aucun champ de recherche ici')); await page.waitForTimeout(300); }
   for (const c of clics) await clic(c.startsWith('css=') ? page.locator(c.slice(4)) : page.getByRole('button', { name: c }));
   await page.waitForTimeout(Number(o.attente) + (o.maj ? 4200 : 0) + (module === 'trading' ? 1500 : 0) + (/ency|palette/.test(module) ? 500 : 0));
@@ -147,6 +155,13 @@ function chasse() {
   return JSON.stringify({ rangs: {}, manuels: {}, chasse: gagnables, coches: {} });
 }
 
+/** Une flotte de quatre vaisseaux : un surnommé et modifié, deux du même modèle, un modèle disparu du patch. */
+function flotte() {
+  const v = (cle, id, plus = {}) => ({ cle, id, surnom: '', note: '', choix: {}, ajouteLe: 1, ...plus });
+  return JSON.stringify({ flotte: [v('a', 'DRAK_Cutlass_Black', { surnom: 'Le Corbeau', note: 'Assurance à vie, rangé à Area18', choix: { 2: 'KLWE_LaserRepeater_S3', 3: 'KLWE_LaserRepeater_S3' } }),
+    v('b', 'RSI_Hermes'), v('c', 'RSI_Hermes', { surnom: 'Fret du groupe' }), v('d', 'ANCIEN_Modele_Disparu')] });
+}
+
 const dire = (titre, { erreurs, defauts }) => { console.log(`${erreurs.length ? '✗' : '✓'} ${titre}`); for (const e of erreurs) console.log(`    ${e}`); for (const d of defauts) console.log(`    · ${d}`); return erreurs.length; };
 let rate = 0;
 if (o.tout) {
@@ -154,7 +169,7 @@ if (o.tout) {
   const liste = [...TOURNEE.map(([route, scene, plus = {}]) => ({ route, scene, taille: o.taille, ...plus })),
     ...HUDS.flatMap(([scene, plus]) => ['complet', 'bande'].flatMap((hud) => ['sombre', 'clair'].map((fond) => ({ route: '#/hud', scene, taille: hud === 'bande' ? '900x46' : '400x240', hud, fond, ...plus })))), ...PANNEAUX.map((p) => ({ route: `#/panneau-${p}`, scene: p === 'pied' ? 'pied' : p === 'minage' ? 'minage' : 'combat', taille: '440x340', session: /minuteurs|tournee/.test(p) }))];
   for (const c of liste) {
-    const nom = `${c.route.replace(/^#\//, '').replaceAll('/', '-')}_${c.scene}${['texte', 'ia', 'hud', 'fond'].map((k) => c[k] && `_${c[k]}`).filter(Boolean).join('').normalize('NFD').replace(/[^\w-]+/g, '-')}${c.session ? '_carnet' : ''}${c['sans-uex'] ? '_sans-uex' : ''}_${c.taille}`;
+    const nom = `${c.route.replace(/^#\//, '').replaceAll('/', '-')}_${c.scene}${['texte', 'ia', 'hud', 'fond'].map((k) => c[k] && `_${c[k]}`).filter(Boolean).join('').normalize('NFD').replace(/[^\w-]+/g, '-')}${c.session ? '_carnet' : ''}${c.flotte ? '_flotte' : ''}${c['sans-uex'] ? '_sans-uex' : ''}_${c.taille}`;
     if (o.filtre && !new RegExp(o.filtre).test(nom)) continue;
     rate += dire(nom, await capturer({ ...c, sortie: join(o.tout, `${nom}.png`) }));
   }
