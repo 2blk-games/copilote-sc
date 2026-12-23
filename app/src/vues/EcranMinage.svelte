@@ -1,10 +1,10 @@
 <script lang="ts">
-  // Minage : le calculateur de casse (vaisseau) et, pour le minage à la main et au ROC, quoi ramasser et où,
-  // repris de la page v1 du trading où ce tableau était rangé.
+  // Minage : le calculateur de casse (vaisseau) et, pour le minage à la main et au ROC, quoi ramasser,
+  // sur quel astre et où le vendre.
   import { Onglets } from '@copilote/ui';
   import { nav } from '../lib/navigation.svelte';
   import Minage from '../modules/Minage.svelte';
-  import TradingV1 from '../trading/TradingV1.svelte';
+  import AuSol from '../minage/AuSol.svelte';
 
   const onglets = [{ id: 'casse', nom: 'Casse de roche' }, { id: 'pied', nom: 'À pied et au ROC' }];
   const vue = $derived(nav.vues.minage ?? 'casse');
@@ -14,10 +14,10 @@
   <header>
     <h1>Minage</h1>
     <Onglets nom="Vues" choix={onglets} actif={vue} onchoisir={(id: string) => (nav.vues.minage = id)} />
-    <span class="c-legende">{vue === 'casse' ? 'Lasers et modules des fichiers du jeu' : 'Prix relevés par UEX'}</span>
+    <span class="c-legende">{vue === 'casse' ? 'Lasers et modules des fichiers du jeu' : 'Gisements des fichiers du jeu, prix relevés par UEX'}</span>
   </header>
   <div class="corps">
-    {#if vue === 'casse'}<Minage />{:else}<TradingV1 onglet="mine" reglages={false} />{/if}
+    {#if vue === 'casse'}<Minage />{:else}<AuSol />{/if}
   </div>
 </div>
 

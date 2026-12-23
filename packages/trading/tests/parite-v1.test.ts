@@ -149,14 +149,8 @@ describe('parité des fonctions élémentaires', () => {
     }
   });
 
-  it('envOf sur tous les lieux connus et un lieu inconnu', () => {
-    for (const nom of [...Object.keys(port.ENV).map((k) => k[0].toUpperCase() + k.slice(1) + ' (lune)'), 'microTech (planète)', 'Pyro IV'])
-      expect(port.envOf(nom)).toStrictEqual(ref.envOf(nom));
-  });
-
   it('tables et constantes identiques', () => {
     expect(port.DIST).toStrictEqual(ref.DIST);
-    expect(port.ENV).toStrictEqual(ref.ENV);
     expect(port.UEE).toBe(ref.UEE);
     expect(port.QSPEED).toBe(ref.QSPEED);
     expect(port.ARRIVE).toStrictEqual(ref.ARRIVE);

@@ -4,6 +4,7 @@
   // Les réglages qu'on ne touche presque jamais sont repliés derrière « Réglages fins ».
   import { ListeDeroulante, Onglets, formatNombre } from '@copilote/ui';
   import { etat } from '../lib/etat.svelte';
+  import { ZONES } from '../lib/zones';
   import { chargerMarche, choisirPosition, choisirVaisseau, enregistrerTrading, marche, reglagesTrading as r, suivreVaisseau, trading } from '../lib/marche.svelte';
 
   let fins = $state(false);
@@ -22,7 +23,6 @@
     ];
   });
   const position = $derived(trading.posAuto ? 'auto' : String(r.pos ?? ''));
-  const ZONES = [{ id: '0', nom: 'Stanton' }, { id: '1', nom: '+ Nyx' }, { id: '2', nom: '+ Pyro' }];
   const AIDE_ZONE = ['Sans les terminaux hors-la-loi.', 'Mise plafonnée sur les routes par Nyx.', 'Hors-la-loi compris, mise plafonnée.'];
   const CAISSES = [32, 24, 16, 8, 4, 2, 1].map((n) => ({ id: String(n), nom: `${n} SCU` }));
 

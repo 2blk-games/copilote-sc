@@ -140,18 +140,6 @@ export interface Settings {
   kposN?: number;
 }
 
-/** Conditions de surface d'un lieu (résultat de envOf). */
-export interface Environment {
-  lo: number;
-  hi: number;
-  air: string;
-  risk: string;
-  gear: string;
-  /** Classe CSS de la v1 : p-good, p-warn, p-bad (conservée pour l'UI). */
-  cls: 'p-good' | 'p-warn' | 'p-bad';
-  lvl: string;
-}
-
 /** Distance entre deux terminaux. */
 export interface Distance {
   gm: number;
