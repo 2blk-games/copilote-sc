@@ -20,6 +20,7 @@
   import Minage from './modules/Minage.svelte';
   import Plans from './vues/Plans.svelte';
   import Session from './vues/Session.svelte';
+  import Hangar from './vues/Hangar.svelte';
   import Commandes from './vues/Commandes.svelte';
   import Parametres from './vues/Parametres.svelte';
   import MiseAJour from './composants/MiseAJour.svelte';
@@ -38,6 +39,7 @@
   const modules = [
     { id: 'tableau', nom: 'Tableau de bord', icone: 'M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z' },
     { id: 'session', nom: 'Session', icone: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3.5 2' },
+    { id: 'hangar', nom: 'Hangar', icone: 'M3 20V10l9-6 9 6v10M7 20v-7h10v7M9.5 16.5h5' },
     { id: 'journal', nom: 'Journal', icone: 'M5 4h14v16H5zM8 8h8M8 12h8M8 16h5' },
     { id: 'trading', nom: 'Trading', icone: 'M4 17l5-5 4 4 7-8M15 8h5v5' },
     { id: 'carte', nom: 'Carte', icone: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM3 12a9 4.5 0 1 0 18 0 9 4.5 0 1 0-18 0M19 8.5a1 1 0 1 0 .1 0' },
@@ -99,6 +101,7 @@
     <main class={{ bord: actif === 'tableau' }}>
       {#if actif === 'tableau'}<TableauDeBord />
       {:else if actif === 'session'}<Session />
+      {:else if actif === 'hangar'}<Hangar />
       {:else if actif === 'journal'}<Journal />
       {:else if actif === 'trading'}<Trading />
       {:else if actif === 'carte'}<div class="plein"><Carte /></div>

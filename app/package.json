@@ -18,6 +18,7 @@
     "@copilote/encyclopedie": "*",
     "@copilote/minage": "*",
     "@copilote/missions": "*",
+    "@copilote/equipement": "*",
     "@copilote/session": "*",
     "@copilote/trading": "*",
     "@copilote/ui": "*",

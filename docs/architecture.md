@@ -285,6 +285,14 @@ Le tableau de bord a un onglet « Session » avec les panneaux `minuteurs` et `t
 
 Les saisies (minuteurs, contrats, équipage, dépôts, notes, objectif, liste) sont un carnet gardé dans le stockage local de la vue web (`copilote.session.v1`), comme les préférences d'affichage : ce ne sont pas des faits de jeu, elles n'entrent pas dans le journal d'événements. Écartés faute de valeurs vérifiées en 5.0 : le cycle des hangars exécutifs de Pyro (les valeurs communautaires datent de la 4.10.3) et le journal de combat (lignes du Game.log non revues en 5.0).
 
+### Écran Hangar (23 décembre 2026)
+
+Équipement de combat et flotte. L'atelier (`atelier/equipement/extraire_equipement.py`) lit dans le DataCore les armes de vaisseau (dégâts de la munition, cadence de l'action de tir, vitesse et durée de vie du projectile), les missiles, les générateurs de boucliers et, pour chaque vaisseau jouable, son équipement par défaut avec les tailles acceptées par la monture d'origine. Le résultat est le paquet `donnees/patchs/<version>/equipement.json`, chaque fiche avec sa source.
+
+Le module `packages/equipement` (TypeScript pur) calcule les dégâts par seconde d'une arme, le bilan d'un vaisseau (pilote, tourelles, genres de dégâts, boucliers, missiles) avec les armes choisies par le joueur, et tient la flotte. Il ne dépend d'aucun autre module ; l'écran `app/src/vues/Hangar.svelte` assemble, et c'est lui qui croise la flotte avec le dernier lieu vu dans le journal (fonction du module `session`).
+
+Limites assumées et dites à l'écran : valeurs de base seulement (ni surchauffe, ni réserve d'énergie, ni puissance, ni résistances), pas de changement de monture, pas de prix (ils ne sont pas dans les fichiers du jeu : l'Encyclopédie les demande à UEX). La flotte est saisie par le joueur et gardée dans le stockage local (`copilote.hangar.v1`) : le jeu ne la donne pas. Rien n'est réglé dans le jeu.
+
 ### Assistant et recherche (23 décembre 2026)
 
 Décision : [ADR 0013](adr/0013-assistant-ia.md). Une palette (Ctrl+K) cherche dans les paquets du patch et répond aux questions courantes sans réseau (`packages/assistant`). Sur un clic seulement, une question libre part à l'API Claude avec la clé du joueur, gardée dans le coffre de Windows (`crates/ia`, `app/src-tauri/src/ia_app.rs`). Claude lit les données de l'app par des outils en lecture seule ; la recherche web est limitée aux sites de `donnees/sources-web.yaml`. Ni la position ni la télémétrie ne sont envoyées. Plafonds : 5 $ par mois et 0,50 $ par question par défaut.

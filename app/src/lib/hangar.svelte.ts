@@ -1,0 +1,47 @@
+// Le hangar : l'arsenal du patch (armes, boucliers, vaisseaux), chargé à la demande, et la flotte du joueur.
+// La flotte est tenue par le joueur et gardée dans le stockage local de la vue web, sur ce PC seulement.
+import { Arsenal, type PaquetEquipement, type VaisseauPossede } from '@copilote/equipement';
+
+const CLE = 'copilote.hangar.v1';
+
+export const hangar: { arsenal: Arsenal | null; erreur: string } = $state({ arsenal: null, erreur: '' });
+let demande: Promise<void> | null = null;
+
+export function chargerArsenal() {
+  demande ??= import('../../../donnees/patchs/5.0.0/equipement.json')
+    .then((p) => { hangar.arsenal = new Arsenal(p.default as unknown as PaquetEquipement); })
+    .catch((e) => { hangar.erreur = String(e); demande = null; });
+  return demande;
+}
+
+function lire(): VaisseauPossede[] {
+  try {
+    const lu = JSON.parse(localStorage.getItem(CLE) ?? 'null');
+    return Array.isArray(lu?.flotte) ? lu.flotte : [];
+  } catch {
+    return [];
+  }
+}
+
+export const maFlotte: { liste: VaisseauPossede[] } = $state({ liste: lire() });
+
+export function enregistrerFlotte() {
+  localStorage.setItem(CLE, JSON.stringify({ flotte: maFlotte.liste }));
+}
+
+window.addEventListener('storage', (e) => {
+  if (e.key === CLE) maFlotte.liste = lire();
+});
+
+/** Ce que l'écran Hangar regarde : un modèle du patch, et s'il vient de la flotte, la ligne à tenir à jour. */
+export const regard: { id: string | null; cle: string | null; choix: Record<number, string>; vue: string } =
+  $state({ id: null, cle: null, choix: {}, vue: 'equipement' });
+
+export function regarder(id: string, cle: string | null = null) {
+  regard.id = id;
+  regard.cle = cle;
+  regard.choix = cle ? { ...(maFlotte.liste.find((p) => p.cle === cle)?.choix ?? {}) } : {};
+  regard.vue = 'equipement';
+}
+
+export const nouvelleCle = () => Math.random().toString(36).slice(2, 10);
