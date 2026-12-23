@@ -1,5 +1,18 @@
 # Journal des versions
 
+## 0.10.1 · Des sticks qui ressemblent au vrai SOL-R 2
+
+Validée pour le jeu : 5.0.0 par tests et en images. Pas encore essayée dans l'app installée.
+
+- Commandes : le modèle 3D des sticks est refait d'après les photos des SOL-R 2 de Nate. Socle octogonal blanc au plateau noir, bague moletée, repose-main, poignée aux flancs en gomme, capot blanc en coin et façade noire couchée vers le pilote.
+- Les commandes sont à leur vraie place : chapeaux 30 et 40 de part et d'autre du mini-stick, boutons orange 35 et 39, molette en bas de la façade ; gâchette noire au bout du capot, gâchette orange dessous, levier du petit doigt sur la poignée ; sur le socle, interrupteurs, boutons en losange, molette crantée, sélecteur 20 à 23 et curseur de poussée en biais.
+- Le socle du stick gauche est tourné d'un demi-tour, comme sur le bureau.
+
+### Ce qu'il faut savoir
+
+- Aucun modèle 3D réutilisable du SOL-R 2 n'a été trouvé en ligne (Thrustmaster ne publie que des accessoires à imprimer) : le modèle reste fait par l'app, en formes simples.
+- La place du bouton 29 et celle du curseur et du cadran de réglage ne se lisent pas sur les photos : elles sont supposées.
+
 ## 0.10.0 · Sticks en 3D, livraisons par trajet, menu rangé et pages aérées
 
 Validée pour le jeu : 5.0.0 par tests et en images (tous les écrans photographiés avec un jeu simulé). Rien de cette version n'a encore été essayé dans l'app installée ni en jeu.

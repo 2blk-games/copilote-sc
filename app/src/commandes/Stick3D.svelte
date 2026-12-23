@@ -73,7 +73,7 @@
     scene.add(ombre);
 
     const camera = new THREE.PerspectiveCamera(24, 1, 1, 400);
-    const cible = new THREE.Vector3(0, 9.4, 0);
+    const cible = new THREE.Vector3(0, 9.8, 0);
     const vue = { ...REPOS };
     const but = { ...REPOS };
     let largeur = 1, hauteur = 1, image = 0;
@@ -85,7 +85,7 @@
     function placer() {
       // Distance qui fait tenir le stick entier (socle de 27 cm, 32 cm de haut) dans la toile.
       const demi = Math.tan((camera.fov * Math.PI) / 360);
-      const d = Math.max(17 / demi, 18.5 / (demi * camera.aspect));
+      const d = Math.max(16 / demi, 17 / (demi * camera.aspect));
       camera.position.set(cible.x + d * Math.sin(vue.azimut) * Math.cos(vue.hauteur), cible.y + d * Math.sin(vue.hauteur), cible.z + d * Math.cos(vue.azimut) * Math.cos(vue.hauteur));
       camera.lookAt(cible);
     }
@@ -121,7 +121,7 @@
       projeter();
     }
     demander = () => { image ||= requestAnimationFrame(dessiner); };
-    viser = (angle) => { but.azimut = angle ?? REPOS.azimut; but.hauteur = angle == null ? REPOS.hauteur : 0.32; demander(); };
+    viser = (angle) => { but.azimut = angle ?? REPOS.azimut; but.hauteur = angle == null ? REPOS.hauteur : 0.1; demander(); };
 
     const tailles = new ResizeObserver(() => {
       largeur = hote!.clientWidth;

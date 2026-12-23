@@ -20,7 +20,7 @@ Statut : acceptée (23 décembre 2026). Nate a essayé la 0.9.1 le 23 décembre 
 
 ## Conséquences
 
-- La place des commandes sur le modèle est approchée d'après des photos du produit, sans plan coté : un bouton peut être à quelques millimètres de sa vraie place. Le « bouton 29 » reste non identifié.
+- Depuis la 0.10.1, le modèle suit les photos que Nate a prises de ses deux sticks le 23 décembre (socle octogonal, capot en coin, façade couchée, socle du stick gauche tourné d'un demi-tour). Il reste fait de formes simples, sans plan coté. La place du « bouton 29 » et celle du curseur et du cadran de réglage ne se lisent pas sur ces photos : elles sont supposées. Aucun modèle 3D réutilisable n'a été trouvé en ligne (recherche du 23 décembre : Thrustmaster ne publie que des accessoires à imprimer).
 - L'export d'un objet (bouclier, arme, armure) par StarBreaker n'a pas encore été essayé sur un vrai jeu : si l'outil ne sait pas sortir une classe, la fiche le dit (« Le jeu n'a pas donné de modèle 3D pour cet objet »).
 - Les fichiers du jeu disent où un contrat peut tomber, pas lesquels sont proposés à l'instant : l'écran Livraisons le dit, et marque seulement les contrats que le joueur a déjà acceptés (lus dans Game.log).
 - Trading reste la page v1 intégrée ; seule son enveloppe change (titre, onglets de l'app, minage déplacé). Sa réécriture en écran natif est un chantier à part.

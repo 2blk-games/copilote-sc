@@ -281,7 +281,7 @@
     donnees: [patchs/5.0.0/commandes.json]
     fichiers_locaux: [controls/mappings, profil Joystick Gremlin]
   tests: [app/tests/ecranCommandes.test.ts, packages/commandes/tests/commandes.test.ts]
-  notes: "Vérifié en images le 23/12 (deux sticks, un seul stick, pièce choisie, fils à l'échelle 1,2). Place des pièces approchée d'après des photos du produit. Pas encore vu dans l'app installée."
+  notes: "Vérifié en images le 23/12 (deux sticks, un seul stick, pièce choisie, fils à l'échelle 1,2). Modèle refait le 23/12 (0.10.1) d'après les photos des sticks de Nate ; place du bouton 29 et du curseur de réglage supposée. Pas encore vu dans l'app installée."
 - id: plans.apercu_3d
   nom: Hologramme de l'objet d'un plan, généré depuis le jeu sur un clic
   cycle: experimental
