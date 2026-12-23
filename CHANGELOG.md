@@ -1,8 +1,11 @@
 # Journal des versions
 
-## À venir · Hangar
+## 0.9.1 · Hangar plus juste, et ce que la première vraie tournée sous Windows a montré
 
-- Les armes vanduul (WEAK, WAR, WARLORD, WRATH…) ne sont plus proposées sur les autres vaisseaux : leur fiche dans le jeu exige un vaisseau précis. Les SF7E et SF7B restent proposées en taille 7 : leur fiche n'exige rien.
+Validée pour le jeu : 5.0.0 par tests, et pour la première fois par une tournée de tous les écrans dans l'app lancée sur Windows (sans le jeu).
+
+- Hangar : les armes à distorsion ont leurs dégâts (le jeu les range dans l'explosion du projectile, pas dans son impact) ; le radar factice du jeu ne figure plus parmi les composants.
+- Hangar : les armes vanduul (WEAK, WAR, WARLORD, WRATH…) ne sont plus proposées sur les autres vaisseaux : leur fiche dans le jeu exige un vaisseau précis. Les SF7E et SF7B restent proposées en taille 7 : leur fiche n'exige rien.
 
 ## 0.9.0 · la nuit du 23 décembre : six nouveaux écrans et une grande relecture
 

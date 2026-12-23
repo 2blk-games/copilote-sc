@@ -171,7 +171,7 @@
     </Tuile>
     <Tuile etiquette="Comment lire ces chiffres" icone="copilote">
       <p class="c-legende">Ce sont les valeurs de base des fiches du jeu {ars.paquet.version_jeu} : dégâts d'un tir multipliés par la cadence, en tenant la détente. La surchauffe, la réserve d'énergie du vaisseau, les réglages de puissance et la résistance de la cible ne sont pas comptés : sers-t'en pour comparer deux armes, pas pour prédire un combat.</p>
-      <p class="c-legende">Les tailles acceptées viennent de la monture d'origine. Les prix et les boutiques sont dans l'Encyclopédie. L'app ne change rien dans le jeu : c'est à toi de monter les armes.{b.nonComptees ? ` ${b.nonComptees} arme${b.nonComptees > 1 ? 's' : ''} sans dégâts par seconde connus (salve, distorsion) ne ${b.nonComptees > 1 ? 'sont' : 'est'} pas dans le total.` : ''}</p>
+      <p class="c-legende">Les tailles acceptées viennent de la monture d'origine. Les prix et les boutiques sont dans l'Encyclopédie. L'app ne change rien dans le jeu : c'est à toi de monter les armes.{b.nonComptees ? ` ${b.nonComptees} arme${b.nonComptees > 1 ? 's' : ''} sans dégâts par seconde connus (salve) ne ${b.nonComptees > 1 ? 'sont' : 'est'} pas dans le total.` : ''}</p>
     </Tuile>
   </div>
 {/if}
