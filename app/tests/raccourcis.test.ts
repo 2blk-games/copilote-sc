@@ -42,7 +42,8 @@ describe('raccourcis de l\'écran Vol', () => {
   it('n\'envoie nulle part dans l\'app une action que le jeu refuse', () => {
     const racine = new URL('../src/', import.meta.url);
     const code = readdirSync(racine, { recursive: true, encoding: 'utf8' }).filter((f) => /\.(ts|svelte)$/.test(f)).map((f) => readFileSync(new URL(f.replaceAll('\\', '/'), racine), 'utf8')).join('\n');
-    const ecrites = [...code.matchAll(/(?:declencherAction|envoyer)\('(\w+)'/g), ...code.matchAll(/action="(v_\w+)"/g)].map((m) => m[1]);
+    // les actions écrites en clair dans un appel, un attribut ou une constante nommée (CARTE_DU_JEU du guidage)
+    const ecrites = [...code.matchAll(/(?:declencherAction|envoyer)\('(\w+)'/g), ...code.matchAll(/action="(v_\w+)"/g), ...code.matchAll(/const [A-Z_]+ = '(v_\w+)'/g)].map((m) => m[1]);
     expect(ecrites).toContain('v_starmap');
     expect(ecrites.filter((n) => !envoyables.has(n))).toEqual([]);
   });
