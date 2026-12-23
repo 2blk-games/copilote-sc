@@ -4,7 +4,7 @@
 //   node outils/apercu/telephone.mjs --sortie /tmp/tel [--filtre vol] [--echelle 2]
 import { createRequire } from 'node:module';
 import { execSync, spawn } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,7 +21,8 @@ const ROCHE = { verdict: 'cassable', titre: 'Cassable', conseil: '', gaz: 0.62, 
   lasers: [{ nom: 'Arbor MH2', gaz: 0.62, choisi: true }, { nom: 'Arbor MH2', gaz: 0.62, choisi: false }, { nom: 'Helix II', gaz: 0.48, choisi: false }] };
 const tmp = mkdtempSync(join(tmpdir(), 'vitrine-'));
 const fichiers = ['scene', 'carnet', 'actions'].map((n) => join(tmp, `${n}.json`));
-const poserScene = (nom) => writeFileSync(fichiers[0], JSON.stringify(SCENES[nom](Date.now(), 'x')));
+// Écrit à côté puis renomme : le serveur ne lit jamais un fichier à moitié écrit.
+const poserScene = (nom) => { writeFileSync(`${fichiers[0]}.neuf`, JSON.stringify(SCENES[nom](Date.now(), 'x'))); renameSync(`${fichiers[0]}.neuf`, fichiers[0]); };
 const { commandes } = reponses(RACINE, 'croisiere', {});
 const actions = commandes.actions_jeu;
 poserScene('croisiere');
