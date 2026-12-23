@@ -2,7 +2,7 @@
   // En combat : la coque et ses boucliers, l'état des armes, et les leurres en très gros.
   // En 5.0 le jeu n'ouvre pas les leurres aux applis : les deux cases disent alors ce qu'il en reste.
   import { formatNombre } from '@copilote/ui';
-  import { bascules } from '../../lib/bascules';
+  import { basculesTelephone } from '../bascules';
   import { commande, proposee, RACCOURCIS, suivreActions } from '../../lib/commande.svelte';
   import { etat } from '../../lib/etat.svelte';
   import { liaison } from '../liaison.svelte';
@@ -21,10 +21,10 @@
   const pretes = $derived(armes.filter((a) => a.prete).length);
   const reste = (genre: 'leurre' | 'brouillage') => etat.armes?.leurres.find((x) => x.genre === genre)?.quantite ?? null;
   const MODES = { nav: 'NAV', scm: 'SCM', furtif: 'Furtif' } as const;
-  // Rien ici qui coupe un système : une touche ratée en combat ne doit pas éteindre le vaisseau.
+  // Rien ici qui coupe un système ou ouvre une porte : une touche ratée en combat ne doit pas éteindre le vaisseau.
   const touches = $derived([
     { nom: 'NAV / SCM', icone: 'vitesse' as const, action: RACCOURCIS.commandes.mode, mot: etat.vaisseau?.modeMaitre ? MODES[etat.vaisseau.modeMaitre] : null },
-    ...['couple', 'feux', 'portes'].flatMap((id) => bascules(etat).filter((b) => b.id === id)).map((b) => ({ ...b, mot: b.allume == null ? null : b.mot })),
+    ...['couple', 'feux', 'verrou'].flatMap((id) => basculesTelephone(etat).filter((b) => b.id === id)).map((b) => ({ ...b, mot: b.allume == null ? null : b.mot })),
   ].filter((t) => proposee(t.action)));
   const leurresFermes = $derived(commande.recues && !proposee(RACCOURCIS.defense.leurre) && !proposee(RACCOURCIS.defense.brouillage));
 </script>

@@ -2,7 +2,7 @@
   // Aux commandes : la coque et ses boucliers, la vitesse (ou le saut en cours),
   // les réserves, et les touches toujours à la même place.
   import { formatChrono, formatDistance, formatNombre } from '@copilote/ui';
-  import { bascules } from '../../lib/bascules';
+  import { basculesTelephone } from '../bascules';
   import { commande, proposee, RACCOURCIS, suivreActions } from '../../lib/commande.svelte';
   import { etat } from '../../lib/etat.svelte';
   import { liaison } from '../liaison.svelte';
@@ -71,9 +71,10 @@
     {#if !liaison.actions || !etat.actionsDisponibles}
       <p class="avis">{liaison.actions ? 'Le jeu n\'accepte pas d\'actions pour l\'instant : active « Game Telemetry Actions » dans ses options.' : 'Les actions depuis le téléphone sont coupées sur le PC.'}</p>
     {/if}
-    {#each bascules(etat) as b (b.id)}
+    {#each basculesTelephone(etat) as b (b.id)}
       <Touche nom={b.nom} icone={b.icone} action={b.action} allume={b.allume} alerte={b.alerte} mot={b.allume == null ? null : b.mot} />
     {/each}
+    <Touche nom="NAV / SCM" icone="vitesse" action={RACCOURCIS.commandes.mode} mot={v?.modeMaitre ? MODES[v.modeMaitre] : null} />
     <!-- Ni proposé par le jeu, ni compté : la touche n'apprendrait rien, sa place va aux autres. -->
     {#if proposee(RACCOURCIS.defense.leurre) || leurres('leurre')}<Touche nom="Leurre" icone="leurre" action={RACCOURCIS.defense.leurre} mot={leurres('leurre')} alerte={etat.alarmes?.misl === 'majeur' && commande.deverrouille} />{/if}
     {#if proposee(RACCOURCIS.defense.brouillage) || leurres('brouillage')}<Touche nom="Brouillage" icone="brouilleur" action={RACCOURCIS.defense.brouillage} mot={leurres('brouillage')} />{/if}
