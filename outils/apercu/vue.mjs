@@ -32,7 +32,7 @@ const TOURNEE = [
   ...['vide', 'pied', 'combat'].map((s) => ['#/tableau/pied', s]),
   ...['vide', 'minage'].map((s) => ['#/tableau/minage', s]),
   ...['vide', 'cargaison'].map((s) => ['#/tableau/trading', s]),
-  ['#/tableau/carte', 'quantum'], ['#/tableau/actions', 'vide'], ['#/tableau/actions', 'croisiere'],
+  ['#/tableau/carte', 'quantum'], ['#/tableau/general', 'croisiere', { trajet: true }], ['#/carte', 'croisiere', { texte: 'levski', clic: ['css=.resultats li button', 'Tracer le trajet'] }], ['#/tableau/actions', 'vide'], ['#/tableau/actions', 'croisiere'],
   ...['trading', 'carte', 'minage', 'commandes'].flatMap((m) => [[`#/${m}`, 'vide'], [`#/${m}`, m === 'minage' ? 'minage' : 'croisiere']]),
   ...Object.keys(VUES_PLANS).map((v) => [`#/plans/${v}`, 'croisiere']), ['#/plans/plans', 'vide'], ['#/parametres', 'croisiere'],
   ['#/ecran', 'combat'], ['#/ecran', 'vide'],
@@ -54,7 +54,7 @@ const TOURNEE = [
   ...['sans', 'avec', 'erreur', 'plafond', 'lent'].map((ia) => ['#/palette', 'croisiere', { ia, texte: 'par où commencer le minage en solo ?', clic: ia === 'sans' || ia === 'plafond' ? [] : ["Demander à l'IA"] }]),
   ['#/parametres', 'croisiere', { ia: 'avec', hud: 'complet' }],
 ];
-const HUDS = [['croisiere', {}], ['croisiere', { session: true }], ['quantum', { session: true }], ['combat', {}], ['missile', {}], ['pied', {}], ['vide', { session: true }], ['menu', { session: true }]];
+const HUDS = [['croisiere', {}], ['croisiere', { trajet: true }], ['croisiere', { session: true }], ['quantum', { session: true }], ['combat', {}], ['missile', {}], ['pied', {}], ['vide', { session: true }], ['menu', { session: true }]];
 const PANNEAUX = ['situation', 'lieu', 'mission', 'gains', 'minuteurs', 'tournee', 'quantum', 'solde', 'vaisseau', 'coque', 'armes', 'defense', 'energie', 'commandes', 'journal', 'vol', 'pied', 'actions', 'minage', 'hologramme', 'carte', 'commerce'];
 
 const { values: o } = parseArgs({ options: {
@@ -62,7 +62,7 @@ const { values: o } = parseArgs({ options: {
   sortie: { type: 'string', default: 'apercu.png' }, tout: { type: 'string' }, filtre: { type: 'string' }, dist: { type: 'string', default: join(RACINE, 'app/dist') },
   clic: { type: 'string', multiple: true, default: [] }, texte: { type: 'string' }, attente: { type: 'string', default: '900' }, maj: { type: 'string' },
   assistant: { type: 'boolean', default: false }, 'sans-modele': { type: 'boolean', default: false }, 'sans-commandes': { type: 'boolean', default: false }, aide: { type: 'boolean', default: false },
-  ia: { type: 'string', default: 'sans' }, setup: { type: 'string', default: 'pret' }, outils: { type: 'string', default: 'tous' }, telephone: { type: 'string', default: 'eteint' }, session: { type: 'boolean', default: false }, flotte: { type: 'boolean', default: false }, 'sans-uex': { type: 'boolean', default: false }, hud: { type: 'string' }, fond: { type: 'string', default: 'sombre' }, 'modele-stick': { type: 'string' },
+  ia: { type: 'string', default: 'sans' }, setup: { type: 'string', default: 'pret' }, outils: { type: 'string', default: 'tous' }, telephone: { type: 'string', default: 'eteint' }, session: { type: 'boolean', default: false }, trajet: { type: 'boolean', default: false }, flotte: { type: 'boolean', default: false }, 'sans-uex': { type: 'boolean', default: false }, hud: { type: 'string' }, fond: { type: 'string', default: 'sombre' }, 'modele-stick': { type: 'string' },
 } });
 if (o.aide || !SCENES[o.scene]) {
   console.log(readFileSync(join(RACINE, 'outils/apercu/LISEZMOI.md'), 'utf8'));
@@ -133,7 +133,7 @@ async function capturer({ route, scene, taille, sortie, ...plus }) {
     if (u.hostname === 'api.star-citizen.wiki') return r.fulfill({ json: { data: [], meta: { last_page: 1 } }, headers: entetes });
     return r.abort();
   });
-  await page.addInitScript(poserFauxTauri, { ...reponses(RACINE, scene, { maj: p.maj, assistant: p.assistant, sansModele: p['sans-modele'], sansCommandes: p['sans-commandes'], ia: p.ia, setup: p.setup, outils: p.outils, telephone: p.telephone, session: p.session, hud: p.hud, modeleStick: !!o['modele-stick'] }), etiquette: module === 'hud' ? 'hud' : aPart ? `f-${module}` : 'principale' });
+  await page.addInitScript(poserFauxTauri, { ...reponses(RACINE, scene, { maj: p.maj, assistant: p.assistant, sansModele: p['sans-modele'], sansCommandes: p['sans-commandes'], ia: p.ia, setup: p.setup, outils: p.outils, telephone: p.telephone, session: p.session, trajet: p.trajet, hud: p.hud, modeleStick: !!o['modele-stick'] }), etiquette: module === 'hud' ? 'hud' : aPart ? `f-${module}` : 'principale' });
   if (scene === 'minage') await page.addInitScript(() => localStorage.setItem('copilote.minage.v1', JSON.stringify({ masse: 6200, resistance: 24, instabilite: 0.3 })));
   if (module === 'plans' && sous && sous !== 'plans') await page.addInitScript((l) => localStorage.setItem('copilote.plans.v1', l), chasse());
   if (module === 'hangar' && sous === 'comparer') await page.addInitScript(() => localStorage.setItem('copilote.comparer.v1', JSON.stringify(['DRAK_Cutlass_Black', 'MISC_Freelancer', 'AEGS_Gladius'])));
@@ -180,7 +180,7 @@ if (o.tout) {
   const liste = [...TOURNEE.map(([route, scene, plus = {}]) => ({ route, scene, taille: o.taille, ...plus })),
     ...HUDS.flatMap(([scene, plus]) => ['complet', 'bande'].flatMap((hud) => ['sombre', 'clair'].map((fond) => ({ route: '#/hud', scene, taille: hud === 'bande' ? '900x46' : '400x240', hud, fond, ...plus })))), ...PANNEAUX.map((p) => ({ route: `#/panneau-${p}`, scene: p === 'pied' ? 'pied' : p === 'minage' ? 'minage' : 'combat', taille: '440x340', session: /minuteurs|tournee/.test(p) }))];
   for (const c of liste) {
-    const nom = `${c.route.replace(/^#\//, '').replaceAll('/', '-')}_${c.scene}${['texte', 'ia', 'setup', 'outils', 'telephone', 'hud', 'fond'].map((k) => c[k] && `_${c[k]}`).filter(Boolean).join('').normalize('NFD').replace(/[^\w-]+/g, '-')}${c.session ? '_carnet' : ''}${c.flotte ? '_flotte' : ''}${c['sans-uex'] ? '_sans-uex' : ''}_${c.taille}`;
+    const nom = `${c.route.replace(/^#\//, '').replaceAll('/', '-')}_${c.scene}${['texte', 'ia', 'setup', 'outils', 'telephone', 'hud', 'fond'].map((k) => c[k] && `_${c[k]}`).filter(Boolean).join('').normalize('NFD').replace(/[^\w-]+/g, '-')}${c.session ? '_carnet' : ''}${c.trajet ? '_trajet' : ''}${c.flotte ? '_flotte' : ''}${c['sans-uex'] ? '_sans-uex' : ''}_${c.taille}`;
     if (o.filtre && !new RegExp(o.filtre).test(nom)) continue;
     rate += dire(nom, await capturer({ ...c, sortie: join(o.tout, `${nom}.png`) }));
   }

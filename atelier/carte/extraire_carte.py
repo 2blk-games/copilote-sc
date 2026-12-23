@@ -198,6 +198,10 @@ for i, n in enumerate(NOEUDS):
     desc_en, desc_fr = texte(EN, v['description']) or '', texte(FR, v['description']) or ''
     desc_en, desc_fr = desc_en.replace('\\n', '\n'), desc_fr.replace('\\n', '\n')
     e = {'id': cle(f"{n['systeme']}-{nom}", pris), 'nom': nom, 'genre': g, 'systeme': n['systeme'], 'fiche': f['_RecordName_'][14:]}
+    # Clé du nom dans global.ini, quand elle diffère de la fiche : l'app relit ce nom dans la langue installée.
+    cle_nom = (v['name'] or '').lstrip('@')
+    if cle_nom.lower() != e['fiche'].lower():
+        e['cle_nom'] = cle_nom
     nom_fr = texte(FR, v['name'])
     if nom_fr and nom_fr != nom:
         e['nom_fr'] = nom_fr

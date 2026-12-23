@@ -111,6 +111,12 @@ export function evenements(maintenant) {
   });
 }
 
+/** Un trajet en cours vers Levski, par la station de portail, avec les noms d'une traduction du jeu. */
+export const trajet = () => ({ de: '', vers: '', index: 0, dedans: false, etapes: [
+  { nom: 'Porte de Nyx', titre: 'Nyx Gateway', systeme: 'stanton', km: 41_000_000, noms: ['porte de nyx', 'nyx gateway'], autour: [], puis: 'Nyx' },
+  { nom: 'Levski', titre: 'Levski', systeme: 'nyx', km: 22_000_000, noms: ['levski'], autour: ['delamar'], puis: null },
+] });
+
 /** Le carnet de l'écran Session (stockage local) : minuteurs en cours et finis, tournée, équipage, affaires. */
 export function carnet(maintenant) {
   const lot = (id, marchandise, scu, de, vers, charge = false, livre = false) => ({ id, marchandise, scu, de, vers, charge, livre });

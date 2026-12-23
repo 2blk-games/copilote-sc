@@ -186,17 +186,17 @@
   notes: "ADR 0019. Remplace la page v1 montée dans un cadre et son pont postMessage (page retirée de l'app le 23/12). Vu en images le 23/12 avec des prix et un journal simulés (routes, en soute, enchaînements, carnet, méthode, sans jeu). Rien essayé en jeu ni avec le vrai UEX depuis l'app installée."
 
 - id: carte.ecran
-  nom: Écran Carte (globes, recherche de services et de ressources, fiche, trajet depuis la position du joueur, ouverture de la carte du jeu)
+  nom: Écran Carte (globes, recherche de services et de ressources, fiche, trajet depuis la position du joueur, suivi étape par étape sur la Carte, le tableau de bord, le HUD et le téléphone, ouverture de la carte du jeu)
   cycle: experimental
   cree_pour: 5.0.0
   verifie_pour: 5.0.0
-  verifie_le: 2026-12-21
+  verifie_le: 2026-12-23
   verifie_par: [tests]
   depend_de:
     telemetrie: [actor.state.location, actor.state.tracked_contract, vehicle.state.quantum_travel, ListTriggerableActions, TriggerGameAction]
     donnees: [patchs/5.0.0/carte.json, patchs/5.0.0/ceintures.json]
-  tests: [app/tests/carte.test.ts, app/tests/globes.test.ts, packages/carte/tests/carte.test.ts]
-  notes: "Vérifié en images avec un état simulé. À essayer en jeu : reconnaissance de la position, action v_starmap, collage du nom dans la recherche de la carte, terminaux des garages."
+  tests: [app/tests/carte.test.ts, app/tests/globes.test.ts, packages/carte/tests/carte.test.ts, packages/carte/tests/guidage.test.ts, app/tests/hud.test.ts, crates/traduction/src/noms.rs, app/src-tauri/src/telephone_app.rs]
+  notes: "ADR 0022. Vérifié en images avec un état simulé (trajet compris, PC et téléphone simulé). À essayer en jeu : reconnaissance de la position, action v_starmap, collage du nom dans la recherche de la carte, terminaux des garages."
 - id: vol.hologramme_auto
   nom: Hologramme généré depuis le jeu à la montée dans un vaisseau inconnu
   cycle: experimental

@@ -14,6 +14,7 @@
   import CaseVerrou from './CaseVerrou.svelte';
   import MenuPages from './MenuPages.svelte';
   import Repos from './Repos.svelte';
+  import Trajet from './Trajet.svelte';
   import Attente from './vues/Attente.svelte';
   import Cargaison from './vues/Cargaison.svelte';
   import Combat from './vues/Combat.svelte';
@@ -120,7 +121,7 @@
     <main class={{ perime: perdu }} inert={perdu}>
       {#if pages.menu}<MenuPages />
       {:else if attente}<Attente />
-      {:else if pages.page === 'vol'}<Vol />
+      {:else if pages.page === 'vol'}<div class="avec-trajet"><Trajet /><Vol /></div>
       {:else if pages.page === 'combat'}<Combat />
       {:else if pages.page === 'minage'}<Minage />
       {:else if pages.page === 'cargaison'}<Cargaison />
@@ -153,6 +154,15 @@
   .panneau { position: fixed; inset: 0; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); gap: 8px;
     padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); }
   main { min-width: 0; min-height: 0; }
+  /* Avec un trajet en cours, une ligne au-dessus de la page Vol ; sans, la page garde tout. */
+  .avec-trajet { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+  .avec-trajet > :global(.t-vue) { flex: 1; height: auto; }
+  @media (orientation: landscape) and (max-height: 420px) {
+    .avec-trajet > :global(.trajet + .t-vue .marche) { gap: 0.15rem; padding-block: 0.35rem; }
+    .avec-trajet > :global(.trajet + .t-vue .marche .t-geant) { margin-top: 0; font-size: 2.6rem; }
+    .avec-trajet > :global(.trajet + .t-vue .marche .reserves) { gap: 0.25rem; }
+    .avec-trajet > :global(.trajet + .t-vue .marche .reserve) { row-gap: 0.1rem; }
+  }
   main.perime { opacity: 0.4; filter: grayscale(1); }
 
   header { display: flex; align-items: center; gap: 0.6rem; min-width: 0; height: 2.3rem; padding: 0 0.8rem; border-radius: var(--r-moyen); font-size: var(--t-legende); white-space: nowrap; background: var(--c-voile); --ton: var(--c-texte-doux); }

@@ -63,15 +63,17 @@ export function chercherNom(atlas: Atlas, texte: string, max = 30): Objet[] {
   if (!q) return [];
   const mots = q.split(' ');
   const note = (o: Objet) => {
-    const n = aplatir(o.nom), f = aplatir(o.nom_fr);
-    if (!mots.every((m) => n.includes(m) || f.includes(m))) return 0;
-    const base = n.startsWith(q) || f.startsWith(q) ? 100 : ` ${n}`.includes(` ${q}`) ? 50 : 10;
+    const n = aplatir(o.nom), f = aplatir(o.nom_fr), j = aplatir(o.nom_jeu);
+    if (!mots.every((m) => n.includes(m) || f.includes(m) || j.includes(m))) return 0;
+    const base = n.startsWith(q) || f.startsWith(q) || j.startsWith(q) ? 100 : ` ${n}`.includes(` ${q}`) ? 50 : 10;
     return base + (POIDS[o.genre] ?? 0);
   };
   return [...atlas.objets.values()].map((o) => [o, note(o)] as const).filter((x) => x[1]).sort((a, b) => b[1] - a[1]).slice(0, max).map((x) => x[0]);
 }
 
-const memeNom = (o: Objet, cle: string) => aplatir(o.nom) === cle || aplatir(o.nom_fr) === cle || aplatir(o.fiche) === cle;
+/** Tous les noms sous lesquels le jeu peut annoncer ce lieu, aplatis : anglais, français, traduction installée, code interne. */
+export const nomsConnus = (o: Objet) => [...new Set([o.nom, o.nom_fr, o.nom_jeu, o.fiche].map(aplatir))].filter(Boolean);
+const memeNom = (o: Objet, cle: string) => nomsConnus(o).includes(cle);
 const importance = (o: Objet) => (o.services?.length ?? 0) + (POIDS[o.genre] ?? 0);
 
 /** Un nom donné par le jeu (lieu, destination quantum) vers la carte ; null si on ne le reconnaît pas. */
@@ -106,7 +108,7 @@ export function lieuDansTexte(atlas: Atlas, texte: string): Objet | null {
   let mieux: Objet | null = null, longueur = 4;
   for (const o of atlas.objets.values()) {
     if (o.genre === 'etoile') continue;
-    for (const n of [aplatir(o.nom), aplatir(o.nom_fr)])
+    for (const n of [aplatir(o.nom), aplatir(o.nom_fr), aplatir(o.nom_jeu)])
       if (n.length > longueur && t.includes(` ${n} `)) { mieux = o; longueur = n.length; }
   }
   return mieux;

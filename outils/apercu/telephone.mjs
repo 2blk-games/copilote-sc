@@ -10,7 +10,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { reponses } from './faux-jeu.mjs';
-import { SCENES, carnet } from './scenes.mjs';
+import { SCENES, carnet, trajet } from './scenes.mjs';
 
 const RACINE = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const { values: o } = parseArgs({ options: { sortie: { type: 'string', default: '/tmp/telephone' }, filtre: { type: 'string', default: '' }, echelle: { type: 'string', default: '2' } } });
@@ -26,7 +26,8 @@ const poserScene = (nom) => { writeFileSync(`${fichiers[0]}.neuf`, JSON.stringif
 const { commandes } = reponses(RACINE, 'croisiere', {});
 const actions = commandes.actions_jeu;
 poserScene('croisiere');
-writeFileSync(fichiers[1], JSON.stringify({ minuteurs: carnet(Date.now()).minuteurs, favoris: actions.slice(0, 9).map((a) => a.nom), roche: ROCHE }));
+const poserCarnet = (plus) => { writeFileSync(`${fichiers[1]}.neuf`, JSON.stringify({ minuteurs: carnet(Date.now()).minuteurs, favoris: actions.slice(0, 9).map((a) => a.nom), roche: ROCHE, ...plus })); renameSync(`${fichiers[1]}.neuf`, fichiers[1]); };
+poserCarnet({});
 writeFileSync(fichiers[2], JSON.stringify(actions));
 
 const serveur = spawn(join(RACINE, 'target/debug/examples/vitrine'), [join(RACINE, 'app/dist'), ...fichiers]);
@@ -85,7 +86,7 @@ verifier(await page.getByRole('button', { name: /écran peut s'éteindre/ }).cou
 // Chromium ne redimensionne pas une page en plein écran.
 await page.evaluate(() => document.exitFullscreen());
 
-const VUES = [['vol', 'croisiere', 'Vol'], ['combat', 'combat', 'Combat'], ['missile', 'missile', 'Combat'], ['saut', 'quantum', 'Vol'], ['pose', 'pose', 'Vol'], ['pied', 'pied', 'À pied'], ['ferme', 'vide', 'Vol'],
+const VUES = [['vol', 'croisiere', 'Vol'], ['trajet', 'croisiere', 'Vol'], ['combat', 'combat', 'Combat'], ['missile', 'missile', 'Combat'], ['saut', 'quantum', 'Vol'], ['pose', 'pose', 'Vol'], ['pied', 'pied', 'À pied'], ['ferme', 'vide', 'Vol'],
   ['minage', 'minage', 'Minage'], ['cargaison', 'cargaison', 'Cargaison'], ['menu', 'croisiere', null],
   ['actions', 'croisiere', 'Actions'], ['mission', 'croisiere', 'Mission'], ['minuteurs', 'croisiere', 'Minuteurs']];
 for (const [t, taille] of Object.entries(TAILLES)) {
@@ -94,6 +95,7 @@ for (const [t, taille] of Object.entries(TAILLES)) {
     const titre = `${nom}-${t}`;
     if (o.filtre && !new RegExp(o.filtre).test(titre)) continue;
     poserScene(scene);
+    poserCarnet(nom === 'trajet' ? { trajet: trajet() } : {});
     if (['Actions', 'Mission', 'Minuteurs'].includes(ong)) await onglet(ong);
     else if (ong) await ouvrir(ong);
     else if (await nav.locator('button.direct').getAttribute('aria-expanded') !== 'true') await nav.locator('button.direct').tap();
