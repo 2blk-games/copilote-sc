@@ -17,11 +17,13 @@ const RACINE = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 // Une route = ce que le joueur ouvre. Les fenêtres à part (#/ecran, #/panneau-…) ont une vraie adresse dans l'app ;
 // les autres sont des clics dans la fenêtre principale : bouton du menu, puis onglet.
 const ONGLETS = { general: 'Général', vol: 'Vol', pied: 'À pied', minage: 'Minage', trading: 'Trading', carte: 'Carte', actions: 'Actions', session: 'Session' };
-const MODULES = { tableau: 'Tableau de bord', session: 'Session', encyclopedie: 'Encyclopédie', hangar: 'Hangar', journal: 'Journal', trading: 'Trading', carte: 'Carte', plans: 'Plans', traduction: 'Traduction', minage: 'Minage', commandes: 'Commandes', parametres: 'Paramètres' };
+const MODULES = { tableau: 'Tableau de bord', session: 'Session', encyclopedie: 'Encyclopédie', hangar: 'Hangar', trading: 'Trading', carte: 'Carte', plans: 'Plans', minage: 'Minage', commandes: 'Commandes', parametres: 'Paramètres' };
 const VUES_PLANS = { plans: 'Plans', wikelo: 'Wikelo', chasse: 'Ma chasse', rangs: 'Mes rangs' };
 const VUES_HANGAR = { equipement: 'Équipement', armes: 'Armes', flotte: 'Ma flotte' };
-const VUES_ENCYCLOPEDIE = { livraisons: 'Livraisons' };
-const VUES_SESSION = { bilan: 'Bilan', partage: 'Partage', minuteurs: 'Minuteurs', tournee: 'Tournée', affaires: 'Mes affaires', depart: 'Avant de partir' };
+const VUES_TRADING = { routes: 'Routes', plans: 'Enchaînements', livraisons: 'Livraisons', journal: 'Carnet de ventes', doc: 'Méthode' };
+const VUES_MINAGE = { casse: 'Casse de roche', pied: 'À pied et au ROC' };
+const VUES_PARAMETRES = { reglages: 'Réglages', traduction: 'Traduction du jeu' };
+const VUES_SESSION = { bilan: 'Bilan', partage: 'Partage', minuteurs: 'Minuteurs', tournee: 'Tournée', affaires: 'Mes affaires', depart: 'Avant de partir', journal: 'Journal' };
 
 // Ce que `--tout` parcourt : chaque écran, dans les scènes où il a quelque chose à montrer.
 const TOURNEE = [
@@ -31,7 +33,7 @@ const TOURNEE = [
   ...['vide', 'minage'].map((s) => ['#/tableau/minage', s]),
   ...['vide', 'cargaison'].map((s) => ['#/tableau/trading', s]),
   ['#/tableau/carte', 'quantum'], ['#/tableau/actions', 'vide'], ['#/tableau/actions', 'croisiere'],
-  ...['trading', 'carte', 'minage', 'journal', 'traduction', 'commandes'].flatMap((m) => [[`#/${m}`, 'vide'], [`#/${m}`, m === 'minage' ? 'minage' : 'croisiere']]),
+  ...['trading', 'carte', 'minage', 'commandes'].flatMap((m) => [[`#/${m}`, 'vide'], [`#/${m}`, m === 'minage' ? 'minage' : 'croisiere']]),
   ...Object.keys(VUES_PLANS).map((v) => [`#/plans/${v}`, 'croisiere']), ['#/plans/plans', 'vide'], ['#/parametres', 'croisiere'],
   ['#/ecran', 'combat'], ['#/ecran', 'vide'],
   ...Object.keys(VUES_SESSION).flatMap((v) => [[`#/session/${v}`, 'croisiere', { session: true }], [`#/session/${v}`, 'vide']]),
@@ -41,7 +43,11 @@ const TOURNEE = [
   ['#/hangar/equipement', 'vide'], ['#/hangar/equipement', 'croisiere'], ...['Mustang Alpha', 'Hammerhead', 'Freelancer DUR'].map((texte) => ['#/hangar/equipement', 'vide', { texte, clic: ['css=.champ li button'] }]),
   ['#/hangar/armes', 'vide'], ['#/hangar/armes', 'vide', { texte: 'sledge' }], ['#/hangar/armes', 'vide', { texte: 'zzzz' }],
   ['#/hangar/flotte', 'vide'], ['#/hangar/flotte', 'croisiere', { flotte: true }],
-  ['#/encyclopedie/livraisons', 'croisiere'], ['#/encyclopedie/livraisons', 'croisiere', { texte: 'everus' }], ['#/encyclopedie/livraisons', 'croisiere', { texte: 'zzzz' }],
+  ['#/trading/livraisons', 'croisiere'], ['#/trading/livraisons', 'croisiere', { texte: 'teasa', clic: ['css=.champ .liste button'] }],
+  ['#/trading/livraisons', 'croisiere', { texte: 'everus', clic: ['css=.champ .liste button', 'Là où je suis'] }], ['#/trading/livraisons', 'croisiere', { texte: 'zzzz' }],
+  ...['plans', 'journal', 'doc'].map((v) => [`#/trading/${v}`, 'croisiere']), ['#/minage/pied', 'croisiere'],
+  ['#/session/journal', 'vide'], ['#/parametres/traduction', 'vide'], ['#/parametres/traduction', 'croisiere'],
+  ['#/commandes', 'croisiere', { clic: ['Gauche', 'css=[data-commande="gachette"] .titre'] }],
   ['#/palette', 'croisiere'], ['#/palette', 'croisiere', { texte: 'daymar' }], ['#/palette', 'croisiere', { texte: 'où miner de la laranite' }],
   ...['sans', 'avec', 'erreur', 'plafond', 'lent'].map((ia) => ['#/palette', 'croisiere', { ia, texte: 'par où commencer le minage en solo ?', clic: ia === 'sans' || ia === 'plafond' ? [] : ["Demander à l'IA"] }]),
   ['#/parametres', 'croisiere', { ia: 'avec', hud: 'complet' }],
@@ -133,8 +139,8 @@ async function capturer({ route, scene, taille, sortie, ...plus }) {
   if (module === 'palette') { await page.keyboard.press('Control+k'); await page.locator('.palette .exemples').waitFor({ timeout: 15000 }).catch(() => erreurs.push('palette : données jamais prêtes')); }
   const clic = async (cible) => { await cible.first().click({ timeout: 4000 }).catch((e) => erreurs.push(`introuvable : ${e.message.split('\n')[0]}`)); await page.waitForTimeout(250); };
   if (!aPart && MODULES[module] && module !== 'tableau') await clic(page.getByRole('navigation', { name: 'Modules' }).getByRole('button', { name: MODULES[module], exact: true }));
-  const vue = (module === 'plans' ? VUES_PLANS : module === 'session' ? VUES_SESSION : module === 'hangar' ? VUES_HANGAR : module === 'encyclopedie' ? VUES_ENCYCLOPEDIE : null)?.[sous];
-  if (sous) await clic(page.getByRole('group', { name: module === 'encyclopedie' ? 'Vue' : vue ? 'Vues' : 'Écrans', exact: true }).getByRole('button', { name: vue ? new RegExp(`^${vue}`) : ONGLETS[sous], exact: true }));
+  const vue = { plans: VUES_PLANS, session: VUES_SESSION, hangar: VUES_HANGAR, trading: VUES_TRADING, minage: VUES_MINAGE, parametres: VUES_PARAMETRES }[module]?.[sous];
+  if (sous) await clic(page.getByRole('group', { name: vue ? 'Vues' : 'Écrans', exact: true }).getByRole('button', { name: vue ? new RegExp(`^${vue}`) : ONGLETS[sous], exact: true }));
   if (module === 'encyclopedie') await page.locator('.ecran .deux').waitFor({ timeout: 15000 }).catch(() => erreurs.push('encyclopédie : données jamais prêtes'));
   if (module === 'hangar') await page.locator('.corps input, .corps .tuile').first().waitFor({ timeout: 15000 }).catch(() => erreurs.push('hangar : données jamais prêtes'));
   if (texte) { await page.locator(module === 'hangar' ? 'main input[type=search]' : 'main input[type=search], .palette input, main input[type=text]')

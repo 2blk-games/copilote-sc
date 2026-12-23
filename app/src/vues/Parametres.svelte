@@ -9,6 +9,9 @@
   import { ALERTES, dire } from '../lib/voix.svelte';
   import { ANCRES_HUD, appliquerHud } from '../lib/hud-fenetre';
   import ReglagesIa from '../composants/ReglagesIa.svelte';
+  import { Onglets } from '@copilote/ui';
+  import { nav } from '../lib/navigation.svelte';
+  import Traduction from './Traduction.svelte';
 
   function basculerVoix(id: string) {
     reglages.voixCoupees = reglages.voixCoupees.includes(id) ? reglages.voixCoupees.filter((x) => x !== id) : [...reglages.voixCoupees, id];
@@ -16,6 +19,7 @@
   }
 
   let { assistant = false, ontermine }: { assistant?: boolean; ontermine: () => void } = $props();
+  const vue = $derived(assistant ? 'reglages' : (nav.vues.parametres ?? 'reglages'));
 
   let config: Config = $state({ dossierJeu: null, dossierDonnees: null, telemetrie: true, assistantFait: false, demo: false, masquerCaptures: false });
   let dossierDonneesDefaut = $state('');
@@ -95,8 +99,14 @@
 
 <header>
   <h1>{assistant ? 'Bienvenue dans Copilote SC' : 'Paramètres'}</h1>
-  {#if !assistant}<button type="button" class="principal" onclick={enregistrer}>Enregistrer</button>{/if}
+  {#if !assistant}
+    <Onglets nom="Vues" choix={[{ id: 'reglages', nom: 'Réglages' }, { id: 'traduction', nom: 'Traduction du jeu' }]} actif={vue} onchoisir={(id: string) => (nav.vues.parametres = id)} />
+    {#if vue === 'reglages'}<button type="button" class="principal" onclick={enregistrer}>Enregistrer</button>{/if}
+  {/if}
 </header>
+{#if vue === 'traduction'}
+  <Traduction />
+{:else}
 {#if assistant}
   <p class="intro">Trois réglages et c'est prêt. Rien ne quitte ton PC : l'app lit les fichiers du jeu et la télémétrie locale, et garde tout dans une base sur ton disque.</p>
 {/if}
@@ -211,10 +221,12 @@
 </section>
 </div>
 </div>
+{/if}
 
 <style>
   h2 { font-size: var(--t-fort); margin: 0 0 var(--e-2); }
-  header { display: flex; align-items: center; justify-content: space-between; gap: var(--e-4); margin-bottom: var(--e-4); }
+  header { display: flex; align-items: center; gap: var(--e-5); margin-bottom: var(--e-4); }
+  header .principal { margin-left: auto; }
   h1 { margin: 0; }
   /* Deux colonnes dès qu'il y a la place : les réglages à gauche, le reste à droite. */
   .colonnes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(520px, 100%), 1fr)); gap: 0 var(--e-4); align-items: start; }

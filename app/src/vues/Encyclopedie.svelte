@@ -7,7 +7,6 @@
   import { Icone, Onglets, Tuile } from '@copilote/ui';
   import { chercher, lireFiche, normaliser, ouTrouver, type Fiche, type GenreFiche, type Trouvaille } from '@copilote/encyclopedie';
   import { chargerEncyclopedie, chargerPrix, lIndex, prix, vue } from '../lib/encyclopedie.svelte';
-  import VueLivraisons from '../encyclopedie/VueLivraisons.svelte';
 
   let message = $state('');
   let limite = $state(80);
@@ -89,23 +88,18 @@
 <div class="ecran">
   <header>
     <h1>Encyclopédie</h1>
-    <Onglets nom="Vue" choix={[{ id: 'fiches', nom: 'Recherche' }, { id: 'livraisons', nom: 'Livraisons' }]} actif={vue.mode} onchoisir={(id: string) => (vue.mode = id as 'fiches' | 'livraisons')} />
-    {#if vue.mode === 'fiches'}<Onglets nom="Genre de fiche" choix={GENRES} actif={vue.genre} onchoisir={(id: string) => { vue.genre = id as GenreFiche | ''; vue.choisie = null; }} />{/if}
+    <Onglets nom="Genre de fiche" choix={GENRES} actif={vue.genre} onchoisir={(id: string) => { vue.genre = id as GenreFiche | ''; vue.choisie = null; }} />
     <div class="droite">
-      {#if vue.mode === 'fiches'}
       <span class="c-legende" role="status">
         {#if prix.etat === 'chargement'}Demande des prix à UEX…
         {:else if prix.message}{prix.message}
         {:else if prix.etat === 'pret'}{prix.nombre.toLocaleString('fr-FR')} prix UEX, demandés le {jour(prix.demande_le)}{/if}
       </span>
       <button type="button" class="petit" onclick={() => chargerPrix(true)} disabled={prix.etat === 'chargement' || !index} title="Redemande les prix des boutiques à UEX">Actualiser les prix</button>
-      {/if}
     </div>
   </header>
 
-  {#if vue.mode === 'livraisons'}
-    <VueLivraisons />
-  {:else if index}
+  {#if index}
     <div class="deux">
       <section class="c-plaque gauche" aria-label="Recherche">
         <input type="search" bind:this={champ} placeholder="Un objet, un vaisseau, un minerai, un lieu…" aria-label="Chercher dans l'encyclopédie"

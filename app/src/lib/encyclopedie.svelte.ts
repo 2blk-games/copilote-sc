@@ -1,15 +1,15 @@
 // État de l'écran « Encyclopédie » : l'index (chargé au premier besoin, 7 Mo de paquets), la fiche ouverte
 // et les prix relevés par UEX. `chargerEncyclopedie` et `ouvrirFiche` servent aussi à la palette et à l'assistant.
-import { ajouterBoutiques, creerIndex, viderBoutiques, type GenreFiche, type Index, type PaquetLivraisons, type Sens, type Sources } from '@copilote/encyclopedie';
+import { ajouterBoutiques, creerIndex, viderBoutiques, type GenreFiche, type Index, type PaquetLivraisons, type Sources } from '@copilote/encyclopedie';
 import { demanderPrix, DUREE_MS, prixGardes, type Prix } from './uex';
 
 let index = $state.raw<Index | null>(null);
 export const lIndex = () => index;
 
 /** Ce que l'écran montre, gardé quand on passe par un autre écran. */
-export const vue = $state<{ mode: 'fiches' | 'livraisons'; recherche: string; genre: GenreFiche | ''; choisie: string | null }>({ mode: 'fiches', recherche: '', genre: '', choisie: null });
-/** Réglages de la vue Livraisons. `lieu` = rang dans le paquet. */
-export const reglagesLivraisons = $state<{ lieu: number | null; sens: Sens; rang: string; recherche: string }>({ lieu: null, sens: 'depart', rang: '', recherche: '' });
+export const vue = $state<{ recherche: string; genre: GenreFiche | ''; choisie: string | null }>({ recherche: '', genre: '', choisie: null });
+/** Réglages de la vue Livraisons. `depart` et `arrivee` : « lieu:<rang dans le paquet> » ou l'identifiant d'une zone. */
+export const reglagesLivraisons = $state<{ depart: string | null; arrivee: string | null; rang: string; caisse: string }>({ depart: null, arrivee: null, rang: '', caisse: '' });
 
 let livraisons = $state.raw<PaquetLivraisons | null>(null);
 export const lesLivraisons = () => livraisons;
@@ -87,7 +87,6 @@ export function chargerPrix(forcer = false): Promise<void> {
 
 /** Ouvre une fiche dans l'écran Encyclopédie, d'où qu'on soit dans l'app. */
 export function ouvrirFiche(id: string) {
-  vue.mode = 'fiches';
   vue.choisie = id;
   window.dispatchEvent(new CustomEvent('copilote:fiche', { detail: { id } }));
 }

@@ -31,4 +31,14 @@
     donnees: [patchs/5.0.0/livraisons.json]
   tests: [packages/encyclopedie/tests/livraisons.test.ts]
   notes: "630 contrats (Covalex, Red Wind, Ling Family et autres) et 106 lieux nommés, tirés du DataCore 5.0 par atelier/encyclopedie/extraire_livraisons.py. Confiance moyenne : ce sont les lieux que les conditions du contrat permettent, le serveur tire le trajet réel et fixe la paie. L'astre des avant-postes est déduit du nom de leur fichier. 58 contrats sans lieu nommé sont écartés. Rien n'a encore été comparé aux contrats proposés en jeu."
-
+- id: encyclopedie.livraisons_trajet
+  nom: Contrats de transport qui peuvent se faire sur un trajet donné (départ et arrivée, par lieu ou par astre), aller et retour
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-23
+  verifie_par: [tests]
+  depend_de:
+    donnees: [patchs/5.0.0/livraisons.json]
+  tests: [packages/encyclopedie/tests/livraisons.test.ts]
+  notes: "Même paquet et mêmes limites que encyclopedie.livraisons : lieux possibles d'après les fichiers, pas les contrats proposés à l'instant (ni la télémétrie ni Game.log ne donnent la liste des offres). Les contrats déjà acceptés sont reconnus par leur identifiant lu dans Game.log. La part des tirages qui tombent sur le trajet suppose un tirage au hasard, non vérifié en jeu."
