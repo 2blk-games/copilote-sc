@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import raccourcis from '../../donnees/patchs/5.0.0/raccourcis.json';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import liste from '../../donnees/patchs/5.0.0/actions-telemetrie.json';
 import commandes from '../../donnees/patchs/5.0.0/commandes.json';
 
@@ -38,5 +38,12 @@ describe('raccourcis de l\'écran Vol', () => {
     const demo = [...rust.matchAll(/^\s+\("(\w+)", "[^"]+"\),$/gm)].map((m) => m[1]);
     expect(demo.length).toBeGreaterThan(10);
     expect(demo.filter((n) => !envoyables.has(n))).toEqual([]);
+  });
+  it('n\'envoie nulle part dans l\'app une action que le jeu refuse', () => {
+    const racine = new URL('../src/', import.meta.url);
+    const code = readdirSync(racine, { recursive: true, encoding: 'utf8' }).filter((f) => /\.(ts|svelte)$/.test(f)).map((f) => readFileSync(new URL(f.replaceAll('\\', '/'), racine), 'utf8')).join('\n');
+    const ecrites = [...code.matchAll(/(?:declencherAction|envoyer)\('(\w+)'/g), ...code.matchAll(/action="(v_\w+)"/g)].map((m) => m[1]);
+    expect(ecrites).toContain('v_starmap');
+    expect(ecrites.filter((n) => !envoyables.has(n))).toEqual([]);
   });
 });
