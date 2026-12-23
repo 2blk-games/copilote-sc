@@ -1,3 +1,4 @@
 export * from './etat';
 export * from './declencheurs';
 export * from './synthese';
+export * from './panneau-auto';

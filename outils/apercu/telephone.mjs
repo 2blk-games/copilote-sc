@@ -16,13 +16,16 @@ const RACINE = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const { values: o } = parseArgs({ options: { sortie: { type: 'string', default: '/tmp/telephone' }, filtre: { type: 'string', default: '' }, echelle: { type: 'string', default: '2' } } });
 const { chromium } = createRequire(join(execSync('npm root -g').toString().trim(), 'x.js'))('playwright');
 
+// Le résumé que l'app calcule (app/src/lib/minage-bilan.ts), figé pour les captures.
+const ROCHE = { verdict: 'cassable', titre: 'Cassable', conseil: '', gaz: 0.62, masse: 5240, resistance: 18, instabilite: 0, vaisseau: 'MOLE', lectureAuto: true,
+  lasers: [{ nom: 'Arbor MH2', gaz: 0.62, choisi: true }, { nom: 'Arbor MH2', gaz: 0.62, choisi: false }, { nom: 'Helix II', gaz: 0.48, choisi: false }] };
 const tmp = mkdtempSync(join(tmpdir(), 'vitrine-'));
 const fichiers = ['scene', 'carnet', 'actions'].map((n) => join(tmp, `${n}.json`));
 const poserScene = (nom) => writeFileSync(fichiers[0], JSON.stringify(SCENES[nom](Date.now(), 'x')));
 const { commandes } = reponses(RACINE, 'croisiere', {});
 const actions = commandes.actions_jeu;
 poserScene('croisiere');
-writeFileSync(fichiers[1], JSON.stringify({ minuteurs: carnet(Date.now()).minuteurs, favoris: actions.slice(0, 9).map((a) => a.nom) }));
+writeFileSync(fichiers[1], JSON.stringify({ minuteurs: carnet(Date.now()).minuteurs, favoris: actions.slice(0, 9).map((a) => a.nom), roche: ROCHE }));
 writeFileSync(fichiers[2], JSON.stringify(actions));
 
 const serveur = spawn(join(RACINE, 'target/debug/examples/vitrine'), [join(RACINE, 'app/dist'), ...fichiers]);
@@ -45,7 +48,17 @@ page.on('pageerror', (e) => erreurs.push(`exception : ${e.message}`));
 page.on('console', (m) => { if (/error|warning/.test(m.type())) erreurs.push(`console : ${m.text()}`); });
 mkdirSync(o.sortie, { recursive: true });
 const verifier = (vrai, quoi) => { console.log(`${vrai ? '✓' : '✗'} ${quoi}`); if (!vrai) process.exitCode = 1; };
-const onglet = (nom) => page.getByRole('navigation').getByRole('button', { name: nom, exact: true }).tap();
+const nav = page.getByRole('navigation');
+const onglet = (nom) => nav.getByRole('button', { name: nom, exact: true }).tap();
+/** Ouvre une page par le menu du premier onglet (deux touchers si une autre page est affichée). */
+const ouvrir = async (nom) => {
+  const direct = nav.locator('button.direct');
+  for (let i = 0; i < 2 && await direct.getAttribute('aria-expanded') !== 'true'; i++) await direct.tap();
+  const grille = page.getByRole('button', { name: 'Pages', exact: true });
+  if (await grille.count()) await grille.tap();
+  await page.getByRole('region', { name: 'Ouvrir une page' }).getByRole('button', { name: nom, exact: true }).tap();
+};
+const affichee = () => nav.locator('button.actif span').innerText();
 
 /** Texte coupé ou bloc rogné. */
 const defauts = () => page.evaluate(() => [...document.querySelectorAll('.panneau *')].flatMap((e) => {
@@ -71,7 +84,8 @@ verifier(await page.getByRole('button', { name: /écran peut s'éteindre/ }).cou
 // Chromium ne redimensionne pas une page en plein écran.
 await page.evaluate(() => document.exitFullscreen());
 
-const VUES = [['vol', 'croisiere', 'Direct'], ['combat', 'combat', 'Direct'], ['missile', 'missile', 'Direct'], ['saut', 'quantum', 'Direct'], ['pose', 'pose', 'Direct'], ['pied', 'pied', 'Direct'], ['ferme', 'vide', 'Direct'],
+const VUES = [['vol', 'croisiere', 'Vol'], ['combat', 'combat', 'Combat'], ['missile', 'missile', 'Combat'], ['saut', 'quantum', 'Vol'], ['pose', 'pose', 'Vol'], ['pied', 'pied', 'À pied'], ['ferme', 'vide', 'Vol'],
+  ['minage', 'minage', 'Minage'], ['cargaison', 'cargaison', 'Cargaison'], ['menu', 'croisiere', null],
   ['actions', 'croisiere', 'Actions'], ['mission', 'croisiere', 'Mission'], ['minuteurs', 'croisiere', 'Minuteurs']];
 for (const [t, taille] of Object.entries(TAILLES)) {
   await page.setViewportSize(taille);
@@ -79,9 +93,19 @@ for (const [t, taille] of Object.entries(TAILLES)) {
     const titre = `${nom}-${t}`;
     if (o.filtre && !new RegExp(o.filtre).test(titre)) continue;
     poserScene(scene);
-    await onglet(ong);
+    if (['Actions', 'Mission', 'Minuteurs'].includes(ong)) await onglet(ong);
+    else if (ong) await ouvrir(ong);
+    else if (await nav.locator('button.direct').getAttribute('aria-expanded') !== 'true') await nav.locator('button.direct').tap();
     await page.waitForTimeout(650);
     await page.screenshot({ path: join(o.sortie, `${titre}.png`) });
+    if (nom === 'menu') {
+      if (await nav.locator('button.direct').getAttribute('aria-expanded') !== 'true') await nav.locator('button.direct').tap();
+      await page.waitForTimeout(150);
+      await page.screenshot({ path: join(o.sortie, `${titre}.png`) });
+      await page.getByRole('button', { name: 'Régler' }).tap();
+      await page.waitForTimeout(150);
+      await page.screenshot({ path: join(o.sortie, `reglages-${t}.png`) });
+    }
     if (nom === 'actions') {
       await page.getByRole('button', { name: 'Favoris', exact: true }).tap();
       await page.waitForTimeout(150);
@@ -93,10 +117,43 @@ for (const [t, taille] of Object.entries(TAILLES)) {
   }
 }
 
+// Les pages suivent la situation, sauf sous le doigt ; un choix à la main tient jusqu'à la suivante.
+await page.setViewportSize(TAILLES.paysage);
+const attendrePage = async (nom, ms) => { const fin = Date.now() + ms; while (Date.now() < fin) { if (await affichee() === nom) return true; await page.waitForTimeout(100); } return false; };
+const envoisAvant = () => (journal.match(/commande declencher_action/g) ?? []).length;
+const avantPages = envoisAvant();
+poserScene('croisiere');
+await ouvrir('Vol');
+await page.waitForTimeout(10_000);
+for (const [scene, nom, ms] of [['minage', 'Minage', 3500], ['missile', 'Combat', 2500], ['pied', 'À pied', 11_000], ['croisiere', 'Vol', 3500]]) {
+  poserScene(scene);
+  verifier(await attendrePage(nom, ms), `situation « ${scene} » : page ${nom} ouverte seule`);
+  if (scene === 'minage') await page.screenshot({ path: join(o.sortie, 'page-ouverte-seule.png') });
+}
+await onglet('Mission');
+await page.waitForTimeout(3000);
+verifier(await affichee() === 'Mission', 'page choisie à la main : elle tient');
+await nav.locator('button.direct').tap();
+await nav.locator('button.direct').tap();
+await page.getByRole('button', { name: 'Régler' }).tap();
+await page.locator('label', { hasText: 'mode minage' }).locator('select').selectOption('minuteurs');
+await ouvrir('Vol');
+poserScene('minage');
+verifier(await attendrePage('Minuteurs', 4500), 'réglage du joueur : le minage ouvre Minuteurs');
+poserScene('croisiere');
+await attendrePage('Vol', 4500);
+await nav.locator('button.direct').tap();
+await page.getByRole('switch').tap();
+await ouvrir('Vol');
+poserScene('combat');
+await page.waitForTimeout(3000);
+verifier(await affichee() === 'Vol', 'pages automatiques coupées : rien ne bouge');
+verifier(envoisAvant() === avantPages, 'aucun changement de page n\'a envoyé d\'action au jeu');
+
 // Le verrou : fermé, un appui n'envoie rien ; gardé 1 s, un appui envoie une action et une seule.
 await page.setViewportSize(TAILLES.paysage);
 poserScene('croisiere');
-await onglet('Direct');
+await ouvrir('Vol');
 await page.waitForTimeout(500);
 const envois = () => (journal.match(/commande declencher_action/g) ?? []).length;
 const feux = page.getByRole('button', { name: /^Feux/ });
@@ -119,7 +176,7 @@ await page.waitForTimeout(200);
 verifier(/commande minuteur .*"dureeS":900/.test(journal), 'minuteur demandé au PC');
 
 // Le PC s'arrête : le panneau le dit et cesse d'être utilisable.
-await onglet('Direct');
+await ouvrir('Vol');
 serveur.kill();
 await page.getByText('PC injoignable').waitFor({ timeout: 15000 });
 verifier(await page.locator('main[inert]').count() === 1, 'PC arrêté : panneau grisé');

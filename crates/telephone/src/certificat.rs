@@ -8,7 +8,7 @@ use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
 
-use rcgen::{CertificateParams, DnType, KeyPair, SanType};
+use rcgen::{CertificateParams, DnType, KeyPair, SanType, PKCS_ECDSA_P256_SHA256};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use tokio_rustls::rustls::crypto::aws_lc_rs;
@@ -138,7 +138,8 @@ impl Certificats {
                 (c, cle)
             }
             None => {
-                let cle = KeyPair::generate().map_err(dire)?;
+                // P-256 : la seule courbe que tous les navigateurs acceptent ici.
+                let cle = KeyPair::generate_for(&PKCS_ECDSA_P256_SHA256).map_err(dire)?;
                 let c = Self {
                     cle: crate::hexa(&cle.serialize_der()),
                     suite: Vec::new(),

@@ -1,47 +1,67 @@
 <script lang="ts">
-  // Le cadre du panneau : une ligne d'état, la vue, et quatre gros onglets avec le verrou des actions.
-  // « Direct » suit la situation tout seul : aux commandes, à pied, ou jeu fermé.
+  // Le cadre du panneau : une ligne d'état, la page, et quatre gros onglets avec le verrou des actions.
+  // La page suit la situation (pages.svelte.ts). Le premier onglet porte la page du moment ; le
+  // toucher quand elle est déjà affichée ouvre le menu des pages.
   import { onMount } from 'svelte';
-  import { Icone, Logo, type NomIcone } from '@copilote/ui';
-  import { phraseEtat, type EtatDirect } from '@copilote/domaine';
+  import { Icone, Logo } from '@copilote/ui';
+  import { phraseEtat, situation as situer, type EtatDirect } from '@copilote/domaine';
   import { ecouter } from '../lib/pont';
   import { etat, horloge, remplacer } from '../lib/etat.svelte';
   import { commande } from '../lib/commande.svelte';
   import { liaison, relier } from './liaison.svelte';
+  import { ouvrirPage, pageDe, pages, PAGES, suivrePages } from './pages.svelte';
   import { auRepos, direRefus, garderAllume, veille } from './veille.svelte';
   import CaseVerrou from './CaseVerrou.svelte';
+  import MenuPages from './MenuPages.svelte';
   import Repos from './Repos.svelte';
   import Attente from './vues/Attente.svelte';
+  import Cargaison from './vues/Cargaison.svelte';
+  import Combat from './vues/Combat.svelte';
   import Commandes from './vues/Commandes.svelte';
+  import Minage from './vues/Minage.svelte';
   import Mission from './vues/Mission.svelte';
   import Minuteurs from './vues/Minuteurs.svelte';
   import Pied from './vues/Pied.svelte';
   import Vol from './vues/Vol.svelte';
 
-  type Onglet = 'direct' | 'commandes' | 'mission' | 'minuteurs';
-  const ONGLETS: { id: Onglet; nom: string; icone: NomIcone }[] = [
-    { id: 'direct', nom: 'Direct', icone: 'tableau' },
-    { id: 'commandes', nom: 'Actions', icone: 'actions' },
-    { id: 'mission', nom: 'Mission', icone: 'contrat' },
-    { id: 'minuteurs', nom: 'Minuteurs', icone: 'horloge' },
-  ];
+  const FIXES = PAGES.filter((p) => !p.direct);
+  const direct = $derived(pageDe(pages.direct));
+  /** Premier onglet : ramène à la page du moment, ou ouvre le menu si elle est déjà là. */
+  function toucherDirect() {
+    if (pages.menu) pages.menu = false;
+    else if (pages.page === pages.direct) pages.menu = true;
+    else ouvrirPage(pages.direct);
+  }
 
-  let onglet = $state<Onglet>('direct');
-  /** Le joueur a touché l'écran d'accueil : le navigateur autorise alors le plein écran et la vibration. */
-  let pose = $state(false);
+  /** Le joueur a touché l'écran d'accueil : le navigateur autorise alors le plein écran et la vibration.
+      Ouvert par son icône, le panneau est déjà en plein écran : rien à toucher. */
+  let pose = $state(matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches);
   let pleinEcran = $state(false);
   const peutPleinEcran = !!document.documentElement.requestFullscreen;
 
+  /** Ajouter l'icône à l'écran d'accueil, quand le navigateur le propose (site/telephone/accueil.js). */
+  interface Installation { prompt(): Promise<{ outcome: string }> }
+  const lireInstallation = () => (window as { __copiloteInstaller?: Installation }).__copiloteInstaller ?? null;
+  let installation = $state.raw<Installation | null>(lireInstallation());
+  async function installer() {
+    const r = await installation?.prompt().catch(() => null);
+    // La proposition du navigateur ne sert qu'une fois.
+    if (r) { installation = null; delete (window as { __copiloteInstaller?: Installation }).__copiloteInstaller; }
+  }
+
   onMount(() => {
+    const proposer = () => (installation = lireInstallation());
+    window.addEventListener('copilote:installer', proposer);
     ecouter<EtatDirect>('etat-direct', remplacer);
     relier();
     garderAllume();
+    const arreterPages = suivrePages();
     const suivre = () => (pleinEcran = !!document.fullscreenElement);
     document.addEventListener('fullscreenchange', suivre);
     // Un appui long ne doit pas ouvrir le menu du navigateur.
     const taire = (e: Event) => e.preventDefault();
     document.addEventListener('contextmenu', taire);
-    return () => { document.removeEventListener('fullscreenchange', suivre); document.removeEventListener('contextmenu', taire); };
+    return () => { arreterPages(); window.removeEventListener('copilote:installer', proposer); document.removeEventListener('fullscreenchange', suivre); document.removeEventListener('contextmenu', taire); };
   });
 
   function poser() {
@@ -57,7 +77,8 @@
   const lieu = $derived(etat.lieu?.chemin.at(-1) ?? null);
   const heure = $derived(new Date(horloge.maintenant).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }));
   const repos = $derived(auRepos());
-  const situation = $derived(etat.vaisseau && etat.contexte !== 'pied' && etat.contexte !== 'eva' ? 'vol' : etat.pied && etat.contexte ? 'pied' : 'attente');
+  /** Jeu fermé ou chargement : les pages du vaisseau et du personnage n'ont rien à montrer. */
+  const attente = $derived(pageDe(pages.page).direct && situer(etat, 0) === 'attente');
 
   // Un danger immédiat fait vibrer le téléphone une fois ; l'affichage n'envoie jamais rien au jeu.
   $effect(() => { if (pose && !perdu && phrase.urgent) navigator.vibrate?.([180, 90, 180]); });
@@ -76,6 +97,7 @@
     <h1>{liaison.phase === 'relie' ? 'Relié à ton PC' : liaison.phase === 'perdu' ? 'Le PC ne répond pas encore' : 'Connexion au PC…'}</h1>
     <p>Pose le téléphone sur le bureau, à plat ou sur un support, et branche-le si tu joues longtemps.</p>
     <button type="button" class="principal" onclick={poser}>Afficher le panneau</button>
+    {#if installation}<button type="button" onclick={installer}>Ajouter l'icône à l'écran d'accueil</button>{/if}
     <p class="petit">L'écran restera allumé tant que le Copilote tourne sur le PC.</p>
   </main>
 {:else if repos}
@@ -90,29 +112,40 @@
         <b>{phrase.mot}</b><span class="texte">{phrase.texte}</span>
       {/if}
       <span class="lieu">{#if etat.lieu?.crimeStat}<em class="recherche">CrimeStat {etat.lieu.crimeStat}</em>{/if}{#if etat.lieu?.armistice}<em>Armistice</em>{/if}{lieu ?? ''}</span>
-      {#if veille.refus && !veille.tenu}<button type="button" class="plein c-ton-attention" aria-label="L'écran peut s'éteindre : pourquoi ?" onclick={direRefus}><Icone nom="alerte" taille={18} /></button>{/if}
+      {#if veille.refus && !veille.tenu}<button type="button" class="eteint" aria-label="L'écran peut s'éteindre : pourquoi ?" onclick={direRefus}><Icone nom="alerte" taille={18} />L'écran peut s'éteindre</button>{/if}
       {#if peutPleinEcran && !pleinEcran}<button type="button" class="plein" aria-label="Plein écran" onclick={passerPleinEcran}><Icone trace="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10" taille={18} /></button>{/if}
       <time>{heure}</time>
     </header>
 
     <main class={{ perime: perdu }} inert={perdu}>
-      {#if onglet === 'direct'}
-        {#if situation === 'vol'}<Vol />{:else if situation === 'pied'}<Pied />{:else}<Attente />{/if}
-      {:else if onglet === 'commandes'}<Commandes />
-      {:else if onglet === 'mission'}<Mission />
+      {#if pages.menu}<MenuPages />
+      {:else if attente}<Attente />
+      {:else if pages.page === 'vol'}<Vol />
+      {:else if pages.page === 'combat'}<Combat />
+      {:else if pages.page === 'minage'}<Minage />
+      {:else if pages.page === 'cargaison'}<Cargaison />
+      {:else if pages.page === 'pied'}<Pied />
+      {:else if pages.page === 'commandes'}<Commandes />
+      {:else if pages.page === 'mission'}<Mission />
       {:else}<Minuteurs />{/if}
     </main>
 
     <nav aria-label="Vues">
-      {#each ONGLETS as o (o.id)}
-        <button type="button" class={{ actif: o.id === onglet }} aria-pressed={o.id === onglet} onclick={() => (onglet = o.id)}>
+      <button type="button" class={{ direct: true, actif: pages.menu || pages.page === pages.direct }} aria-pressed={pages.page === pages.direct} aria-expanded={pages.menu} aria-label="{direct.nom}, page du moment" onclick={toucherDirect}>
+        <Icone nom={pages.menu ? 'fermer' : direct.icone} taille={24} /><span>{pages.menu ? 'Fermer' : direct.nom}</span>
+        <i class={{ auto: pages.auto }} aria-hidden="true"></i>
+      </button>
+      {#each FIXES as o (o.id)}
+        {const actif = $derived(!pages.menu && o.id === pages.page)}
+        <button type="button" class={{ actif }} aria-pressed={actif} onclick={() => ouvrirPage(o.id)}>
           <Icone nom={o.icone} taille={24} /><span>{o.nom}</span>
         </button>
       {/each}
       <CaseVerrou />
     </nav>
     {#if commande.rappel}<p class="rappel" role="alert">Garde le doigt 1 seconde sur « Verrou » pour autoriser les boutons.</p>
-    {:else if veille.direRefus && veille.refus && !veille.tenu}<p class="rappel discret">{veille.refus}</p>{/if}
+    {:else if veille.direRefus && veille.refus && !veille.tenu}<p class="rappel discret">{veille.refus}</p>
+    {:else if pages.raison}<p class="rappel info" role="status">{pages.raison}</p>{/if}
   </div>
 {/if}
 
@@ -138,14 +171,22 @@
   em { margin-right: 0.6rem; font-style: normal; color: var(--c-accent-texte); }
   em.recherche { color: var(--c-danger-texte); font-weight: 600; }
   time { flex: none; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .eteint { flex: none; display: flex; align-items: center; gap: 0.4rem; min-height: 0; height: 1.9rem; padding: 0 0.7rem; background: var(--c-attention); color: var(--c-sur-attention); box-shadow: none; font-weight: 600; }
   .plein { flex: none; min-width: 40px; display: grid; place-items: center; width: 2.6rem; min-height: 0; height: 100%; padding: 0; background: none; box-shadow: none; color: inherit; }
 
   nav { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
   nav > :global(button) { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 3.6rem; padding: 0 2px; font-size: 0.92rem; font-weight: 550; line-height: 1.1; color: var(--c-texte-doux); }
   nav > button.actif { background: var(--c-accent-fond); box-shadow: inset 0 0 0 1.5px var(--c-accent); color: var(--c-accent-texte); }
 
+  /* Le point du premier onglet : plein quand la page suit la situation, creux quand elle est figée. */
+  nav .direct { position: relative; }
+  .direct i { position: absolute; top: 7px; right: 7px; width: 8px; height: 8px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--c-texte-doux); }
+  .direct i.auto { background: var(--c-accent); box-shadow: none; }
+
   .rappel { position: fixed; left: 50%; bottom: calc(max(8px, env(safe-area-inset-bottom)) + 4.6rem); transform: translateX(-50%); width: max-content; max-width: 88vw; margin: 0; padding: 0.6rem 1rem; border-radius: var(--r-moyen); background: var(--c-attention); color: var(--c-sur-attention); font-weight: 600; text-align: center; pointer-events: none; }
   .rappel.discret { background: var(--c-opaque); color: var(--c-attention-texte); box-shadow: inset 0 0 0 1px var(--c-attention); font-weight: 500; font-size: var(--t-mini); }
+
+  .rappel.info { background: var(--c-accent); color: var(--c-sur-accent, #06121f); }
 
   .accueil { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.9rem; padding: 1.5rem; text-align: center; text-wrap: balance; }
   .accueil h1 { margin: 0; font-size: 1.7rem; }
@@ -159,6 +200,7 @@
     header { height: auto; min-height: 3.6rem; flex-wrap: wrap; gap: 0.1rem 0.5rem; padding: 0.35rem 0.8rem; }
     header .texte { flex: 1 0 60%; }
     header .lieu { order: 1; flex: 1 0 50%; margin: 0; color: var(--c-texte-doux); }
+    header .eteint { order: 1; }
     header .plein { order: 2; height: 1.8rem; }
     header time { order: 3; }
     /* Alerte : le rouge dit déjà le mot, la place va à la phrase. */

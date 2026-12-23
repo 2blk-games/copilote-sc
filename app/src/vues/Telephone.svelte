@@ -100,7 +100,7 @@
                 {:else}
                 <li>Le navigateur prévient que la connexion n'est pas privée. C'est normal : le PC chiffre avec son propre certificat, qu'aucun site ne peut garantir. Touche <b>Paramètres avancés</b>, puis <b>Continuer vers le site</b>.</li>
                 {/if}
-                <li>Touche <b>Afficher le panneau</b> et pose le téléphone.{#if invitation.directe} Ajoute l'icône à l'écran d'accueil : elle le rouvre d'un toucher, sans QR code.{/if}</li>
+                <li>Touche <b>Afficher le panneau</b> et pose le téléphone.{#if invitation.directe}{' '}Ajoute l'icône à l'écran d'accueil : elle le rouvre d'un toucher, sans QR code.{/if}</li>
               </ol>
             </div>
             <p class="doux">{#if !invitation.directe}Adresse : {invitation.adresse} · {/if}Code valable une fois, encore {Math.max(1, Math.ceil((vue.codeS ?? 0) / 60))} min. Ne partage pas ce QR code.</p>
@@ -108,9 +108,9 @@
           {#if vue.adresses.length}
             <div class="ligne">
               <button type="button" class={{ principal: !invitation }} onclick={() => inviter(true)}>{invitation ? 'Nouveau code' : vue.appareils.length ? 'Relier un autre téléphone' : 'Afficher le QR code'}</button>
-              {#if vue.adresses.length > 1}
+              {#if vue.adresses.length > 1 && invitation && !invitation.directe}
                 <label class="case">Carte réseau
-                  <select bind:value={ip} onchange={() => invitation && inviter(false)}>{#each vue.adresses as a (a.ip)}<option value={a.ip}>{a.carte} ({a.ip})</option>{/each}</select>
+                  <select bind:value={ip} onchange={() => inviter(false)}>{#each vue.adresses as a (a.ip)}<option value={a.ip}>{a.carte} ({a.ip})</option>{/each}</select>
                 </label>
               {/if}
             </div>

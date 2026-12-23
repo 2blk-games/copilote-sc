@@ -256,7 +256,7 @@ pub async fn telephone_inviter(
     };
     // Le code est après le « # » : le navigateur ne l'écrit dans aucune requête.
     let (adresse, complete) = if directe {
-        (telephone::PAGE.to_owned(), serveur.invitation(ip, &code))
+        (telephone::PAGE.to_owned(), serveur.invitation(&code))
     } else {
         let a = format!("https://{ip}:{}/", serveur.port);
         (a.clone(), format!("{a}#{code}"))

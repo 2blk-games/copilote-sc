@@ -40,3 +40,8 @@ Sur une machine chargée ou sans carte graphique, un écran en 3D (Commandes, Vo
     node outils/apercu/telephone.mjs --sortie /tmp/tel --echelle 2
 
 Le vrai serveur Rust (`crates/telephone/examples/vitrine.rs`) sert le panneau à un téléphone simulé : jumelage, plein écran, verrou de veille, verrou des actions, coupure du PC. Le script signale les textes coupés et les cibles trop petites.
+
+Deux autres scripts, mêmes préparatifs :
+
+- `node outils/apercu/telephone-direct.mjs` : la liaison directe (page publique, WebTransport), sans avertissement, avec PC relancé, adresse changée, réouverture sans Internet. Il faut une adresse privée sur la machine.
+- `node outils/apercu/telephone-veille.mjs` : l'écran reste-t-il allumé quand le téléphone refuse ou reprend le verrou, et pendant trois heures simulées.

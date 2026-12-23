@@ -71,10 +71,7 @@ async fn main() {
     .await
     .expect("serveur");
     let code = registre.nouveau_code();
-    println!(
-        "directe {}",
-        serveur.invitation(telephone::adresses()[0].ip, &code)
-    );
+    println!("directe {}", serveur.invitation(&code));
     println!("adresse https://127.0.0.1:{}/#{code}", serveur.port);
     loop {
         for (canal, f) in [(&diffusion.etat, scene), (&diffusion.carnet, carnet)] {

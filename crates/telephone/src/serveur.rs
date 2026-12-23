@@ -83,11 +83,18 @@ pub struct Serveur {
 
 impl Serveur {
     /// L'adresse du QR code pour la page publique : où joindre le PC, le code, et l'empreinte de
-    /// ses certificats du moment. Après le « # », donc jamais envoyée au site.
-    pub fn invitation(&self, ip: Ipv4Addr, code: &str) -> String {
+    /// ses certificats du moment. Après le « # », donc jamais envoyée au site. Les premières cartes
+    /// réseau y sont toutes : le téléphone trouve seul la bonne.
+    pub fn invitation(&self, code: &str) -> String {
+        let ips: Vec<String> = reseau::adresses()
+            .iter()
+            .take(3)
+            .map(|a| a.ip.to_string())
+            .collect();
+        let ips = ips.join(",");
         let e = self.contexte.certificats.empreintes();
         format!(
-            "{PAGE}#{ip}.{}.{code}.{}",
+            "{PAGE}#{ips}.{}.{code}.{}",
             self.port,
             e[..e.len().min(2)].join(".")
         )

@@ -60,7 +60,7 @@ async function telephone(accorder = true) {
   const page = await c.newPage();
   page.erreurs = [];
   page.on('pageerror', (e) => page.erreurs.push(e.message));
-  page.on('console', (m) => { if (m.type() === 'error' && !/WebTransport|ERR_(QUIC|CONN|EMPTY|NETWORK|TIMED)/.test(m.text())) page.erreurs.push(m.text()); });
+  page.on('console', (m) => { if (m.type() === 'error' && !/WebTransport|ERR_(QUIC|CONN|EMPTY|NETWORK|TIMED|ADDRESS|BLOCKED_BY_LOCAL)/.test(m.text())) page.erreurs.push(m.text()); });
   return page;
 }
 const relie = (p, ms = 12000) => p.getByRole('heading', { name: 'Relié à ton PC' }).waitFor({ timeout: ms }).then(() => true, () => false);
@@ -98,6 +98,20 @@ await a.goto(PAGE);
 verifier(await relie(a), `rouvert sans Internet ni QR code (${Date.now() - t0} ms)`);
 internet = true;
 
+// La box a donné une autre adresse au PC : la première connue ne répond plus, une autre oui.
+await a.evaluate(() => { const c = JSON.parse(localStorage.getItem('copilote.pc.v1')); if (c.empreintes.length < 30) throw new Error('empreintes de l\'année absentes'); localStorage.setItem('copilote.pc.v1', JSON.stringify({ ...c, hotes: ['192.168.77.99', ...c.hotes] })); });
+t0 = Date.now();
+await a.reload();
+verifier(await relie(a), `adresse du PC changée : retrouvé (${Date.now() - t0} ms)`);
+
+// Le navigateur gèle la page (écran éteint, autre appli), puis elle revient.
+await a.getByRole('button', { name: 'Afficher le panneau' }).tap();
+const cdp = await a.context().newCDPSession(a);
+await cdp.send('Page.setWebLifecycleState', { state: 'frozen' }); await pause(4000);
+writeFileSync(fichiers[0], JSON.stringify(SCENES.croisiere(Date.now(), 'x')));
+await cdp.send('Page.setWebLifecycleState', { state: 'active' });
+verifier(await vitesse(a, '912', 15000), 'retour de veille : à jour');
+
 // Un deuxième téléphone, puis un code déjà pris.
 const z = await telephone();
 await z.goto(PAGE + invitation);
@@ -116,7 +130,13 @@ const neuf = await telephone(false);
 await neuf.goto(PAGE + invitation);
 await pause(800);
 console.log('  réseau local :', await neuf.evaluate(() => navigator.permissions.query({ name: 'local-network' }).then((p) => p.state, String)), '·', (await neuf.locator('main').innerText()).replace(/\n+/g, ' / '));
-await neuf.screenshot({ path: join(o.sortie, 'direct-relier.png') });
+
+// Ce que montre un vrai téléphone avant l'autorisation (ici, l'aperçu répond « pas encore demandé »).
+const demande = await telephone();
+await demande.addInitScript(() => { const q = navigator.permissions.query.bind(navigator.permissions); navigator.permissions.query = (d) => (d.name === 'local-network' ? Promise.resolve({ state: 'prompt' }) : q(d)); });
+await demande.goto(PAGE + invitation);
+await demande.getByRole('button', { name: 'Relier' }).waitFor();
+await demande.screenshot({ path: join(o.sortie, 'direct-relier.png') });
 
 const nu = await telephone();
 await nu.goto(PAGE);

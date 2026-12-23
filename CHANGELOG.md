@@ -13,7 +13,10 @@ Validée pour le jeu : 5.0.0 par tests et en images. Pas encore essayée en jeu.
 - Paramètres, nouvelle vue « Webcam et tête » : l'app lit tes réglages FOIP et suivi de la tête, dit ce qui bloque et propose un réglage pour une simple webcam. Sensibilité, zones sans effet et moments où la tête est suivie se règlent au même endroit.
 - Essai de la webcam dans l'app : image tournée comme dans le jeu, repère pour la tête, avis sur la lumière.
 - Enregistrement sur un clic, jeu fermé, avec un bouton pour remettre les réglages d'avant.
-- Ton téléphone devient un petit panneau tactile à poser sur le bureau : vitesse, coque, boucliers, réserves, saut quantique, santé, mission, minuteurs et grosses touches d'actions. Son écran reste allumé. À relier dans Paramètres › Téléphone, en scannant un QR code ; rien à installer. Éteint par défaut.
+- Ton téléphone devient un petit panneau tactile à poser sur le bureau : vitesse, coque, boucliers, réserves, saut quantique, santé, mission, minuteurs et grosses touches d'actions. À relier une fois dans Paramètres › Téléphone, en scannant un QR code ; rien à installer. Éteint par défaut.
+- Téléphone : la page suit ce que tu fais (vol, combat, minage, chargement, à pied). Tu choisis laquelle s'ouvre dans chaque situation, sur le téléphone.
+- Téléphone : l'écran reste allumé pendant que tu joues, comme devant une vidéo. Si le téléphone refuse, le panneau le dit.
+- Téléphone : le Copilote vérifie que le pare-feu de Windows laisse passer le téléphone et l'ouvre sur un clic.
 
 ## 0.10.2 · Le vrai SOL-R en 3D, et des Contrôles sans fausses alertes
 

@@ -8,5 +8,5 @@
   "display": "fullscreen",
   "background_color": "#060a15",
   "theme_color": "#060a15",
-  "icons": [{ "src": "icone.png", "sizes": "256x256", "type": "image/png", "purpose": "any maskable" }]
+  "icons": [{ "src": "icone.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }]
 }

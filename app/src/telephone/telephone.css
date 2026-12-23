@@ -23,3 +23,6 @@ button { touch-action: manipulation; }
 .c-barre { height: 8px; border-radius: 4px; }
 .c-barre > i { border-radius: 4px; }
 .c-barre > i::after { top: -3px; height: 14px; width: 3px; }
+
+/* La vidéo muette qui tient l'écran allumé (video.ts) : plein écran, sous le panneau, presque transparente. */
+.t-veille { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; opacity: 0.01; pointer-events: none; }

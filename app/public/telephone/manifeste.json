@@ -6,5 +6,5 @@
   "display": "fullscreen",
   "background_color": "#060a15",
   "theme_color": "#060a15",
-  "icons": [{ "src": "/telephone/icone.png", "sizes": "256x256", "type": "image/png" }]
+  "icons": [{ "src": "/telephone/icone.png", "sizes": "512x512", "type": "image/png" }]
 }

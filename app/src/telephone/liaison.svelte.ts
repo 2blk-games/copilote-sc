@@ -1,6 +1,7 @@
 // La liaison du téléphone avec le PC : appairage par le code du QR code, flux de l'état en direct
 // et commandes. Le chemin (liaison directe ou HTTPS) est l'affaire de canal.ts.
 import type { Minuteur } from '@copilote/session';
+import type { BilanRoche } from '../lib/minage-bilan';
 import type { Pont } from '../lib/pont';
 import { canal, directe, joindre } from './canal';
 
@@ -18,7 +19,7 @@ export const liaison = $state({
 });
 
 /** Ce que le PC partage de son carnet. */
-export const carnet = $state({ minuteurs: [] as Minuteur[], favoris: [] as string[] });
+export const carnet = $state({ minuteurs: [] as Minuteur[], favoris: [] as string[], roche: null as BilanRoche | null });
 
 const RAISONS: Record<string, string> = {
   code_perime: 'Ce code a déjà servi, ou il a plus de dix minutes. Affiche un nouveau QR code sur le PC.',
@@ -49,6 +50,7 @@ function recevoir(nom: string, donnees: any) {
   } else if (nom === 'carnet') {
     carnet.minuteurs = donnees.minuteurs ?? [];
     carnet.favoris = donnees.favoris ?? [];
+    carnet.roche = donnees.roche ?? null;
   }
   for (const f of abonnes.get(nom) ?? []) f(donnees as never);
 }
