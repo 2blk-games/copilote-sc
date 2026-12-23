@@ -28,6 +28,13 @@ pub struct Config {
     /// Profil Joystick Gremlin à lire pour l'écran Commandes. Défaut : le dernier ouvert dans
     /// Joystick Gremlin.
     pub profil_gremlin: Option<PathBuf>,
+    /// `joystick_gremlin.exe`. Défaut : trouvé par l'app, puis retenu ici.
+    pub gremlin_exe: Option<PathBuf>,
+    /// `RSI Launcher.exe`. Défaut : à côté du jeu.
+    pub lanceur_rsi: Option<PathBuf>,
+    /// Sticks que l'écran Lancement cache au jeu (`VID_xxxx&PID_xxxx`). None = ceux du profil
+    /// Joystick Gremlin.
+    pub sticks_caches: Option<Vec<String>>,
 }
 
 impl Config {

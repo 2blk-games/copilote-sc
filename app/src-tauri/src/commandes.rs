@@ -177,37 +177,42 @@ pub fn ecrire_profil(dossier_jeu: &Path, nom: &str, contenu: &str) -> Result<Pat
     Ok(fichier)
 }
 
-/// Cherche dans un JSON la première chaîne qui est le chemin d'un fichier .xml existant.
-fn premier_xml(v: &serde_json::Value) -> Option<PathBuf> {
-    match v {
-        serde_json::Value::String(s) if s.to_lowercase().ends_with(".xml") => {
-            Some(PathBuf::from(s)).filter(|p| p.is_file())
-        }
-        serde_json::Value::Array(a) => a.iter().find_map(premier_xml),
-        serde_json::Value::Object(o) => o
-            .get("last_profile")
-            .and_then(premier_xml)
-            .or_else(|| o.values().find_map(premier_xml)),
-        _ => None,
+/// Ce que Joystick Gremlin retient de ses profils (`%USERPROFILE%\Joystick Gremlin\configuration.json`).
+#[derive(Default, Debug, PartialEq)]
+pub struct ConfigGremlin {
+    pub dernier: Option<PathBuf>,
+    pub recents: Vec<PathBuf>,
+}
+
+fn lire_config_gremlin(v: &serde_json::Value) -> ConfigGremlin {
+    let interne = &v["global"]["internal"];
+    let fichier = |v: &serde_json::Value| v.as_str().map(PathBuf::from).filter(|p| p.is_file());
+    ConfigGremlin {
+        dernier: fichier(&interne["last-profile"]["value"]),
+        recents: interne["recent-profiles"]["value"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(fichier)
+            .collect(),
     }
 }
 
-/// Le profil Joystick Gremlin : celui choisi dans les réglages, sinon le dernier ouvert d'après
-/// la configuration de Joystick Gremlin (`%USERPROFILE%\Joystick Gremlin\*.json`).
+pub fn config_gremlin() -> ConfigGremlin {
+    std::env::var_os("USERPROFILE")
+        .map(|d| PathBuf::from(d).join("Joystick Gremlin/configuration.json"))
+        .and_then(|f| std::fs::read_to_string(f).ok())
+        .and_then(|t| serde_json::from_str(&t).ok())
+        .map(|v| lire_config_gremlin(&v))
+        .unwrap_or_default()
+}
+
+/// Le profil Joystick Gremlin : celui choisi dans les réglages, sinon le dernier ouvert.
 pub fn trouver_gremlin(choisi: Option<&Path>) -> Option<PathBuf> {
-    if let Some(p) = choisi.filter(|p| p.is_file()) {
-        return Some(p.to_path_buf());
-    }
-    let dossier = PathBuf::from(std::env::var_os("USERPROFILE")?).join("Joystick Gremlin");
-    std::fs::read_dir(dossier)
-        .ok()?
-        .flatten()
-        .map(|e| e.path())
-        .filter(|p| p.extension().is_some_and(|x| x == "json"))
-        .find_map(|p| {
-            let texte = std::fs::read_to_string(p).ok()?;
-            premier_xml(&serde_json::from_str(&texte).ok()?)
-        })
+    choisi
+        .filter(|p| p.is_file())
+        .map(Path::to_path_buf)
+        .or_else(|| config_gremlin().dernier)
 }
 
 #[derive(Serialize, Default, Debug)]
@@ -307,12 +312,20 @@ mod tests {
     fn trouve_le_profil_gremlin_dans_sa_configuration() {
         let ici = std::env::temp_dir().join(format!("copilote-gremlin-{}.xml", std::process::id()));
         std::fs::write(&ici, "<profile/>").unwrap();
-        let json =
-            serde_json::json!({ "profile": { "last_profile": ici, "recent": ["C:/absent.xml"] } });
-        assert_eq!(premier_xml(&json), Some(ici.clone()));
+        // Forme de la R14 à la R16 : section, groupe, nom, puis `value`.
+        let json = serde_json::json!({
+            "global": { "internal": {
+                "last-profile": { "value": ici, "data_type": "string" },
+                "recent-profiles": { "value": [ici, "C:/absent.xml"], "data_type": "list" }
+            } },
+            "profile": { "automation": { "entries-auto-loading": { "value": [["jeu.exe", "C:/autre.xml"]] } } }
+        });
+        let c = lire_config_gremlin(&json);
+        assert_eq!(c.dernier, Some(ici.clone()));
+        assert_eq!(c.recents, [ici.clone()]);
         assert_eq!(
-            premier_xml(&serde_json::json!({ "x": "C:/absent.xml" })),
-            None
+            lire_config_gremlin(&serde_json::json!({ "x": 1 })),
+            ConfigGremlin::default()
         );
         assert_eq!(trouver_gremlin(Some(&ici)), Some(ici.clone()));
         let _ = std::fs::remove_file(&ici);

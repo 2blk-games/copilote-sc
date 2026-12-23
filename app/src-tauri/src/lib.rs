@@ -3,9 +3,11 @@
 mod commandes;
 mod config;
 mod etat;
+mod hidhide;
 mod hologrammes;
 mod hud;
 mod ia_app;
+mod lancement;
 mod modele_stick;
 mod moteur;
 mod secret;
@@ -451,12 +453,17 @@ async fn declencher_action(
 
 /// Quelle fenêtre peut appeler quelle commande de l'app. Les `capabilities` ne couvrent que les
 /// greffons : sans cette règle, toutes les fenêtres auraient toutes les commandes.
-/// Le HUD ne fait que lire l'état ; l'IA (payante) et le réglage du HUD sont à la principale.
+/// Le HUD ne fait que lire l'état ; l'IA (payante), le réglage du HUD et le lancement (programmes
+/// ouverts, sticks cachés) sont à la principale.
 fn commande_permise(fenetre: &str, commande: &str) -> bool {
     match fenetre {
         "principale" => true,
         hud::ETIQUETTE => commande == "etat_courant",
-        _ => !commande.starts_with("ia_") && commande != "regler_hud",
+        _ => {
+            !commande.starts_with("ia_")
+                && !commande.starts_with("lancement_")
+                && commande != "regler_hud"
+        }
     }
 }
 
@@ -497,6 +504,15 @@ pub fn run() {
             modele_stick::telecharger_modele_stick,
             modele_stick::modele_stick,
             hud::regler_hud,
+            lancement::lancement_gremlin,
+            lancement::lancement_ouvrir_gremlin,
+            lancement::lancement_fermer_gremlin,
+            lancement::lancement_copier_profil,
+            lancement::lancement_hidhide,
+            lancement::lancement_masquer,
+            lancement::lancement_manettes,
+            lancement::lancement_jeu,
+            lancement::lancement_ouvrir_lanceur,
         ]);
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
@@ -581,11 +597,13 @@ mod tests {
             "ecrire_profil_commandes",
             "declencher_action",
             "regler_hud",
+            "lancement_masquer",
         ] {
             assert!(!commande_permise(hud::ETIQUETTE, c), "{c}");
             assert!(commande_permise("principale", c), "{c}");
         }
         assert!(!commande_permise("f-ecran", "ia_demander"));
+        assert!(!commande_permise("f-ecran", "lancement_ouvrir_gremlin"));
         assert!(commande_permise("f-ecran", "fenetre_focusable"));
         assert!(commande_permise("f-panneau-actions", "declencher_action"));
     }
