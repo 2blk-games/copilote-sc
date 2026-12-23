@@ -7,7 +7,7 @@
   verifie_par: [tests]
   depend_de:
     telemetrie: [actor.state.uec_balance, actor.state.location, actor.state.crime_stat, actor.state.tracked_contract, vehicle.state.quantum_travel, vehicle.state.name, game.state]
-    gamelog: [branche_jeu, entree_univers, lieu_inventaire, juridiction, armistice, quantum_route, quantum_arrivee, contrat_accepte, contrat_identifie, objectif_nouveau, mission_terminee, vaisseau_quitte]
+    gamelog: [branche_jeu, entree_univers, lieu_inventaire, juridiction, armistice, quantum_route, quantum_arrivee, contrat_accepte, contrat_identifie, objectif_nouveau, objectif_termine, objectif_etat, achat_boutique, mission_terminee, vaisseau_quitte]
   tests: [app/src-tauri/src/etat.rs, crates/telemetrie/tests/mock.rs]
   notes: "Télémétrie testée contre le faux jeu du SDK seulement ; à vérifier en jeu."
 - id: journal.evenements
@@ -261,6 +261,19 @@
   depend_de: {}
   tests: [app/tests/version.test.ts]
   notes: "ADR 0021. Indépendant du jeu. Vérifié par tests et en images (essai, publiée, mise à jour disponible). À voir sur un vrai installeur : le numéro rendu par Tauri et les variables posées par la CI."
+- id: missions.ecran
+  nom: Écran Missions (étapes d'avance, objets et où les trouver, arrêt groupé, livraison) et version courte sur le téléphone
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-23
+  verifie_par: [tests]
+  depend_de:
+    donnees: [patchs/5.0.0/deroules.json, patchs/5.0.0/missions.json, patchs/5.0.0/catalogue.json, patchs/5.0.0/butin.json, patchs/5.0.0/gisements.json, patchs/5.0.0/carte.json]
+    gamelog: [contrat_identifie, contrat_accepte, objectif_nouveau, objectif_etat, achat_boutique]
+    sources: [uex]
+  tests: [app/tests/ficheMission.test.ts]
+  notes: "ADR 0023. Vu en images avec des prix simulés (PC et téléphone). Rien essayé en jeu ni avec le vrai UEX depuis l'app installée."
 - id: plans.ecran
   nom: Écran Plans et récompenses (plans, Wikelo, liste de chasse, rangs) et panneau « À gagner »
   cycle: experimental

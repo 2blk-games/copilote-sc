@@ -19,6 +19,7 @@
   import Plans from './vues/Plans.svelte';
   import Lancement from './vues/Lancement.svelte';
   import { preparerAOuverture } from './lancement/deroule.svelte';
+  import Missions from './vues/Missions.svelte';
   import Session from './vues/Session.svelte';
   import Hangar from './vues/Hangar.svelte';
   import Commandes from './vues/Commandes.svelte';
@@ -47,6 +48,7 @@
   const modules = [
     { id: 'lancement', groupe: 'En jeu', nom: 'Lancement', icone: 'M12 3c4 3 5.5 7 5 12l-2.5 2h-5L7 15c-.5-5 1-9 5-12zM12 9v3M7 15l-3 4M17 15l3 4M12 19v2' },
     { id: 'tableau', groupe: 'En jeu', nom: 'Tableau de bord', icone: 'M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z' },
+    { id: 'missions', groupe: 'En jeu', nom: 'Missions', icone: 'M9 4h6v3H9zM9 5.5H5V21h14V5.5h-4M8.5 12l1.5 1.5 2.5-3M8.5 17h7M14.5 12h1.5' },
     { id: 'session', groupe: 'En jeu', nom: 'Session', icone: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3.5 2' },
     { id: 'trading', groupe: 'Métiers', nom: 'Trading', icone: 'M4 17l5-5 4 4 7-8M15 8h5v5' },
     { id: 'minage', groupe: 'Métiers', nom: 'Minage', icone: 'M4 20l7-7M13 11l3-3M14 4l6 6-4 4-6-6zM3 21h6' },
@@ -131,6 +133,7 @@
     <main class={{ bord: actif === 'tableau' }}>
       {#if actif === 'tableau'}<TableauDeBord />
       {:else if actif === 'lancement'}<Lancement />
+      {:else if actif === 'missions'}<Missions />
       {:else if actif === 'session'}<Session />
       {:else if actif === 'hangar'}<Hangar />
       {:else if actif === 'trading'}<Trading />

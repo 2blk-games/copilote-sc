@@ -178,11 +178,11 @@ pub async fn boucle(app: AppHandle, p: Arc<Partage>, mut rx: mpsc::UnboundedRece
                             fusion.gamelog_lu = true;
                             let mut lot = Vec::with_capacity(lignes.len());
                             for l in &lignes {
-                                if fusion.deja_connu(l) {
-                                    continue;
-                                }
+                                let garder = fusion.a_journaliser(l);
                                 fusion.appliquer_ligne(l);
-                                lot.push(evenement_journal(l, fusion.version()));
+                                if garder {
+                                    lot.push(evenement_journal(l, fusion.version()));
+                                }
                             }
                             ecrire(&p, &lot);
                         }

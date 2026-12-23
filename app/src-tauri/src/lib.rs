@@ -328,11 +328,9 @@ async fn importer_historique(p: Etat<'_>) -> Result<BilanImport, String> {
             let lot: Vec<_> = lignes
                 .iter()
                 .filter_map(|l| {
-                    if fusion.deja_connu(l) {
-                        return None;
-                    }
+                    let garder = fusion.a_journaliser(l);
                     fusion.appliquer_ligne(l);
-                    Some(moteur::evenement_journal(l, fusion.version()))
+                    garder.then(|| moteur::evenement_journal(l, fusion.version()))
                 })
                 .collect();
             let mut j = p.journal.lock().unwrap();

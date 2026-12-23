@@ -5,7 +5,7 @@ import butin from '../../../donnees/patchs/5.0.0/butin.json';
 import gisements from '../../../donnees/patchs/5.0.0/gisements.json';
 import carte from '../../../donnees/patchs/5.0.0/carte.json';
 import missions from '../../../donnees/patchs/5.0.0/missions.json';
-import { ajouterBoutiques, chercher, creerIndex, lireDescription, lireFiche, traduireLigne, nomTable, nomZone, normaliser, ouTrouver, type Sources } from '../src/index';
+import { ajouterBoutiques, chercher, creerIndex, lireDescription, lireFiche, traduireLigne, nomTable, nomZone, normaliser, ouTrouver, ouTrouverObjet, aDesHomonymes, type Sources } from '../src/index';
 
 const index = creerIndex({ catalogue, butin, gisements, carte, missions } as unknown as Sources);
 const premier = (texte: string, genres?: Parameters<typeof chercher>[2]) => chercher(index, texte, genres)[0]?.fiche;
@@ -150,5 +150,22 @@ describe('noms lisibles', () => {
     expect(nomTable('v3loottable_actor_sniper', 'contestedzone/npc')).toBe("Zone contestée, PNJ · PNJ tireur d'élite");
     expect(nomZone('hpp_stanton2c_belt', 'stanton')).toBe('Ceinture de Yela (Stanton)');
     expect(nomZone('hpp_lagrange_a', 'stanton')).toBe('Points de Lagrange, type A (Stanton)');
+  });
+});
+
+describe('ouTrouverObjet', () => {
+  const [bon, jumeau] = ['0794d4f6-1e8b-4ad4-afea-df58458ef5e9', 'd4ccc36c'].map((debut) => catalogue.objets.find((o) => o.id.startsWith(debut))!);
+  it('distingue deux objets de même nom : une mission n’en accepte qu’un', () => {
+    expect(jumeau.nom).toBe(bon.nom);
+    expect(aDesHomonymes(index, bon.id)).toBe(true);
+    const seul = creerIndex({ catalogue } as unknown as Sources);
+    const releve = (o: { id: string; nom: string }, lieu: string) => ({ uuid: o.id, nom: o.nom, terminal: lieu, prix_achat: 12, source: 'test' });
+    ajouterBoutiques(seul, [releve(bon, 'Bonne'), releve(jumeau, 'Mauvaise')]);
+    expect(ouTrouverObjet(seul, bon.id).map((t) => t.nom)).toEqual(['Bonne']);
+    expect(ouTrouverObjet(seul, jumeau.id).map((t) => t.nom)).toEqual(['Mauvaise']);
+  });
+  it('ne rend rien pour un objet inconnu', () => {
+    expect(ouTrouverObjet(index, 'inconnu')).toEqual([]);
+    expect(aDesHomonymes(index, 'inconnu')).toBe(false);
   });
 });

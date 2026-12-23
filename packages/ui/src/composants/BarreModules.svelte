@@ -83,7 +83,7 @@
   .groupe span { margin-top: 5px; font-size: 0.625rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--c-texte-discret); white-space: nowrap; }
   .pied { margin-top: auto; display: flex; flex-direction: column; gap: 5px; width: 100%; padding-top: var(--e-3); }
   /* Fenêtre basse : le rail se resserre pour garder toutes ses entrées visibles. */
-  @container (max-height: 860px) {
+  @container (max-height: 960px) {
     .mention { display: none; }
     .groupe { margin-top: 4px; }
     button { padding: 5px 2px; gap: 2px; }
