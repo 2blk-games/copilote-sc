@@ -12,7 +12,8 @@ use telephone::{demarrer, Diffusion, Fichier, Moteur, Registre, Reponse};
 
 struct Vitrine {
     dist: PathBuf,
-    actions: Value,
+    /// Fichier relu à chaque demande : l'aperçu peut changer ce que le jeu propose.
+    actions: String,
 }
 
 impl Moteur for Vitrine {
@@ -34,13 +35,17 @@ impl Moteur for Vitrine {
     fn appeler(&self, commande: String, arguments: Value) -> Reponse {
         println!("commande {commande} {arguments}");
         let r = match commande.as_str() {
-            "actions_jeu" => Ok(self.actions.clone()),
+            "actions_jeu" => Ok(serde_json::from_str(&lire(&self.actions)).unwrap_or_default()),
             "declencher_action" => Ok(json!("ok")),
             "minuteur" => Ok(Value::Null),
             _ => Err("commande réservée au PC".to_owned()),
         };
         Box::pin(async move { r })
     }
+}
+
+fn lire(f: &str) -> String {
+    std::fs::read_to_string(f).unwrap_or_else(|_| "null".into())
 }
 
 #[tokio::main]
@@ -50,7 +55,6 @@ async fn main() {
         eprintln!("vitrine <dist> <scene.json> <carnet.json> <actions.json>");
         std::process::exit(2);
     };
-    let lire = |f: &str| std::fs::read_to_string(f).unwrap_or_else(|_| "null".into());
     // `VITRINE_DOSSIER` : garder téléphones et certificats d'un lancement à l'autre.
     let dossier = std::env::var_os("VITRINE_DOSSIER").map_or_else(
         || std::env::temp_dir().join(format!("copilote-vitrine-{}", std::process::id())),
@@ -60,7 +64,7 @@ async fn main() {
     let diffusion = Arc::new(Diffusion::default());
     let moteur = Vitrine {
         dist: dist.into(),
-        actions: serde_json::from_str(&lire(actions)).unwrap_or_default(),
+        actions: actions.clone(),
     };
     let serveur = demarrer(
         &dossier,

@@ -1,37 +1,39 @@
 <script lang="ts">
   // Les actions du jeu en grosses touches : l'énergie d'abord, puis les favoris choisis sur le PC et
   // les familles d'actions que le jeu propose. Une action ne part que d'un appui, verrou ouvert.
-  import { Icone, type NomIcone } from '@copilote/ui';
+  import type { NomIcone } from '@copilote/ui';
   import type { Energie } from '@copilote/domaine';
   import { FAMILLES, preparerActions } from '../../lib/actions';
-  import { commande, envoyer, MAINTIEN_MS, proposee, RACCOURCIS, suivreActions } from '../../lib/commande.svelte';
+  import { commande, proposee, RACCOURCIS, suivreActions } from '../../lib/commande.svelte';
   import { etat } from '../../lib/etat.svelte';
   import { carnet, liaison } from '../liaison.svelte';
   import Touche from '../Touche.svelte';
 
   $effect(suivreActions);
 
+  /** « Mode Découplé (activer ou désactiver) » : la parenthèse ne tient pas sur une touche et n'apprend rien. */
+  const court = (nom: string) => nom.replace(/\s*\((?:on\/off|activer ou désactiver)\)$/i, '').replace(/(\p{L})\/(\p{L})/gu, '$1/\u200b$2');
   const menu = $derived(preparerActions(commande.actions));
+  // Le jeu ouvre aux applis l'arrêt et la mise en marche de chaque système, pas la répartition
+  // (− / + / Max) : liste ListTriggerableActions lue sur un jeu 5.0 le 23/12/2026.
+  const SYSTEMES: { cle: keyof Energie; nom: string; icone: NomIcone; action: string; mots: [string, string] }[] = [
+    { cle: 'moteurs', nom: 'Moteurs', icone: 'moteurs', action: RACCOURCIS.energie.groupes.moteurs.bascule, mots: ['En marche', 'Éteints'] },
+    { cle: 'generateursBoucliers', nom: 'Boucliers', icone: 'coque', action: RACCOURCIS.energie.groupes.boucliers.bascule, mots: ['En marche', 'Éteints'] },
+    { cle: 'armes', nom: 'Armes', icone: 'armes', action: RACCOURCIS.energie.groupes.armes.bascule, mots: ['En marche', 'Éteintes'] },
+    { cle: 'centrales', nom: 'Tout le vaisseau', icone: 'energie', action: RACCOURCIS.energie.tout, mots: ['En marche', 'Éteint'] },
+  ];
+  /** Le jeu laisse-t-il régler l'énergie ? Sinon la page s'ouvre sur ce qu'il permet. */
+  const energie = $derived(SYSTEMES.some((g) => proposee(g.action)));
   const choix = $derived([
-    { id: 'energie-vaisseau', nom: 'Énergie' },
+    ...(energie || !commande.recues ? [{ id: 'energie-vaisseau', nom: 'Énergie' }] : []),
     { id: 'favoris', nom: 'Favoris' },
     ...FAMILLES.filter((f) => menu.some((a) => a.famille === f.id)).map(({ id, nom }) => ({ id, nom: id === 'energie' ? 'Systèmes' : nom })),
   ]);
   let choisi = $state('energie-vaisseau');
-  const actif = $derived(choix.some((c) => c.id === choisi) ? choisi : 'energie-vaisseau');
+  const actif = $derived(choix.some((c) => c.id === choisi) ? choisi : (choix.find((c) => c.id !== 'favoris')?.id ?? 'favoris'));
   const visibles = $derived(menu.filter((a) => (actif === 'favoris' ? carnet.favoris.includes(a.nom) : a.famille === actif)));
 
-  const GROUPES: { id: keyof typeof RACCOURCIS.energie.groupes; cle: keyof Energie; nom: string; icone: NomIcone }[] = [
-    { id: 'moteurs', cle: 'moteurs', nom: 'Moteurs', icone: 'moteurs' },
-    { id: 'boucliers', cle: 'generateursBoucliers', nom: 'Boucliers', icone: 'coque' },
-    { id: 'armes', cle: 'armes', nom: 'Armes', icone: 'armes' },
-  ];
   const e = $derived(etat.vaisseau?.energie ?? null);
-  const retourDe = (id: (typeof GROUPES)[number]['id']) => Object.values(RACCOURCIS.energie.groupes[id]).map((n) => commande.retours[n]).find(Boolean) ?? null;
-  async function appuyer(nom: string, maintienMs?: number) {
-    const r = await envoyer(nom, maintienMs);
-    if (r) navigator.vibrate?.(r.ok ? 25 : [30, 60, 30]);
-  }
 </script>
 
 {#if !liaison.actions || !etat.actionsDisponibles}
@@ -46,29 +48,15 @@
     </div>
     {#if actif === 'energie-vaisseau'}
       <div class="energie">
-        {#each GROUPES as g (g.id)}
-          {const a = $derived(RACCOURCIS.energie.groupes[g.id])}
-          {const allume = $derived(e ? e[g.cle] : null)}
-          {const retour = $derived(retourDe(g.id))}
-          <section class={['t-bloc', { eteint: allume === false }]} aria-label="Énergie : {g.nom}">
-            <button type="button" class="nom" disabled={!proposee(a.bascule)} aria-pressed={allume ?? undefined} onclick={() => appuyer(a.bascule)}>
-              <Icone nom={g.icone} taille={24} />
-              <span><b>{g.nom}</b><small class={retour ? (retour.ok ? 'c-ton-ok' : 'c-ton-attention') : ''}>{retour ? retour.texte : allume == null ? 'État non transmis' : allume ? 'En marche' : 'Éteint'}</small></span>
-              {#if allume != null}<i class={['c-inter', { allume }]}></i>{/if}
-            </button>
-            <button type="button" disabled={!proposee(a.moins)} aria-label="Moins : {g.nom}" onclick={() => appuyer(a.moins)}><Icone nom="moins" taille={26} /></button>
-            <button type="button" disabled={!proposee(a.plus)} aria-label="Plus : {g.nom}" onclick={() => appuyer(a.plus)}><Icone nom="plus" taille={26} /></button>
-            <button type="button" class="max" disabled={!proposee(a.max)} onclick={() => appuyer(a.max, MAINTIEN_MS)}>Max</button>
-          </section>
+        {#each SYSTEMES as g (g.action)}
+          {const allume = $derived(e ? !!e[g.cle] : null)}
+          <Touche nom={g.nom} icone={g.icone} action={g.action} {allume} alerte={allume === false} mot={allume == null ? 'État non transmis' : g.mots[allume ? 0 : 1]} />
         {/each}
-        <div class="communes">
-          <Touche nom="Remettre à égalité" icone="auto" action={RACCOURCIS.energie.remise} />
-          <Touche nom="Toute l'alimentation" icone="energie" action={RACCOURCIS.energie.tout} allume={e?.centrales ?? null} mot={e ? (e.centrales ? 'En marche' : 'Éteinte') : null} />
-        </div>
+        <p>Pour répartir la puissance, garde les touches du jeu : il ne l'ouvre pas aux applis.</p>
       </div>
     {:else}
       <div class="grille t-defile">
-        {#each visibles as a (a.nom)}<Touche nom={a.libelle} action={a.nom} mot={a.detail} />
+        {#each visibles as a (a.nom)}<Touche nom={court(a.libelle)} action={a.nom} mot={a.detail} />
         {:else}<p class="vide">{actif === 'favoris' ? 'Pas encore de favori. Sur le PC, écran Actions, touche l\'étoile d\'une action : elle arrive ici.' : 'Le jeu n\'en propose aucune en ce moment.'}</p>{/each}
       </div>
     {/if}
@@ -79,28 +67,18 @@
   .actions { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 8px; }
   .choix { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; overscroll-behavior: contain; touch-action: pan-x; }
   .choix button { flex: none; min-height: 2.9rem; padding: 0 1rem; font-size: 1.02rem; }
-  .energie { display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)) minmax(3.4rem, 0.7fr); gap: 8px; min-height: 0; }
-  section { display: grid; grid-template-columns: minmax(0, 2.4fr) repeat(3, minmax(0, 1fr)); gap: 8px; padding: 6px; }
-  section button { min-height: 0; height: 100%; display: grid; place-items: center; padding: 0; }
-  section .nom { display: flex; align-items: center; gap: 0.7rem; padding: 0 0.8rem; text-align: left; background: none; box-shadow: none; color: var(--c-ok); }
-  .nom span { flex: 1; min-width: 0; display: grid; line-height: 1.15; }
-  .nom b { font-size: 1.2rem; font-weight: 600; color: var(--c-texte-fort); }
-  small { font-size: 0.95rem; font-weight: 500; color: var(--c-texte-doux); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .eteint { box-shadow: inset 0 0 0 1.5px rgba(255, 195, 90, 0.5); }
-  .eteint .nom { color: var(--c-attention); }
-  .max { font-size: 1.15rem; font-weight: 650; color: var(--c-accent-texte); background: var(--c-accent-fond); }
-  section button:active:not(:disabled) { background: rgba(127, 208, 255, 0.3); }
-  .c-inter { transform: scale(1.25); margin-right: 0.3rem; }
-  .communes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .energie { display: grid; grid-template: repeat(2, minmax(0, 1fr)) auto / 1fr 1fr; gap: 8px; min-height: 0; }
+  .energie :global(.touche) { gap: 1rem; padding: 0.6rem 1.2rem; }
+  .energie :global(.touche > svg) { width: 34px; height: 34px; }
+  .energie :global(b) { font-size: 1.45rem; }
+  .energie :global(small) { font-size: 1.1rem; }
+  .energie p { grid-column: 1 / -1; margin: 0.2rem 0; font-size: 1rem; color: var(--c-texte-doux); text-wrap: balance; }
   .grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); grid-auto-rows: minmax(3.9rem, max-content); gap: 8px; align-content: start; }
   .vide { grid-column: 1 / -1; margin: 1rem; font-size: 1.1rem; color: var(--c-texte-doux); text-align: center; text-wrap: balance; }
   .message { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.6rem; text-align: center; text-wrap: balance; }
   .message h2 { margin: 0; }
   .message p { margin: 0; max-width: 34rem; font-size: 1.15rem; color: var(--c-texte-doux); }
-  /* Debout, le nom passe au-dessus de ses trois boutons. */
   @media (orientation: portrait) {
-    .energie { grid-template-rows: repeat(3, minmax(7.5rem, 10rem)) minmax(3.6rem, 5rem); align-content: start; }
-    section { grid-template: minmax(0, 1fr) minmax(0, 1.1fr) / repeat(3, minmax(0, 1fr)); }
-    section .nom { grid-column: 1 / -1; }
+    .energie { grid-template: repeat(4, minmax(5rem, 8rem)) auto / 1fr; align-content: start; }
   }
 </style>

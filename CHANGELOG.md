@@ -17,6 +17,9 @@ Validée pour le jeu : 5.0.0 par tests et en images. Pas encore essayée en jeu.
 - Ton téléphone devient un petit panneau tactile à poser sur le bureau : vitesse, coque, boucliers, réserves, saut quantique, santé, mission, minuteurs et grosses touches d'actions. À relier une fois dans Paramètres › Téléphone, en scannant un QR code ; rien à installer. Éteint par défaut.
 - Téléphone : la page suit ce que tu fais (vol, combat, minage, chargement, à pied). Tu choisis laquelle s'ouvre dans chaque situation, sur le téléphone.
 - Téléphone : l'écran reste allumé pendant que tu joues, comme devant une vidéo. Si le téléphone refuse, le panneau le dit.
+- Téléphone, corrigé après le premier essai réel : les onglets ne passent plus par-dessus la jauge et les couleurs sont les bonnes. Un cadenas sur chaque touche dit qu'elle est verrouillée, et une action que le jeu ne propose pas se lit au lieu d'être un bouton gris.
+- Téléphone : la page Énergie a une grosse touche par système (moteurs, boucliers, armes, tout le vaisseau). Le jeu n'ouvre pas aux applis la répartition de la puissance ni les leurres : le panneau le dit et montre ce qu'il reste de leurres. Combat gagne une touche « NAV / SCM ».
+- Actions : si la liste des actions du jeu arrive vide, l'app la redemande au lieu de tout laisser gris.
 - Téléphone : le Copilote vérifie que le pare-feu de Windows laisse passer le téléphone et l'ouvre sur un clic.
 - Hangar, nouvelle vue « Quantique » : le moteur quantique de ton vaisseau, la distance qu'il franchit avec un plein, et pour un trajet (« Je pars de », « Je vais à ») le temps de saut, le carburant brûlé et la part du plein. L'app prévient quand un plein ne suffit pas.
 - Tableau des moteurs de la même taille (vitesse, mise en route, repos, carburant, autonomie) avec « Essayer » pour voir ce que chacun change sur ton trajet.
