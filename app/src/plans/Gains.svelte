@@ -33,7 +33,7 @@
             </svelte:element>
           {/each}
           {#if l.plans.length > max}<span class="c-legende">et {l.plans.length - max} autre{l.plans.length - max > 1 ? 's' : ''} plan{l.plans.length - max > 1 ? 's' : ''}</span>{/if}
-          {#each l.objets as o (o.nom)}<span class="lot">{nomDe(o)}<small>{(o.quantite ?? 1) > 1 ? `× ${o.quantite}` : 'objet'}</small></span>{/each}
+          {#each l.objets as o, i (i)}<span class="lot">{nomDe(o)}<small>{(o.quantite ?? 1) > 1 ? `× ${o.quantite}` : 'objet'}</small></span>{/each}
           {#each l.tirage as t, i (i)}<span class="lot">{t.slice(0, 2).join(' ou ')}{t.length > 2 ? ' ou…' : ''}<small>au hasard</small></span>{/each}
         </div>
       {:else}<span class="c-legende">{ATTENTE[l.etat as keyof typeof ATTENTE]}</span>{/if}

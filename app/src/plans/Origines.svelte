@@ -20,7 +20,7 @@
         <span class="chance"><b class="c-n3">{chanceLisible(o.chance)}</b></span>
         <span class="quoi">
           <b>{titreDe(o.contrat)}</b>
-          {#each conditions as c (c)}<small>{c}</small>{/each}
+          {#each conditions as c, i (i)}<small>{c}</small>{/each}
           <small>{[lieux, variantes > 1 ? `${variantes} variantes` : null, o.parmi > 1 ? `un plan tiré parmi ${o.parmi}` : null, o.contrat.evenement ? 'pendant un événement' : null, o.contrat.suite ? "après d'autres contrats" : null].filter(Boolean).join(' · ')}</small>
           {#if o.contrat.a_confirmer}<small class="c-ton-attention">Activé par le serveur : pas certain qu'il soit en jeu</small>{/if}
         </span>
@@ -30,7 +30,7 @@
   </ul>
   {#if liste.length > 6}<button type="button" class="lien" onclick={() => (tout = !tout)}>{tout ? 'Montrer moins' : `Voir les ${liste.length - 6} autres contrats`}</button>{/if}
 {/if}
-{#each evenements as e (e.camp + e.points)}
+{#each evenements as e, i (i)}
   <p class="c-legende">Événement {e.camp} : palier de {e.points.toLocaleString('fr-FR')} points{e.parmi > 1 ? `, un plan parmi ${e.parmi}` : ''}.</p>
 {/each}
 {#if !liste.length && !evenements.length}

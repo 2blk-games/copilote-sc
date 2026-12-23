@@ -14,7 +14,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use serde::Serialize;
-use tauri::{Manager, State, WebviewUrl, WebviewWindowBuilder};
+use tauri::{Manager, State, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 use tokio::sync::mpsc;
 
 use config::{Config, InfoDossierJeu};
@@ -176,14 +176,19 @@ async fn hologramme(p: Etat<'_>, fichier: String) -> Result<tauri::ipc::Response
         .map_err(|e| e.to_string())
 }
 
+/// Asynchrone : un lecteur en veille ou absent peut faire attendre Windows plusieurs secondes.
 #[tauri::command]
-fn detecter_jeu() -> Vec<PathBuf> {
-    config::detecter_dossiers_jeu()
+async fn detecter_jeu() -> Result<Vec<PathBuf>, String> {
+    tauri::async_runtime::spawn_blocking(config::detecter_dossiers_jeu)
+        .await
+        .map_err(|e| e.to_string())
 }
 
 #[tauri::command]
-fn inspecter_dossier_jeu(chemin: PathBuf) -> InfoDossierJeu {
-    config::inspecter(&chemin)
+async fn inspecter_dossier_jeu(chemin: PathBuf) -> Result<InfoDossierJeu, String> {
+    tauri::async_runtime::spawn_blocking(move || config::inspecter(&chemin))
+        .await
+        .map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -203,15 +208,20 @@ fn enregistrer_mot_de_passe(p: Etat, mot_de_passe: String) -> Result<(), String>
 }
 
 #[tauri::command]
-fn derniers_evenements(
-    p: Etat,
+async fn derniers_evenements(
+    p: Etat<'_>,
     n: usize,
     genre: Option<String>,
 ) -> Result<Vec<journal::Evenement>, String> {
-    let j = p.journal.lock().unwrap();
-    let j = j.as_ref().ok_or("journal indisponible")?;
-    j.derniers(n.min(2000), genre.as_deref())
-        .map_err(|e| e.to_string())
+    let p = Arc::clone(&p);
+    tauri::async_runtime::spawn_blocking(move || {
+        let j = p.journal.lock().unwrap();
+        let j = j.as_ref().ok_or("journal indisponible")?;
+        j.derniers(n.min(2000), genre.as_deref())
+            .map_err(|e| e.to_string())
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 #[derive(Serialize)]
@@ -223,15 +233,20 @@ struct StatsJournal {
 }
 
 #[tauri::command]
-fn stats_journal(p: Etat) -> Result<StatsJournal, String> {
-    let fichier = p.dossier_donnees().join("journal.sqlite");
-    let j = p.journal.lock().unwrap();
-    let j = j.as_ref().ok_or("journal indisponible")?;
-    Ok(StatsJournal {
-        total: j.total().map_err(|e| e.to_string())?,
-        par_genre: j.compter_par_genre().map_err(|e| e.to_string())?,
-        fichier,
+async fn stats_journal(p: Etat<'_>) -> Result<StatsJournal, String> {
+    let p = Arc::clone(&p);
+    tauri::async_runtime::spawn_blocking(move || {
+        let fichier = p.dossier_donnees().join("journal.sqlite");
+        let j = p.journal.lock().unwrap();
+        let j = j.as_ref().ok_or("journal indisponible")?;
+        Ok(StatsJournal {
+            total: j.total().map_err(|e| e.to_string())?,
+            par_genre: j.compter_par_genre().map_err(|e| e.to_string())?,
+            fichier,
+        })
     })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 #[derive(Serialize)]
@@ -306,11 +321,19 @@ async fn importer_historique(p: Etat<'_>) -> Result<BilanImport, String> {
 /// Ouvre (ou ramène devant) une fenêtre détachée : `ecran` (tableau de bord complet du 2e écran)
 /// ou `panneau-<id>` (un seul panneau). Ces fenêtres ne prennent pas le focus par défaut :
 /// un clic dessus ne fait pas sortir du jeu.
+/// Asynchrone : sous Windows, créer une fenêtre dans une commande synchrone bloque l'app.
 #[tauri::command]
-fn ouvrir_fenetre(app: tauri::AppHandle, p: Etat, vue: String) -> Result<(), String> {
+async fn ouvrir_fenetre(app: tauri::AppHandle, p: Etat<'_>, vue: String) -> Result<(), String> {
+    /// Une ouverture à la fois : sur un double clic, le second appel doit retrouver la fenêtre
+    /// du premier. Pris seulement ici, jamais par le fil principal.
+    static OUVERTURE: Mutex<()> = Mutex::new(());
+
     if vue.is_empty() || !vue.chars().all(|c| c.is_ascii_alphanumeric() || c == '-') {
         return Err("vue inconnue".into());
     }
+    // Verrou de `config` relâché avant de construire la fenêtre.
+    let masquer_captures = p.config.lock().unwrap().masquer_captures;
+    let _ouverture = OUVERTURE.lock().unwrap();
     let label = format!("f-{vue}");
     if let Some(f) = app.get_webview_window(&label) {
         return f.show().map_err(|e| e.to_string());
@@ -333,7 +356,7 @@ fn ouvrir_fenetre(app: tauri::AppHandle, p: Etat, vue: String) -> Result<(), Str
     .inner_size(largeur, hauteur)
     .focusable(false)
     .focused(false)
-    .content_protected(p.config.lock().unwrap().masquer_captures)
+    .content_protected(masquer_captures)
     .build()
     .map(|_| ())
     .map_err(|e| e.to_string())
@@ -412,6 +435,13 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
+        // Fermer la fenêtre principale quitte l'app, même si une fenêtre détachée est ouverte :
+        // sinon le processus survit et single_instance empêche de rouvrir l'app.
+        .on_window_event(|fenetre, evenement| {
+            if fenetre.label() == "principale" && matches!(evenement, WindowEvent::Destroyed) {
+                fenetre.app_handle().exit(0);
+            }
+        })
         .setup(|app| {
             let dossier_conf = app.path().app_config_dir()?;
             let dossier_app = app.path().app_data_dir()?;

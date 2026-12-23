@@ -1,7 +1,7 @@
 // L'état de l'écran Commandes : fichiers lus sur le PC, montage des sticks, filtre, sélection et
 // modifications en attente. Rien n'est écrit tant que le joueur n'a pas demandé le profil.
 import {
-  CONTEXTES, SOLR2, clePartie, contexteDe, croiser, diagnostiquer, fabriquerProfil, lireCommandes, lireGremlin, modifier, monter,
+  CONTEXTES, SOLR2, ajouterModifications, clePartie, contexteDe, croiser, diagnostiquer, fabriquerProfil, lireCommandes, lireGremlin, modeAffiche, modifier, monter, nommerProfils,
   chercher, nomAction, MODE_DIRECT,
   type Affectation, type Constat, type Controle, type Cote, type Emission, type FichierCommandes, type Fonction, type Modification, type Montage, type Partie, type Source, type Tableau,
 } from '@copilote/commandes';
@@ -57,10 +57,11 @@ class EcranCommandes {
         try { return f(); } catch (e) { erreurs.push(`${quoi} : ${e instanceof Error ? e.message : e}`); return null; }
       };
       this.actuel = b.actuel ? lire('Commandes du jeu', () => lireCommandes(b.actuel!.xml)) : null;
-      this.profils = b.profils.flatMap((p) => lire(p.nom, () => ({ ...lireCommandes(p.xml), nom: lireCommandes(p.xml).nom ?? p.nom })) ?? []);
+      if (this.actuel) this.erreurEcriture = null;
+      this.profils = nommerProfils(b.profils.flatMap((p) => lire(p.nom, () => ({ fichier: p.nom, profil: lireCommandes(p.xml) })) ?? []));
       const gremlin = b.gremlin ? lire('Profil Joystick Gremlin', () => lireGremlin(b.gremlin!.xml)) : null;
       this.montage = monter(gremlin);
-      if (!this.montage.modes.some((m) => m.id === this.mode)) this.mode = gremlin?.demarrage ?? this.montage.modes[0].id;
+      this.mode = modeAffiche(this.montage, this.mode, gremlin?.demarrage);
       if (this.reference === null && this.profils.length) this.reference = this.profils[0].nom;
       this.erreurs = erreurs;
       this.brut = b;
@@ -120,9 +121,7 @@ class EcranCommandes {
     this.ajouter({ type: 'lier', carte, action, entree, ...extra });
   }
   ajouter(...m: Modification[]) {
-    // Une seule modification par action et par périphérique : la dernière gagne.
-    const cle = (x: Modification) => `${x.carte}/${x.action}`;
-    this.modifs = [...this.modifs.filter((x) => !m.some((y) => cle(x) === cle(y))), ...m];
+    this.modifs = ajouterModifications(this.modifs, m);
     this.ecrit = null;
   }
   annuler(i: number) { this.modifs = this.modifs.filter((_, k) => k !== i); }
@@ -143,7 +142,11 @@ class EcranCommandes {
   }
 
   async ecrire(nom: string) {
-    if (!this.actuel || !this.modifs.length) return;
+    if (!this.modifs.length) return;
+    if (!this.actuel) {
+      this.erreurEcriture = 'Commandes du jeu non lues : lance le jeu une fois, puis « Relire les fichiers ».';
+      return;
+    }
     this.erreurEcriture = null;
     try {
       const xml = fabriquerProfil(this.actuel, this.modifs, nom, this.profils[0]);

@@ -66,7 +66,7 @@
   // Le pouls des deux dernières minutes, en courbe : elle avance d'un cran par seconde, sans animation.
   suivrePouls();
   const courbe = $derived(tracePouls(pouls.releves, 240, 40));
-  const extremes = $derived(pouls.releves.length > 5 ? [Math.min(...pouls.releves), Math.max(...pouls.releves)] : null);
+  const extremes = $derived(pouls.releves.length > 5 ? [Math.round(Math.min(...pouls.releves)), Math.round(Math.max(...pouls.releves))] : null);
   const etatGeneral = $derived.by(() => {
     if (!p) return null;
     const bas = constantes.filter(([, v]) => v < 0.25).map(([n]) => n.toLowerCase());
@@ -90,7 +90,7 @@
         {/each}
         <div class="releve pouls">
           <span class="nom">Pouls</span>
-          <span class="valeur">{p.poulsBpm}<small> bpm</small></span>
+          <span class="valeur">{#if p.poulsBpm > 0}{Math.round(p.poulsBpm)}<small> bpm</small>{:else}—{/if}</span>
           <div class="graphe">
           <svg class="trace" viewBox="0 0 240 40" preserveAspectRatio="none" aria-hidden="true">
             <path class="repere" d="M0 20H240" />
@@ -101,7 +101,7 @@
           </svg>
           {#if courbe}<i class="point" style:top="{(courbe.fin[1] / 40) * 100}%" aria-hidden="true"></i>{/if}
           </div>
-          <span class="legende-trace">2 dernières minutes{#if extremes}<b>de {extremes[0]} à {extremes[1]}</b>{/if}</span>
+          <span class="legende-trace">2 dernières minutes{#if extremes}<b>{extremes[0] === extremes[1] ? `stable à ${extremes[0]}` : `de ${extremes[0]} à ${extremes[1]}`}</b>{/if}</span>
         </div>
       {:else}
         <p class="doux">Santé, oxygène, faim, soif et pouls s'affichent ici dès que le jeu est relié.</p>

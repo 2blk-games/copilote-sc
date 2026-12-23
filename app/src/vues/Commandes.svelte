@@ -111,7 +111,7 @@
       <button type="button" onclick={() => (ecran.pose = null)}>Annuler</button>
     </div>
   {/if}
-  {#each ecran.erreurs as err (err)}<div class="bandeau erreur" role="alert">{err}</div>{/each}
+  {#each ecran.erreurs as err, i (i)}<div class="bandeau erreur" role="alert">{err}</div>{/each}
   {#if e && !e.gremlin}
     <div class="bandeau" role="status">
       <span>Profil Joystick Gremlin introuvable : les boutons sont montrés comme si les sticks parlaient directement au jeu.</span>
@@ -162,7 +162,7 @@
                   <p>{c.detail}</p>
                   {#if c.liaisons.length}
                     <ul>
-                      {#each c.liaisons as l (l.carte + l.action + l.entree)}
+                      {#each c.liaisons as l, j (j)}
                         <li><button type="button" onclick={() => montrer(l.carte, l.action)}><strong>{nomLiaison(l)}</strong>
                           <span class="c-legende">{contexteDe(l.carte)?.nom ?? l.carte} · {lireEntree(l.entree)} · {facon(l)}</span></button></li>
                       {/each}
@@ -174,7 +174,7 @@
                 <p class="c-vide">Rien à signaler : toutes tes commandes existent en {paquet.version_jeu} et partent bien d'un bouton.</p>
               {/each}
             {:else}
-              {#each ecran.modifs as m, i (m.carte + m.action)}
+              {#each ecran.modifs as m, i (i)}
                 <div class="modif">
                   <div>
                     <strong>{ecran.nomModif(m)}</strong>

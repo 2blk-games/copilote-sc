@@ -55,8 +55,8 @@
         <div>
           <h3>Il te donne</h3>
           <ul class="dons">
-            {#each w.objets ?? [] as o (o.nom)}<li><Icone nom={o.vaisseau ? 'vaisseau' : 'echange'} /><b>{nomDe(o)}</b>{#if (o.quantite ?? 1) > 1}<span>× {o.quantite}</span>{/if}</li>{/each}
-            {#each w.reputation ?? [] as r (r.join())}<li class="doux"><Icone nom="rang" />+{r[2]} de réputation</li>{/each}
+            {#each w.objets ?? [] as o, i (i)}<li><Icone nom={o.vaisseau ? 'vaisseau' : 'echange'} /><b>{nomDe(o)}</b>{#if (o.quantite ?? 1) > 1}<span>× {o.quantite}</span>{/if}</li>{/each}
+            {#each w.reputation ?? [] as r, i (i)}<li class="doux"><Icone nom="rang" />+{r[2]} de réputation</li>{/each}
           </ul>
           {#if w.rang?.length}<p class="c-mot c-ton-{ACCES[accesContrat(d.cat.paquet, w, mesPlans.rangs)].ton}">{ACCES[accesContrat(d.cat.paquet, w, mesPlans.rangs)].mot}</p>{/if}
           {#if w.a_confirmer}<p class="c-legende">Activé par le serveur : pas certain qu'il soit en jeu.</p>{/if}

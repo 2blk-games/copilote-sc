@@ -2,8 +2,9 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import paquetBrut from '../../../donnees/patchs/5.0.0/commandes.json';
 import {
-  analyser, ecrire, chercher, clePartie, croiser, diagnostiquer, entreeDansMode, fabriquerProfil, faconDe, lireCommandes, lireEntree, lireGremlin, modifier, monter, nomSource,
+  analyser, ecrire, chargerLibellesApp, chercher, nomAction, nomCarte, clePartie, croiser, diagnostiquer, entreeDansMode, fabriquerProfil, faconDe, lireCommandes, lireEntree, lireGremlin, modifier, monter, nomSource,
   CONTEXTES, SOLR2, type PaquetCommandes,
+  ajouterModifications, modeAffiche, nommerProfils, MODE_DIRECT, type Modification,
 } from '../src/index';
 
 const paquet = paquetBrut as unknown as PaquetCommandes;
@@ -54,6 +55,15 @@ describe('profil Joystick Gremlin', () => {
     expect(entreeDansMode(gremlin, 'D', 'axe', 4, 'SCM Mode')!.souris).toBe(true);
     expect(entreeDansMode(gremlin, 'G', 'axe', 4, 'Modifier')!.vjoy[0]).toMatchObject({ numero: 45, butee: -1 });
   });
+  it('« Use Heuristic », le réglage par défaut, démarre sur le premier mode', () => {
+    const p = lireGremlin(fixture('gremlin.xml').replace('<startup-mode>SCM Mode<', '<startup-mode>Use Heuristic<'));
+    expect(p.demarrage).toBe('SCM Mode');
+    const m = monter(p);
+    expect(modeAffiche(m, MODE_DIRECT, p.demarrage)).toBe('SCM Mode');
+    expect(modeAffiche(m, 'Modifier', p.demarrage)).toBe('Modifier');
+    expect(modeAffiche(m, MODE_DIRECT, 'Use Heuristic')).toBe('SCM Mode');
+    expect(modeAffiche({ ...m, modes: [] }, 'x', null)).toBe(MODE_DIRECT);
+  });
   it('refuse un fichier qui n\'est pas un profil', () => {
     expect(() => lireGremlin('<ActionMaps/>')).toThrow();
   });
@@ -80,6 +90,28 @@ describe('fichiers de commandes du jeu', () => {
     const l = modifier(jeu.liaisons, [{ type: 'retirer', carte: 'lights_controller', action: 'v_lights' }, { type: 'oublier', carte: 'spaceship_movement', action: 'v_action_du_patch_d_avant' }]);
     expect(l.find((x) => x.action === 'v_lights')!.entree).toBe('js1_');
     expect(l.some((x) => x.action === 'v_action_du_patch_d_avant')).toBe(false);
+  });
+  it('garde une modification par action et par périphérique, la dernière', () => {
+    const a = { carte: 'seat_general', action: 'v_eject' };
+    const clavier: Modification = { type: 'lier', ...a, entree: 'kb1_up' };
+    const stick: Modification = { type: 'lier', ...a, entree: 'js2_button5' };
+    expect(ajouterModifications([clavier], [stick])).toEqual([clavier, stick]);
+    expect(ajouterModifications([clavier, stick], [{ type: 'lier', ...a, entree: 'js1_button9' }])).toEqual([clavier, { type: 'lier', ...a, entree: 'js1_button9' }]);
+    // « Retirer » sans périphérique vise le joystick, comme dans `modifier`.
+    expect(ajouterModifications([clavier, stick], [{ type: 'retirer', ...a }])).toEqual([clavier, { type: 'retirer', ...a }]);
+    expect(ajouterModifications([clavier, stick], [{ type: 'oublier', ...a }])).toEqual([{ type: 'oublier', ...a }]);
+    expect(ajouterModifications([{ type: 'oublier', ...a }], [stick])).toEqual([stick]);
+    expect(ajouterModifications([], [stick, { ...stick, entree: 'js1_button1' }])).toHaveLength(1);
+    expect(ajouterModifications([stick], [{ ...stick, carte: 'autre' }])).toHaveLength(2);
+  });
+  it('donne un nom unique à chaque profil : le plus récent gagne, le fichier nomme les anonymes', () => {
+    const profil = (nom: string | null) => ({ ...reference, nom });
+    const r = nommerProfils([
+      { fichier: 'layout_b', profil: { ...profil('X'), sticks: [] } }, { fichier: 'layout_a', profil: profil('X') },
+      { fichier: 'layout_c', profil: profil(null) }, { fichier: 'layout_d', profil: profil('') },
+    ]);
+    expect(r.map((p) => p.nom)).toEqual(['X', 'layout_c', 'layout_d']);
+    expect(r[0].sticks).toEqual([]);
   });
   it('fabrique un profil que le jeu sait charger, sans changer le fichier de départ', () => {
     const avant = JSON.stringify(jeu.liaisons);
@@ -126,6 +158,16 @@ describe('croisement bouton physique et action du jeu', () => {
     expect(direct.modes).toHaveLength(1);
     expect(direct.sources.get('js1_button1')![0]).toMatchObject({ cote: 'G', controle: 'inter1', partie: 'haut' });
     expect(direct.sources.get('js2_rotz')![0]).toMatchObject({ cote: 'D', controle: 'manche', partie: 'torsion' });
+  });
+  it('un bouton qui envoie deux fois la même entrée ne pose l\'action qu\'une fois', () => {
+    const avec = (...vjoy: { appui: 'direct' | 'court' | 'long'; macro?: boolean }[]) => {
+      const m = monter({ ...gremlin, entrees: gremlin.entrees.map((e) => (e.cote === 'G' && e.numero === 1 && e.genre === 'bouton' && e.mode === 'SCM Mode'
+        ? { ...e, vjoy: vjoy.map((v) => ({ vjoy: 1, genre: 'bouton' as const, numero: 1, ...v })) } : e)) });
+      const k = clePartie('G', 'inter1', 'haut', 'SCM Mode');
+      return { em: m.emissions.get(k), n: croiser(m, jeu.liaisons, paquet).parPartie.get(k)!.filter((a) => a.liaison.action === 'v_autoland').length };
+    };
+    expect(avec({ appui: 'direct', macro: true }, { appui: 'direct', macro: true })).toEqual({ em: [{ entree: 'js1_button1', appui: 'direct', macro: true }], n: 1 });
+    expect(avec({ appui: 'court' }, { appui: 'long' })).toEqual({ em: [{ entree: 'js1_button1', appui: 'direct' }], n: 1 });
   });
   it('nomme une commande en clair', () => {
     expect(nomSource({ cote: 'G', controle: 'inter1', partie: 'haut' })).toBe('Stick gauche · Interrupteur 1 vers le haut');
@@ -188,5 +230,28 @@ describe('recherche', () => {
   });
   it('trouve par le bouton du joueur', () => {
     expect(chercher('bouton 56', paquet, [{ carte: 'seat_general', action: 'v_eject', entree: 'js2_button56' }]).map((a) => a.id)).toEqual(['v_eject']);
+  });
+});
+
+describe('priorité des libellés', () => {
+  const action = { carte: 'c', id: 'v_set_truc_mode', nom_fr: null, nom_en: 'Set Truc', aide_en: null, clavier: null, souris: null };
+  const avecCarte = (nom_fr: string | null, nom_en: string | null) => ({ ...paquet, cartes: [{ id: 'c', nom_fr, nom_en }], actions: [action] });
+
+  it('jeu, puis app, puis anglais, puis identifiant mis en forme', () => {
+    chargerLibellesApp({ actions: { 'c/v_set_truc_mode': 'Truc (app)' }, cartes: { c: 'Carte (app)' } });
+    expect(nomAction({ ...action, nom_fr: 'Truc (jeu)' })).toBe('Truc (jeu)');
+    expect(nomAction(action)).toBe('Truc (app)');
+    expect(nomCarte(avecCarte('Carte (jeu)', 'Card'), 'c')).toBe('Carte (jeu)');
+    expect(nomCarte(avecCarte(null, 'Card'), 'c')).toBe('Carte (app)');
+    chargerLibellesApp({ actions: {}, cartes: {} });
+    expect(nomAction(action)).toBe('Set Truc');
+    expect(nomAction({ ...action, nom_en: '' })).toBe('Set truc mode');
+    expect(nomCarte(avecCarte(null, 'Card'), 'c')).toBe('Card');
+    expect(nomCarte(avecCarte(null, null), 'c')).toBe('C');
+  });
+  it('la recherche accepte le libellé de l’app et le nom anglais', () => {
+    chargerLibellesApp({ actions: { 'c/v_set_truc_mode': 'Passer en mode Machin' }, cartes: {} });
+    for (const q of ['machin', 'set truc']) expect(chercher(q, avecCarte(null, null), [])).toEqual([action]);
+    chargerLibellesApp({ actions: {}, cartes: {} });
   });
 });

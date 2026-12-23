@@ -18,7 +18,7 @@
       <label>
         <input type="checkbox" checked={fait} onchange={(x) => cocher(cible, i, x.currentTarget.checked)} aria-label="Réuni : {e.options.map(nomDe).join(' ou ')}" />
         <span class="quoi">
-          {#each e.options as m, k (m.nom)}
+          {#each e.options as m, k (k)}
             {#if k}<span class="c-legende">{choix ? 'ou' : 'et'}</span>{/if}
             <span class="matiere"><b>{nomDe(m)}</b>{#if (m.qualite_min ?? 0) > 1}<small>qualité {m.qualite_min} ou plus</small>{/if}<span class="combien">{quantiteDe(m)}</span></span>
             {const lieux = $derived(ou && !fait ? ouTrouver(d.gisements(m.nom)) : null)}

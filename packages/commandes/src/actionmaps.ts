@@ -56,6 +56,19 @@ export function lireCommandes(xml: string): FichierCommandes {
   return { format: c === racine ? 'profil' : 'actionmaps', nom: c.attrs.profileName ?? null, liaisons, sticks, racine };
 }
 
+/**
+ * Range les profils exportés sous un nom unique : celui écrit dans le fichier, sinon le nom du fichier.
+ * Deux fichiers peuvent porter le même nom (copie) : le premier de la liste, le plus récent, l'emporte.
+ */
+export function nommerProfils(lus: { fichier: string; profil: FichierCommandes }[]): (FichierCommandes & { nom: string })[] {
+  const parNom = new Map<string, FichierCommandes & { nom: string }>();
+  for (const { fichier, profil } of lus) {
+    const nom = profil.nom?.trim() || fichier;
+    if (!parNom.has(nom)) parNom.set(nom, { ...profil, nom });
+  }
+  return [...parNom.values()];
+}
+
 export type Modification =
   /** Pose l'action sur cette entrée ; elle quitte son ancienne entrée du même genre de périphérique. */
   | { type: 'lier'; carte: string; action: string; entree: string; activation?: string; multiTap?: number }
@@ -64,12 +77,27 @@ export type Modification =
   /** Supprime toutes les lignes de l'action : elle retrouve son réglage par défaut (ou disparaît si le jeu ne la connaît plus). */
   | { type: 'oublier'; carte: string; action: string };
 
+/** Le périphérique que touche une modification (`js`, `kb`, `mo`, `gp`) ; null = tous. */
+function peripheriqueDe(m: Modification): string | null {
+  if (m.type === 'oublier') return null;
+  return m.type === 'lier' ? decouper(m.entree)?.p ?? 'js' : m.p ?? 'js';
+}
+
+/** Ajoute des modifications à celles en attente : une seule par action et par périphérique, la dernière gagne. */
+export function ajouterModifications(attente: Modification[], ajouts: Modification[]): Modification[] {
+  const remplace = (y: Modification, x: Modification) => {
+    const [a, b] = [peripheriqueDe(x), peripheriqueDe(y)];
+    return cle(x) === cle(y) && (a === null || b === null || a === b);
+  };
+  return ajouts.reduce((l, y) => [...l.filter((x) => !remplace(y, x)), y], attente);
+}
+
 /** Applique des modifications à une liste de liaisons (aperçu avant écriture). */
 export function modifier(liaisons: Liaison[], modifs: Modification[]): Liaison[] {
   let l = liaisons.map((x) => ({ ...x }));
   for (const m of modifs) {
     if (m.type === 'oublier') { l = l.filter((x) => x.carte !== m.carte || x.action !== m.action); continue; }
-    const p = m.type === 'lier' ? decouper(m.entree)?.p ?? 'js' : m.p ?? 'js';
+    const p = peripheriqueDe(m);
     const memeAction = (x: Liaison) => x.carte === m.carte && x.action === m.action && decouper(x.entree)?.p === p;
     const ancienne = l.find(memeAction);
     const nouvelle: Liaison = m.type === 'lier'

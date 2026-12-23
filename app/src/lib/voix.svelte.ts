@@ -1,7 +1,7 @@
 // Alertes vocales en français (synthèse vocale de Windows, rien ne part sur Internet).
 // Une alerte parle quand sa condition devient vraie, puis se tait au moins DELAI_MS.
 // Seule la fenêtre principale parle (sinon chaque fenêtre détachée répéterait).
-import type { EtatDirect } from '@copilote/domaine';
+import { boucliersCoupes, type EtatDirect } from '@copilote/domaine';
 import { etat } from './etat.svelte';
 import { reglages } from './reglages.svelte';
 
@@ -14,7 +14,7 @@ export interface AlerteVocale {
 
 export const ALERTES: AlerteVocale[] = [
   { id: 'missile', nom: 'Missile en approche', phrase: 'Missile en approche', condition: (e) => e.alarmes?.misl === 'majeur' },
-  { id: 'boucliers', nom: 'Boucliers tombés', phrase: 'Boucliers tombés', condition: (e) => (e.vaisseau?.boucliers?.niveau ?? 1) < 0.05 },
+  { id: 'boucliers', nom: 'Boucliers tombés', phrase: 'Boucliers tombés', condition: (e) => (e.vaisseau?.boucliers?.niveau ?? 1) < 0.05 && !boucliersCoupes(e.vaisseau) },
   { id: 'coque', nom: 'Coque sous 25 %', phrase: 'Coque critique', condition: (e) => (e.vaisseau?.coque ?? 1) < 0.25 },
   { id: 'oxygene', nom: 'Oxygène sous 25 %', phrase: 'Oxygène bas', condition: (e) => (e.pied?.oxygene ?? 1) < 0.25 },
   { id: 'sante', nom: 'Santé sous 30 %', phrase: 'Santé basse', condition: (e) => (e.pied?.sante ?? 1) < 0.3 },
