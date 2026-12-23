@@ -5,6 +5,7 @@
 //! Rien de la télémétrie n'est joint aux demandes (licence du SDK CIG, section 5).
 
 use std::collections::HashMap;
+use std::io::Write;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
@@ -18,6 +19,8 @@ use crate::moteur::Partage;
 use crate::secret;
 
 const COMPTE_CLE: &str = "cle-api-claude";
+/// La seule fenêtre qui parle à l'IA (voir `commande_permise` dans `lib.rs`).
+const FENETRE: &str = "principale";
 const DELAI_OUTIL: Duration = Duration::from_secs(20);
 
 type Attentes = Mutex<HashMap<u64, oneshot::Sender<Result<String, String>>>>;
@@ -27,8 +30,10 @@ pub struct EtatIa {
     attentes: Attentes,
     suivant: AtomicU64,
     annulation: Notify,
-    /// Une seule question à la fois, et un seul écrivain du fichier de dépense.
-    verrou: tokio::sync::Mutex<()>,
+    /// Une seule question à la fois : deux clics rapides ne partent pas tous les deux.
+    question: tokio::sync::Mutex<()>,
+    /// Pris le temps de lire et réécrire le fichier, jamais à travers un `.await`.
+    fichier: Mutex<()>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -50,11 +55,55 @@ impl Default for Reglages {
     }
 }
 
-#[derive(Clone, Debug, Default, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
+impl Reglages {
+    fn bornes(mut self) -> Self {
+        self.plafond_usd = if self.plafond_usd.is_finite() {
+            self.plafond_usd.clamp(0.0, 500.0)
+        } else {
+            0.0
+        };
+        self
+    }
+}
+
+#[derive(Clone, Debug, Default, Serialize)]
+#[serde(rename_all = "camelCase")]
 struct Fichier {
     reglages: Reglages,
     registre: ia::Registre,
+}
+
+impl Fichier {
+    /// Chaque champ est lu à part : un modèle inconnu (fichier d'une autre version de l'app) ne
+    /// doit remettre à zéro ni le plafond ni la dépense. Dépense illisible : le plafond est tenu
+    /// pour atteint. Le joueur peut le relever dans Paramètres, ou attendre le mois suivant.
+    fn depuis(texte: &str) -> Self {
+        let v: serde_json::Value = serde_json::from_str(texte).unwrap_or_default();
+        let r = &v["reglages"];
+        let defaut = Reglages::default();
+        let reglages = Reglages {
+            modele: serde_json::from_value(r["modele"].clone()).unwrap_or(defaut.modele),
+            plafond_usd: r["plafondUsd"].as_f64().unwrap_or(defaut.plafond_usd),
+            web: r["web"].as_bool().unwrap_or(defaut.web),
+        }
+        .bornes();
+        let registre = match (
+            v["registre"]["mois"].as_str(),
+            v["registre"]["depenseUsd"].as_f64(),
+        ) {
+            (Some(mois), Some(depense)) if depense >= 0.0 => ia::Registre {
+                mois: mois.into(),
+                depense_usd: depense,
+                questions: v["registre"]["questions"].as_u64().unwrap_or(0) as u32,
+            },
+            _ => ia::Registre {
+                mois: ia::mois_courant(),
+                depense_usd: reglages.plafond_usd,
+                questions: 0,
+            },
+        };
+        Self { reglages, registre }
+    }
 }
 
 fn fichier(p: &Partage) -> PathBuf {
@@ -62,12 +111,12 @@ fn fichier(p: &Partage) -> PathBuf {
 }
 
 fn lire(p: &Partage) -> Fichier {
-    let mut f: Fichier = std::fs::read_to_string(fichier(p))
-        .ok()
-        .and_then(|t| serde_json::from_str(&t).ok())
-        .unwrap_or_default();
+    let mut f = match std::fs::read(fichier(p)) {
+        Ok(octets) => Fichier::depuis(&String::from_utf8_lossy(&octets)),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Fichier::default(),
+        Err(_) => Fichier::depuis(""),
+    };
     f.registre = f.registre.pour_le_mois(&ia::mois_courant());
-    f.reglages.plafond_usd = f.reglages.plafond_usd.clamp(0.0, 500.0);
     f
 }
 
@@ -77,11 +126,14 @@ fn ecrire(p: &Partage, f: &Fichier) -> Result<(), String> {
         std::fs::create_dir_all(d).map_err(|e| e.to_string())?;
     }
     let tmp = chemin.with_extension("json.tmp");
-    std::fs::write(
-        &tmp,
-        serde_json::to_vec_pretty(f).map_err(|e| e.to_string())?,
-    )
-    .map_err(|e| e.to_string())?;
+    let octets = serde_json::to_vec_pretty(f).map_err(|e| e.to_string())?;
+    // `sync_all` : après une coupure de courant, le fichier renommé ne doit pas être vide.
+    std::fs::File::create(&tmp)
+        .and_then(|mut t| {
+            t.write_all(&octets)?;
+            t.sync_all()
+        })
+        .map_err(|e| e.to_string())?;
     std::fs::rename(tmp, chemin).map_err(|e| e.to_string())
 }
 
@@ -98,8 +150,11 @@ pub struct VueIa {
     sites: Vec<ia::Site>,
 }
 
-fn vue(p: &Partage) -> VueIa {
-    let f = lire(p);
+fn vue(p: &Partage, etat: &EtatIa) -> VueIa {
+    let f = {
+        let _fichier = etat.fichier.lock().unwrap();
+        lire(p)
+    };
     VueIa {
         cle: secret::lire_compte(COMPTE_CLE).is_some_and(|c| !c.trim().is_empty()),
         reste_usd: f.registre.reste(f.reglages.plafond_usd),
@@ -112,13 +167,17 @@ fn vue(p: &Partage) -> VueIa {
 }
 
 #[tauri::command]
-pub fn ia_etat(p: State<'_, Arc<Partage>>) -> VueIa {
-    vue(&p)
+pub fn ia_etat(p: State<'_, Arc<Partage>>, etat: State<'_, Arc<EtatIa>>) -> VueIa {
+    vue(&p, &etat)
 }
 
 /// Chaîne vide : la clé est effacée du coffre.
 #[tauri::command]
-pub fn ia_enregistrer_cle(p: State<'_, Arc<Partage>>, cle: String) -> Result<VueIa, String> {
+pub fn ia_enregistrer_cle(
+    p: State<'_, Arc<Partage>>,
+    etat: State<'_, Arc<EtatIa>>,
+    cle: String,
+) -> Result<VueIa, String> {
     let cle = cle.trim();
     if !cle.is_empty() && !cle.starts_with("sk-ant-") {
         return Err(
@@ -127,7 +186,7 @@ pub fn ia_enregistrer_cle(p: State<'_, Arc<Partage>>, cle: String) -> Result<Vue
         );
     }
     secret::ecrire_compte(COMPTE_CLE, cle)?;
-    Ok(vue(&p))
+    Ok(vue(&p, &etat))
 }
 
 #[tauri::command]
@@ -136,12 +195,13 @@ pub async fn ia_enregistrer_reglages(
     etat: State<'_, Arc<EtatIa>>,
     reglages: Reglages,
 ) -> Result<VueIa, String> {
-    let _garde = etat.verrou.lock().await;
-    let mut f = lire(&p);
-    f.reglages = reglages;
-    f.reglages.plafond_usd = f.reglages.plafond_usd.clamp(0.0, 500.0);
-    ecrire(&p, &f)?;
-    Ok(vue(&p))
+    {
+        let _fichier = etat.fichier.lock().unwrap();
+        let mut f = lire(&p);
+        f.reglages = reglages.bornes();
+        ecrire(&p, &f)?;
+    }
+    Ok(vue(&p, &etat))
 }
 
 #[derive(Deserialize)]
@@ -155,8 +215,6 @@ pub struct Question {
     outils: Vec<ia::DefOutil>,
     #[serde(default)]
     web: bool,
-    #[serde(default)]
-    web_ouvert: bool,
 }
 
 #[derive(Serialize)]
@@ -177,6 +235,17 @@ struct AppelOutil {
 struct HoteApp<'a> {
     app: &'a tauri::AppHandle,
     etat: &'a EtatIa,
+    p: &'a Partage,
+    /// Ce que la question a déjà ajouté au registre ; rien avant le premier envoi.
+    compte: Mutex<Option<f64>>,
+}
+
+/// Remplace, dans la dépense du mois, ce que la question y avait déjà inscrit.
+fn inscrire(f: &mut Fichier, deja: Option<f64>, usd: f64) {
+    match deja {
+        None => f.registre.ajouter(usd),
+        Some(d) => f.registre.corriger(usd - d),
+    }
 }
 
 impl ia::Hote for HoteApp<'_> {
@@ -189,7 +258,7 @@ impl ia::Hote for HoteApp<'_> {
             nom: nom.to_string(),
             entree,
         };
-        if self.app.emit("ia-outil", &appel).is_err() {
+        if self.app.emit_to(FENETRE, "ia-outil", &appel).is_err() {
             self.etat.attentes.lock().unwrap().remove(&id);
             return Err("l'interface ne répond pas".into());
         }
@@ -203,7 +272,17 @@ impl ia::Hote for HoteApp<'_> {
     }
 
     fn etape(&self, etape: ia::Etape) {
-        let _ = self.app.emit("ia-etape", &etape);
+        let _ = self.app.emit_to(FENETRE, "ia-etape", &etape);
+    }
+
+    fn depense(&self, usd: f64) -> Result<(), String> {
+        let mut compte = self.compte.lock().unwrap();
+        let _fichier = self.etat.fichier.lock().unwrap();
+        let mut f = lire(self.p);
+        inscrire(&mut f, *compte, usd);
+        ecrire(self.p, &f)?;
+        *compte = Some(usd);
+        Ok(())
     }
 }
 
@@ -216,18 +295,20 @@ pub async fn ia_demander(
     question: Question,
 ) -> Result<ReponseVue, String> {
     let _garde = etat
-        .verrou
+        .question
         .try_lock()
         .map_err(|_| "Une question est déjà en cours.".to_string())?;
     let cle = secret::lire_compte(COMPTE_CLE).ok_or_else(|| ia::Erreur::SansCle.to_string())?;
     let client = ia::client(&cle).map_err(|e| e.to_string())?;
-    let f = lire(&p);
+    let f = {
+        let _fichier = etat.fichier.lock().unwrap();
+        lire(&p)
+    };
     let demande = ia::Demande {
         question: question.question,
         precedents: question.precedents,
         modele: f.reglages.modele,
         web: question.web && f.reglages.web,
-        web_ouvert: question.web_ouvert,
         consignes: question.consignes,
         outils: question.outils,
         reste_mois_usd: f.registre.reste(f.reglages.plafond_usd),
@@ -235,18 +316,19 @@ pub async fn ia_demander(
     let hote = HoteApp {
         app: &app,
         etat: &etat,
+        p: &p,
+        compte: Mutex::new(None),
     };
+    // Arrêtée en plein appel : la réservation de cet appel reste comptée, il a pu être facturé.
     let reponse = tokio::select! {
-        r = ia::demander(&client, &demande, &hote) => r.map_err(|e| e.to_string())?,
-        _ = etat.annulation.notified() => return Err("Question annulée.".into()),
+        r = ia::demander(&client, &demande, &hote) => r.map_err(|e| e.to_string()),
+        _ = etat.annulation.notified() => Err("Question annulée.".into()),
     };
-    // Relu juste avant d'écrire : les réglages ont pu changer pendant la question.
-    let mut f = lire(&p);
-    f.registre.ajouter(reponse.cout_usd);
-    ecrire(&p, &f)?;
+    etat.attentes.lock().unwrap().clear();
+    let reponse = reponse?;
     Ok(ReponseVue {
         reponse,
-        etat: vue(&p),
+        etat: vue(&p, &etat),
     })
 }
 
@@ -280,7 +362,44 @@ mod tests {
         let r = Reglages::default();
         assert_eq!(r.modele, ia::Modele::Econome);
         assert_eq!(r.plafond_usd, 5.0);
-        let lu: Fichier = serde_json::from_str("{}").unwrap();
-        assert_eq!(lu.reglages, r);
+        assert_eq!(Fichier::default().reglages, r);
+    }
+
+    #[test]
+    fn la_depense_survit_a_un_reglage_inconnu() {
+        let f = Fichier::depuis(
+            r#"{"reglages":{"modele":"modele_futur","plafondUsd":1.0,"web":false},
+                "registre":{"mois":"2026-12","depenseUsd":0.75,"questions":4}}"#,
+        );
+        assert_eq!(f.reglages.modele, ia::Modele::Econome);
+        assert_eq!((f.reglages.plafond_usd, f.reglages.web), (1.0, false));
+        assert_eq!((f.registre.depense_usd, f.registre.questions), (0.75, 4));
+    }
+
+    #[test]
+    fn un_fichier_abime_ne_remet_pas_la_depense_a_zero() {
+        for t in [
+            "",
+            "{",
+            "\0\0\0",
+            "{}",
+            r#"{"registre":{"mois":"2026-12","depenseUsd":-3}}"#,
+        ] {
+            let f = Fichier::depuis(t);
+            assert_eq!(f.registre.reste(f.reglages.plafond_usd), 0.0, "{t:?}");
+        }
+    }
+
+    #[test]
+    fn aller_retour_et_reservation() {
+        let mut f = Fichier::default();
+        f.registre = f.registre.pour_le_mois("2026-12");
+        inscrire(&mut f, None, 0.10); // réservé avant l'envoi
+        inscrire(&mut f, Some(0.10), 0.02); // coût réel
+        inscrire(&mut f, Some(0.02), 0.12); // deuxième tour, arrêté par le joueur
+        let lu = Fichier::depuis(&serde_json::to_string(&f).unwrap());
+        assert!((lu.registre.depense_usd - 0.12).abs() < 1e-9);
+        assert_eq!(lu.registre.questions, 1);
+        assert_eq!(lu.reglages, f.reglages);
     }
 }

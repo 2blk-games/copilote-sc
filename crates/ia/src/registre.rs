@@ -50,6 +50,11 @@ impl Registre {
         self.questions += 1;
     }
 
+    /// Corrige la dépense sans compter une question de plus (réservation, puis coût réel).
+    pub fn corriger(&mut self, ecart_usd: f64) {
+        self.depense_usd = (self.depense_usd + ecart_usd).max(0.0);
+    }
+
     pub fn reste(&self, plafond_usd: f64) -> f64 {
         (plafond_usd - self.depense_usd).max(0.0)
     }

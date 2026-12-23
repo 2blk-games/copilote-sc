@@ -2,12 +2,16 @@
 //! qui ne prend jamais le focus et laisse passer la souris. Rien n'est injecté dans le jeu :
 //! c'est une fenêtre ordinaire de Windows, comme celle d'un lecteur de musique.
 
+use std::sync::Arc;
+
 use tauri::{
-    AppHandle, LogicalSize, Manager, PhysicalPosition, WebviewUrl, WebviewWindow,
-    WebviewWindowBuilder, WindowEvent,
+    AppHandle, LogicalSize, Manager, PhysicalPosition, State, WebviewUrl, WebviewWindow,
+    WebviewWindowBuilder,
 };
 
-/// Étiquette de la fenêtre (voir `capabilities/default.json`).
+use crate::moteur::Partage;
+
+/// Étiquette de la fenêtre (voir `capabilities/hud.json`).
 pub const ETIQUETTE: &str = "hud";
 /// Taille de la fenêtre au départ, en pixels logiques. Petite exprès : une grande vue transparente
 /// coûte cher. L'interface donne ensuite la taille de la forme choisie.
@@ -42,29 +46,36 @@ pub fn position(
     (ex + x, ey + y)
 }
 
-fn placer(f: &WebviewWindow, ancre: &str, marge: f64) -> tauri::Result<()> {
+/// Pose le HUD et lui donne sa taille. La taille en pixels est calculée, pas relue : juste après
+/// un changement de taille, Windows peut encore rendre l'ancienne.
+fn placer(f: &WebviewWindow, ancre: &str, marge: f64, taille: (f64, f64)) -> tauri::Result<()> {
     // L'écran principal : c'est celui du jeu dans presque toutes les installations.
-    let Some(ecran) = f.primary_monitor()? else {
-        return Ok(());
-    };
-    let echelle = ecran.scale_factor();
-    let taille = f.outer_size()?;
-    let (x, y) = position(
-        ancre,
-        (
-            ecran.position().x,
-            ecran.position().y,
-            ecran.size().width,
-            ecran.size().height,
-        ),
-        (taille.width, taille.height),
-        (marge.clamp(0.0, 2000.0) * echelle) as u32,
-    );
-    f.set_position(PhysicalPosition::new(x, y))
+    if let Some(ecran) = f.primary_monitor()? {
+        let echelle = ecran.scale_factor();
+        let (x, y) = position(
+            ancre,
+            (
+                ecran.position().x,
+                ecran.position().y,
+                ecran.size().width,
+                ecran.size().height,
+            ),
+            (
+                (taille.0 * echelle).round() as u32,
+                (taille.1 * echelle).round() as u32,
+            ),
+            (marge.clamp(0.0, 2000.0) * echelle) as u32,
+        );
+        f.set_position(PhysicalPosition::new(x, y))?;
+    }
+    // Après la position : l'échelle appliquée est alors celle de l'écran d'arrivée.
+    f.set_size(LogicalSize::new(taille.0, taille.1))
 }
 
-fn creer(app: &AppHandle) -> tauri::Result<WebviewWindow> {
-    let f = WebviewWindowBuilder::new(app, ETIQUETTE, WebviewUrl::App("index.html#/hud".into()))
+/// La fenêtre, encore invisible. Elle n'a ni cadre ni bouton dans la barre des tâches ; elle part
+/// avec la fenêtre principale, dont la fermeture quitte l'app (voir `run` dans `lib.rs`).
+fn creer(app: &AppHandle, masquer_captures: bool) -> tauri::Result<WebviewWindow> {
+    WebviewWindowBuilder::new(app, ETIQUETTE, WebviewUrl::App("index.html#/hud".into()))
         .title("Copilote SC · HUD")
         .inner_size(LARGEUR, HAUTEUR)
         .transparent(true)
@@ -75,36 +86,47 @@ fn creer(app: &AppHandle) -> tauri::Result<WebviewWindow> {
         .skip_taskbar(true)
         .focusable(false)
         .focused(false)
+        .content_protected(masquer_captures)
         .visible(false)
-        .build()?;
+        .build()
+}
+
+fn montrer(
+    f: &WebviewWindow,
+    ancre: &str,
+    marge: f64,
+    taille: (f64, f64),
+    masquer_captures: bool,
+) -> tauri::Result<()> {
+    // Avant de la montrer, et à chaque fois : une fenêtre qui prendrait la souris gênerait le jeu.
     f.set_ignore_cursor_events(true)?;
-    // Le HUD n'a ni cadre ni bouton dans la barre des tâches : il part avec la fenêtre principale,
-    // sinon l'app resterait ouverte sans rien de visible.
-    if let Some(principale) = app.get_webview_window("principale") {
-        let hud = f.clone();
-        principale.on_window_event(move |e| {
-            if matches!(
-                e,
-                WindowEvent::CloseRequested { .. } | WindowEvent::Destroyed
-            ) {
-                let _ = hud.close();
-            }
-        });
-    }
-    Ok(f)
+    f.set_content_protected(masquer_captures)?;
+    placer(f, ancre, marge, taille)?;
+    f.show()?;
+    // Certaines fenêtres plein écran repassent devant : on redit « toujours devant » à chaque réglage.
+    f.set_always_on_top(true)
 }
 
 /// Affiche, déplace ou masque le HUD. Appelée par la fenêtre principale au lancement et à chaque
 /// changement de réglage ; la fenêtre n'est créée qu'au premier affichage.
+/// Asynchrone : sous Windows, créer une fenêtre dans une commande synchrone bloque l'app.
 #[tauri::command]
-pub fn regler_hud(
+#[allow(clippy::too_many_arguments)]
+pub async fn regler_hud(
     app: AppHandle,
+    p: State<'_, Arc<Partage>>,
     affiche: bool,
     ancre: String,
     marge: f64,
     largeur: f64,
     hauteur: f64,
 ) -> Result<(), String> {
+    /// Un réglage à la fois, dans l'ordre : le second appel retrouve la fenêtre du premier.
+    /// Verrou asynchrone, pris seulement ici : attendre ne bloque aucun fil, surtout pas le
+    /// principal, dont la création a besoin.
+    static REGLAGE: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+    let _reglage = REGLAGE.lock().await;
+
     let existante = app.get_webview_window(ETIQUETTE);
     if !affiche {
         return match existante {
@@ -112,20 +134,19 @@ pub fn regler_hud(
             None => Ok(()),
         };
     }
+    // Verrou de `config` relâché avant de construire la fenêtre.
+    let masquer_captures = p.config.lock().unwrap().masquer_captures;
     let f = match existante {
         Some(f) => f,
-        None => creer(&app).map_err(|e| e.to_string())?,
+        None => creer(&app, masquer_captures).map_err(|e| e.to_string())?,
     };
     // Bornes : assez pour une ligne, jamais une vue transparente de la taille de l'écran.
-    f.set_size(LogicalSize::new(
-        largeur.clamp(160.0, 1200.0),
-        hauteur.clamp(40.0, 400.0),
-    ))
-    .map_err(|e| e.to_string())?;
-    placer(&f, &ancre, marge).map_err(|e| e.to_string())?;
-    f.show().map_err(|e| e.to_string())?;
-    // Certaines fenêtres plein écran repassent devant : on redit « toujours devant » à chaque réglage.
-    f.set_always_on_top(true).map_err(|e| e.to_string())
+    let taille = (largeur.clamp(160.0, 1200.0), hauteur.clamp(40.0, 400.0));
+    montrer(&f, &ancre, marge, taille, masquer_captures).map_err(|e| {
+        // Pas de HUD à moitié réglé sur le jeu : le prochain essai repart d'une fenêtre neuve.
+        let _ = f.destroy();
+        e.to_string()
+    })
 }
 
 #[cfg(test)]

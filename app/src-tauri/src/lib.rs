@@ -55,12 +55,17 @@ fn vue_config(p: &Partage) -> VueConfig {
 }
 
 #[tauri::command]
-fn enregistrer_config(p: Etat, config: Config) -> Result<(), String> {
+fn enregistrer_config(app: tauri::AppHandle, p: Etat, config: Config) -> Result<(), String> {
+    let masquer_captures = config.masquer_captures;
     config
         .ecrire(&p.fichier_config)
         .map_err(|e| e.to_string())?;
     *p.config.lock().unwrap() = config;
     let _ = p.commandes.send(Commande::Reconfigurer);
+    // Le HUD reste ouvert toute la partie : il suit le réglage sans attendre d'être rouvert.
+    if let Some(hud) = app.get_webview_window(hud::ETIQUETTE) {
+        let _ = hud.set_content_protected(masquer_captures);
+    }
     Ok(())
 }
 
@@ -425,7 +430,51 @@ async fn declencher_action(
     Ok(statut)
 }
 
+/// Quelle fenêtre peut appeler quelle commande de l'app. Les `capabilities` ne couvrent que les
+/// greffons : sans cette règle, toutes les fenêtres auraient toutes les commandes.
+/// Le HUD ne fait que lire l'état ; l'IA (payante) et le réglage du HUD sont à la principale.
+fn commande_permise(fenetre: &str, commande: &str) -> bool {
+    match fenetre {
+        "principale" => true,
+        hud::ETIQUETTE => commande == "etat_courant",
+        _ => !commande.starts_with("ia_") && commande != "regler_hud",
+    }
+}
+
 pub fn run() {
+    let commandes: Box<dyn Fn(tauri::ipc::Invoke) -> bool + Send + Sync> =
+        Box::new(tauri::generate_handler![
+            etat_courant,
+            lire_config,
+            enregistrer_config,
+            detecter_jeu,
+            inspecter_dossier_jeu,
+            activer_telemetrie_user_cfg,
+            enregistrer_mot_de_passe,
+            derniers_evenements,
+            stats_journal,
+            importer_historique,
+            ouvrir_fenetre,
+            fenetre_focusable,
+            actions_jeu,
+            declencher_action,
+            ia_app::ia_etat,
+            ia_app::ia_enregistrer_cle,
+            ia_app::ia_enregistrer_reglages,
+            ia_app::ia_demander,
+            ia_app::ia_resultat_outil,
+            ia_app::ia_annuler,
+            traduction::lire_traductions,
+            traduction::installer_traduction,
+            traduction::activer_traduction,
+            traduction::desinstaller_traduction,
+            etat_commandes,
+            ecrire_profil_commandes,
+            lire_scan,
+            hologrammes_index,
+            hologramme,
+            hud::regler_hud,
+        ]);
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
             if let Some(f) = app.get_webview_window("principale") {
@@ -466,38 +515,16 @@ pub fn run() {
             tauri::async_runtime::spawn(moteur::boucle(app.handle().clone(), partage, rx));
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![
-            etat_courant,
-            lire_config,
-            enregistrer_config,
-            detecter_jeu,
-            inspecter_dossier_jeu,
-            activer_telemetrie_user_cfg,
-            enregistrer_mot_de_passe,
-            derniers_evenements,
-            stats_journal,
-            importer_historique,
-            ouvrir_fenetre,
-            fenetre_focusable,
-            actions_jeu,
-            declencher_action,
-            ia_app::ia_etat,
-            ia_app::ia_enregistrer_cle,
-            ia_app::ia_enregistrer_reglages,
-            ia_app::ia_demander,
-            ia_app::ia_resultat_outil,
-            ia_app::ia_annuler,
-            traduction::lire_traductions,
-            traduction::installer_traduction,
-            traduction::activer_traduction,
-            traduction::desinstaller_traduction,
-            etat_commandes,
-            ecrire_profil_commandes,
-            lire_scan,
-            hologrammes_index,
-            hologramme,
-            hud::regler_hud,
-        ])
+        .invoke_handler(move |appel| {
+            let fenetre = appel.message.webview_ref().label();
+            if !commande_permise(fenetre, appel.message.command()) {
+                appel
+                    .resolver
+                    .reject("commande réservée à une autre fenêtre");
+                return true;
+            }
+            commandes(appel)
+        })
         .run(tauri::generate_context!())
         .expect("erreur au démarrage de Copilote SC");
 }
@@ -519,6 +546,25 @@ mod tests {
             derniere_action: Mutex::new(std::collections::HashMap::new()),
             commandes: tx,
         }
+    }
+
+    #[test]
+    fn le_hud_ne_fait_que_lire_et_l_ia_est_a_la_principale() {
+        assert!(commande_permise(hud::ETIQUETTE, "etat_courant"));
+        for c in [
+            "ia_demander",
+            "ia_enregistrer_cle",
+            "enregistrer_config",
+            "ecrire_profil_commandes",
+            "declencher_action",
+            "regler_hud",
+        ] {
+            assert!(!commande_permise(hud::ETIQUETTE, c), "{c}");
+            assert!(commande_permise("principale", c), "{c}");
+        }
+        assert!(!commande_permise("f-ecran", "ia_demander"));
+        assert!(commande_permise("f-ecran", "fenetre_focusable"));
+        assert!(commande_permise("f-panneau-actions", "declencher_action"));
     }
 
     /// Régression : lire la config ne doit pas se bloquer sur son propre verrou.
