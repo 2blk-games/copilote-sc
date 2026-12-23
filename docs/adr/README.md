@@ -16,3 +16,4 @@ Modèle : Contexte, Décision, Conséquences, Statut (proposée, acceptée, remp
 | [0009](0009-hologramme-a-la-montee.md) | Hologramme d'un vaisseau généré par l'app à la montée à bord (StarBreaker, sur le PC) | Acceptée |
 | [0010](0010-mise-a-jour-automatique.md) | Mise à jour automatique signée, proposée au lancement depuis les versions GitHub du dépôt | Acceptée |
 | [0011](0011-identite-verriere.md) | Identité visuelle « Verrière » : verre bleu nuit, un seul accent, une mesure par tuile, écran Vol en scène autour du vaisseau | Acceptée |
+| [0012](0012-profils-de-commandes.md) | Commandes : lecture croisée Joystick Gremlin et jeu, l'app écrit un profil neuf à charger en jeu, jamais les commandes en place | Acceptée |

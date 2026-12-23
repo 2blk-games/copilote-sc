@@ -69,14 +69,31 @@ struct EtatCommandes {
     erreur: Option<String>,
     profil: commandes::Profil,
     materiel: commandes::Materiel,
+    /// actionmaps.xml tel quel, pour l'interface.
+    actuel: Option<commandes::FichierTexte>,
+    /// Profils exportés du dossier controls/mappings, du plus récent au plus ancien.
+    profils: Vec<commandes::FichierTexte>,
+    /// Profil Joystick Gremlin (réglages, sinon le dernier ouvert dans Joystick Gremlin).
+    gremlin: Option<commandes::FichierTexte>,
 }
 
 /// Commandes du joueur et matériel branché. Asynchrone : la question à Windows prend ~1 s.
 #[tauri::command]
 async fn etat_commandes(p: Etat<'_>) -> Result<EtatCommandes, String> {
-    let dossier = p.config.lock().unwrap().dossier_jeu.clone();
+    let (dossier, profil_gremlin) = {
+        let c = p.config.lock().unwrap();
+        (c.dossier_jeu.clone(), c.profil_gremlin.clone())
+    };
     let fichier = dossier.as_deref().map(commandes::chemin_actionmaps);
     tauri::async_runtime::spawn_blocking(move || {
+        let actuel = fichier.as_deref().and_then(commandes::lire_texte);
+        let profils = dossier
+            .as_deref()
+            .map(commandes::lire_profils)
+            .unwrap_or_default();
+        let gremlin = commandes::trouver_gremlin(profil_gremlin.as_deref())
+            .as_deref()
+            .and_then(commandes::lire_texte);
         let (profil, erreur) = match &fichier {
             None => (
                 Default::default(),
@@ -101,10 +118,27 @@ async fn etat_commandes(p: Etat<'_>) -> Result<EtatCommandes, String> {
             erreur,
             profil,
             materiel: commandes::materiel(),
+            actuel,
+            profils,
+            gremlin,
         }
     })
     .await
     .map_err(|e| e.to_string())
+}
+
+/// Écrit un nouveau profil de commandes à charger en jeu. Ne touche ni à actionmaps.xml ni aux
+/// profils existants ; rend le chemin du fichier créé.
+#[tauri::command]
+fn ecrire_profil_commandes(p: Etat, nom: String, contenu: String) -> Result<PathBuf, String> {
+    let dossier = p
+        .config
+        .lock()
+        .unwrap()
+        .dossier_jeu
+        .clone()
+        .ok_or("Dossier du jeu non choisi")?;
+    commandes::ecrire_profil(&dossier, &nom, &contenu)
 }
 
 /// Lit le panneau de scan de minage sur l'écran (OCR de Windows, sur le PC). Appelée par
@@ -419,6 +453,7 @@ pub fn run() {
             traduction::activer_traduction,
             traduction::desinstaller_traduction,
             etat_commandes,
+            ecrire_profil_commandes,
             lire_scan,
             hologrammes_index,
             hologramme,

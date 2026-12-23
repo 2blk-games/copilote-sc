@@ -101,17 +101,17 @@
   tests: [packages/minage/tests/calcul.test.ts]
   notes: "Modèle de casse communautaire (confiance moyenne) : à confirmer en jeu sur quelques roches."
 - id: commandes.installation
-  nom: Écran Commandes (sticks Thrustmaster, Joystick Gremlin, vJoy vus par le jeu, écarts à une référence, recherche de commande)
+  nom: Écran Commandes (les deux SOL-R 2 dessinés, action de chaque bouton par situation et par couche, recherche, modifications, état des sticks, de Joystick Gremlin et des vJoy)
   cycle: experimental
   cree_pour: 5.0.0
   verifie_pour: 5.0.0
-  verifie_le: 2026-12-21
+  verifie_le: 2026-12-22
   verifie_par: [tests]
   depend_de:
-    fichiers_jeu: [user/client/0/Profiles/default/actionmaps.xml]
+    fichiers_jeu: [user/client/0/Profiles/default/actionmaps.xml, user/client/0/controls/mappings]
     donnees: [patchs/5.0.0/commandes.json]
-  tests: [app/src-tauri/src/commandes.rs, app/tests/commandes.test.ts]
-  notes: "Lecture seule. Détection des sticks testée sur le PC de Nate le 21/12 (sticks débranchés à ce moment-là)."
+  tests: [app/src-tauri/src/commandes.rs, app/tests/commandes.test.ts, packages/commandes/tests/commandes.test.ts]
+  notes: "ADR 0012 : l'app écrit un nouveau profil, jamais actionmaps.xml ni le profil Joystick Gremlin. Écran vu avec les vrais fichiers de Nate dans une app simulée (22/12), pas encore dans l'app installée. Détection des sticks testée sur son PC le 21/12."
 - id: minage.lecture_scan
   nom: Lecture auto du panneau de scan de minage à l'écran (OCR de Windows, option du joueur)
   cycle: experimental

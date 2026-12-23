@@ -24,6 +24,9 @@ pub struct Config {
     /// StarBreaker, pour générer l'hologramme d'un vaisseau à la montée à bord.
     /// Défaut : `<dossier des données>\outils\starbreaker\starbreaker.exe`.
     pub starbreaker: Option<PathBuf>,
+    /// Profil Joystick Gremlin à lire pour l'écran Commandes. Défaut : le dernier ouvert dans
+    /// Joystick Gremlin.
+    pub profil_gremlin: Option<PathBuf>,
 }
 
 impl Config {

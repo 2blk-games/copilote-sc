@@ -1,0 +1,32 @@
+<ActionMaps version="1" optionsVersion="2" rebindVersion="2" profileName="REFERENCE">
+ <CustomisationUIHeader label="REFERENCE" description="" image="">
+  <devices>
+   <keyboard instance="1" />
+   <mouse instance="1" />
+   <joystick instance="1" />
+   <joystick instance="2" />
+  </devices>
+  <categories>
+   <category label="@ui_CCSpaceFlight" />
+   <category label="@ui_CCVehicle" />
+  </categories>
+ </CustomisationUIHeader>
+ <options type="joystick" instance="1" Product="vJoy Device  {BEAD1234-0000-0000-0000-504944564944}">
+  <mgv_move invert="1" />
+ </options>
+ <options type="joystick" instance="2" Product="vJoy Device  {BEAD1234-0000-0000-0000-504944564944}" />
+ <modifiers />
+ <actionmap name="spaceship_movement">
+  <action name="v_retract_landing_system">
+   <rebind input="js1_button1" />
+  </action>
+  <action name="v_yaw">
+   <rebind input="js2_x" />
+  </action>
+ </actionmap>
+ <actionmap name="vehicle_general">
+  <action name="v_view_yaw_mouse">
+   <rebind input="mo1_maxis_x" />
+  </action>
+ </actionmap>
+</ActionMaps>

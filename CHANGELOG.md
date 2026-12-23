@@ -7,6 +7,17 @@
 - Panneau « À gagner » dans Général : ce que tes contrats en cours peuvent rapporter.
 - L'app reconnaît le type de chaque contrat accepté (Game.log), donc ses récompenses possibles.
 
+## 0.8.0 · tes deux sticks à l'écran, et de quoi changer tes commandes
+
+Validée pour le jeu : 5.0.0 par tests et sur les vrais fichiers de commandes de Nate (profil Joystick Gremlin pour deux SOL-R 2, commandes du jeu 5.0). Pas encore d'essai dans l'app installée ; aucun profil écrit par l'app n'a encore été chargé en jeu.
+
+- Écran Commandes refait (ADR 0012) : tes deux SOL-R 2 dessinés côte à côte, manche et socle, et à côté de chaque bouton, chapeau, gâchette ou interrupteur, l'action qu'il déclenche. On ne montre qu'une situation à la fois (Vol, Combat, Minage, Récupération, Tourelle, Véhicule au sol, À pied, Social et caméra) et qu'une couche à la fois (normale, Modificateur quand tu tiens le levier du petit doigt, Nav, Auxiliaire). Un bouton libre se voit tout de suite.
+- L'app lit ton profil Joystick Gremlin : elle sait quel bouton physique envoie quelle entrée au jeu, y compris les appuis courts et longs. Sans Joystick Gremlin, elle lit les sticks en direct.
+- Recherche : tape « train d'atterrissage », « landing gear » ou « missile », la liste dit où est l'action et un clic allume le bouton sur le dessin, dans la bonne situation et la bonne couche. Touche « / » pour y aller.
+- Clique un bouton : tout ce qu'il fait, couche par couche, avec la façon d'appuyer (appui, appui bref, maintien, double appui). De là tu peux déplacer une action sur un autre bouton, en ajouter une ou en retirer une.
+- Les modifications s'accumulent, puis « Écrire le profil » crée un nouveau profil à charger en jeu. L'app ne touche ni au fichier que le jeu applique ni à Joystick Gremlin, et garde une copie de tes commandes d'avant.
+- Contrôles automatiques : commandes qui n'existent plus dans ce patch, commandes posées sur une entrée qu'aucun bouton n'envoie, actions qui partent ensemble sur le même bouton, et ce que le jeu n'a pas gardé du profil que tu avais chargé.
+
 ## 0.7.0 · nouvelle identité « Verrière », écran Vol en scène
 
 Validée pour le jeu : 5.0.0 par tests et état simulé (croisière, combat, saut quantique, vaisseau posé, à pied, sans jeu). Pas encore d'essai en jeu de cette version.
