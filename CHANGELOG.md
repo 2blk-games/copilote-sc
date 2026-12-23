@@ -23,6 +23,7 @@ Validée pour le jeu : 5.0.0 par tests et en images. Pas encore essayée en jeu.
 - Hangar, nouvelle vue « Armures » : ce que chaque classe arrête, et les ensembles triés par froid ou chaleur supportés. Tape la température qu'il fait dehors pour ne garder que les armures qui tiennent.
 - Hangar, nouvelle vue « Comparer » : jusqu'à quatre vaisseaux côte à côte (dégâts, missiles, boucliers, blindage, vitesses, saut quantique, hydrogène, soute), la meilleure valeur de chaque ligne mise en avant. Ton vaisseau du moment et ceux de ta flotte s'ajoutent d'un clic.
 - Trading, nouvelle vue « Loi » : là où tu es, ce qu'il est interdit de transporter, les substances contrôlées et leur seuil, ce que coûte la fourrière, et la liste des infractions du jeu avec leurs mérites de prison. Les montants des amendes ne sont pas montrés, les fichiers du jeu ne les donnent pas de façon sûre.
+- Hangar, nouvelle vue « Soins » : quel stylo médical pour quel symptôme, le taux de drogue que chacun ajoute, et un compteur pour savoir combien tu peux encore en prendre avant la surdose. Le Copilote ne voit pas ton état, c'est toi qui comptes.
 
 ## 0.11.0 · Le Trading et le minage à pied refaits dans l'app
 

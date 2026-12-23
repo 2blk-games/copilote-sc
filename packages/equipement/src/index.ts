@@ -6,3 +6,4 @@ export * from './flotte';
 export * from './quantum';
 export * from './pied';
 export * from './comparer';
+export * from './soins';
