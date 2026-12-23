@@ -116,6 +116,9 @@
         <span class="c-mot couche">Couche</span>
         <Onglets nom="Couche des sticks" choix={ecran.montage.modes} actif={ecran.mode} onchoisir={(id) => (ecran.mode = id)} />
       {/if}
+      <span class="c-mot couche">Sticks</span>
+      <Onglets nom="Sticks montrés" choix={[{ id: 'deux', nom: 'Les deux' }, { id: 'G', nom: 'Gauche' }, { id: 'D', nom: 'Droit' }]} actif={ecran.sticks} onchoisir={(id) => (ecran.sticks = id as 'deux' | 'G' | 'D')} />
+      <label class="libres"><input type="checkbox" bind:checked={ecran.libres} /> Montrer les commandes libres</label>
     </div>
   </header>
 
@@ -144,9 +147,9 @@
       {#if !e}
         <p class="c-vide attente">{ecran.charge ? 'Lecture de tes commandes…' : ''}</p>
       {:else}
-        <div class="sticks">
-          <Stick cote="G" />
-          <Stick cote="D" />
+        <div class={['sticks', { seul: ecran.sticks !== 'deux' }]}>
+          {#if ecran.sticks !== 'D'}<Stick cote="G" />{/if}
+          {#if ecran.sticks !== 'G'}<Stick cote="D" />{/if}
         </div>
       {/if}
     </div>
@@ -259,7 +262,9 @@
 
   .scene { position: relative; flex: 1; min-height: 0; }
   .defile { height: 100%; overflow: auto; }
-  .sticks { display: grid; grid-template-columns: 1fr 1fr; gap: 0 34px; min-width: 1180px; }
+  .sticks { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; min-width: 1380px; padding-bottom: var(--e-4); }
+  .sticks.seul { grid-template-columns: minmax(0, 1180px); justify-content: center; min-width: 760px; }
+  .libres { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; font-size: var(--t-legende); color: var(--c-texte-doux); cursor: pointer; }
   .attente { padding: var(--e-6); }
   .tiroir { position: absolute; z-index: 20; top: 0; bottom: var(--e-3); right: 0; width: min(430px, 42%); }
   .tiroir.gauche { right: auto; left: 0; }
