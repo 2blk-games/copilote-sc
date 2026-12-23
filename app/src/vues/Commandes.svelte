@@ -77,7 +77,7 @@
             {const ou = $derived(lieu(a.carte, a.id))}
             <li><button type="button" onclick={() => montrer(a.carte, a.id)}>
               <strong>{nomAction(a)}</strong>
-              <span class="c-legende">{contexteDe(a.carte)?.nom ?? a.carte}{a.nom_fr && a.nom_en !== a.nom_fr ? ` · ${a.nom_en}` : ''}</span>
+              <span class="c-legende">{contexteDe(a.carte)?.nom ?? a.carte}{a.nom_en && a.nom_en !== nomAction(a) ? ` · ${a.nom_en}` : ''}</span>
               <span class={['ou', { nulle: !ou }]}>{ou ?? 'Pas sur les sticks'}</span>
             </button></li>
           {:else}
@@ -111,7 +111,7 @@
       <button type="button" onclick={() => (ecran.pose = null)}>Annuler</button>
     </div>
   {/if}
-  {#each ecran.erreurs as err (err)}<div class="bandeau erreur" role="alert">{err}</div>{/each}
+  {#each ecran.erreurs as err, i (i)}<div class="bandeau erreur" role="alert">{err}</div>{/each}
   {#if e && !e.gremlin}
     <div class="bandeau" role="status">
       <span>Profil Joystick Gremlin introuvable : les boutons sont montrés comme si les sticks parlaient directement au jeu.</span>
@@ -162,7 +162,7 @@
                   <p>{c.detail}</p>
                   {#if c.liaisons.length}
                     <ul>
-                      {#each c.liaisons as l (l.carte + l.action + l.entree)}
+                      {#each c.liaisons as l, j (j)}
                         <li><button type="button" onclick={() => montrer(l.carte, l.action)}><strong>{nomLiaison(l)}</strong>
                           <span class="c-legende">{contexteDe(l.carte)?.nom ?? l.carte} · {lireEntree(l.entree)} · {facon(l)}</span></button></li>
                       {/each}
@@ -174,7 +174,7 @@
                 <p class="c-vide">Rien à signaler : toutes tes commandes existent en {paquet.version_jeu} et partent bien d'un bouton.</p>
               {/each}
             {:else}
-              {#each ecran.modifs as m, i (m.carte + m.action)}
+              {#each ecran.modifs as m, i (i)}
                 <div class="modif">
                   <div>
                     <strong>{ecran.nomModif(m)}</strong>
@@ -217,7 +217,7 @@
   .barre { display: grid; grid-template-columns: minmax(280px, 520px) 1fr; gap: 10px var(--e-4); align-items: center; }
   .recherche { position: relative; }
   .recherche input { width: 100%; height: 40px; font-size: var(--t-corps); }
-  .resultats { position: absolute; z-index: 30; left: 0; right: -120px; top: 44px; margin: 0; padding: 4px; list-style: none; max-height: 60vh; overflow: auto; background: var(--c-opaque); border-radius: var(--r-grand); box-shadow: inset 0 0 0 1px var(--c-trait-fort), 0 18px 48px rgba(0, 0, 0, 0.55); }
+  .resultats { position: absolute; z-index: 30; left: 0; right: -120px; top: 44px; margin: 0; padding: 4px; list-style: none; max-height: calc(60 * var(--vh, 1vh)); overflow: auto; background: var(--c-opaque); border-radius: var(--r-grand); box-shadow: inset 0 0 0 1px var(--c-trait-fort), 0 18px 48px rgba(0, 0, 0, 0.55); }
   .resultats button { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: 1fr auto; gap: 1px 14px; width: 100%; padding: 8px 10px; border-radius: var(--r-moyen); }
   .resultats button:hover, .resultats button:focus-visible { background: var(--c-voile-fort); }
   .resultats strong { font-weight: 500; color: var(--c-texte-fort); }

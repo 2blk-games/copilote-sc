@@ -1,0 +1,22 @@
+- id: assistant.recherche
+  nom: Recherche Ctrl+K et questions reconnues, calculées sur le PC sans IA (fiches, où trouver, touche, plan, service le plus proche)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-23
+  verifie_par: [tests]
+  depend_de:
+    donnees: [patchs/5.0.0/carte.json, patchs/5.0.0/gisements.json, patchs/5.0.0/missions.json, patchs/5.0.0/commandes.json]
+  tests: [packages/assistant/tests/assistant.test.ts]
+  notes: "Vérifié par tests sur les vrais paquets 5.0.0 et en capture avec un moteur simulé ; pas encore essayé dans l'app installée ni en jeu. La position du joueur ne sert qu'aux tris par distance, sur le PC."
+- id: assistant.ia
+  nom: Questions libres à Claude avec la clé API du joueur (outils en lecture seule sur les données de l'app, recherche web limitée aux sites vérifiés, coût et plafonds)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-23
+  verifie_par: [tests]
+  depend_de:
+    donnees: [sources-web.yaml, patchs/5.0.0/carte.json, patchs/5.0.0/gisements.json, patchs/5.0.0/missions.json, patchs/5.0.0/commandes.json]
+  tests: [crates/ia/tests/boucle.rs, packages/assistant/tests/assistant.test.ts]
+  notes: "La boucle d'appel est testée contre une API simulée (crate anthropic, test-util). Aucun appel réel n'a encore été fait : il faut une clé. Les prix par modèle (crates/ia/src/tarifs.rs) ont été lus le 22/12/2026 sur la page de tarifs d'Anthropic et sont à relire s'ils changent."

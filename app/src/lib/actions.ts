@@ -1,8 +1,8 @@
 // Le menu des actions : donne un nom français et une famille à chaque action que le jeu propose.
-// Les noms viennent du paquet de données du patch (commandes.json, textes du jeu) ; les familles
-// sont un rangement propre à l'app, d'après la « carte » d'actions du jeu (spaceship_power, player…).
+// Les noms viennent du paquet de données du patch (commandes.json, textes du jeu), complétés par les
+// traductions de l'app (libelles_fr_app.json) là où le jeu n'a pas de français ; les familles sont un rangement propre à l'app, d'après la « carte » d'actions du jeu (spaceship_power, player…).
 import type { ActionJeu } from '@copilote/domaine';
-import { paquetCommandes, nomCarte } from './commandes';
+import { paquetCommandes, nomCarte, libelleFr, depuisId } from './commandes';
 
 export interface Famille { id: string; nom: string; cartes: string[] }
 
@@ -27,17 +27,14 @@ const parId = new Map<string, (typeof paquetCommandes.actions)[number]>();
 for (const a of paquetCommandes.actions) if (!parId.has(a.id)) parId.set(a.id, a);
 
 const propre = (s: string) => s.replace(/\\n|\n/g, ' ').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
-const depuisId = (id: string) => {
-  const t = id.replace(/^(v|pc|ui)_/, '').replaceAll('_', ' ');
-  return t.charAt(0).toUpperCase() + t.slice(1);
-};
-
 export interface ActionMenu {
   /** Identifiant envoyé au jeu. */
   nom: string;
   maintien: boolean;
-  /** Nom à afficher : celui du jeu en français, sinon en anglais, sinon l'identifiant rendu lisible. */
+  /** Nom à afficher : français du jeu, sinon traduction de l'app, sinon anglais, sinon identifiant rendu lisible. */
   libelle: string;
+  /** Nom anglais du jeu (ou identifiant rendu lisible), pour la recherche et pour distinguer. */
+  anglais: string;
   /** Précision affichée quand deux actions portent le même nom français. */
   detail: string | null;
   famille: string;
@@ -54,11 +51,12 @@ export function preparerActions(actions: ActionJeu[]): ActionMenu[] {
     return {
       nom: a.nom,
       maintien: a.maintien,
-      libelle: propre(fiche?.nom_fr ?? fiche?.nom_en ?? depuisId(a.nom)),
+      libelle: propre((fiche && (libelleFr(fiche) || fiche.nom_en)) || depuisId(a.nom)),
       detail: null as string | null,
       anglais: fiche?.nom_en ? propre(fiche.nom_en) : depuisId(a.nom),
       famille: familleDeCarte.get(carte) ?? 'autres',
-      groupe: familleDeCarte.has(carte) ? nomCarte(carte) : propre(a.categorie),
+      // une carte hors des familles a quand même un nom (dans « Autres »)
+      groupe: familleDeCarte.has(carte) || paquetCommandes.cartes.some((x) => x.id === carte) ? nomCarte(carte) : propre(a.categorie),
     };
   });
   // Deux actions au même nom français (le jeu en a) : on ajoute le nom anglais pour les distinguer,
@@ -71,9 +69,8 @@ export function preparerActions(actions: ActionJeu[]): ActionMenu[] {
   const memeNom = compter((a) => `${a.famille}/${a.libelle}`);
   const memeAnglais = compter((a) => `${a.famille}/${a.libelle}/${a.anglais}`);
   return liste.map((a) => {
-    const { anglais, ...reste } = a;
-    const detail = memeNom(a) < 2 ? null : memeAnglais(a) < 2 && anglais !== a.libelle ? anglais : depuisId(a.nom);
-    return { ...reste, detail };
+    const detail = memeNom(a) < 2 ? null : memeAnglais(a) < 2 && a.anglais !== a.libelle ? a.anglais : depuisId(a.nom);
+    return { ...a, detail };
   });
 }
 
@@ -84,7 +81,7 @@ export function filtrerActions(actions: ActionMenu[], recherche: string): Action
   const mots = sansAccent(recherche).split(/\s+/).filter(Boolean);
   if (!mots.length) return actions;
   return actions.filter((a) => {
-    const texte = sansAccent(`${a.libelle} ${a.detail ?? ''} ${a.groupe} ${a.nom}`);
+    const texte = sansAccent(`${a.libelle} ${a.anglais} ${a.detail ?? ''} ${a.groupe} ${a.nom}`);
     return mots.every((m) => texte.includes(m));
   });
 }

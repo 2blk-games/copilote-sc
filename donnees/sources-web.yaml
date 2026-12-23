@@ -1,0 +1,14 @@
+# Sites sur lesquels l'assistant IA a le droit de chercher (outil de recherche web de l'API Claude).
+# Un site n'entre ici qu'après vérification à la main : ce pour quoi il est fiable, et quand.
+# Le domaine couvre aussi ses sous-domaines.
+verifie_le: 2026-12-22
+sites:
+  - domaine: robertsspaceindustries.com
+    fiable_pour: Notes de patch, annonces et documentation officielles de CIG.
+    limite: Peu de chiffres de jeu.
+  - domaine: starcitizen.tools
+    fiable_pour: Encyclopédie de la communauté (objets, vaisseaux, lieux, missions).
+    limite: Souvent en retard de quelques jours après un patch.
+  - domaine: uexcorp.space
+    fiable_pour: Prix et stocks relevés par les joueurs.
+    limite: Dépend de la fraîcheur des relevés.

@@ -1,5 +1,33 @@
 # Journal des versions
 
+## À venir · HUD sur le jeu
+
+Compilé et vérifié par tests ; le contenu est vu en image avec un état simulé. La fenêtre transparente elle-même n'a pas encore été essayée sur Windows ni en jeu.
+
+- Un petit cadre posé par-dessus le jeu (Paramètres › HUD sur le jeu), dans le coin de l'écran principal que tu choisis : temps restant du saut quantique, objectif de la mission, zone et armistice, minuteur le plus proche, prochain arrêt de ta tournée. Une alerte (missile, boucliers tombés, coque, oxygène, santé, carburant, minuteur terminé) prend toute la place cinq secondes.
+- Il laisse passer la souris, ne prend jamais le clavier, et ne dessine rien au menu ou hors partie. Deux formes : trois lignes ou une seule ligne.
+- Rien n'est injecté dans le jeu : c'est une fenêtre de Windows toujours devant (ADR 0004). Si elle ne se voit pas en « Plein écran », passe le jeu en « Fenêtré sans bordure ».
+
+## À venir · écran Session
+
+Validé pour le jeu : 5.0.0 par tests et en images avec un journal simulé. Aucune valeur de jeu nouvelle : tout vient du journal de l'app ou de ce que tu saisis.
+
+- Nouvel écran « Session », en six vues.
+- Bilan : ce que la partie a rapporté, le gain par heure, le temps de jeu, les missions réussies et le livre de comptes (chaque changement de ton solde, avec son motif quand le journal du jeu le laisse deviner : mission, vente, achat). Les sessions d'avant se relisent, et un bouton copie un résumé en texte.
+- Partage : gains de la sortie, frais remboursés d'abord, parts par équipier (une part et demie pour le pilote, par exemple), qui tient la caisse et combien virer à chacun. L'app ne fait aucun virement et n'envoie rien.
+- Minuteurs : raffinage, vaisseau réclamé, rendez-vous. Tu recopies la durée affichée par le jeu (« 1h30 », « 45 », « 2j 4h »), l'app compte même fermée et annonce la fin par une bulle, et à voix haute si la voix est active.
+- Tournée : recopie les lots de tes contrats de livraison, l'app les fusionne en une suite d'arrêts (quoi charger, quoi livrer, SCU à bord), dans la limite de ta soute, du plus proche au plus loin d'après la carte. « Arrêt fait » coche tout d'un coup.
+- Mes affaires : où tu as quitté chacun de tes vaisseaux pour la dernière fois (lu dans le journal du jeu), ce que tu as laissé où (noté par toi, rangé par lieu, avec recherche) et tes notes de bord.
+- Objectif : note le prix de ce pour quoi tu économises, le bilan dit ce qu'il manque et en combien d'heures au rythme de la session.
+- Avant de partir : une liste à cocher, que tu écris à ta façon.
+- Tableau de bord : nouvel onglet « Session » (aussi sur le 2e écran) avec deux panneaux détachables, Minuteurs et Tournée (prochain arrêt, quoi charger et livrer, « Arrêt fait »).
+## À venir · recherche Ctrl+K et assistant IA
+
+- Recherche partout dans l'app avec Ctrl+K (ou le bouton loupe en bas à droite) : lieux, minerais et plantes, plans, échanges Wikelo, commandes, en français ou en anglais, fautes de frappe tolérées. La fiche s'affiche à côté et Entrée ouvre le bon écran.
+- Réponses toutes faites, calculées sur ton PC et gratuites : « où trouver de l'ouratite », « hadanite à la main », « quelle touche pour le train d'atterrissage », « plan arrowhead », « raffinerie la plus proche », « où réparer ». Les lieux sont triés depuis l'endroit où tu es.
+- Assistant IA en option (ADR 0013) : avec ta clé API Claude, gardée dans le coffre de Windows, tu peux poser une question libre. Elle ne part que si tu cliques sur « Demander à l'IA », le coût estimé est affiché avant et le coût réel après. L'IA lit les données du Copilote et, si tu l'autorises, cherche sur trois sites vérifiés. Ta position et ta télémétrie ne sont jamais envoyées.
+- Réglages dans Paramètres : modèle (Haiku 5.5 par défaut, Sonnet 5.6 ou Opus 5.6), plafond par mois (5 $ par défaut), recherche web. Une réponse déjà payée est gardée : la reposer est gratuit.
+- Pas encore essayé avec une vraie clé ni en jeu : vérifié par tests et avec une API simulée.
 ## À venir · encyclopédie du jeu
 
 - Nouvel écran « Encyclopédie » : une seule barre de recherche, en français ou en anglais, sans se soucier des accents ni d'une faute de frappe. Elle cherche parmi 11 000 fiches : objets, armes, armures, vaisseaux et véhicules, minerais et gemmes, lieux, contrats, plans.

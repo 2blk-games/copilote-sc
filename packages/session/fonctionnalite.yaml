@@ -1,0 +1,56 @@
+- id: session.bilan
+  nom: Bilan de session et livre de comptes (résultat, gain par heure, motif de chaque changement de solde, résumé à copier)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-23
+  verifie_par: [tests]
+  depend_de:
+    telemetrie: [actor.state.uec_balance, actor.state.location]
+    gamelog: [entree_univers, contrat_accepte, mission_terminee, achat_boutique, achat_marchandise, vente_marchandise, plan_recu, quantum_arrivee]
+  tests: [packages/session/tests/session.test.ts]
+  notes: "Vérifié par tests et en image avec un journal simulé ; pas encore vu sur une vraie partie. Le motif d'un mouvement est une déduction (événement du Game.log à moins de 20 s). Les règles d'achat et de vente de marchandise datent de la 4.10.3 : tant qu'elles ne sont pas revues, ces mouvements sortent en « recette » ou « dépense »."
+- id: session.partage
+  nom: Partage des gains entre équipiers (frais remboursés d'abord, parts, caisse)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-23
+  verifie_par: [tests]
+  depend_de: {}
+  tests: [packages/session/tests/session.test.ts]
+  notes: "Indépendant du jeu : tout est saisi. Rien n'est envoyé ni regroupé entre joueurs (licence du SDK)."
+- id: session.minuteurs
+  nom: Minuteurs du joueur (raffinage, vaisseau réclamé, rendez-vous) avec annonce de fin
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-23
+  verifie_par: [tests]
+  depend_de: {}
+  tests: [packages/session/tests/session.test.ts]
+  notes: "Indépendant du jeu : la durée est recopiée par le joueur, aucune durée de jeu n'est codée. Voix de Windows à vérifier sur le PC."
+- id: session.tournee
+  nom: Tournée de transport (lots saisis, arrêts fusionnés, capacité de la soute, distances de la carte)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-23
+  verifie_par: [tests]
+  depend_de:
+    donnees: [patchs/5.0.0/carte.json]
+    telemetrie: [actor.state.location]
+  tests: [packages/session/tests/session.test.ts]
+  notes: "Ordre « au plus proche », pas le plus court prouvé. À essayer en jeu sur une vraie tournée : noms de lieux des contrats reconnus par la carte ou non."
+- id: session.affaires
+  nom: Mes affaires (dernier lieu où chaque vaisseau a été quitté, dépôts notés par le joueur, notes de bord) et objectif d'épargne
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-23
+  verifie_par: [tests]
+  depend_de:
+    gamelog: [vaisseau_quitte]
+    telemetrie: [actor.state.location, actor.state.uec_balance]
+  tests: [packages/session/tests/session.test.ts]
+  notes: "Le lieu d'un vaisseau est celui du joueur quand il a lâché les commandes : à vérifier en jeu (sortie du siège en plein vol, vaisseau rangé ensuite). Dépôts, notes et objectif sont saisis."

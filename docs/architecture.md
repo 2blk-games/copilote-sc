@@ -225,7 +225,7 @@ Idées reprises de l'analyse de Spooner Systems (idées seulement, aucun code ni
 - **Écrans en onglets** : Général, Vol, À pied, Minage, Trading, Carte, Actions, dans une barre en haut du tableau de bord. Un écran (`app/src/lib/ecrans.ts`) se décrit par un bandeau en haut, une pièce au centre, des tuiles à gauche et à droite, une rangée en bas ; l'écran Vol remplit la fenêtre. L'onglet suit la situation donnée par la télémétrie (à pied ou EVA → À pied ; pilote, tourelle, équipage → Vol), désactivable. Un choix à la main tient jusqu'au prochain changement de situation.
 - **Panneaux** : chaque panneau (lieu, mission, quantum, solde, vaisseau, hologramme, instruments de vol, coque et boucliers, armes, leurres, énergie, commandes, journal, vitaux, actions) est une vue indépendante qui lit `EtatDirect`. On peut le masquer sur un écran (les autres prennent la place) ou le détacher dans sa propre fenêtre. Préférences d'affichage dans le stockage local de la vue web, partagées entre fenêtres.
 - **Fenêtres sans focus** : le 2e écran et les panneaux détachés sont créés `focusable(false)` (WS_EX_NOACTIVATE sous Windows) : cliquer dedans laisse le jeu au premier plan. Un bouton « Clavier » rend le focus possible le temps de taper.
-- **Échelle** : l'interface est dessinée pour 1600 × 900. `app/src/lib/echelle.ts` applique un `zoom` à la racine selon la taille de la fenêtre (entre 1 et 2,5) et publie `--echelle` et `--vh` ; dans les styles, une hauteur relative à la fenêtre s'écrit `calc(N * var(--vh, 1vh))`, jamais `Nvh`. Une toile 3D multiplie sa finesse par `echelleActuelle()` et ramène la position du pointeur à ses propres pixels.
+- **Échelle** : l'interface est dessinée pour 1600 × 900. `app/src/lib/echelle.ts` applique un `zoom` à la racine selon la taille de la fenêtre (entre 0,8 et 2,5 ; un panneau détaché ne descend pas sous 1) et publie `--echelle` et `--vh` ; dans les styles, une hauteur relative à la fenêtre s'écrit `calc(N * var(--vh, 1vh))`, jamais `Nvh`. Une toile 3D multiplie sa finesse par `echelleActuelle()` et ramène la position du pointeur à ses propres pixels.
 - **Menu des actions** : `app/src/lib/actions.ts` range les actions annoncées par le jeu en familles (Vol, Énergie et lumières, Armes et défense…) puis par carte d'actions, et les nomme avec `donnees/patchs/<version>/commandes.json` (texte français du jeu, sinon anglais, sinon l'identifiant mis en forme). Favoris dans le stockage local de la vue web.
 - **Actions officielles** : `ListTriggerableActions` et `TriggerGameAction` du SDK (ADR 0006). Verrouillé par défaut (appui long d'1 s), une action par appui, limite de 200 ms par action côté app, chaque envoi noté dans le journal (`action_envoyee`).
 - **Mode démo** : une partie simulée de 2 minutes en boucle (crate `telemetrie`, module `demo`) qui passe par toutes les situations ; rien n'est écrit dans le journal.
@@ -265,6 +265,30 @@ Idées reprises de l'analyse de Spooner Systems (idées seulement, aucun code ni
 - **Limites** : rang de réputation réglé par le joueur (ni la télémétrie ni le Game.log ne le donnent) ; plans reçus lus dans les journaux encore présents, le reste se coche à la main ; montant en aUEC calculé par le serveur.
 - **Écran** : `app/src/vues/Plans.svelte` et `app/src/plans/` (Plans, Wikelo, Ma chasse, Mes rangs), panneau « À gagner » dans Général. Les données (1,8 Mo) ne se chargent qu'à la première ouverture ou au premier contrat. Rangs, corrections, chasse et cases restent dans le stockage local. Les lieux de minage viennent de `carte.json` : le lien se fait dans l'app, les deux paquets ne se connaissent pas.
 - **Affichage des contrats** : deux conditions sur la même réputation sont fondues en une (le jeu les exige toutes), et les contrats que rien ne distingue à l'écran font une ligne avec leur nombre de variantes.
+
+### HUD sur le jeu (23 décembre 2026)
+
+Première version de la fenêtre HUD décrite plus haut : `app/src-tauri/src/hud.rs` (commande `regler_hud`), `app/src/vues/Hud.svelte`, réglages dans Paramètres (coin de l'écran, écart au bord, forme). Détail et limites dans l'ADR 0004. Pas encore essayée en jeu ; pas de raccourci clavier.
+
+### Écran Session (23 décembre 2026)
+
+Un écran pour ce qui entoure la partie, quel que soit le métier : `packages/session` (calculs, TypeScript pur) et `app/src/vues/Session.svelte` avec ses six vues dans `app/src/session/`.
+
+- **Bilan** : une session va d'une arrivée dans l'univers (`entree_univers`) à la suivante. Le livre de comptes est la suite des événements `solde` de la télémétrie (chaque changement de solde avec son écart). Le jeu ne dit pas pourquoi le solde bouge : le motif est déduit de l'événement du Game.log le plus proche, à 20 s près (mission réussie, vente, achat, boutique), sinon « recette » ou « dépense ». Résumé copiable en texte.
+- **Partage** d'équipage : gains, frais remboursés d'abord, parts par équipier. Tout est saisi, rien n'est envoyé ni regroupé entre joueurs (licence du SDK) ; le joueur fait les virements en jeu.
+- **Minuteurs** : raffinage, vaisseau réclamé, rendez-vous. Le jeu n'annonce ni la durée ni la fin : le joueur recopie la durée lue en jeu, l'app garde l'heure de fin et l'annonce (bulle, et voix si elle est active). Aucune durée de jeu n'est codée.
+- **Tournée** de transport : les lots des contrats acceptés, saisis à la main (le jeu tire le trajet à l'offre et ne le donne nulle part), fusionnés en une suite d'arrêts au plus proche, en chargeant avant de livrer et dans la limite de la soute. Distances : `carte.json` du patch.
+- **Mes affaires** : le dernier lieu où le joueur a quitté les commandes de chaque vaisseau (`vaisseau_quitte` rapproché du dernier événement `lieu`), sans prétendre savoir où le vaisseau est aujourd'hui ; les dépôts notés par le joueur, rangés par lieu ; des notes libres. Le jeu ne donne ni l'inventaire ni la flotte.
+- **Objectif** d'épargne dans le bilan : montant saisi, reste à gagner et temps au rythme de la session.
+- **Avant de partir** : une liste à cocher que le joueur écrit.
+
+Le tableau de bord a un onglet « Session » avec les panneaux `minuteurs` et `tournee` (`app/src/panneaux/`), détachables comme les autres.
+
+Les saisies (minuteurs, contrats, équipage, dépôts, notes, objectif, liste) sont un carnet gardé dans le stockage local de la vue web (`copilote.session.v1`), comme les préférences d'affichage : ce ne sont pas des faits de jeu, elles n'entrent pas dans le journal d'événements. Écartés faute de valeurs vérifiées en 5.0 : le cycle des hangars exécutifs de Pyro (les valeurs communautaires datent de la 4.10.3) et le journal de combat (lignes du Game.log non revues en 5.0).
+
+### Assistant et recherche (23 décembre 2026)
+
+Décision : [ADR 0013](adr/0013-assistant-ia.md). Une palette (Ctrl+K) cherche dans les paquets du patch et répond aux questions courantes sans réseau (`packages/assistant`). Sur un clic seulement, une question libre part à l'API Claude avec la clé du joueur, gardée dans le coffre de Windows (`crates/ia`, `app/src-tauri/src/ia_app.rs`). Claude lit les données de l'app par des outils en lecture seule ; la recherche web est limitée aux sites de `donnees/sources-web.yaml`. Ni la position ni la télémétrie ne sont envoyées. Plafonds : 5 $ par mois et 0,50 $ par question par défaut.
 
 ## Structure du dépôt GitHub
 
@@ -309,7 +333,7 @@ copilote-sc/
 │  ├─ missions/wikelo.md
 │  ├─ crafting/
 │  └─ minage/
-├─ outils/                  ← scripts : construire un paquet de patch, diff entre patchs
+├─ outils/                  ← scripts : construire un paquet de patch, diff entre patchs, aperçu des écrans (`outils/apercu`)
 ├─ fixtures/                ← extraits de Game.log et enregistrements de télémétrie pour les tests
 └─ .github/workflows/
    ├─ ci.yml                 ← tests Rust et TypeScript, validation des schémas, build Windows

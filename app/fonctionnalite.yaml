@@ -248,6 +248,17 @@
     gamelog: [contrat_identifie, contrat_accepte, plan_recu, mission_terminee]
   tests: [app/tests/plans.test.ts, packages/missions/tests/missions.test.ts]
   notes: "Vu en image le 22/12 à 1600 × 900 et 1200 × 800 avec un état simulé ; à essayer en jeu. Les plans acquis viennent du journal (les noms de chargeurs y sont écrits sans leur capacité) et se corrigent à la main ; les rangs, la chasse et les cases restent sur le PC."
+- id: hud.fenetre
+  nom: HUD sur le jeu (fenêtre transparente toujours devant, sans focus, traversée par la souris, posée dans un coin de l'écran principal)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-23
+  verifie_par: [tests]
+  depend_de:
+    telemetrie: [vehicle.state.quantum_travel, actor.state.tracked_contract, actor.state.location, vehicle.state.annunciators, vehicle.state.shields, vehicle.state.health, actor.vitals, game.state]
+  tests: [app/src-tauri/src/hud.rs, app/tests/hud.test.ts]
+  notes: "Voir ADR 0004. Vérifié par tests (position par ancre, lignes, durée d'une alerte) et en image pour le contenu. Pas encore lancé sous Windows : à vérifier sur le PC que la fenêtre est bien transparente, passe au-dessus du jeu en Plein écran, laisse passer la souris, et ce qu'elle coûte en images par seconde."
 - id: encyclopedie.ecran
   nom: Écran Encyclopédie (recherche unique, fiche, où acheter ou louer avec les prix UEX, où ramasser, où miner, vue Livraisons)
   cycle: experimental

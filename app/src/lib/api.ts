@@ -79,7 +79,45 @@ export interface IndexHologrammes {
   vaisseaux: Record<string, { nom: string; fichier?: string; genre: string; en_cours?: boolean; echec?: string }>;
 }
 
+/** Réglages de l'assistant IA (app/src-tauri/src/ia_app.rs). La clé API n'en fait pas partie : elle reste dans le coffre de Windows. */
+export interface ReglagesIa { modele: 'econome' | 'equilibre' | 'precis'; plafondUsd: number; web: boolean }
+export interface VueIa {
+  /** Une clé est enregistrée (sa valeur ne revient jamais dans l'interface). */
+  cle: boolean;
+  reglages: ReglagesIa;
+  mois: string;
+  depenseUsd: number;
+  questions: number;
+  resteUsd: number;
+  sites: { domaine: string; fiable_pour: string; limite: string | null }[];
+}
+export interface QuestionIa {
+  question: string;
+  precedents: { question: string; reponse: string }[];
+  consignes: string;
+  outils: { nom: string; description: string; schema: unknown }[];
+  web: boolean;
+  webOuvert: boolean;
+}
+export interface ReponseIa {
+  texte: string;
+  sources: { url: string; titre: string }[];
+  outils: string[];
+  coutUsd: number;
+  modele: ReglagesIa['modele'];
+  fin: 'complete' | 'coupee' | 'refus' | 'plafond';
+  etat: VueIa;
+}
+
 export const api = {
+  iaEtat: () => invoke<VueIa>('ia_etat'),
+  /** Chaîne vide = effacer la clé. */
+  iaEnregistrerCle: (cle: string) => invoke<VueIa>('ia_enregistrer_cle', { cle }),
+  iaEnregistrerReglages: (reglages: ReglagesIa) => invoke<VueIa>('ia_enregistrer_reglages', { reglages }),
+  /** Un appel payant : seulement sur un clic du joueur. */
+  iaDemander: (question: QuestionIa) => invoke<ReponseIa>('ia_demander', { question }),
+  iaResultatOutil: (id: number, resultat: string | null, erreur: string | null) => invoke<void>('ia_resultat_outil', { id, resultat, erreur }),
+  iaAnnuler: () => invoke<void>('ia_annuler'),
   lireConfig: () => invoke<VueConfig>('lire_config'),
   enregistrerConfig: (config: Config) => invoke<void>('enregistrer_config', { config }),
   detecterJeu: () => invoke<string[]>('detecter_jeu'),
@@ -97,6 +135,9 @@ export const api = {
   lireScan: () => invoke<{ masse: number; resistance: number; instabilite: number | null } | null>('lire_scan'),
   hologrammesIndex: () => invoke<IndexHologrammes | null>('hologrammes_index'),
   hologramme: (fichier: string) => invoke<ArrayBuffer>('hologramme', { fichier }),
+  /** HUD sur le jeu : fenêtre transparente toujours devant, posée dans un coin de l'écran principal. */
+  reglerHud: (affiche: boolean, ancre: string, marge: number, largeur: number, hauteur: number) =>
+    invoke<void>('regler_hud', { affiche, ancre, marge, largeur, hauteur }),
   etatCommandes: () => invoke<EtatCommandes>('etat_commandes'),
   /** Écrit `layout_<nom>.xml` à côté des exports du jeu ; rend son chemin. N'écrase rien. */
   ecrireProfilCommandes: (nom: string, contenu: string) => invoke<string>('ecrire_profil_commandes', { nom, contenu }),

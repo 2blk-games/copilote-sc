@@ -23,6 +23,8 @@
 
   // Altitude : au-dessus du sol en grand ; au-delà de 10 km on passe en kilomètres.
   const longueur = (m: number) => (Math.abs(m) >= 10000 ? [nombre(m / 1000, Math.abs(m) >= 100000 ? 0 : 1), 'km'] : [formatNombre(m), 'm']);
+  // Loin de tout sol, le jeu envoie 0 au radar et aucune altitude : ce n'est pas « 0 m », c'est « rien dessous ».
+  const sansSol = $derived(!!v && v.altitudeRadarM === 0 && v.altitudeM == null && !v.atterri);
   const sol = $derived(v ? longueur(v.altitudeRadarM) : null);
   const mer = $derived(v?.altitudeM != null ? longueur(v.altitudeM) : null);
 
@@ -83,8 +85,8 @@
 
     <div class="paire vario-large">
       <Tuile etiquette="Altitude" icone="altitude">
-        <span class="c-n2">{sol?.[0]}<span class="c-unite">{sol?.[1]}</span></span>
-        <span class="c-legende">au-dessus du sol{mer && mer[0] !== sol?.[0] ? `, ${mer[0]} ${mer[1]} en altitude` : ''}</span>
+        <span class="c-n2">{#if sansSol}—{:else}{sol?.[0]}<span class="c-unite">{sol?.[1]}</span>{/if}</span>
+        <span class="c-legende coupe" title={mer ? `Altitude de référence : ${mer[0]} ${mer[1]}` : undefined}>{sansSol ? 'aucun sol dessous' : 'au-dessus du sol'}</span>
       </Tuile>
       <Tuile etiquette="Verticale" icone="verticale" note={pente}>
         <span class="c-n2">{v.vitesseVerticaleMs > 0.5 ? '+' : ''}{formatNombre(v.vitesseVerticaleMs)}<span class="c-unite">m/s</span></span>
@@ -161,6 +163,7 @@
   .paire.vario-large { grid-template-columns: 0.82fr 1.18fr; }
   .ligne { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--e-2); min-width: 0; }
   .ligne > .c-mot, .ligne > .c-legende { padding-bottom: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .coupe { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .boost { display: grid; grid-template-columns: auto auto; align-items: baseline; justify-items: end; gap: 4px 8px; min-width: 108px; padding-bottom: 4px; }
   .boost .c-mot, .boost .c-barre { grid-column: 1 / 3; }
   .boost .c-barre { justify-self: stretch; margin: 2px 0; }

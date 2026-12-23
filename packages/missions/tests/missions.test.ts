@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import brut from '../../../donnees/patchs/5.0.0/missions.json';
 import {
-  accesContrat, accesPlan, chercherPlans, chercherWikelo, cleRang, creerCatalogue, effetsQualite, originesTriees,
+  accesContrat, accesPlan, avancement, chercherPlans, chercherWikelo, cleRang, creerCatalogue, effetsQualite, originesTriees,
   plansRecus, resteAReunir, type Contrat, type Joueur, type PaquetMissions,
 } from '../src/index';
 
@@ -125,6 +125,18 @@ describe('liste de chasse', () => {
       expect.arrayContaining([['Corundum', 0.06], ['Copper', 0.02], ['Hadanite', 1]]),
     );
     expect(resteAReunir(cat, [demeco], { [demeco]: [0] }).map((m) => m.nom)).not.toContain('Corundum');
+  });
+  it('ne demande que le nombre d’emplacements exigé quand ils sont au choix', () => {
+    // Jambières Aztalan : 3 emplacements (Taranite, Aslarite, Lindinium), 2 suffisent.
+    const c = 'plan:bp_craft_thp_light_legs_01_01_01' as const;
+    const vu = (faits: number[]) => [avancement(cat, c, { [c]: faits }), resteAReunir(cat, [c], { [c]: faits }).map((m) => m.nom)];
+    expect(vu([])).toEqual([{ faits: 0, total: 2, complet: false, auChoix: true }, ['Aslarite', 'Taranite']]);
+    expect(vu([2])).toEqual([{ faits: 1, total: 2, complet: false, auChoix: true }, ['Taranite']]);
+    expect(vu([0, 2])).toEqual([{ faits: 2, total: 2, complet: true, auChoix: true }, []]);
+    expect(vu([0, 1, 2])).toEqual([{ faits: 2, total: 2, complet: true, auChoix: true }, []]);
+    expect(resteAReunir(cat, [c], {}).every((m) => m.au_choix)).toBe(true);
+    expect(avancement(cat, demeco, { [demeco]: [0] })).toMatchObject({ faits: 1, complet: false, auChoix: false });
+    expect(avancement(cat, 'plan:disparu', {})).toMatchObject({ total: 0, complet: false });
   });
   it('mélange plans et échanges Wikelo', () => {
     const w = p.wikelo.find((x) => x.titre === 'Fortune ship for you')!;

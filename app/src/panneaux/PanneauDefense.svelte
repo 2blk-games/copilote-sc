@@ -29,7 +29,7 @@
         </div>
         <span class={['c-mot', retour ? (retour.ok ? 'c-ton-ok' : 'c-ton-attention') : n === 0 ? 'c-ton-danger' : '']}>{retour ? retour.texte : n === 0 ? 'Vide' : 'En réserve'}</span>
       {:else}
-        <span class="c-vide">Aucun à bord.</span>
+        <span class="c-vide">{etat.armes ? 'Aucun à bord.' : 'Non transmis.'}</span>
       {/if}
     </Tuile>
   {/each}

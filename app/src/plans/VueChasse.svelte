@@ -1,7 +1,7 @@
 <script lang="ts">
   // La liste de chasse : chaque cible et ses cases, puis le total de ce qu'il reste à réunir.
   import { Icone, Tuile } from '@copilote/ui';
-  import { besoinsDe, nomDe, possede, resteAReunir, type Cible } from '@copilote/missions';
+  import { avancement, besoinsDe, nomDe, possede, resteAReunir, type Cible } from '@copilote/missions';
   import { ouTrouver, quantiteDe, titreDe } from '../lib/plans';
   import { donnees, joueur, mesPlans, viser } from '../lib/plans.svelte';
   import Besoins from './Besoins.svelte';
@@ -14,7 +14,7 @@
     const w = d.cat.paquet.wikelo.find((x) => x.ids.includes(idDe(c)));
     return w ? titreDe(w) : null;
   };
-  const cibles = $derived(mesPlans.chasse.map((c) => ({ c, nom: nom(c), acquis: !!d.cat.plan(idDe(c)) && possede(d.cat.plan(idDe(c))!, joueur()), total: besoinsDe(d.cat, c).length, faits: mesPlans.coches[c]?.length ?? 0 })));
+  const cibles = $derived(mesPlans.chasse.map((c) => ({ c, nom: nom(c), acquis: !!d.cat.plan(idDe(c)) && possede(d.cat.plan(idDe(c))!, joueur()), emplacements: besoinsDe(d.cat, c).length, ...avancement(d.cat, c, mesPlans.coches) })));
   const reste = $derived(resteAReunir(d.cat, mesPlans.chasse, mesPlans.coches));
 </script>
 
@@ -28,9 +28,9 @@
             <div class="nom">
               {#if x.nom && x.c.startsWith('plan:')}<button type="button" class="ouvrir" onclick={() => onouvrir(idDe(x.c))}>{x.nom}</button>
               {:else}<h3>{x.nom ?? 'Cible absente de cette version du jeu'}</h3>{/if}
-              <small>{!x.c.startsWith('plan:') ? 'Échange Wikelo' : x.acquis ? 'À fabriquer, plan acquis' : 'Plan encore à gagner'}</small>
+              <small>{!x.c.startsWith('plan:') ? 'Échange Wikelo' : x.acquis ? 'À fabriquer, plan acquis' : 'Plan encore à gagner'}{x.auChoix ? ` · ${x.total} emplacements au choix sur ${x.emplacements}` : ''}</small>
             </div>
-            <span class="c-mot {x.total && x.faits >= x.total ? 'c-ton-ok' : ''}">{x.total && x.faits >= x.total ? 'Complet' : `${x.faits} / ${x.total}`}</span>
+            <span class="c-mot {x.complet ? 'c-ton-ok' : ''}">{x.complet ? 'Complet' : `${x.faits} / ${x.total}`}</span>
             <button type="button" class="petit" aria-label="Retirer {x.nom ?? 'la cible'} de ma chasse" onclick={() => viser(x.c, false)}><Icone nom="fermer" taille={13} /></button>
           </header>
           <Besoins cible={x.c} ou={false} />

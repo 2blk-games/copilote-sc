@@ -1,0 +1,19 @@
+[package]
+name = "ia"
+description = "Assistant IA du Copilote : appel à l'API Claude avec la clé du joueur, plafonds de dépense"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+anthropic = "0.1"
+serde.workspace = true
+serde_json.workspace = true
+serde_yaml.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+chrono.workspace = true
+
+[dev-dependencies]
+anthropic = { version = "0.1", features = ["test-util"] }

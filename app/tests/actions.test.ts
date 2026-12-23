@@ -35,6 +35,11 @@ describe('preparerActions', () => {
     expect(de('x_action_inconnue').famille).toBe('autres');
     expect(de('x_action_inconnue').libelle).toBe('X action inconnue');
   });
+  it('prend la traduction de l’app quand le jeu n’a pas de français, et reste cherchable en anglais', () => {
+    const [a] = preparerActions([{ nom: 'v_toggle_flight_mode', categorie: 'seat_general', maintien: false }]);
+    expect(a.libelle).toBe('Mode Vol (ON/OFF)');
+    expect(filtrerActions([a], 'toggle flight operator')).toEqual([a]);
+  });
   it('chaque famille du menu est connue', () => {
     const ids = new Set(FAMILLES.map((f) => f.id));
     for (const a of menu) expect(ids.has(a.famille)).toBe(true);

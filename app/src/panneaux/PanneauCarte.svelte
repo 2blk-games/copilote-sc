@@ -6,7 +6,7 @@
 <div class="panneau-carte"><Carte /></div>
 
 <style>
-  .panneau-carte { height: calc(calc(100 * var(--vh, 1vh)) - 130px); min-height: 480px; border-radius: 24px; overflow: hidden; }
+  .panneau-carte { min-height: 420px; border: 1px solid var(--c-trait); border-radius: var(--r-grand); overflow: hidden; }
   /* Seule dans sa fenêtre : toute la hauteur. */
   :global(main.panneau) > .panneau-carte { height: 100%; min-height: 0; }
 </style>

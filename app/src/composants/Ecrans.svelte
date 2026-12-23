@@ -80,7 +80,7 @@
     <div class="droite">
       {#if etat.pied}
         <span class="vitaux" title="Tes vitaux : pouls, soif, faim">
-          <span><Icone nom="coeur" taille={14} />{Math.round(etat.pied.poulsBpm)}</span>
+          <span><Icone nom="coeur" taille={14} />{etat.pied.poulsBpm > 0 ? Math.round(etat.pied.poulsBpm) : '—'}</span>
           {#if etat.pied.soif != null}<span class={{ bas: etat.pied.soif < 0.25 }}><Icone nom="soif" taille={14} />{pc(etat.pied.soif)} %</span>{/if}
           {#if etat.pied.faim != null}<span class={{ bas: etat.pied.faim < 0.25 }}><Icone nom="faim" taille={14} />{pc(etat.pied.faim)} %</span>{/if}
         </span>
@@ -107,7 +107,7 @@
         <div class="bas seul">{#each bas as id (id)}{@render panneau(PANNEAUX[id])}{/each}</div>
       {:else}
         {#if bas.length && !centre}
-          <div class="bas">{#each bas as id (id)}{@render panneau(PANNEAUX[id])}{/each}</div>
+          <div class="bas grand">{#each bas as id (id)}{@render panneau(PANNEAUX[id])}{/each}</div>
         {/if}
         {#if centre || gauche.length || droite.length}
           <div class={{ scene: true, plein: ecran.plein, cale: ecran.hautColonnes, 'sans-centre': !centre, 'sans-gauche': !gauche.length, 'sans-droite': !droite.length }}>
@@ -148,7 +148,7 @@
 </div>
 
 <style>
-  .ecrans { position: relative; display: flex; flex-direction: column; height: 100%; min-height: 0; }
+  .ecrans { container: ecrans / inline-size; position: relative; display: flex; flex-direction: column; height: 100%; min-height: 0; }
   /* Alerte missile : le tour de l'écran rougit, sans clignoter. */
   .ecrans.missile::after { content: ''; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 2px var(--c-danger), inset 0 0 140px rgba(255, 107, 132, 0.3); z-index: 10; }
 
@@ -173,9 +173,15 @@
   .scene.sans-centre { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); flex: none; }
   .colonne { display: flex; flex-direction: column; gap: var(--e-3); min-width: 0; min-height: 0; }
   .centre { min-width: 0; align-self: center; }
-  .scene.cale { flex: none; }
-  .scene.cale .centre { align-self: start; }
-  .bas { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--e-3); align-items: start; }
+  /* Les tuiles d'un même écran finissent sur la même ligne : la dernière case de chaque pile prend le reste. */
+  .case-panneau > :global(:last-child) { flex: 1 1 auto; }
+  .scene.sans-centre { align-items: stretch; }
+  .scene.sans-centre .case-panneau { flex: 1 1 auto; }
+  .scene.cale { flex: 1 0 auto; align-items: stretch; }
+  .scene.cale .centre { align-self: stretch; display: flex; }
+  .scene.cale .centre .case-panneau, .scene.cale .colonne .case-panneau:nth-child(2), .scene.cale .colonne .case-panneau:only-child { flex: 1 1 auto; }
+  .bas { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--e-3); align-items: stretch; }
+  .bas.grand { flex: 1 0 auto; }
   .bas.seul { flex: 1; grid-template-columns: 1fr; align-items: stretch; min-height: 0; }
   .case-panneau { display: flex; flex-direction: column; gap: 6px; min-width: 0; min-height: 0; }
 
@@ -224,11 +230,20 @@
   /* Fenêtre étroite : la pièce centrale d'abord, les tuiles dessous ; le pied garde l'essentiel. */
   @container (max-width: 1040px) {
     .scene, .scene.sans-gauche, .scene.sans-droite { grid-template-columns: 1fr; }
-    .scene.plein { min-height: 0; }
+    /* Une seule pile qui défile : rien ne se tasse ni ne se recouvre. */
+    .corps > * { flex: none; }
+    .scene.plein { min-height: 0; flex: none; }
+    .scene.plein .centre { min-height: 420px; }
+    .scene.plein .colonne .case-panneau, .scene.plein .colonne .case-panneau:not(:only-child), .scene.plein .colonne .case-panneau:nth-child(2):not(:last-child), .scene.plein .colonne .case-panneau:only-child { flex: none; }
     .centre { order: -1; }
     .bas.plein { height: auto; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)) !important; }
   }
-  @media (max-width: 1280px) {
+  /* Le haut de page ne se tasse jamais, à toute largeur. */
+  .corps > .case-panneau { flex: none; }
+  @container ecrans (max-width: 1040px) {
+    .vitaux { display: none; }
+  }
+  @container ecrans (max-width: 1280px) {
     .raison, .voyants li:not(.mineur):not(.majeur) { display: none; }
   }
 </style>

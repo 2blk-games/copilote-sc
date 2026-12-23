@@ -1,0 +1,31 @@
+// Les lieux de la carte du patch, chargés à la demande : noms proposés à la saisie et distances.
+import { Atlas, trajet, trouverNom, titre, type PaquetCarte } from '@copilote/carte';
+
+let atlas = $state.raw<Atlas | null>(null);
+let demande: Promise<void> | null = null;
+
+export function chargerLieux() {
+  demande ??= import('../../../donnees/patchs/5.0.0/carte.json').then((c) => {
+    atlas = new Atlas(c.default as unknown as PaquetCarte);
+  });
+  return demande;
+}
+
+/** Noms des lieux où l'on charge et livre : stations, villes, avant-postes… sans les astres. */
+export function nomsDeLieux(): string[] {
+  if (!atlas) return [];
+  const noms = new Set<string>();
+  for (const o of atlas.objets.values()) if (!o.astre && o.genre !== 'portail') noms.add(titre(o));
+  return [...noms].sort((a, b) => a.localeCompare(b, 'fr'));
+}
+
+/** Distance en km entre deux lieux nommés, par les portails s'il le faut ; null si la carte n'en connaît pas un. */
+export function distanceLieux(de: string, vers: string): number | null {
+  if (!atlas) return null;
+  const a = trouverNom(atlas, de), b = trouverNom(atlas, vers);
+  if (!a || !b) return null;
+  return a === b ? 0 : trajet(atlas, a, b)?.km ?? null;
+}
+
+export const lieuConnu = (nom: string) => !!atlas && !!trouverNom(atlas, nom);
+export const lieuxPrets = () => atlas !== null;

@@ -291,7 +291,7 @@
 </div>
 
 <style>
-  .cadre-minage { container-type: inline-size; }
+  .cadre-minage { container-type: inline-size; display: grid; align-items: center; height: 100%; }
   .minage { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(320px, 1.25fr) minmax(260px, 1fr); gap: var(--e-5); align-items: center; }
   .centre { min-width: 0; }
   .case { display: flex; align-items: center; gap: var(--e-2); color: var(--c-texte); cursor: pointer; }
@@ -308,7 +308,8 @@
   .doux { color: var(--c-texte-doux); font-size: var(--t-legende); }
 
   /* Le cadran de puissance. Tout se mesure sur sa largeur (cqi). */
-  .cadran { position: relative; width: 100%; max-width: min(560px, calc(58 * var(--vh, 1vh))); aspect-ratio: 1; margin: 5% auto 17%; container-type: inline-size; --teinte: var(--c-texte-doux); animation: c-arrivee 600ms var(--courbe) backwards; }
+  .cadran { position: relative; width: 100%; max-width: min(660px, calc(68 * var(--vh, 1vh))); aspect-ratio: 1; margin: 5% auto 17%; container-type: inline-size; --teinte: var(--c-texte-doux); animation: c-arrivee 600ms var(--courbe) backwards; }
+  .compact .cadran { max-width: min(480px, calc(50 * var(--vh, 1vh))); margin: 3% auto 15%; }
   .cadran.ok { --teinte: var(--c-ok); }
   .cadran.accent { --teinte: var(--c-accent); }
   .cadran.danger { --teinte: var(--c-danger); }

@@ -2,11 +2,33 @@
 import { decouper, type Liaison } from './actionmaps';
 import type { ActionJeu, PaquetCommandes } from './croisement';
 
-const propre = (s: string) => s.replace(/\u00a0/g, ' ').replace(/\u202f/g, ' ');
-export const nomAction = (a: ActionJeu) => propre(a.nom_fr ?? a.nom_en);
+// Certains textes du jeu portent un « \n » écrit en toutes lettres, ou un vrai saut de ligne.
+const propre = (s: string) => s.replace(/\\n|\n/g, ' ').replace(/\u00a0/g, ' ').replace(/\u202f/g, ' ').replace(/ {2,}/g, ' ').trim();
+
+/** Traductions rédigées par l'app (libelles_fr_app.json) pour ce que le jeu ne nomme pas en français. */
+export interface LibellesApp {
+  /** Clé « carte/identifiant ». */
+  actions: Record<string, string>;
+  /** Clé : identifiant de la carte. */
+  cartes: Record<string, string>;
+}
+let app: LibellesApp = { actions: {}, cartes: {} };
+/** Le paquet ne lit aucun fichier : l'app lui donne la table au chargement. */
+export function chargerLibellesApp(table: LibellesApp): void {
+  app = table;
+}
+
+/** Le libellé français d'une action : celui du jeu, sinon celui de l'app, sinon rien. */
+export const libelleFr = (a: ActionJeu): string | null => a.nom_fr || app.actions[`${a.carte}/${a.id}`] || null;
+/** « v_set_mining_mode » → « Set mining mode » : dernier recours. */
+export function depuisId(id: string): string {
+  const t = id.replace(/^(v|pc|ui)_/, '').replaceAll('_', ' ');
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+export const nomAction = (a: ActionJeu) => propre(libelleFr(a) || a.nom_en || depuisId(a.id));
 export function nomCarte(paquet: PaquetCommandes, id: string): string {
   const c = paquet.cartes.find((x) => x.id === id);
-  return propre(c?.nom_fr ?? c?.nom_en ?? id);
+  return propre(c?.nom_fr || app.cartes[id] || c?.nom_en || depuisId(id));
 }
 
 const PERIPH: Record<string, string> = { js: 'Joystick', kb: 'Clavier', mo: 'Souris', gp: 'Manette' };
@@ -46,11 +68,13 @@ export function chercher(q: string, paquet: PaquetCommandes, liaisons: Liaison[]
   for (const l of liaisons) touches.set(`${l.carte}/${l.action}`, `${touches.get(`${l.carte}/${l.action}`) ?? ''} ${l.entree} ${lireEntree(l.entree)}`);
   const trouve: { a: ActionJeu; rang: number }[] = [];
   for (const a of paquet.actions) {
-    const nom = sansAccent(`${a.nom_fr ?? ''} ${a.nom_en}`);
+    // Le nom français (jeu ou app) et le nom anglais du jeu sont tous deux cherchables.
+    const noms = [libelleFr(a), a.nom_en].filter((n): n is string => !!n).map((n) => sansAccent(propre(n)));
+    const nom = noms.join(' ');
     const texte = `${nom} ${a.id.toLowerCase()} ${sansAccent(nomCarte(paquet, a.carte))} ${sansAccent(touches.get(`${a.carte}/${a.id}`) ?? '')}`;
     if (!mots.every((m) => texte.includes(m) || SYNONYMES[m]?.some((x) => texte.includes(x)))) continue;
     // Les actions dont le nom commence par la recherche d'abord, puis celles déjà réglées.
-    trouve.push({ a, rang: (nom.startsWith(mots[0]) ? 0 : mots.every((m) => nom.includes(m)) ? 1 : 2) + (touches.has(`${a.carte}/${a.id}`) ? 0 : 0.5) });
+    trouve.push({ a, rang: (noms.some((n) => n.startsWith(mots[0])) ? 0 : mots.every((m) => nom.includes(m)) ? 1 : 2) + (touches.has(`${a.carte}/${a.id}`) ? 0 : 0.5) });
   }
   return trouve.sort((x, y) => x.rang - y.rang).slice(0, max).map((x) => x.a);
 }

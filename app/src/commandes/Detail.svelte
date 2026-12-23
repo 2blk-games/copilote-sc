@@ -68,7 +68,7 @@
             {:else if x.fonction?.souris}
               <p class="fonction">Joystick Gremlin : bouge la souris (vue libre), le jeu ne voit pas d'axe de joystick ici.</p>
             {/if}
-            {#each x.affectations as a (a.liaison.carte + a.liaison.action)}
+            {#each x.affectations as a, i (i)}
               <div class={['action', { change: ecran.changees.has(`${a.liaison.carte}/${a.liaison.action}`) }]}>
                 <div class="texte">
                   <strong>{nom(a)}</strong>

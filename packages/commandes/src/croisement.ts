@@ -36,6 +36,26 @@ export const clePartie = (cote: Cote, controle: string, partie: string, mode: st
 const NOMS_MODES: Record<string, string> = { 'SCM Mode': 'Normale', Modifier: 'Modificateur', 'Nav Mode': 'Nav', 'Auxiliary Mode': 'Auxiliaire' };
 export const MODE_DIRECT = 'direct';
 
+/** La couche à afficher : la courante si le montage la connaît, sinon celle de départ, sinon la première. */
+export function modeAffiche(montage: Montage, courant: string, demarrage?: string | null): string {
+  const connu = (id: string | null | undefined) => montage.modes.find((m) => m.id === id)?.id;
+  return connu(courant) ?? connu(demarrage) ?? montage.modes[0]?.id ?? MODE_DIRECT;
+}
+
+/**
+ * Une ligne par entrée du jeu : une macro qui appuie deux fois, ou un appui court et un appui long
+ * qui envoient le même bouton, ne posent pas l'action deux fois.
+ */
+function sansDoublon(emissions: Emission[]): Emission[] {
+  const parEntree = new Map<string, Emission>();
+  for (const e of emissions) {
+    const avant = parEntree.get(e.entree);
+    // Court et long confondus : le bouton part quelle que soit la durée de l'appui.
+    parEntree.set(e.entree, !avant ? e : { entree: e.entree, appui: avant.appui === e.appui ? e.appui : 'direct', ...(avant.macro && e.macro ? { macro: true } : {}) });
+  }
+  return [...parEntree.values()];
+}
+
 /**
  * Construit le montage des deux sticks. `js` : le numéro de joystick que le jeu donne à chaque
  * stick quand il n'y a pas de Joystick Gremlin (avec lui, le périphérique vJoy n est le joystick n).
@@ -60,9 +80,9 @@ export function monter(profil: ProfilGremlin | null, js: Record<Cote, number> = 
           } else {
             const e = entreeDansMode(profil, cote, p.genre, p.numero, mode.id);
             if (e) {
-              em = e.vjoy
+              em = sansDoublon(e.vjoy
                 .filter((s) => (p.genre === 'axe' ? (p.butee ? s.butee === p.butee : !s.butee && s.genre === 'axe') : s.genre === 'bouton'))
-                .map((s) => ({ entree: nomEntree(s.vjoy, s.genre, s.numero), appui: s.appui, ...(s.macro ? { macro: true } : {}) }));
+                .map((s) => ({ entree: nomEntree(s.vjoy, s.genre, s.numero), appui: s.appui, ...(s.macro ? { macro: true } : {}) })));
               if (!p.butee && (e.modes.length || e.souris || e.clavier || e.note))
                 m.fonctions.set(k, { modes: e.modes, souris: e.souris, clavier: e.clavier, note: e.note });
             }

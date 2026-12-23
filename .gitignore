@@ -17,3 +17,4 @@ app/src-tauri/gen/
 .idea/
 .DS_Store
 Thumbs.db
+__pycache__/

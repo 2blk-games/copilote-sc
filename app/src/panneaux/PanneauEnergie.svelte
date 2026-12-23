@@ -19,7 +19,7 @@
     { cle: 'armes', nom: 'Armes', icone: 'armes', groupe: 'armes' },
     { cle: 'refroidissement', nom: 'Refroidissement', court: 'Refroid.', icone: 'froid' },
     { cle: 'capteurs', nom: 'Capteurs', icone: 'capteurs' },
-    { cle: 'supportVie', nom: 'Support de vie', icone: 'vie' },
+    { cle: 'supportVie', nom: 'Support de vie', court: 'Survie', icone: 'vie' },
     { cle: 'gravite', nom: 'Gravité', icone: 'gravite' },
   ];
   const e = $derived(etat.vaisseau?.energie ?? null);
@@ -85,7 +85,7 @@
   .nom { min-width: 0; font-size: var(--t-legende); font-weight: 600; color: var(--c-texte-fort); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .c-mot { overflow: hidden; text-overflow: ellipsis; }
   .tout { color: var(--c-texte-discret); white-space: nowrap; }
-  .inter { justify-self: end; display: grid; place-items: center; min-height: 0; padding: 5px 4px; background: none; box-shadow: none; }
+  .inter { grid-column: -2; justify-self: end; display: grid; place-items: center; min-height: 0; padding: 5px 4px; background: none; box-shadow: none; }
   .inter:hover:not(:disabled) { background: none; box-shadow: none; }
   .inter:disabled { opacity: 0.55; }
   .priorite { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 4px; }

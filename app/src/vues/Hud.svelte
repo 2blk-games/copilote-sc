@@ -1,0 +1,41 @@
+<script lang="ts">
+  // La fenêtre HUD, posée sur le jeu : transparente, traversée par la souris, jamais au premier plan
+  // du clavier. Budget (ADR 0004) : pas d'animation, pas d'ombre, pas de flou ; elle ne se redessine
+  // que quand l'état change (au plus 4 fois par seconde) et une fois par seconde pour les comptes à rebours.
+  import '@copilote/ui/hud.css';
+  import { Hud } from '@copilote/ui';
+  import { planifier, phraseFin } from '@copilote/session';
+  import { etat, horloge } from '../lib/etat.svelte';
+  import { reglages } from '../lib/reglages.svelte';
+  import { carnet } from '../lib/session.svelte';
+  import { ALERTES } from '../lib/voix.svelte';
+  import { hudVisible, lignesHud, suiviAlertes } from '../lib/hud';
+
+  const suivre = suiviAlertes(ALERTES);
+  const visible = $derived(hudVisible(etat));
+  // Un minuteur qui vient de finir s'annonce comme une alerte, une demi-minute.
+  const minuteurFini = $derived(carnet.minuteurs.find((m) => m.fin <= horloge.maintenant && horloge.maintenant - m.fin < 30_000) ?? null);
+  const alerte = $derived(suivre(etat, visible, horloge.maintenant) ?? (minuteurFini ? phraseFin(minuteurFini) : null));
+  // Sans carte chargée ici : l'ordre de la tournée se fait sans distances, c'est le premier arrêt utile.
+  const arret = $derived(planifier(carnet.contrats, { depart: etat.lieu?.chemin[etat.lieu.chemin.length - 1] ?? null, capacite: carnet.capacite }).arrets[0]?.lieu ?? null);
+  const lignes = $derived(lignesHud(carnet.minuteurs, arret, horloge.maintenant));
+  const enVoyage = $derived(etat.quantum?.etat === 'voyage' && etat.quantum.etaS != null);
+  const quelqueChose = $derived(!!alerte || enVoyage || !!etat.mission || !!etat.lieu?.juridiction || !!etat.lieu?.armistice || lignes.length > 0);
+</script>
+
+{#if visible && quelqueChose}
+  <div class={['hud-fenetre', reglages.hud.ancre]}>
+    <Hud forme={reglages.hud.forme} lieu={etat.lieu} mission={etat.mission} quantum={etat.quantum} {alerte} {lignes} />
+  </div>
+{/if}
+
+<style>
+  /* Le contenu se cale dans le coin choisi : la fenêtre est un peu plus grande que lui. */
+  .hud-fenetre { position: fixed; inset: 0; display: flex; padding: 2px; align-items: flex-start; justify-content: flex-end; }
+  .hud-fenetre:global(.haut-gauche), .hud-fenetre:global(.milieu-gauche), .hud-fenetre:global(.bas-gauche) { justify-content: flex-start; }
+  .hud-fenetre:global(.haut-centre), .hud-fenetre:global(.bas-centre) { justify-content: center; }
+  .hud-fenetre:global(.milieu-gauche), .hud-fenetre:global(.milieu-droite) { align-items: center; }
+  .hud-fenetre:global(.bas-gauche), .hud-fenetre:global(.bas-centre), .hud-fenetre:global(.bas-droite) { align-items: flex-end; }
+  :global(html.fenetre-hud), :global(html.fenetre-hud body) { background: transparent !important; }
+  :global(html.fenetre-hud body::before) { display: none !important; }
+</style>

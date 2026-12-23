@@ -41,6 +41,7 @@ export interface EntreeGremlin {
 export interface ProfilGremlin {
   version: string | null;
   modes: { nom: string; parent: string | null }[];
+  /** Mode de départ : toujours l'un de `modes`, ou null si le profil n'en a aucun. */
   demarrage: string | null;
   entrees: EntreeGremlin[];
 }
@@ -129,7 +130,10 @@ export function lireGremlin(xml: string): ProfilGremlin {
     entrees.push(e);
   }
   const modes = enfants(enfant(racine, 'modes'), 'mode').map((m) => ({ nom: m.texte, parent: m.attrs.parent ?? null }));
-  return { version: racine.attrs.version ?? null, modes, demarrage: enfant(enfant(racine, 'settings'), 'startup-mode')?.texte ?? modes[0]?.nom ?? null, entrees };
+  // Par défaut, Joystick Gremlin écrit « Use Heuristic », qui n'est pas un mode : on prend alors le premier mode de base.
+  const ecrit = enfant(enfant(racine, 'settings'), 'startup-mode')?.texte;
+  const demarrage = (modes.find((m) => m.nom === ecrit) ?? modes.find((m) => !m.parent) ?? modes[0])?.nom ?? null;
+  return { version: racine.attrs.version ?? null, modes, demarrage, entrees };
 }
 
 /** L'entrée telle qu'elle joue dans un mode : celle du mode, sinon celle du mode parent. */

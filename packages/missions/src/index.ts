@@ -281,19 +281,32 @@ export function besoinsDe(cat: Catalogue, cible: Cible): Emplacement[] {
   return (w?.wikelo ?? []).map((m) => ({ options: [m] }));
 }
 
+/** Où en est une cible : `total` est ce que le jeu exige, moins que la recette quand les emplacements sont au choix. */
+export function avancement(cat: Catalogue, cible: Cible, coches: Coches): { faits: number; total: number; complet: boolean; auChoix: boolean } {
+  const n = besoinsDe(cat, cible).length;
+  const exige = cible.startsWith('plan:') ? cat.plan(cible.slice('plan:'.length))?.choisir_emplacements : undefined;
+  const total = Math.min(exige ?? n, n);
+  const faits = Math.min(new Set((coches[cible] ?? []).filter((i) => i < n)).size, total);
+  return { faits, total, complet: total > 0 && faits === total, auChoix: total < n };
+}
+
 export interface Reste extends Matiere {
   /** Cibles qui en ont besoin. */
   pour: Cible[];
-  /** Fait partie d'un choix : une autre matière peut la remplacer. */
+  /** Fait partie d'un choix (d'options ou d'emplacements) : une autre matière peut la remplacer. */
   au_choix: boolean;
 }
 
-/** Ce qu'il reste à réunir pour toute la liste, additionné par matière et par unité. */
+/**
+ * Ce qu'il reste à réunir pour toute la liste, additionné par matière et par unité. Quand la recette
+ * laisse le choix des emplacements, on ne compte que ce qui manque : les premiers non cochés.
+ */
 export function resteAReunir(cat: Catalogue, chasse: Cible[], coches: Coches): Reste[] {
   const total = new Map<string, Reste>();
   for (const cible of chasse) {
-    besoinsDe(cat, cible).forEach((e, i) => {
-      if (coches[cible]?.includes(i)) return;
+    const { faits, total: exiges, auChoix } = avancement(cat, cible, coches);
+    const manquants = besoinsDe(cat, cible).filter((_, i) => !coches[cible]?.includes(i)).slice(0, exiges - faits);
+    manquants.forEach((e) => {
       const n = e.choisir ?? e.options.length;
       for (const m of e.options.slice(0, n)) {
         const unite = m.scu !== undefined ? 'scu' : 'quantite';
@@ -302,7 +315,7 @@ export function resteAReunir(cat: Catalogue, chasse: Cible[], coches: Coches): R
         r[unite] = Math.round(((r[unite] ?? 0) + (m[unite] ?? 1)) * 1e6) / 1e6;
         if (m.qualite_min) r.qualite_min = Math.max(r.qualite_min ?? 0, m.qualite_min);
         if (!r.pour.includes(cible)) r.pour.push(cible);
-        r.au_choix ||= n < e.options.length;
+        r.au_choix ||= auChoix || n < e.options.length;
         total.set(cle, r);
       }
     });

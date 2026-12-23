@@ -86,7 +86,7 @@ export function phraseEtat(e: Pick<EtatDirect, 'mode' | 'contexte' | 'connexions
   if (!e.vaisseau && p) {
     if (p.sante != null && p.sante < SEUIL_BAS) return { ton: 'danger', mot: 'Alerte', texte: `santé à ${pc(p.sante)}`, urgent: false };
     if (p.oxygene != null && p.oxygene < SEUIL_BAS) return { ton: 'danger', mot: 'Alerte', texte: `oxygène à ${pc(p.oxygene)}`, urgent: false };
-    if ((p.faim != null && p.faim < 0.2) || (p.soif != null && p.soif < 0.2)) return { ton: 'attention', mot: 'Attention', texte: p.soif != null && p.soif < 0.2 ? 'soif' : 'faim', urgent: false };
+    if ((p.faim != null && p.faim < 0.25) || (p.soif != null && p.soif < 0.25)) return { ton: 'attention', mot: 'Attention', texte: p.soif != null && p.soif < 0.25 ? 'soif' : 'faim', urgent: false };
     return { ton: 'ok', mot: 'Nominal', texte: 'vitaux stables', urgent: false };
   }
   if (e.vaisseau) return { ton: 'ok', mot: 'Nominal', texte: coupes ? 'vaisseau posé, boucliers coupés' : 'tous les systèmes répondent', urgent: false };

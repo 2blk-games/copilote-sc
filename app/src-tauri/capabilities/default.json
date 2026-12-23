@@ -4,7 +4,8 @@
   "description": "Droits des fenêtres de l'app : événements, fenêtres, choix de dossier, ouverture de liens.",
   "windows": [
     "principale",
-    "f-*"
+    "f-*",
+    "hud"
   ],
   "permissions": [
     "core:default",
@@ -13,7 +14,7 @@
     "core:window:allow-set-content-protected",
     "dialog:allow-open",
     "opener:allow-open-url",
-    "opener:allow-open-path",
+    "opener:allow-default-urls",
     "updater:default",
     "process:allow-restart"
   ]
