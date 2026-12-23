@@ -17,8 +17,9 @@ Ce relevé aide, il ne remplace pas de regarder les images.
 - **Routes** : `#/tableau/<general|vol|pied|minage|trading|carte|actions|session>`, `#/journal`, `#/trading`,
   `#/carte`, `#/plans/<plans|wikelo|chasse|rangs>`, `#/traduction`, `#/minage`, `#/commandes`,
   `#/parametres`, `#/session/<bilan|partage|minuteurs|tournee|affaires|depart>`, `#/encyclopedie`,
+  `#/encyclopedie/livraisons`, `#/hangar/<equipement|armes|flotte>`,
   `#/palette` (recherche rapide ouverte), `#/hud` (fenêtre posée sur le jeu), `#/ecran` (2e écran) et `#/panneau-<id>` (panneau détaché).
-- **Options** : `--session` (carnet rempli : minuteurs dont un échu, tournée, objectif), `--sans-uex` (UEX
+- **Options** : `--session` (carnet rempli : minuteurs dont un échu, tournée, objectif), `--flotte` (Hangar : quatre vaisseaux), `--sans-uex` (UEX
   injoignable), `--ia <sans|avec|erreur|plafond|lent>`, `--hud <complet|bande>`, `--fond <sombre|clair>`,
   `--maj 0.9.0` (version disponible), `--assistant` (premier lancement), `--sans-modele`
   (pas d'hologramme), `--sans-commandes` (pas de profil), `--clic <bouton ou css=…>` (répétable),

@@ -1,6 +1,6 @@
 // Le hangar : l'arsenal du patch (armes, boucliers, vaisseaux), chargé à la demande, et la flotte du joueur.
 // La flotte est tenue par le joueur et gardée dans le stockage local de la vue web, sur ce PC seulement.
-import { Arsenal, type PaquetEquipement, type VaisseauPossede } from '@copilote/equipement';
+import { Arsenal, lireFlotte, type PaquetEquipement, type VaisseauPossede } from '@copilote/equipement';
 
 const CLE = 'copilote.hangar.v1';
 
@@ -16,17 +16,21 @@ export function chargerArsenal() {
 
 function lire(): VaisseauPossede[] {
   try {
-    const lu = JSON.parse(localStorage.getItem(CLE) ?? 'null');
-    return Array.isArray(lu?.flotte) ? lu.flotte : [];
+    return lireFlotte(localStorage.getItem(CLE));
   } catch {
-    return [];
+    return []; // stockage local refusé
   }
 }
 
-export const maFlotte: { liste: VaisseauPossede[] } = $state({ liste: lire() });
+export const maFlotte: { liste: VaisseauPossede[]; erreur: string } = $state({ liste: lire(), erreur: '' });
 
 export function enregistrerFlotte() {
-  localStorage.setItem(CLE, JSON.stringify({ flotte: maFlotte.liste }));
+  try {
+    localStorage.setItem(CLE, JSON.stringify({ flotte: maFlotte.liste }));
+    maFlotte.erreur = '';
+  } catch (e) {
+    maFlotte.erreur = `Ta flotte n'a pas pu être gardée sur ce PC : ${e instanceof Error ? e.message : e}`;
+  }
 }
 
 window.addEventListener('storage', (e) => {

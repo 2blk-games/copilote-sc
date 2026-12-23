@@ -3,7 +3,7 @@
   // à la place, et le bilan (dégâts par seconde, boucliers, missiles). L'app ne monte rien dans le jeu.
   import { Tuile, formatNombre } from '@copilote/ui';
   import {
-    GENRES_DEGATS, alpha, armePosee, armesCompatibles, bilan, dps, nettoyerChoix, nomAffiche, nomPort, portee, poserPartout,
+    GENRES_DEGATS, alpha, armePosee, armesCompatibles, bilan, dps, nettoyerChoix, nomAffiche, nomRole, nomsEmplacements, portee, poserPartout, posteDe, sansJumelles,
     somme, taillesAcceptees, type Arme, type Arsenal, type Vaisseau,
   } from '@copilote/equipement';
   import { etat } from '../lib/etat.svelte';
@@ -18,6 +18,7 @@
   const choix = $derived(v ? nettoyerChoix(ars, v, regard.choix) : {});
   const b = $derived(v ? bilan(ars, v, choix) : null);
   const origine = $derived(v ? bilan(ars, v) : null);
+  const ports = $derived(v ? nomsEmplacements(v) : []);
   const modifie = $derived(Object.keys(choix).length > 0);
 
   // Sans choix, on ouvre sur le vaisseau dans lequel on est assis.
@@ -35,7 +36,7 @@
   function partout(rang: number) {
     if (!v) return;
     const a = armePosee(ars, v, rang, choix);
-    if (a) regard.choix = poserPartout(ars, v, choix, a.id, v.armes[rang].poste);
+    if (a) regard.choix = poserPartout(ars, v, choix, a.id, posteDe(v, v.armes[rang]));
     garder();
   }
   function dorigine() {
@@ -55,16 +56,20 @@
     const d = Math.round(x - base);
     return d === 0 ? '' : `${d > 0 ? '+' : '−'}${formatNombre(Math.abs(d))} par rapport à l'origine`;
   };
-  const libelle = (a: Arme) => `${nomAffiche(a)} · T${a.taille} · ${dps(a) === null ? 'cadence inconnue' : `${n(dps(a))} dég./s`}`;
+  const libelle = (a: Arme) => `${nomAffiche(a)} · T${a.taille} · ${dps(a) === null ? 'dég./s inconnus' : `${n(dps(a))} dég./s`}`;
   const genres = $derived(b ? Object.entries(b.parGenre).sort((x, y) => y[1] - x[1]) : []);
   const tailles = (rang: number) => {
     const [mini, maxi] = taillesAcceptees(ars, v!.armes[rang]);
     return mini === maxi ? `T${maxi}` : `T${mini} à T${maxi}`;
   };
+  const nomBouclier = (id: string) => { const s = ars.boucliers.get(id.toLowerCase()); return s ? nomAffiche(s) : id; };
+  const nomMissile = (id: string) => { const m = ars.missiles.get(id.toLowerCase()); return m ? nomAffiche(m) : id; };
+  const auPilote = $derived(!!v && v.armes.some((e) => posteDe(v, e) === 'pilote'));
   const noms = (ids: string[]) => {
     const compte = new Map<string, number>();
     for (const id of ids) {
-      const nom = ars.noms.get(id.toLowerCase()) ?? ars.boucliers.get(id.toLowerCase())?.nom ?? id;
+      if (/_fake$/i.test(id)) continue; // objet technique du jeu, sans existence à bord
+      const nom = ars.noms.get(id.toLowerCase()) ?? nomBouclier(id);
       compte.set(nom, (compte.get(nom) ?? 0) + 1);
     }
     return [...compte].map(([nom, k]) => (k > 1 ? `${k} × ${nom}` : nom)).join(', ') || '—';
@@ -87,7 +92,7 @@
   <div class="titre">
     <div>
       <h2>{nomAffiche(v)}{#if possede?.surnom}<span class="c-legende"> « {possede.surnom} »</span>{/if}</h2>
-      <span class="c-legende">{v.role ?? 'Rôle non renseigné'}{v.equipage ? ` · ${v.equipage} place${v.equipage > 1 ? 's' : ''} d'équipage` : ''}{possede ? ' · dans ta flotte, équipement gardé' : ''}</span>
+      <span class="c-legende">{nomRole(v.role) ?? 'Rôle non renseigné'}{v.equipage ? ` · ${v.equipage} place${v.equipage > 1 ? 's' : ''} d'équipage` : ''}{possede ? ' · dans ta flotte, équipement gardé' : ''}</span>
     </div>
     <div class="outils">
       {#if modifie}<button type="button" class="petit" onclick={dorigine}>Remettre l'équipement d'origine</button>{/if}
@@ -98,7 +103,7 @@
   <div class="chiffres">
     <Tuile etiquette="Dégâts par seconde, pilote" icone="armes" ton={modifie ? 'voix' : 'neutre'}>
       <div><span class="c-n1">{n(b.dpsPilote)}</span><span class="c-unite">dég./s</span></div>
-      <span class="c-legende">{ecart(b.dpsPilote, origine.dpsPilote) || `Une pression sur tout : ${n(b.alphaPilote)} dégâts`}</span>
+      <span class="c-legende">{ecart(b.dpsPilote, origine.dpsPilote) || (auPilote ? `Une pression sur tout : ${n(b.alphaPilote)} dégâts` : 'Le pilote n\'a pas d\'arme')}</span>
     </Tuile>
     <Tuile etiquette="Tourelles" icone="siege">
       <div><span class="c-n2">{n(b.dpsTourelles)}</span><span class="c-unite">dég./s</span></div>
@@ -129,13 +134,14 @@
         <tbody>
           {#each v.armes as e, rang (rang)}
             {const a = $derived(armePosee(ars, v, rang, choix))}
-            {const possibles = $derived(armesCompatibles(ars, e))}
+            {const pilote = $derived(posteDe(v, e) === 'pilote')}
+            {const possibles = $derived(sansJumelles(armesCompatibles(ars, e), [a?.id, e.arme]))}
             <tr class={{ change: choix[rang] !== undefined }}>
-              <td>{e.poste === 'pilote' ? 'Pilote' : 'Tourelle'}</td>
-              <td class="port">{nomPort(e.port)}</td>
+              <td>{pilote ? 'Pilote' : 'Tourelle'}</td>
+              <td class="port">{ports[rang]}</td>
               <td>{tailles(rang)}</td>
               <td>
-                <select value={a?.id ?? ''} onchange={(ev) => poser(rang, ev.currentTarget.value)} aria-label="Arme sur {nomPort(e.port)}">
+                <select value={a?.id ?? ''} onchange={(ev) => poser(rang, ev.currentTarget.value)} aria-label="Arme sur {ports[rang]}">
                   {#each possibles as p (p.id)}<option value={p.id}>{libelle(p)}{p.id.toLowerCase() === e.arme.toLowerCase() ? ' (origine)' : ''}</option>{/each}
                 </select>
               </td>
@@ -143,7 +149,7 @@
               <td class="nombre">{a ? n(alpha(a)) : '—'}</td>
               <td class="nombre">{a && portee(a) ? `${n(portee(a))} m` : '—'}</td>
               <td class="nombre">{a?.vitesse_m_s ? `${n(a.vitesse_m_s)} m/s` : '—'}</td>
-              <td><button type="button" class="petit" onclick={() => partout(rang)} title="Pose cette arme sur tous les emplacements {e.poste === 'pilote' ? 'du pilote' : 'de tourelle'} qui l'acceptent">Partout</button></td>
+              <td><button type="button" class="petit" onclick={() => partout(rang)} title="Pose cette arme sur tous les emplacements {pilote ? 'du pilote' : 'de tourelle'} qui l'acceptent">Partout</button></td>
             </tr>
           {/each}
         </tbody>
@@ -160,12 +166,12 @@
         <dt>Refroidissement</dt><dd>{noms(v.refroidisseurs)}</dd>
         <dt>Moteur quantique</dt><dd>{noms(v.quantum)}</dd>
         <dt>Radar</dt><dd>{noms(v.radars)}</dd>
-        <dt>Missiles</dt><dd>{Object.entries(v.missiles).map(([id, k]) => `${k} × ${ars.missiles.get(id.toLowerCase())?.nom ?? id}`).join(', ') || '—'}</dd>
+        <dt>Missiles</dt><dd>{Object.entries(v.missiles).map(([id, k]) => `${k} × ${nomMissile(id)}`).join(', ') || '—'}</dd>
       </dl>
     </Tuile>
     <Tuile etiquette="Comment lire ces chiffres" icone="copilote">
       <p class="c-legende">Ce sont les valeurs de base des fiches du jeu {ars.paquet.version_jeu} : dégâts d'un tir multipliés par la cadence, en tenant la détente. La surchauffe, la réserve d'énergie du vaisseau, les réglages de puissance et la résistance de la cible ne sont pas comptés : sers-t'en pour comparer deux armes, pas pour prédire un combat.</p>
-      <p class="c-legende">Les tailles acceptées viennent de la monture d'origine. Les prix et les boutiques sont dans l'Encyclopédie. L'app ne change rien dans le jeu : c'est à toi de monter les armes.{b.nonComptees ? ` ${b.nonComptees} arme${b.nonComptees > 1 ? 's' : ''} à cadence inconnue ne ${b.nonComptees > 1 ? 'sont' : 'est'} pas dans le total.` : ''}</p>
+      <p class="c-legende">Les tailles acceptées viennent de la monture d'origine. Les prix et les boutiques sont dans l'Encyclopédie. L'app ne change rien dans le jeu : c'est à toi de monter les armes.{b.nonComptees ? ` ${b.nonComptees} arme${b.nonComptees > 1 ? 's' : ''} sans dégâts par seconde connus (salve, distorsion) ne ${b.nonComptees > 1 ? 'sont' : 'est'} pas dans le total.` : ''}</p>
     </Tuile>
   </div>
 {/if}
@@ -189,8 +195,9 @@
   .marge { padding: var(--e-4); }
   .bas { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e-3); margin-top: var(--e-3); }
   dl { display: grid; grid-template-columns: auto 1fr; gap: 6px var(--e-4); margin: 0; }
-  dt { color: var(--c-texte-doux, inherit); opacity: 0.75; }
+  dt { color: var(--c-texte-doux); }
   dd { margin: 0; color: var(--c-texte-fort); }
   p { margin: 0 0 var(--e-2); }
-  @media (max-width: 1200px) { .chiffres { grid-template-columns: repeat(3, 1fr); } .bas { grid-template-columns: 1fr; } }
+  p:last-child { margin-bottom: 0; }
+  @container (max-width: 1000px) { .chiffres { grid-template-columns: repeat(3, 1fr); } .bas { grid-template-columns: 1fr; } }
 </style>
