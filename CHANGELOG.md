@@ -1,11 +1,13 @@
 # Journal des versions
 
-## À paraître · Hangar, voyage quantique
+## À paraître · Hangar : voyage quantique, armes à pied et armures
 
 Validé pour le jeu : 5.0.0 par tests et en image. Les durées et le carburant sont des estimations, pas encore comparées à un saut chronométré en jeu.
 
 - Hangar, nouvelle vue « Quantique » : le moteur quantique de ton vaisseau, la distance qu'il franchit avec un plein, et pour un trajet (« Je pars de », « Je vais à ») le temps de saut, le carburant brûlé et la part du plein. L'app prévient quand un plein ne suffit pas.
 - Tableau des moteurs de la même taille (vitesse, mise en route, repos, carburant, autonomie) avec « Essayer » pour voir ce que chacun change sur ton trajet.
+- Hangar, nouvelle vue « Armes à pied » : les 45 armes de poing et d'épaule du jeu comparées (dégâts par tir et par seconde, cadence, chargeur, portée), avec un curseur « Distance de la cible » qui montre ce qu'il reste des dégâts de loin.
+- Hangar, nouvelle vue « Armures » : ce que chaque classe arrête, et les ensembles triés par froid ou chaleur supportés. Tape la température qu'il fait dehors pour ne garder que les armures qui tiennent.
 
 ## À paraître · Lancement centralisé, webcam et suivi de la tête
 

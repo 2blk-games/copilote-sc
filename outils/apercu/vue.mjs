@@ -19,7 +19,7 @@ const RACINE = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const ONGLETS = { general: 'Général', vol: 'Vol', pied: 'À pied', minage: 'Minage', trading: 'Trading', carte: 'Carte', actions: 'Actions', session: 'Session' };
 const MODULES = { tableau: 'Tableau de bord', session: 'Session', encyclopedie: 'Encyclopédie', hangar: 'Hangar', trading: 'Trading', carte: 'Carte', plans: 'Plans', minage: 'Minage', commandes: 'Commandes', lancement: 'Lancement', parametres: 'Paramètres' };
 const VUES_PLANS = { plans: 'Plans', wikelo: 'Wikelo', chasse: 'Ma chasse', rangs: 'Mes rangs' };
-const VUES_HANGAR = { equipement: 'Équipement', armes: 'Armes', quantique: 'Quantique', flotte: 'Ma flotte' };
+const VUES_HANGAR = { equipement: 'Équipement', armes: 'Armes', quantique: 'Quantique', flotte: 'Ma flotte', 'armes-pied': 'Armes à pied', armures: 'Armures' };
 const VUES_TRADING = { routes: 'Routes', plans: 'Enchaînements', livraisons: 'Livraisons', journal: 'Carnet de ventes', doc: 'Méthode' };
 const VUES_MINAGE = { casse: 'Casse de roche', pied: 'À pied et au ROC' };
 const VUES_PARAMETRES = { reglages: 'Réglages', visage: 'Webcam et tête', telephone: 'Téléphone', traduction: 'Traduction du jeu' };
@@ -144,7 +144,7 @@ async function capturer({ route, scene, taille, sortie, ...plus }) {
   const clic = async (cible) => { await cible.first().click({ timeout: 12000 }).catch((e) => erreurs.push(`introuvable : ${e.message.split('\n').slice(0, 6).join(' | ')}`)); await page.waitForTimeout(250); };
   if (!aPart && MODULES[module] && module !== 'tableau') await clic(page.getByRole('navigation', { name: 'Modules' }).getByRole('button', { name: MODULES[module], exact: true }));
   const vue = { plans: VUES_PLANS, session: VUES_SESSION, hangar: VUES_HANGAR, trading: VUES_TRADING, minage: VUES_MINAGE, parametres: VUES_PARAMETRES }[module]?.[sous];
-  if (sous) await clic(page.getByRole('group', { name: vue ? 'Vues' : 'Écrans', exact: true }).getByRole('button', { name: vue ? new RegExp(`^${vue}`) : ONGLETS[sous], exact: true }));
+  if (sous) await clic(page.getByRole('group', { name: vue ? 'Vues' : 'Écrans', exact: true }).getByRole('button', { name: vue ? new RegExp(`^${vue}( \\(.*)?$`) : ONGLETS[sous], exact: true }));
   if (module === 'encyclopedie') await page.locator('.ecran .deux').waitFor({ timeout: 15000 }).catch(() => erreurs.push('encyclopédie : données jamais prêtes'));
   if (module === 'hangar') await page.locator('.corps input, .corps .tuile').first().waitFor({ timeout: 15000 }).catch(() => erreurs.push('hangar : données jamais prêtes'));
   if (texte) { await page.locator(module === 'hangar' ? 'main input[type=search]' : 'main input[type=search], .palette input, main input[type=text]')

@@ -1,6 +1,6 @@
 // Le hangar : l'arsenal du patch (armes, boucliers, vaisseaux), chargé à la demande, et la flotte du joueur.
 // La flotte est tenue par le joueur et gardée dans le stockage local de la vue web, sur ce PC seulement.
-import { Arsenal, lireFlotte, type PaquetEquipement, type VaisseauPossede } from '@copilote/equipement';
+import { Arsenal, lireFlotte, type PaquetArmurerie, type PaquetEquipement, type VaisseauPossede } from '@copilote/equipement';
 
 const CLE = 'copilote.hangar.v1';
 
@@ -12,6 +12,17 @@ export function chargerArsenal() {
     .then((p) => { hangar.arsenal = new Arsenal(p.default as unknown as PaquetEquipement); })
     .catch((e) => { hangar.erreur = String(e); demande = null; });
   return demande;
+}
+
+/** L'équipement à pied du patch (armes, armures), chargé quand on ouvre une de ses vues. */
+export const armurerie: { paquet: PaquetArmurerie | null; erreur: string } = $state({ paquet: null, erreur: '' });
+let demandeArmurerie: Promise<void> | null = null;
+
+export function chargerArmurerie() {
+  demandeArmurerie ??= import('../../../donnees/patchs/5.0.0/armurerie.json')
+    .then((p) => { armurerie.paquet = p.default as unknown as PaquetArmurerie; })
+    .catch((e) => { armurerie.erreur = String(e); demandeArmurerie = null; });
+  return demandeArmurerie;
 }
 
 function lire(): VaisseauPossede[] {
