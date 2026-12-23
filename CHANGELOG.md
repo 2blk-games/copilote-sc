@@ -1,5 +1,9 @@
 # Journal des versions
 
+## À venir · Hangar
+
+- Les armes vanduul (WEAK, WAR, WARLORD, WRATH…) ne sont plus proposées sur les autres vaisseaux : leur fiche dans le jeu exige un vaisseau précis. Les SF7E et SF7B restent proposées en taille 7 : leur fiche n'exige rien.
+
 ## 0.9.0 · la nuit du 23 décembre : six nouveaux écrans et une grande relecture
 
 Validée pour le jeu : 5.0.0 par tests, par relecture du code et en images (tous les écrans photographiés à quatre tailles avec un jeu simulé). Rien de cette version n'a encore été essayé dans l'app installée ni en jeu : la liste de ce qu'il reste à voir en jeu est dans le bilan de la nuit.
