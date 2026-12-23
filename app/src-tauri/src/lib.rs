@@ -4,6 +4,7 @@ mod commandes;
 mod config;
 mod etat;
 mod hologrammes;
+mod ia_app;
 mod moteur;
 mod secret;
 mod traduction;
@@ -430,6 +431,7 @@ pub fn run() {
                 commandes: tx,
             });
             app.manage(Arc::clone(&partage));
+            app.manage(Arc::new(ia_app::EtatIa::default()));
             tauri::async_runtime::spawn(moteur::boucle(app.handle().clone(), partage, rx));
             Ok(())
         })
@@ -448,6 +450,12 @@ pub fn run() {
             fenetre_focusable,
             actions_jeu,
             declencher_action,
+            ia_app::ia_etat,
+            ia_app::ia_enregistrer_cle,
+            ia_app::ia_enregistrer_reglages,
+            ia_app::ia_demander,
+            ia_app::ia_resultat_outil,
+            ia_app::ia_annuler,
             traduction::lire_traductions,
             traduction::installer_traduction,
             traduction::activer_traduction,

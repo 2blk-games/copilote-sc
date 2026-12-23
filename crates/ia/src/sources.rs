@@ -32,7 +32,11 @@ mod tests {
         let sites = sites_verifies();
         assert!(!sites.is_empty());
         for s in sites {
-            assert!(!s.domaine.contains("://") && !s.domaine.contains(' '), "{}", s.domaine);
+            assert!(
+                !s.domaine.contains("://") && !s.domaine.contains(' '),
+                "{}",
+                s.domaine
+            );
             assert!(s.domaine.contains('.'));
             assert!(!s.fiable_pour.is_empty());
         }

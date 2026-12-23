@@ -45,9 +45,24 @@ impl Modele {
 
     fn tarif(self) -> Tarif {
         match self {
-            Modele::Econome => Tarif { entree: 0.10, sortie: 0.50, cache_ecrit: 0.125, cache_lu: 0.01 },
-            Modele::Equilibre => Tarif { entree: 2.0, sortie: 10.0, cache_ecrit: 2.5, cache_lu: 0.10 },
-            Modele::Precis => Tarif { entree: 4.0, sortie: 20.0, cache_ecrit: 5.0, cache_lu: 0.20 },
+            Modele::Econome => Tarif {
+                entree: 0.10,
+                sortie: 0.50,
+                cache_ecrit: 0.125,
+                cache_lu: 0.01,
+            },
+            Modele::Equilibre => Tarif {
+                entree: 2.0,
+                sortie: 10.0,
+                cache_ecrit: 2.5,
+                cache_lu: 0.10,
+            },
+            Modele::Precis => Tarif {
+                entree: 4.0,
+                sortie: 20.0,
+                cache_ecrit: 5.0,
+                cache_lu: 0.20,
+            },
         }
     }
 
@@ -79,7 +94,13 @@ mod tests {
 
     #[test]
     fn cout_d_une_question_avec_web() {
-        let c = Consommation { entree: 25_000, sortie: 1_000, cache_ecrit: 0, cache_lu: 0, recherches_web: 2 };
+        let c = Consommation {
+            entree: 25_000,
+            sortie: 1_000,
+            cache_ecrit: 0,
+            cache_lu: 0,
+            recherches_web: 2,
+        };
         let opus = Modele::Precis.cout_usd(&c);
         assert!((opus - (0.10 + 0.02 + 0.02)).abs() < 1e-9, "{opus}");
         let haiku = Modele::Econome.cout_usd(&c);
@@ -88,8 +109,14 @@ mod tests {
 
     #[test]
     fn le_cache_lu_coute_moins_que_l_entree() {
-        let lu = Consommation { cache_lu: 1_000_000, ..Default::default() };
-        let plein = Consommation { entree: 1_000_000, ..Default::default() };
+        let lu = Consommation {
+            cache_lu: 1_000_000,
+            ..Default::default()
+        };
+        let plein = Consommation {
+            entree: 1_000_000,
+            ..Default::default()
+        };
         for m in [Modele::Econome, Modele::Equilibre, Modele::Precis] {
             assert!(m.cout_usd(&lu) * 9.0 < m.cout_usd(&plein));
         }

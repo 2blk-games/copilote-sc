@@ -86,9 +86,16 @@ pub trait Hote: Sync {
 #[derive(Clone, Debug, PartialEq, Serialize)]
 #[serde(tag = "genre", rename_all = "snake_case")]
 pub enum Etape {
-    Reflexion { tour: usize },
-    Outil { nom: String, entree: serde_json::Value },
-    Web { recherches: i64 },
+    Reflexion {
+        tour: usize,
+    },
+    Outil {
+        nom: String,
+        entree: serde_json::Value,
+    },
+    Web {
+        recherches: i64,
+    },
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize)]
@@ -241,7 +248,9 @@ pub async fn demander(client: &Client, d: &Demande, hote: &impl Hote) -> Result<
         ajouter(&mut conso, &reply.usage);
         if let Some(s) = &reply.usage.server_tool_use {
             if s.web_search_requests > 0 {
-                hote.etape(Etape::Web { recherches: s.web_search_requests });
+                hote.etape(Etape::Web {
+                    recherches: s.web_search_requests,
+                });
             }
         }
         for bloc in &reply.content {
@@ -249,7 +258,10 @@ pub async fn demander(client: &Client, d: &Demande, hote: &impl Hote) -> Result<
                 for c in t.citations.iter().flatten() {
                     if let TextCitation::WebSearchResultLocation(w) = c {
                         if vues.insert(w.url.clone()) {
-                            sources.push(SourceWeb { url: w.url.clone(), titre: w.title.clone() });
+                            sources.push(SourceWeb {
+                                url: w.url.clone(),
+                                titre: w.title.clone(),
+                            });
                         }
                     }
                 }
@@ -270,13 +282,18 @@ pub async fn demander(client: &Client, d: &Demande, hote: &impl Hote) -> Result<
                 let mut resultats: Vec<ToolResultBlockParam> = Vec::new();
                 for appel in reply.tool_uses() {
                     outils.push(appel.name.clone());
-                    hote.etape(Etape::Outil { nom: appel.name.clone(), entree: appel.input.clone() });
+                    hote.etape(Etape::Outil {
+                        nom: appel.name.clone(),
+                        entree: appel.input.clone(),
+                    });
                     resultats.push(match hote.outil(&appel.name, appel.input.clone()).await {
                         Ok(r) => appel.result(tronquer(r)),
                         Err(e) => appel.error_result(e),
                     });
                 }
-                params = params.add_message(reply).add_message(MessageParam::user(resultats));
+                params = params
+                    .add_message(reply)
+                    .add_message(MessageParam::user(resultats));
             }
             Some(StopReason::PauseTurn) if !depasse && tour < TOURS_MAX => {
                 params = params.add_message(reply);

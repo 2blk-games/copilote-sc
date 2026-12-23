@@ -70,15 +70,27 @@ async fn un_outil_puis_la_reponse() {
     assert_eq!(r.outils, ["ou_trouver"]);
     assert_eq!((r.consommation.entree, r.consommation.sortie), (2_200, 150));
     assert!((r.cout_usd - (2_200.0 * 0.10 + 150.0 * 0.50) / 1e6).abs() < 1e-12);
-    assert_eq!(hote.appels.lock().unwrap()[0].1, json!({ "materiau": "ouratite" }));
+    assert_eq!(
+        hote.appels.lock().unwrap()[0].1,
+        json!({ "materiau": "ouratite" })
+    );
 
     let demandes = api.requests();
     assert_eq!(demandes.len(), 2);
     let corps: serde_json::Value = demandes[0].json();
     assert_eq!(corps["model"], "claude-haiku-5-5");
-    assert_eq!(corps["tools"].as_array().unwrap().len(), 1, "pas de recherche web sans demande");
+    assert_eq!(
+        corps["tools"].as_array().unwrap().len(),
+        1,
+        "pas de recherche web sans demande"
+    );
     let suite: serde_json::Value = demandes[1].json();
-    let dernier = suite["messages"].as_array().unwrap().last().unwrap().clone();
+    let dernier = suite["messages"]
+        .as_array()
+        .unwrap()
+        .last()
+        .unwrap()
+        .clone();
     assert_eq!(dernier["content"][0]["type"], "tool_result");
 }
 
@@ -87,10 +99,17 @@ async fn un_outil_en_echec_est_rendu_comme_erreur() {
     let api = MockHttpClient::new();
     api.push_message(appel_outil("inconnu"));
     api.push_message(Message::mock("Je n'ai pas cette information."));
-    let r = demander(&api.client(), &demande(), &HoteTest::default()).await.unwrap();
+    let r = demander(&api.client(), &demande(), &HoteTest::default())
+        .await
+        .unwrap();
     assert_eq!(r.fin, Fin::Complete);
     let suite: serde_json::Value = api.requests()[1].json();
-    let dernier = suite["messages"].as_array().unwrap().last().unwrap().clone();
+    let dernier = suite["messages"]
+        .as_array()
+        .unwrap()
+        .last()
+        .unwrap()
+        .clone();
     assert_eq!(dernier["content"][0]["is_error"], true);
 }
 
@@ -100,18 +119,39 @@ async fn le_web_est_limite_aux_sites_verifies() {
     api.push_message(Message::mock("Réponse."));
     let mut d = demande();
     d.web = true;
-    demander(&api.client(), &d, &HoteTest::default()).await.unwrap();
+    demander(&api.client(), &d, &HoteTest::default())
+        .await
+        .unwrap();
     let corps: serde_json::Value = api.requests()[0].json();
-    let web = corps["tools"].as_array().unwrap().iter().find(|t| t["name"] == "web_search").unwrap().clone();
+    let web = corps["tools"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|t| t["name"] == "web_search")
+        .unwrap()
+        .clone();
     assert_eq!(web["max_uses"], 3);
-    let domaines: Vec<&str> = web["allowed_domains"].as_array().unwrap().iter().map(|v| v.as_str().unwrap()).collect();
+    let domaines: Vec<&str> = web["allowed_domains"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|v| v.as_str().unwrap())
+        .collect();
     assert!(domaines.contains(&"robertsspaceindustries.com"));
 
     api.push_message(Message::mock("Réponse."));
     d.web_ouvert = true;
-    demander(&api.client(), &d, &HoteTest::default()).await.unwrap();
+    demander(&api.client(), &d, &HoteTest::default())
+        .await
+        .unwrap();
     let corps: serde_json::Value = api.requests()[1].json();
-    let web = corps["tools"].as_array().unwrap().iter().find(|t| t["name"] == "web_search").unwrap().clone();
+    let web = corps["tools"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|t| t["name"] == "web_search")
+        .unwrap()
+        .clone();
     assert!(web.get("allowed_domains").is_none());
 }
 
@@ -120,7 +160,9 @@ async fn rien_ne_part_quand_le_plafond_du_mois_est_atteint() {
     let api = MockHttpClient::new();
     let mut d = demande();
     d.reste_mois_usd = 0.0;
-    let e = demander(&api.client(), &d, &HoteTest::default()).await.unwrap_err();
+    let e = demander(&api.client(), &d, &HoteTest::default())
+        .await
+        .unwrap_err();
     assert!(matches!(e, Erreur::PlafondMois));
     assert!(api.requests().is_empty());
 }
@@ -131,7 +173,9 @@ async fn la_boucle_s_arrete_au_nombre_de_tours() {
     for _ in 0..ia::TOURS_MAX {
         api.push_message(appel_outil("ou_trouver"));
     }
-    let r = demander(&api.client(), &demande(), &HoteTest::default()).await.unwrap();
+    let r = demander(&api.client(), &demande(), &HoteTest::default())
+        .await
+        .unwrap();
     assert_eq!(r.fin, Fin::Plafond);
     assert_eq!(api.requests().len(), ia::TOURS_MAX);
     assert_eq!(r.outils.len(), ia::TOURS_MAX - 1);
@@ -145,7 +189,9 @@ async fn la_question_s_arrete_quand_elle_coute_trop() {
     api.push_message(cher);
     let mut d = demande();
     d.modele = Modele::Precis; // 200 000 tokens lus = 0,80 $ > 0,50 $
-    let r = demander(&api.client(), &d, &HoteTest::default()).await.unwrap();
+    let r = demander(&api.client(), &d, &HoteTest::default())
+        .await
+        .unwrap();
     assert_eq!(r.fin, Fin::Plafond);
     assert_eq!(api.requests().len(), 1);
 }

@@ -27,14 +27,20 @@ impl Registre {
             std::fs::create_dir_all(d)?;
         }
         let tmp = fichier.with_extension("json.tmp");
-        std::fs::write(&tmp, serde_json::to_vec_pretty(self).expect("registre sérialisable"))?;
+        std::fs::write(
+            &tmp,
+            serde_json::to_vec_pretty(self).expect("registre sérialisable"),
+        )?;
         std::fs::rename(tmp, fichier)
     }
 
     /// Remet le compteur à zéro si le mois a changé.
     pub fn pour_le_mois(mut self, mois: &str) -> Self {
         if self.mois != mois {
-            self = Self { mois: mois.to_string(), ..Self::default() };
+            self = Self {
+                mois: mois.to_string(),
+                ..Self::default()
+            };
         }
         self
     }
