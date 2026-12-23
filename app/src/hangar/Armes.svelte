@@ -80,7 +80,7 @@
   </div>
 </Tuile>
 </div>
-<p class="c-legende note">Valeurs de base des fiches du jeu {ars.paquet.version_jeu}, sans surchauffe ni réserve d'énergie. « Munitions » donne aussi le temps de tir continu avant d'être à sec. Les armes propres à un vaisseau (canon de nez, tourelle d'origine) ne se montent pas ailleurs : elles sont masquées tant que tu ne coches pas la case. Une arme « salve » tire plusieurs coups par pression : sa cadence n'est pas dans les fiches de façon sûre, donc pas de dégâts par seconde. Les dégâts des armes à distorsion ne sont pas dans les fiches lues : « — ».</p>
+<p class="c-legende note">Valeurs de base des fiches du jeu {ars.paquet.version_jeu}, sans surchauffe ni réserve d'énergie. « Munitions » donne aussi le temps de tir continu avant d'être à sec. Les armes propres à un vaisseau (canon de nez, tourelle d'origine) ne se montent pas ailleurs : elles sont masquées tant que tu ne coches pas la case. Une arme « salve » tire plusieurs coups par pression : sa cadence n'est pas dans les fiches de façon sûre, donc pas de dégâts par seconde. Les dégâts des armes à distorsion sont d'un autre genre que ceux des autres armes : la colonne « genre » le dit, ne les additionne pas sans y penser.</p>
 </div>
 
 <style>

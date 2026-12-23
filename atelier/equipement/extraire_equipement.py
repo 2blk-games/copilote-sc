@@ -88,7 +88,8 @@ GENRES_DEGATS = {'DamagePhysical': 'physique', 'DamageEnergy': 'energie', 'Damag
                  'DamageThermal': 'thermique', 'DamageBiochemical': 'biochimique', 'DamageStun': 'etourdissement'}
 
 def degats(info):
-    return {fr: round(info[k], 3) for k, fr in GENRES_DEGATS.items() if isinstance(info, dict) and info.get(k)}
+    # Sous un millième, c'est une valeur de remplissage du jeu (9e-05 sur les armes à distorsion), pas un dégât.
+    return {fr: round(info[k], 3) for k, fr in GENRES_DEGATS.items() if isinstance(info, dict) and (info.get(k) or 0) >= 0.001}
 
 def fiche_base(d, f):
     ad = attachdef(d)
@@ -110,12 +111,19 @@ def tir_simple(action, ammo):
     lp = action.get('launchParams') or {}
     plombs = lp.get('pelletCount') or 1
     mult = lp.get('damageMultiplier') or 1.0
-    par_plomb = degats(((ammo or {}).get('projectileParams') or {}).get('damage'))
+    pp = (ammo or {}).get('projectileParams') or {}
+    par_plomb = degats(pp.get('damage'))
+    # Les armes à distorsion portent leurs dégâts dans l'explosion du projectile, pas dans son impact.
+    for k, v in degats(((pp.get('detonationParams') or {}).get('explosionParams') or {}).get('damage')).items():
+        par_plomb[k] = round(par_plomb.get(k, 0) + v, 3)
     return {k: round(v * plombs * mult, 3) for k, v in par_plomb.items()}, plombs
 
-def propre_a_un_vaisseau(fichier, etiquettes):
+def propre_a_un_vaisseau(fichier, etiquettes, exigees=''):
     """Arme dessinée pour un vaisseau ou une tourelle précise : le jeu ne la laisse pas monter ailleurs.
-    Aucun champ ne le dit en clair ; on le lit dans le nom du fichier et dans les étiquettes de la fiche."""
+    Le champ « RequiredTags » de la fiche le dit quand il est rempli (ex. VNCL_Scythe_Base) ; sinon on le lit
+    dans le nom du fichier et dans les étiquettes de la fiche."""
+    if exigees.strip():
+        return True
     n = fichier.lower()
     if any(x in n for x in ('bespoke', '_turret', 'idris', 'bengal', 'javelin')):
         return True
@@ -130,7 +138,7 @@ def lire_arme(f):
     r = fiche_base(d, f)
     if not r['nom']:
         return None
-    if propre_a_un_vaisseau(os.path.basename(f), ad.get('Tags') or ''):
+    if propre_a_un_vaisseau(os.path.basename(f), ad.get('Tags') or '', ad.get('RequiredTags') or ''):
         r['propre'] = True
     arme = composant(d, 'SCItemWeaponComponentParams') or {}
     cont = composant(d, 'SAmmoContainerComponentParams') or {}
@@ -285,7 +293,7 @@ def parcourir(chargement, v, parent=None, poste='pilote', port_racine=None):
             v['missiles'][missiles[cid]['id']] = v['missiles'].get(missiles[cid]['id'], 0) + 1
         elif t == 'Shield' and cid in boucliers:
             v['boucliers'].append(boucliers[cid]['id'])
-        elif t in AUTRES:
+        elif t in AUTRES and not interdit(os.path.basename(chemin)):
             fb = fiche_base(d, chemin)
             if fb['nom']:
                 fb['genre'] = AUTRES[t]

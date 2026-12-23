@@ -151,10 +151,13 @@ describe('qui tire', () => {
 });
 
 describe('dégâts absents des fiches', () => {
-  it('une arme à distorsion (dégâts à zéro dans la fiche) est inconnue, pas à zéro', () => {
-    const a = ars.arme('JOKR_DistortionCannon_S1')!;
+  it('une arme sans dégâts dans sa fiche est inconnue, pas à zéro', () => {
+    const a: Arme = { ...base, mode: 'coup', degats_tir: { distorsion: 0 }, cadence_tr_min: 100, vitesse_m_s: 1000, duree_vie_s: 2 };
     expect([dps(a), alpha(a), genrePrincipal(a)]).toEqual([null, null, null]);
-    expect(bilan(ars, ars.vaisseau('DRAK_Cutlass_Blue')!).nonComptees).toBeGreaterThan(0);
+  });
+  it('une arme à distorsion a ses dégâts, lus dans l\'explosion de son projectile', () => {
+    const a = ars.arme('JOKR_DistortionCannon_S1')!;
+    expect([dps(a), alpha(a), genrePrincipal(a)]).toEqual([135, 81, 'distorsion']);
   });
   it('une salve compte dans une pression, pas dans les dégâts par seconde', () => {
     const a = ars.arme('VNCL_NeutronCannon_S5')!;
@@ -230,5 +233,19 @@ describe('flotte', () => {
     expect(t.vaisseaux).toBe(2);
     expect(t.places).toBe(3);
     expect(t.dps).toBeGreaterThan(0);
+  });
+});
+
+describe('paquet 5.0.0 : valeurs de remplissage du jeu', () => {
+  it('toute arme a un dégât réel (les armes à distorsion le portent dans l’explosion du projectile)', () => {
+    for (const a of paquet.armes) {
+      const valeurs = Object.values((a.degats_tir ?? a.degats_s ?? {}) as Record<string, number>);
+      expect(valeurs.some((v) => v >= 0.001), a.id).toBe(true);
+    }
+    const suckerpunch = paquet.armes.find((a) => a.id === 'JOKR_DistortionCannon_S1')!;
+    expect(suckerpunch.degats_tir).toEqual({ distorsion: 81 });
+  });
+  it('ne garde aucun composant factice', () => {
+    expect(JSON.stringify(paquet).toLowerCase()).not.toContain('_fake');
   });
 });

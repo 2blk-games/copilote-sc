@@ -3,6 +3,7 @@
 // viennent de crates/gamelog (énumération `Evenement`) et du moteur (solde, lieu, mission suivie, action).
 import { formatEcart, formatNombre } from '@copilote/ui';
 import type { EvenementJournal } from '@copilote/domaine';
+import { nomAction } from './actions';
 
 export type TonJournal = 'ok' | 'accent' | 'attention' | 'danger' | 'neutre';
 
@@ -67,6 +68,11 @@ export function detailJournal(e: Pick<EvenementJournal, 'genre' | 'donnees'>): s
       return typeof d.dedans === 'boolean' ? (d.dedans ? 'Entrée' : 'Sortie') : '';
     case 'mission_terminee':
       return ISSUES[String(d.issue).toLowerCase()] ?? lisible(d.issue ?? '');
+    case 'action_envoyee': {
+      // l'identifiant du jeu (« v_lights ») ne dit rien : on donne le nom du menu Actions ; « ok » va sans dire
+      const statut = String(d.statut ?? 'ok');
+      return morceaux(typeof d.action === 'string' && nomAction(d.action), statut !== 'ok' && lisible(statut));
+    }
     case 'quantum_route':
       return d.depart ? `depuis ${lisible(d.depart)}` : '';
   }

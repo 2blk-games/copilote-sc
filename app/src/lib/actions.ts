@@ -27,6 +27,12 @@ const parId = new Map<string, (typeof paquetCommandes.actions)[number]>();
 for (const a of paquetCommandes.actions) if (!parId.has(a.id)) parId.set(a.id, a);
 
 const propre = (s: string) => s.replace(/\\n|\n/g, ' ').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
+/** Le nom français d'une action d'après son seul identifiant (journal) : « v_lights » → « Phares ». */
+export function nomAction(id: string): string {
+  const fiche = parId.get(id);
+  return propre((fiche && (libelleFr(fiche) || fiche.nom_en)) || depuisId(id));
+}
+
 export interface ActionMenu {
   /** Identifiant envoyé au jeu. */
   nom: string;
