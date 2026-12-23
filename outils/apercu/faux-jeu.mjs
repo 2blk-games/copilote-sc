@@ -164,6 +164,7 @@ export function reponses(racine, scene, options = {}) {
       lire_visage: { ...VISAGE, jeuOuvert: !vide }, enregistrer_visage: { ...VISAGE, peutRevenir: true }, revenir_visage: VISAGE,
       lire_traductions: { ...TRADUCTIONS, jeuOuvert: !vide && scene !== 'gamelog' }, installer_traduction: TRADUCTIONS, activer_traduction: TRADUCTIONS, desinstaller_traduction: { ...TRADUCTIONS, etat: { ...TRADUCTIONS.etat, installee: null, active: false } },
       'plugin:updater|check': options.maj ? { rid: 7, currentVersion: '0.8.0', version: options.maj, date: null, body: 'Nouvel écran Plans et récompenses.\nÉcran Commandes : tes deux sticks dessinés.\nCorrections de l’écran Vol.', rawJson: {} } : null,
+      'plugin:app|version': options.maj ? '0.8.0' : JSON.parse(lire(racine, 'app/package.json')).version,
       'plugin:dialog|open': null, 'plugin:opener|open_url': null, 'plugin:process|restart': null,
     },
   };
