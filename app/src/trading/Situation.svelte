@@ -30,7 +30,7 @@
   const aideVaisseau = $derived(
     q.qn ? `quantum mesuré sur ${q.qn} saut${q.qn > 1 ? 's' : ''} : ${formatNombre((q.qeff / 60) * 1e6)} km/s`
     : r.ship ? (r.qspeed ? `quantum à ${formatNombre((r.qspeed / 60) * 1e6)} km/s` : 'vitesse quantum moyenne')
-    : 'à régler dans les réglages fins',
+    : 'réglable à la main',
   );
   const depuis = $derived(trading.donnees?.at ? Math.round((trading.top - trading.donnees.at) / 60000) : null);
 

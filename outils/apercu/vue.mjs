@@ -107,7 +107,7 @@ function controler() {
     const dy = e.scrollHeight - e.clientHeight, dx = e.scrollWidth - e.clientWidth;
     if (e.clientHeight > 0 && /auto|scroll/.test(s.overflowY) && dy > 1) defauts.push(`défile en hauteur : ${nom(e)} (+${dy})`);
     if (e.clientWidth > 0 && /auto|scroll/.test(s.overflowX) && dx > 1) defauts.push(`défile en largeur : ${nom(e)} (+${dx})`);
-    if (e.clientHeight > 0 && s.overflowY === 'hidden' && dy > 3 && e.children.length && !e.closest('svg')) defauts.push(`rogné en hauteur : ${nom(e)} (${dy})`);
+    if (e.clientHeight > 0 && s.overflowY === 'hidden' && dy > 3 && e.children.length && !e.closest('svg')) defauts.push(`rogné en hauteur : ${nom(e)}${e.querySelector(':scope > header h2') ? ` « ${e.querySelector(':scope > header h2').textContent.trim()} »` : ''} (${dy})`);
     if (e.clientWidth > 0 && s.overflowX === 'hidden' && s.textOverflow === 'ellipsis' && dx > 1) defauts.push(`texte coupé : ${nom(e)} « ${e.textContent.trim().slice(0, 50)} »`);
   }
   return [...new Set(defauts)];
