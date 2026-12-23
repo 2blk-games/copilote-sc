@@ -152,7 +152,9 @@ async function lancer() {
   const url = URL.createObjectURL(new Blob([page.js], { type: 'text/javascript' }));
   await import(url);
   URL.revokeObjectURL(url);
-  $('accueil').hidden = true;
+  // L'attente et son style s'en vont : le panneau a les siens, et rien ne doit s'y mêler.
+  $('accueil').remove();
+  document.querySelector('link[href="accueil.css"]')?.remove();
 }
 
 /** `local-network` : l'autorisation que Chrome demande avant de parler à un appareil de la maison. */
