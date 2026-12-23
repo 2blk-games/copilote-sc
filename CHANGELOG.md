@@ -1,8 +1,8 @@
 # Journal des versions
 
-## À paraître · Trading et minage à pied refaits, Hangar étendu, Lancement, webcam et panneau sur téléphone
+## À paraître · Lancement centralisé, webcam et suivi de la tête, panneau sur téléphone, Hangar étendu
 
-Validée pour le jeu : 5.0.0 par tests et en images. Pas encore essayée en jeu.
+Validée pour le jeu : 5.0.0 par tests et en images. Pas encore essayée en jeu. Les durées et le carburant de la vue Quantique sont des estimations.
 
 - Nouvel écran Lancement : « Préparer et lancer » vérifie tes sticks, les cache au jeu avec HidHide, ouvre Joystick Gremlin avec ton profil déjà actif, contrôle les vJoy, tes commandes et ta webcam, puis ouvre le lanceur RSI. Chaque étape se déplie pour être réglée seule.
 - Profils Joystick Gremlin : choisir celui du lancement, le dupliquer, l'ouvrir dans Gremlin pour le modifier.
@@ -14,6 +14,15 @@ Validée pour le jeu : 5.0.0 par tests et en images. Pas encore essayée en jeu.
 - Essai de la webcam dans l'app : image tournée comme dans le jeu, repère pour la tête, avis sur la lumière.
 - Enregistrement sur un clic, jeu fermé, avec un bouton pour remettre les réglages d'avant.
 - Ton téléphone devient un petit panneau tactile à poser sur le bureau : vitesse, coque, boucliers, réserves, saut quantique, santé, mission, minuteurs et grosses touches d'actions. Son écran reste allumé. À relier dans Paramètres › Téléphone, en scannant un QR code ; rien à installer. Éteint par défaut.
+- Hangar, nouvelle vue « Quantique » : le moteur quantique de ton vaisseau, la distance qu'il franchit avec un plein, et pour un trajet (« Je pars de », « Je vais à ») le temps de saut, le carburant brûlé et la part du plein. L'app prévient quand un plein ne suffit pas.
+- Tableau des moteurs de la même taille (vitesse, mise en route, repos, carburant, autonomie) avec « Essayer » pour voir ce que chacun change sur ton trajet.
+- Hangar, nouvelle vue « Armes à pied » : les 45 armes de poing et d'épaule du jeu comparées (dégâts par tir et par seconde, cadence, chargeur, portée), avec un curseur « Distance de la cible » qui montre ce qu'il reste des dégâts de loin.
+- Hangar, nouvelle vue « Armures » : ce que chaque classe arrête, et les ensembles triés par froid ou chaleur supportés. Tape la température qu'il fait dehors pour ne garder que les armures qui tiennent.
+
+## 0.11.0 · Le Trading et le minage à pied refaits dans l'app
+
+Validée pour le jeu : 5.0.0 par tests et en images. Pas encore essayée en jeu.
+
 - Trading : l'écran est maintenant dessiné par l'app, comme les autres. Une ligne par route à gauche (produit, trajet, chance d'avoir le stock, durée, mise, profit), la fiche de la route choisie à droite : profit attendu, fourchette si la soute part pleine, déroulé du temps, prix au départ et à l'arrivée, chargement, produit de repli, route à enchaîner.
 - Trading : « Ta situation » tient en une bande au-dessus des routes. Le vaisseau que tu pilotes, l'endroit où tu es et ton solde sont repris du jeu ; les réglages rares sont repliés dans « Réglages fins ».
 - Trading : plus de dossier du jeu à reconnecter. Tes achats et tes ventes viennent du journal de l'app : l'encadré « En soute » dit où vendre ce que tu transportes et avec quoi compléter, le Carnet de ventes donne le profit réel de chaque trajet et ce qu'il apprend.
@@ -23,10 +32,6 @@ Validée pour le jeu : 5.0.0 par tests et en images. Pas encore essayée en jeu.
 - L'ancienne page n'est plus dans l'app : tous les écrans parlent enfin le même langage.
 - Tableau de bord : dans une tuile étroite, le journal écrit le détail sous le mot au lieu de le couper. La tuile Vitesse ne mord plus sur sa marge.
 - Hangar, Minage, Plans, Encyclopédie : la source des données s'écrit partout pareil, « Fichiers du jeu 5.0.0, lus le 22 déc. ».
-- Hangar, nouvelle vue « Quantique » : le moteur quantique de ton vaisseau, la distance qu'il franchit avec un plein, et pour un trajet (« Je pars de », « Je vais à ») le temps de saut, le carburant brûlé et la part du plein. L'app prévient quand un plein ne suffit pas.
-- Tableau des moteurs de la même taille (vitesse, mise en route, repos, carburant, autonomie) avec « Essayer » pour voir ce que chacun change sur ton trajet.
-- Hangar, nouvelle vue « Armes à pied » : les 45 armes de poing et d'épaule du jeu comparées (dégâts par tir et par seconde, cadence, chargeur, portée), avec un curseur « Distance de la cible » qui montre ce qu'il reste des dégâts de loin.
-- Hangar, nouvelle vue « Armures » : ce que chaque classe arrête, et les ensembles triés par froid ou chaleur supportés. Tape la température qu'il fait dehors pour ne garder que les armures qui tiennent.
 
 ### Ce qu'il faut savoir
 
