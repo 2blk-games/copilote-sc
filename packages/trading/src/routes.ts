@@ -1,7 +1,7 @@
 /*
  * Calcul des routes de commerce et des enchaînements de trajets.
  *
- * Origine : copilote-sc.html v1 (« Copilote SC v1 », <script> des lignes 250-575 : envOf, fresh, sane,
+ * Origine : copilote-sc.html v1 (« Copilote SC v1 », <script> des lignes 250-575 : fresh, sane,
  * estimate, isGate, riskOf, dist, kind, travelMin, handleMin, sizesOf, boxPlan, loadMin, effBudget,
  * priceStats, prudSell, prudBuy, allowed, computeRoutes, histFor, sellHistFor, computePlans).
  * Formules, seuils et ordre des opérations sont repris à l'identique : les tests comparent ce port
@@ -18,12 +18,11 @@
  * - aucun DOM, réseau ni localStorage : le chargement de l'historique (ensureHist), des vaisseaux,
  *   la lecture du Game.log et l'affichage restent hors de ce paquet.
  */
-import { DIST, ENV, UEE, type EnvRow } from './tables';
+import { DIST, UEE } from './tables';
 import type {
   BoxPlan,
   Distance,
   DistanceTable,
-  Environment,
   HistStore,
   MarketData,
   MixItem,
@@ -61,22 +60,6 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = Object.freeze({
 /** Renvoie une copie modifiable des réglages par défaut, complétée par `over`. */
 export function defaultSettings(over: Partial<Settings> = {}): Settings {
   return { ...DEFAULT_SETTINGS, ...over };
-}
-
-/* ---------- Environnement de surface ---------- */
-
-/** Conditions de surface d'un lieu, d'après le premier mot de son nom ("Daymar (lune…)" → daymar). */
-export function envOf(name: string, table: Readonly<Record<string, EnvRow>> = ENV): Environment | null {
-  const e = table[name.split(' ')[0].toLowerCase()];
-  if (!e) return null;
-  const [lo, hi] = e;
-  let gear: string, cls: Environment['cls'], lvl: string;
-  if (hi > 120) { gear = 'Combinaison chaleur obligatoire (type Pembroke)'; cls = 'p-bad'; lvl = 'Brûlant'; }
-  else if (lo < -90) { gear = 'Armure grand froid obligatoire (type Novikov)'; cls = 'p-bad'; lvl = 'Glacial'; }
-  else if (hi > 60) { gear = 'Combinaison chaleur conseillée (pics de chaleur)'; cls = 'p-warn'; lvl = 'Chaud par moments'; }
-  else if (lo < -40) { gear = 'Armure froid conseillée (type Novikov)'; cls = 'p-warn'; lvl = 'Froid'; }
-  else { gear = 'Armure normale + casque'; cls = 'p-good'; lvl = 'Facile'; }
-  return { lo, hi, air: e[2], risk: e[3], gear, cls, lvl };
 }
 
 /* ---------- Calcul ---------- */

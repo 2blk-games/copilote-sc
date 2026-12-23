@@ -2,13 +2,17 @@
 import { Atlas, trajet, trouverNom, titre, type PaquetCarte } from '@copilote/carte';
 
 let atlas = $state.raw<Atlas | null>(null);
-let astres = $state.raw(new Map<string, string>());
+/** Ce que la carte dit d'un astre : son nom, son genre et, pour une lune, la planète autour de laquelle elle tourne. */
+export interface FicheAstre { nom: string; genre: string; systeme: string; autour: string | null }
+let astres = $state.raw(new Map<string, FicheAstre>());
 let demande: Promise<void> | null = null;
 
 export function chargerLieux() {
   demande ??= import('../../../donnees/patchs/5.0.0/carte.json').then((c) => {
     atlas = new Atlas(c.default as unknown as PaquetCarte);
-    astres = new Map((c.default.astres as { fiche?: string; nom: string }[]).filter((a) => a.fiche).map((a) => [a.fiche as string, a.nom]));
+    const liste = c.default.astres as { id: string; fiche?: string; nom: string; genre: string; systeme: string; autour_de?: string }[];
+    const parId = new Map(liste.map((a) => [a.id, a.nom]));
+    astres = new Map(liste.filter((a) => a.fiche).map((a) => [a.fiche as string, { nom: a.nom, genre: a.genre, systeme: a.systeme, autour: (a.autour_de && parId.get(a.autour_de)) || null }]));
   });
   return demande;
 }
@@ -33,4 +37,6 @@ export const lieuConnu = (nom: string) => !!atlas && !!trouverNom(atlas, nom);
 export const lieuxPrets = () => atlas !== null;
 
 /** Nom d'un astre d'après son code dans le jeu (« Stanton1a » → « Arial ») ; undefined tant que la carte n'est pas lue ou si elle ne le connaît pas. */
-export const nomAstre = (code: string) => astres.get(code);
+export const nomAstre = (code: string) => astres.get(code)?.nom;
+/** La fiche d'un astre d'après son code dans le jeu ; undefined tant que la carte n'est pas lue. */
+export const ficheAstre = (code: string) => astres.get(code);

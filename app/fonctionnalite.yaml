@@ -100,6 +100,19 @@
     donnees: [patchs/5.0.0/minage.json]
   tests: [packages/minage/tests/calcul.test.ts]
   notes: "Modèle de casse communautaire (confiance moyenne) : à confirmer en jeu sur quelques roches."
+- id: minage.au_sol
+  nom: Écran Minage, onglet « À pied et au ROC » (gemmes du mode et leur meilleur acheteur, planètes et lunes classées, fiche avec les acheteurs, astre du joueur choisi d'office)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-23
+  verifie_par: [tests]
+  depend_de:
+    telemetrie: [actor.state.location]
+    donnees: [patchs/5.0.0/gisements.json, patchs/5.0.0/carte.json]
+    sources: [uex]
+  tests: [packages/minage/tests/recolte.test.ts]
+  notes: "ADR 0019. Remplace l'onglet minage de la page v1 (parts et conditions de surface de la 4.10.3 écrites dans la page). Vu en images le 23/12 avec des prix simulés (ROC, à la main, Pyro, sans UEX, petit écran). Les noms de gemmes d'UEX n'ont pas été relus avec le vrai UEX en 5.0 : une gemme qu'UEX nommerait autrement s'affiche sans prix. Rien essayé en jeu."
 - id: commandes.installation
   nom: Écran Commandes (les deux SOL-R 2 dessinés, action de chaque bouton par situation et par couche, recherche, modifications, état des sticks, de Joystick Gremlin et des vJoy)
   cycle: experimental
@@ -158,17 +171,19 @@
     donnees: [patchs/5.0.0/minage.json]
   tests: [app/tests/roche.test.ts, packages/minage/tests/calcul.test.ts]
   notes: "La roche est fabriquée par l'app (aucun modèle du jeu) : le jeu ne donne ni la forme ni la composition de la roche visée."
-- id: trading.pont_jeu
-  nom: La page Trading reçoit vaisseau et solde de la télémétrie
+- id: trading.ecran
+  nom: Écran Trading dessiné par l'app (situation, routes et enchaînements en liste et fiche, en soute, carnet de ventes, méthode), vaisseau, position et solde repris du jeu
   cycle: experimental
   cree_pour: 5.0.0
   verifie_pour: 5.0.0
-  verifie_le: 2026-12-21
+  verifie_le: 2026-12-23
   verifie_par: [tests]
   depend_de:
-    telemetrie: [vehicle.state.name, actor.state.uec_balance]
-  tests: []
-  notes: "À vérifier en jeu."
+    telemetrie: [vehicle.state.name, actor.state.uec_balance, actor.state.location]
+    gamelog: [achat_marchandise, vente_marchandise, transaction_refusee, lieu_inventaire, quantum_route, quantum_arrivee]
+    sources: [uex, wiki-api]
+  tests: [packages/trading/tests/suivi.test.ts, packages/trading/tests/parite-v1.test.ts]
+  notes: "ADR 0019. Remplace la page v1 montée dans un cadre et son pont postMessage (page retirée de l'app le 23/12). Vu en images le 23/12 avec des prix et un journal simulés (routes, en soute, enchaînements, carnet, méthode, sans jeu). Rien essayé en jeu ni avec le vrai UEX depuis l'app installée."
 
 - id: carte.ecran
   nom: Écran Carte (globes, recherche de services et de ressources, fiche, trajet depuis la position du joueur, ouverture de la carte du jeu)

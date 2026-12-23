@@ -223,20 +223,25 @@ export function uex(chemin, racine) {
   const lieux = [['Area18', 'ArcCorp'], ['Lorville', 'Hurston'], ['New Babbage', 'microTech'], ['Orison', 'Crusader'], ['Port Tressler', 'microTech'], ['Everus Harbor', 'Hurston'], ['Baijini Point', 'ArcCorp'], ['Seraphim', 'Crusader']];
   const biens = ['Laranite', 'Agricium', 'Gold', 'Titanium', 'Medical Supplies', 'Quartz', 'Tungsten', 'Beryl'];
   const terminaux = lieux.map(([nickname, orbit_name], i) => ({ id: i + 1, id_orbit: i, moon_name: null, nickname, orbit_name, planet_name: orbit_name, star_system_name: 'Stanton', faction_name: 'United Empire of Earth', city_name: i < 4 ? nickname : null, space_station_name: i < 4 ? null : nickname, max_container_size: 32, is_auto_load: 1, is_available_live: 1 }));
+  // Les gemmes ne s'achètent nulle part : quelques acheteurs seulement, dont un avant-poste posé sur une lune.
+  const gemmes = [['Janalite', 2_150_000], ['Hadanite', 1_180_000], ['Dolivine', 310_000], ['Aphorite', 152_000], ['Feynmaline', 402_000], ['Beradom', 268_000], ['Glacosite', 181_000]];
+  terminaux.push({ id: 9, id_orbit: 3, moon_name: 'Daymar', nickname: 'Shubin SCD-1', orbit_name: 'Crusader', planet_name: 'Crusader', star_system_name: 'Stanton', faction_name: 'United Empire of Earth', city_name: null, space_station_name: null, max_container_size: 8, is_auto_load: 0, is_available_live: 1 });
   if (chemin.startsWith('terminals')) return terminaux;
   if (/^(items|vehicles)/.test(chemin)) {
     catalogue ??= JSON.parse(lire(racine, 'donnees/patchs/5.0.0/catalogue.json')).objets;
-    const vendus = catalogue.filter((o) => o.genre !== 'vaisseau' && /P4-AR|MedPen|Laser Pointer|Helmet/i.test(o.nom)).slice(0, 120), vaisseaux = catalogue.filter((o) => o.genre === 'vaisseau').sort((a, b) => /Cutlass/.test(b.nom) - /Cutlass/.test(a.nom)).slice(0, 60);
+    const vendus = catalogue.filter((o) => o.genre !== 'vaisseau' && /P4-AR|MedPen|Laser Pointer|Helmet/i.test(o.nom)).slice(0, 120), vaisseaux = catalogue.filter((o) => o.genre === 'vaisseau').sort((a, b) => /Cutlass|Hermes/.test(b.nom) - /Cutlass|Hermes/.test(a.nom)).slice(0, 60);
     const releve = { date_added: 1_700_000_000, date_modified: Math.round(Date.now() / 1000) - 86_400 * 3 };
     if (chemin.startsWith('items_prices_all')) return vendus.flatMap((o, i) => terminaux.slice(0, 1 + (i % 8)).map((t, k) => ({ id: i * 10 + k, id_item: i, id_terminal: t.id, price_buy: 900 + i * 37 + k * 11, price_sell: 0, item_name: o.nom, item_uuid: o.id, terminal_name: `Boutique ${t.nickname}`, ...releve })));
     if (chemin.startsWith('vehicles_')) return vaisseaux.flatMap((o, i) => terminaux.slice(0, 1 + (i % 3)).map((t, k) => ({ id: i * 10 + k, id_vehicle: i + 1, id_terminal: t.id, [chemin.includes('rentals') ? 'price_rent' : 'price_buy']: chemin.includes('rentals') ? 21_000 + i * 900 + k : 1_100_000 + i * 73_000, vehicle_name: o.nom.split(' ').slice(1).join(' '), terminal_name: `${chemin.includes('rentals') ? 'Loueur' : 'Vendeur'} ${t.nickname}`, ...releve })));
-    return vaisseaux.map((o, i) => ({ id: i + 1, name: o.nom, uuid: o.id }));
+    return vaisseaux.map((o, i) => ({ id: i + 1, name: o.nom, name_full: o.nom, uuid: o.id, is_spaceship: 1, scu: /Hermes/.test(o.nom) ? 288 : (i * 37) % 5 ? 8 + ((i * 53) % 400) : 0, container_sizes: '1,2,4,8,16,24,32' }));
   }
   if (chemin.startsWith('commodities_prices_history')) return [];
-  if (chemin.startsWith('commodities_prices_all')) return biens.flatMap((commodity_name, c) => terminaux.map((t, i) => {
+  if (chemin.startsWith('commodities_prices_all')) return [...gemmes.flatMap(([commodity_name, prix], g) => [0, 1, 2, 4, 8].filter((i) => (i + g) % 4 !== 3).map((i, k) => (
+    { id_commodity: biens.length + g + 1, id_terminal: terminaux[i].id, price_buy: 0, price_sell: Math.round(prix * (1 - k * 0.035 - (i === 8 ? 0.06 : 0))), scu_buy: 0, scu_buy_avg: 0, scu_sell: 12, scu_sell_avg: 10, date_modified: Math.round(Date.now() / 1000) - 3600 * (2 + i * 5), commodity_name, container_sizes: '1', status_sell: 2, price_buy_avg: 0, price_sell_avg: Math.round(prix * 0.95) }
+  ))), ...biens.flatMap((commodity_name, c) => terminaux.slice(0, 8).map((t, i) => {
     const achat = (i + c) % 3 === 0, prix = 900 + c * 420;
     return { id_commodity: c + 1, id_terminal: t.id, price_buy: achat ? prix : 0, price_sell: achat ? 0 : Math.round(prix * (1.12 + ((i * 7 + c) % 5) / 40)), scu_buy: achat ? 900 : 0, scu_buy_avg: 800, scu_sell: achat ? 0 : 700, scu_sell_avg: 640, date_modified: Math.round(Date.now() / 1000) - 3600 * (1 + i), commodity_name, container_sizes: '1,2,4,8,16,24,32', status_sell: 3, price_buy_avg: prix, price_sell_avg: prix * 1.15 };
-  }));
+  }))];
   if (chemin.startsWith('commodities_prices')) return [];
-  return biens.map((name, i) => ({ id: i + 1, name, is_illegal: 0, is_temporary: 0 }));
+  return [...biens, ...gemmes.map(([nom]) => nom)].map((name, i) => ({ id: i + 1, name, is_illegal: 0, is_temporary: 0 }));
 }

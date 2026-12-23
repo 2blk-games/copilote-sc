@@ -1,10 +1,16 @@
 <script lang="ts">
-  // Trading : les routes de commerce (page v1, habillée par l'app) et les contrats de livraison,
-  // sous un seul titre et une seule rangée d'onglets. La page v1 reste montée : y revenir ne relance pas ses calculs.
+  // Trading : les routes de commerce, les enchaînements, les contrats de livraison, le carnet de ventes et la méthode,
+  // sous un seul titre et une seule rangée d'onglets. Tout est dessiné par l'app (la page v1 n'est plus montée ici).
+  import { onMount } from 'svelte';
   import { Onglets } from '@copilote/ui';
   import { nav } from '../lib/navigation.svelte';
-  import TradingV1 from '../trading/TradingV1.svelte';
+  import { ouvrirMarche } from '../lib/marche.svelte';
+  import Situation from '../trading/Situation.svelte';
+  import Routes from '../trading/Routes.svelte';
+  import Enchainements from '../trading/Enchainements.svelte';
   import Livraisons from '../trading/Livraisons.svelte';
+  import Carnet from '../trading/Carnet.svelte';
+  import Methode from '../trading/Methode.svelte';
 
   const onglets = [
     { id: 'routes', nom: 'Routes' },
@@ -14,18 +20,24 @@
     { id: 'doc', nom: 'Méthode' },
   ];
   const vue = $derived(nav.vues.trading ?? 'routes');
-  let v1 = $state<'routes' | 'plans' | 'journal' | 'doc'>('routes');
-  $effect(() => { if (vue !== 'livraisons') v1 = vue as typeof v1; });
+  onMount(ouvrirMarche);
 </script>
 
 <div class="ecran">
   <header>
     <h1>Trading</h1>
     <Onglets nom="Vues" choix={onglets} actif={vue} onchoisir={(id: string) => (nav.vues.trading = id)} />
-    <span class="c-legende">{vue === 'livraisons' ? 'Contrats de transport, fichiers du jeu' : 'Prix et stocks relevés par UEX'}</span>
+    <span class="c-legende">{vue === 'livraisons' ? 'Contrats de transport, fichiers du jeu' : vue === 'journal' ? 'Achats et ventes lus dans le journal du jeu' : 'Prix et stocks relevés par UEX'}</span>
   </header>
-  <div class="corps" hidden={vue === 'livraisons'}><TradingV1 onglet={v1} /></div>
-  {#if vue === 'livraisons'}<div class="corps"><Livraisons /></div>{/if}
+  <div class="corps">
+    {#if vue === 'livraisons'}<Livraisons />
+    {:else if vue === 'journal'}<Carnet />
+    {:else if vue === 'doc'}<Methode />
+    {:else}
+      <Situation />
+      {#if vue === 'plans'}<Enchainements />{:else}<Routes />{/if}
+    {/if}
+  </div>
 </div>
 
 <style>
@@ -33,6 +45,5 @@
   header { flex: none; display: flex; align-items: center; gap: var(--e-5); flex-wrap: wrap; }
   header .c-legende { margin-left: auto; }
   h1 { margin: 0; }
-  .corps { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-  .corps[hidden] { display: none; }
+  .corps { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--e-4); }
 </style>
