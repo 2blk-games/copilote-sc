@@ -28,7 +28,7 @@ const ARRIERE = -Math.PI * 0.64;
 export const ANCRES: Record<string, Ancre> = {
   // Tête du manche, face au pilote
   ministick: { p: [0, 0.847, 0.066], colonne: 'd' },
-  // Bouton 29 : l'appui sur le mini-stick, d'après les schémas de la notice (à confirmer sur le stick).
+  // Bouton 29 : supposé être l'appui sur le mini-stick, d'après les schémas de la notice. Pas vérifié sur un stick.
   bouton29: { p: [0, 0.737, 0.046], colonne: 'g' },
   chapeau30: { p: [-0.163, 0.829, 0.065] },
   chapeau40: { p: [0.163, 0.829, 0.061] },
