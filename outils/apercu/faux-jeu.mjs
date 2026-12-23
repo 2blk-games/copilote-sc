@@ -13,7 +13,7 @@ function commandes(racine) {
   const paquet = JSON.parse(lire(racine, 'donnees/patchs/5.0.0/commandes.json'));
   const cartes = ['spaceship_movement', 'spaceship_weapons', 'spaceship_missiles', 'spaceship_targeting', 'spaceship_defensive', 'spaceship_power', 'spaceship_mining', 'seat_general', 'lights_controller', 'vehicle_mfd', 'player'];
   const file = [];
-  for (let i = 0; file.length < 150; i++) for (const c of cartes) { const a = paquet.actions.filter((x) => x.carte === c && (x.nom_fr || x.nom_en))[i]; if (a) file.push(a); }
+  for (let i = 0; file.length < 150; i++) for (const c of cartes) { const a = paquet.actions.filter((x) => x.carte === c && !x.id.startsWith('v_engineering_assignment') && (x.nom_fr || x.nom_en))[i]; if (a) file.push(a); }
   const boutons = Array.from({ length: 44 }, (_, i) => i + 1);
   const entrees = [], biblio = [], liaisons = new Map();
   const lier = (a, entree) => { if (!liaisons.has(a.carte)) liaisons.set(a.carte, []); liaisons.get(a.carte).push(`<action name="${a.id}"><rebind input="${entree}"/></action>`); };
@@ -22,11 +22,16 @@ function commandes(racine) {
     entrees.push(`<input><device-id>${dev}</device-id><input-type>${genre}</input-type><mode>${mode}</mode><input-id>${n}</input-id><action-configuration><root-action>r-${id}</root-action><behavior>${genre}</behavior></action-configuration></input>`);
     biblio.push(`<action id="r-${id}" type="root"><actions><action-id>v-${id}</action-id></actions></action><action id="v-${id}" type="map-to-vjoy"><property type="int"><name>vjoy-device-id</name><value>${vjoy}</value></property><property type="int"><name>vjoy-input-id</name><value>${sortie}</value></property><property type="input_type"><name>vjoy-input-type</name><value>${genre}</value></property></action>`);
   };
+  // Les priorités d'énergie sur le chapeau droit du stick droit, les « moins » dans la couche « Modifier ».
+  const ENERGIE = { 41: 'weapons', 43: 'shields', 44: 'engine' }, energie = (n, quoi, sens) => lier({ carte: 'spaceship_power', id: `v_engineering_assignment_${quoi}_${sens}` }, `js2_button${n}`);
   let k = 0;
   for (const [dev, vjoy] of [['aaaa', 1], ['bbbb', 2]]) {
     for (const n of boutons) {
       if (dev === 'aaaa' && n === 28) continue;
       poser(dev, vjoy, 'SCM Mode', 'button', n, n);
+      const quoi = dev === 'bbbb' && ENERGIE[n];
+      if (quoi) { poser(dev, vjoy, 'Modifier', 'button', n, n + 50); energie(n, quoi, 'increase'); energie(n, quoi, 'max'); energie(n + 50, quoi, 'decrease'); continue; }
+      if (dev === 'bbbb' && n === 40) { lier({ carte: 'spaceship_power', id: 'v_engineering_assignment_reset' }, 'js2_button40'); continue; }
       if (n % 7 !== 0) lier(file[k++], `js${vjoy}_button${n}`);
       if (n % 3 === 0) { poser(dev, vjoy, 'Modifier', 'button', n, n + 50); lier(file[k++], `js${vjoy}_button${n + 50}`); }
     }
@@ -128,7 +133,7 @@ export function reponses(racine, scene, options = {}) {
   const parGenre = Object.entries(Object.groupBy(journal, (e) => e.genre)).map(([g, l]) => [g, l.length]);
   const vide = scene === 'vide';
   // Les actions de la démo, lues dans le Rust pour rester à jour avec elle.
-  const actions = [...lire(racine, 'crates/telemetrie/src/demo.rs').matchAll(/^\s+\("([a-z_]+)", "([^"]+)"\),$/gm)].map(([, nom, categorie]) => ({ nom, categorie, maintien: nom === 'v_invoke_ping' || nom.endsWith('_max') }));
+  const actions = [...lire(racine, 'crates/telemetrie/src/demo.rs').matchAll(/^\s+\("(\w+)", "([^"]+)"\),$/gm)].map(([, nom, categorie]) => ({ nom, categorie, maintien: nom === 'v_invoke_ping' }));
   return {
     ia: options.ia ?? 'sans',
     stockage: {
@@ -147,7 +152,7 @@ export function reponses(racine, scene, options = {}) {
       },
       enregistrer_config: null, enregistrer_mot_de_passe: null, activer_telemetrie_user_cfg: null, ouvrir_fenetre: null, fenetre_focusable: null,
       detecter_jeu: ['D:\\Jeux\\Roberts Space Industries\\StarCitizen\\LIVE'],
-      inspecter_dossier_jeu: { valide: true, gameLog: true, version: '5.0.0', sauvegardes: 42, motDePasseTrouve: true, telemetrieUserCfg: true },
+      inspecter_dossier_jeu: { valide: true, gameLog: true, version: '5.0.0', sauvegardes: 42, motDePasseTrouve: true, telemetrieUserCfg: true, actionsAutorisees: true },
       derniers_evenements: vide ? [] : journal,
       stats_journal: vide ? { total: 0, parGenre: [], fichier: 'C:\\Users\\joueur\\AppData\\Local\\CopiloteSC\\journal.sqlite' } : { total: 18_432, parGenre, fichier: 'C:\\Users\\joueur\\AppData\\Local\\CopiloteSC\\journal.sqlite' },
       importer_historique: { fichiers: 12, evenements: 3480 },
