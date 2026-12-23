@@ -262,6 +262,18 @@ Idées reprises de l'analyse de Spooner Systems (idées seulement, aucun code ni
 - **Écran** : `app/src/vues/Plans.svelte` et `app/src/plans/` (Plans, Wikelo, Ma chasse, Mes rangs), panneau « À gagner » dans Général. Les données (1,8 Mo) ne se chargent qu'à la première ouverture ou au premier contrat. Rangs, corrections, chasse et cases restent dans le stockage local. Les lieux de minage viennent de `carte.json` : le lien se fait dans l'app, les deux paquets ne se connaissent pas.
 - **Affichage des contrats** : deux conditions sur la même réputation sont fondues en une (le jeu les exige toutes), et les contrats que rien ne distingue à l'écran font une ligne avec leur nombre de variantes.
 
+### Écran Session (23 décembre 2026)
+
+Un écran pour ce qui entoure la partie, quel que soit le métier : `packages/session` (calculs, TypeScript pur) et `app/src/vues/Session.svelte` avec ses cinq vues dans `app/src/session/`.
+
+- **Bilan** : une session va d'une arrivée dans l'univers (`entree_univers`) à la suivante. Le livre de comptes est la suite des événements `solde` de la télémétrie (chaque changement de solde avec son écart). Le jeu ne dit pas pourquoi le solde bouge : le motif est déduit de l'événement du Game.log le plus proche, à 20 s près (mission réussie, vente, achat, boutique), sinon « recette » ou « dépense ». Résumé copiable en texte.
+- **Partage** d'équipage : gains, frais remboursés d'abord, parts par équipier. Tout est saisi, rien n'est envoyé ni regroupé entre joueurs (licence du SDK) ; le joueur fait les virements en jeu.
+- **Minuteurs** : raffinage, vaisseau réclamé, rendez-vous. Le jeu n'annonce ni la durée ni la fin : le joueur recopie la durée lue en jeu, l'app garde l'heure de fin et l'annonce (bulle, et voix si elle est active). Aucune durée de jeu n'est codée.
+- **Tournée** de transport : les lots des contrats acceptés, saisis à la main (le jeu tire le trajet à l'offre et ne le donne nulle part), fusionnés en une suite d'arrêts au plus proche, en chargeant avant de livrer et dans la limite de la soute. Distances : `carte.json` du patch.
+- **Avant de partir** : une liste à cocher que le joueur écrit.
+
+Les saisies (minuteurs, contrats, équipage, liste) sont un carnet gardé dans le stockage local de la vue web (`copilote.session.v1`), comme les préférences d'affichage : ce ne sont pas des faits de jeu, elles n'entrent pas dans le journal d'événements. Écartés faute de valeurs vérifiées en 5.0 : le cycle des hangars exécutifs de Pyro (les valeurs communautaires datent de la 4.10.3) et le journal de combat (lignes du Game.log non revues en 5.0).
+
 ## Structure du dépôt GitHub
 
 Un seul dépôt privé, `copilote-sc`, contient l’app, les données versionnées, la base de connaissance et la doc. Le SDK de CIG n’est pas copié dedans : il est référencé comme dépendance Rust épinglée sur une version, et mis à jour par une PR quand CIG en publie une nouvelle.

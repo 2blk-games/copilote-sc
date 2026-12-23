@@ -1,0 +1,154 @@
+import { describe, expect, it } from 'vitest';
+import {
+  aAnnoncer, bilan, creerMinuteur, decouperSessions, etatMinuteur, lireDuree, mouvements, partager, phraseFin,
+  planifier, resumeTexte, trierMinuteurs, type Contrat, type Ev,
+} from '../src/index';
+
+let n = 0;
+const ev = (min: number, genre: string, donnees: Record<string, unknown> = {}, sec = 0): Ev => ({
+  id: ++n, ts_ms: Date.UTC(2026, 11, 20, 19, min, sec), source: genre === 'solde' || genre === 'lieu' ? 'telemetrie' : 'gamelog', genre, donnees,
+});
+const M1 = '00000000-0000-4000-8000-0000000000a1';
+
+const journal: Ev[] = [
+  ev(0, 'solde', { aUEC: 90_000, ecart: null }), // veille, autre session
+  ev(10, 'entree_univers'),
+  ev(11, 'solde', { aUEC: 100_000, ecart: null }),
+  ev(12, 'lieu', { chemin: ['Stanton', 'microTech', 'New Babbage'] }),
+  ev(13, 'achat_boutique', { boutique: 'Kiosk', article: 'Drink_bottle', prix: 40, quantite: 10 }),
+  ev(13, 'solde', { aUEC: 99_600, ecart: -400 }, 2),
+  ev(15, 'contrat_accepte', { mission_id: M1, titre: 'Cease and Desist', donneur: 'Bill Gallaway' }),
+  ev(20, 'quantum_arrivee', { vaisseau: 'DRAK_Clipper' }),
+  ev(21, 'lieu', { chemin: ['Stanton', 'microTech', 'Port Tressler'] }),
+  ev(40, 'mission_terminee', { mission_id: M1, issue: 'Complete', raison: 'Mission Ended' }),
+  ev(40, 'solde', { aUEC: 144_600, ecart: 45_000 }, 5),
+  ev(41, 'plan_recu', { nom: 'LifeGuard Refill' }),
+  ev(45, 'solde', { aUEC: 143_100, ecart: -1_500 }), // carburant : aucun indice dans le Game.log
+  ev(50, 'mission_terminee', { mission_id: 'x', issue: 'Abandon', raison: 'Player left' }),
+];
+
+describe('sessions et livre de comptes', () => {
+  const sessions = decouperSessions([...journal].reverse());
+  it('coupe à chaque arrivée dans l’univers, dans l’ordre du temps', () => {
+    expect(sessions.length).toBe(2);
+    expect(sessions[0].fin).toBe(sessions[1].debut);
+    expect(sessions[1].fin).toBeNull();
+    expect(sessions[1].evenements[0].genre).toBe('entree_univers');
+  });
+  it('donne à chaque changement de solde son motif probable', () => {
+    const m = mouvements(sessions[1].evenements);
+    expect(m.map((x) => [x.ecart, x.motif, x.detail])).toEqual([
+      [-400, 'boutique', 'Drink_bottle'],
+      [45_000, 'mission', 'Cease and Desist'],
+      [-1_500, 'depense', null],
+    ]);
+  });
+  it('ne compte pas une mission abandonnée comme recette', () => {
+    const m = mouvements([ev(1, 'mission_terminee', { mission_id: M1, issue: 'Abandon' }), ev(1, 'solde', { aUEC: 10, ecart: 5 }, 1)]);
+    expect(m[0].motif).toBe('recette');
+  });
+  it('fait le bilan de la session en cours', () => {
+    const b = bilan(sessions[1], Date.UTC(2026, 11, 20, 20, 10));
+    expect(b.dureeS).toBe(3600);
+    expect(b.soldeDebut).toBe(100_000);
+    expect(b.soldeFin).toBe(143_100);
+    expect([b.recettes, b.depenses, b.net, b.parHeure]).toEqual([45_000, 1_900, 43_100, 43_100]);
+    expect(b.missions).toEqual({ reussies: 1, autres: 1, titres: ['Cease and Desist'] });
+    expect(b.plans).toEqual(['LifeGuard Refill']);
+    expect(b.lieux).toEqual(['New Babbage', 'Port Tressler']);
+    expect(b.sauts).toBe(1);
+    const texte = resumeTexte(b);
+    expect(texte).toContain('1 h 00 de jeu');
+    expect(texte).toContain('+43 100 aUEC');
+    expect(texte).toContain('Cease and Desist');
+  });
+  it('une session finie s’arrête au début de la suivante, sans gain horaire si elle est trop courte', () => {
+    const b = bilan(sessions[0], Date.now());
+    expect(b.fin).toBe(sessions[1].debut);
+    expect(b.net).toBe(0);
+    expect(bilan({ debut: 0, fin: 60_000, evenements: [] }, 0).parHeure).toBeNull();
+  });
+});
+
+describe('partage d’équipage', () => {
+  it('rembourse les frais puis partage selon les parts, l’arrondi reste à la caisse', () => {
+    const p = partager(100_000, 10_000, [{ nom: 'Nate', parts: 1 }, { nom: 'Ami', parts: 1 }, { nom: 'Pilote', parts: 1 }], 0);
+    expect(p.aPartager).toBe(90_000);
+    expect(p.lignes.map((l) => l.montant)).toEqual([30_000, 30_000, 30_000]);
+    expect(p.lignes.map((l) => l.aVirer)).toEqual([0, 30_000, 30_000]);
+    const q = partager(100, 0, [{ nom: 'A', parts: 2 }, { nom: 'B', parts: 1 }], 1);
+    expect(q.lignes.map((l) => l.montant)).toEqual([66, 34]);
+    expect(q.reste).toBe(1);
+    expect(q.lignes.reduce((s, l) => s + l.montant, 0)).toBe(100);
+    expect(q.lignes.map((l) => l.aVirer)).toEqual([66, 0]);
+  });
+  it('ne partage rien si les frais dépassent les gains ou sans part', () => {
+    expect(partager(500, 900, [{ nom: 'A', parts: 1 }]).aPartager).toBe(0);
+    expect(partager(500, 0, [{ nom: 'A', parts: 0 }]).lignes[0].montant).toBe(0);
+    expect(partager(500, 0, []).lignes).toEqual([]);
+  });
+});
+
+describe('minuteurs', () => {
+  it('lit les durées tapées à la main', () => {
+    expect(lireDuree('90')).toBe(5400);
+    expect(lireDuree('1h30')).toBe(5400);
+    expect(lireDuree('1 h 30 min')).toBe(5400);
+    expect(lireDuree('2j 4h')).toBe(187_200);
+    expect(lireDuree('45m')).toBe(2700);
+    expect(lireDuree('30s')).toBe(30);
+    expect(lireDuree('1:30:00')).toBe(5400);
+    expect(lireDuree('12:30')).toBe(45_000);
+    expect(lireDuree('1,5 h')).toBe(5400);
+    expect(lireDuree('3 heures 20 minutes')).toBe(12_000);
+    expect(lireDuree('1j2')).toBe(93_600);
+    for (const faux of ['', 'bientôt', '0', '-5', 'h', '1x']) expect(lireDuree(faux)).toBeNull();
+  });
+  it('compte à rebours, trie et annonce une seule fois', () => {
+    const a = creerMinuteur('a', 'raffinage', 'Quantainium', 'ARC-L1', 3600, 0);
+    const b = creerMinuteur('b', 'vaisseau', 'Prospector', '', 600, 0);
+    expect(etatMinuteur(a, 900_000)).toEqual({ restantS: 2700, part: 0.25, fini: false });
+    expect(etatMinuteur(b, 900_000).fini).toBe(true);
+    expect(trierMinuteurs([a, b], 300_000).map((m) => m.id)).toEqual(['b', 'a']);
+    expect(trierMinuteurs([b, a], 900_000).map((m) => m.id)).toEqual(['a', 'b']);
+    expect(aAnnoncer([a, b], 900_000).map((m) => m.id)).toEqual(['b']);
+    expect(aAnnoncer([a, { ...b, annonce: true }], 900_000)).toEqual([]);
+    expect(phraseFin(a)).toBe('Raffinage terminé à ARC-L1 : Quantainium');
+    expect(phraseFin(b)).toBe('Prospector est prêt');
+  });
+});
+
+describe('tournée de transport', () => {
+  const lot = (id: string, scu: number, de: string, vers: string, etat: Partial<{ charge: boolean; livre: boolean }> = {}) =>
+    ({ id, marchandise: 'Titane', scu, de, vers, charge: false, livre: false, ...etat });
+  const km: Record<string, number> = { 'A|B': 10, 'A|C': 50, 'B|C': 20, 'A|D': 5, 'B|D': 12, 'C|D': 60 };
+  const distance = (a: string, b: string) => km[[a, b].sort().join('|')] ?? null;
+  const contrats: Contrat[] = [
+    { id: 'c1', nom: 'Covalex 1', recompense: 40_000, lots: [lot('l1', 8, 'A', 'B'), lot('l2', 4, 'A', 'C')] },
+    { id: 'c2', nom: 'Covalex 2', recompense: 25_000, lots: [lot('l3', 6, 'B', 'C')] },
+  ];
+  it('fusionne les contrats en arrêts, en chargeant avant de livrer', () => {
+    const t = planifier(contrats, { depart: 'D', distance });
+    expect(t.arrets.map((a) => a.lieu)).toEqual(['A', 'B', 'C']);
+    expect(t.arrets[0].charger.map((l) => l.lot)).toEqual(['l1', 'l2']);
+    expect(t.arrets[1].livrer.map((l) => l.lot)).toEqual(['l1']);
+    expect(t.arrets[1].charger.map((l) => l.lot)).toEqual(['l3']);
+    expect(t.arrets.map((a) => a.scuApres)).toEqual([12, 10, 0]);
+    expect([t.scuMax, t.km, t.recompense, t.lotsRestants]).toEqual([12, 35, 65_000, 3]);
+  });
+  it('respecte la capacité de la soute, quitte à repasser', () => {
+    const t = planifier(contrats, { depart: 'A', capacite: 8, distance });
+    expect(t.scuMax).toBeLessThanOrEqual(8);
+    expect(t.arrets.flatMap((a) => a.livrer).map((l) => l.lot).sort()).toEqual(['l1', 'l2', 'l3']);
+    expect(planifier(contrats, { capacite: 5 }).tropGros.map((l) => l.lot)).toEqual(['l1', 'l3']);
+  });
+  it('reprend en cours de route et ignore casse, accents et lots livrés', () => {
+    const enCours: Contrat[] = [
+      { id: 'c1', nom: '', recompense: 10, lots: [lot('l1', 8, 'A', 'Port Tressler', { charge: true }), lot('l2', 4, 'A', 'port  tressler'), lot('l9', 1, 'A', 'B', { charge: true, livre: true })] },
+    ];
+    const t = planifier(enCours);
+    expect(t.arrets.map((a) => [a.lieu, a.livrer.length, a.charger.length])).toEqual([['Port Tressler', 1, 0], ['A', 0, 1], ['Port Tressler', 1, 0]]);
+    expect(t.km).toBeNull();
+    expect(planifier([{ id: 'x', nom: '', recompense: 5, lots: [lot('a', 1, 'A', 'B', { charge: true, livre: true })] }]).recompense).toBe(0);
+  });
+});

@@ -1,5 +1,16 @@
 # Journal des versions
 
+## À venir · écran Session
+
+Validé pour le jeu : 5.0.0 par tests et en images avec un journal simulé. Aucune valeur de jeu nouvelle : tout vient du journal de l'app ou de ce que tu saisis.
+
+- Nouvel écran « Session », en cinq vues.
+- Bilan : ce que la partie a rapporté, le gain par heure, le temps de jeu, les missions réussies et le livre de comptes (chaque changement de ton solde, avec son motif quand le journal du jeu le laisse deviner : mission, vente, achat). Les sessions d'avant se relisent, et un bouton copie un résumé en texte.
+- Partage : gains de la sortie, frais remboursés d'abord, parts par équipier (une part et demie pour le pilote, par exemple), qui tient la caisse et combien virer à chacun. L'app ne fait aucun virement et n'envoie rien.
+- Minuteurs : raffinage, vaisseau réclamé, rendez-vous. Tu recopies la durée affichée par le jeu (« 1h30 », « 45 », « 2j 4h »), l'app compte même fermée et annonce la fin par une bulle, et à voix haute si la voix est active.
+- Tournée : recopie les lots de tes contrats de livraison, l'app les fusionne en une suite d'arrêts (quoi charger, quoi livrer, SCU à bord), dans la limite de ta soute, du plus proche au plus loin d'après la carte. « Arrêt fait » coche tout d'un coup.
+- Avant de partir : une liste à cocher, que tu écris à ta façon.
+
 ## À venir · plans, récompenses et Wikelo
 
 - Données 5.0.0 des plans de fabrication, des contrats qui les donnent et des échanges Wikelo, avec recherche, conditions de rang et liste de chasse.

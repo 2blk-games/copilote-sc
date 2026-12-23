@@ -20,6 +20,7 @@ import PanneauCommerce from '../panneaux/PanneauCommerce.svelte';
 import PanneauHologramme from '../panneaux/PanneauHologramme.svelte';
 import PanneauCarte from '../panneaux/PanneauCarte.svelte';
 import PanneauGains from '../panneaux/PanneauGains.svelte';
+import PanneauMinuteurs from '../panneaux/PanneauMinuteurs.svelte';
 import PanneauSituation from '../panneaux/PanneauSituation.svelte';
 
 export interface Panneau {
@@ -36,6 +37,7 @@ export const PANNEAUX: Record<string, Panneau> = {
   lieu: { id: 'lieu', nom: 'Lieu', composant: PanneauLieu },
   mission: { id: 'mission', nom: 'Mission suivie', composant: PanneauMission },
   gains: { id: 'gains', nom: 'À gagner', composant: PanneauGains },
+  minuteurs: { id: 'minuteurs', nom: 'Minuteurs', composant: PanneauMinuteurs },
   quantum: { id: 'quantum', nom: 'Quantum', composant: PanneauQuantum },
   solde: { id: 'solde', nom: 'Solde', composant: PanneauSolde },
   vaisseau: { id: 'vaisseau', nom: 'Vaisseau', composant: PanneauVaisseau },
