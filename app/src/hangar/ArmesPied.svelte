@@ -100,6 +100,8 @@
   label { display: flex; flex-direction: column; gap: 4px; }
   label.large { flex: 1; min-width: 220px; max-width: 420px; }
   label.distance { min-width: 260px; }
+  /* Le curseur occupe la hauteur d'un champ : son libellé s'aligne sur ceux des listes voisines. */
+  label.distance input { height: var(--cible); }
   .defile { min-height: 0; overflow: auto; }
   table { width: 100%; }
   thead th { position: sticky; top: 0; background: var(--c-fond-haut); z-index: 1; }

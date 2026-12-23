@@ -1,6 +1,7 @@
 <script lang="ts">
   // Les profils Joystick Gremlin : lequel charger, le modifier dans Gremlin, en faire une copie.
   import { open } from '@tauri-apps/plugin-dialog';
+  import { formatJour } from '@copilote/ui';
   import { api } from '../lib/api';
   import { memeChemin } from './constats';
   import { lancement as l } from './etat.svelte';
@@ -11,7 +12,6 @@
   let copie = $state<{ chemin: string; nom: string } | null>(null);
   let erreur = $state<string | null>(null);
   const g = $derived(l.gremlin);
-  const date = (ms: number) => new Date(ms).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
 
   /** Change le profil ; s'il est déjà ouvert, Gremlin est rouvert avec le nouveau. */
   const utiliser = (chemin: string) => agir(async () => {
@@ -41,7 +41,7 @@
       <li class={{ choisi }}>
         <span class="nom">
           <strong>{p.nom}</strong>
-          <span class="c-legende" title={p.chemin}>{p.modes.length} couche{p.modes.length > 1 ? 's' : ''} · modifié le {date(p.modifieMs)}</span>
+          <span class="c-legende" title={p.chemin}>{p.modes.length} couche{p.modes.length > 1 ? 's' : ''} · modifié le {formatJour(new Date(p.modifieMs))}</span>
         </span>
         {#if choisi}<span class="c-etiq actif">Profil de lancement</span>
         {:else}<button type="button" class="petit" onclick={() => utiliser(p.chemin)}>Utiliser</button>{/if}

@@ -13,7 +13,7 @@ Lu dans le code source des deux outils le 23 décembre 2026 :
 
 ## Décision
 
-- **Un écran Lancement**, premier du menu. Un bouton déroule les étapes dans l'ordre : sticks, HidHide, Joystick Gremlin, ce que voit le jeu, commandes du jeu, webcam, lanceur RSI. Chaque étape se déplie pour être réglée seule.
+- **Un écran Lancement**, premier du menu. Un bouton déroule les étapes dans l'ordre : sticks, HidHide, Joystick Gremlin, ce que voit le jeu, commandes du jeu, webcam, lanceur RSI. Chaque étape se choisit dans la liste pour être réglée seule, dans sa fiche (même gabarit que les autres écrans : situation en haut, liste à gauche, fiche à droite).
 - **Une étape est un objet** `{ verifier, preparer, panneau… }` (`app/src/lancement/sequence.ts`). `verifier` ne change rien, `preparer` peut être rejoué. Un futur outil externe s'ajoute par un fichier et une ligne dans `etapes.ts`.
 - **Joystick Gremlin se pilote par ses options officielles.** Changer de profil le ferme proprement puis le rouvre. S'il demande d'enregistrer une modification, l'app s'arrête et le dit ; la fermeture forcée est un bouton à part.
 - **L'app n'écrit jamais dans un profil Joystick Gremlin.** Elle les liste, choisit celui du lancement, en fait une copie sous un nouveau nom, ou ouvre Gremlin pour le modifier.
