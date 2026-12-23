@@ -88,7 +88,7 @@
 {/if}
 
 <style>
-  section { background: var(--plaque); box-shadow: var(--ombre-plaque); border-radius: var(--r-grand); padding: var(--e-4) var(--e-5); margin-bottom: var(--e-4); max-width: 900px; }
+  section { background: var(--plaque); box-shadow: var(--ombre-plaque); border-radius: var(--r-grand); padding: var(--e-4) var(--e-5); margin-bottom: var(--e-4); }
   h2 { font-size: var(--t-fort); margin: 0 0 var(--e-2); }
   h3 { font-size: var(--t-corps); margin: var(--e-4) 0 var(--e-2); color: var(--c-texte-fort); }
   .doux { color: var(--c-texte-doux); }

@@ -67,8 +67,8 @@
     if (!detail) return [];
     const d = detail as Record<string, unknown>;
     const l: [string, unknown][] = [
-      ['Fabricant', d.fabricant], ['Taille', d.taille], ['Classe', d.grade], ['Équipage', d.equipage], ['Rôle', d.role], ['Métier', d.metier],
-      ['Dimensions', Array.isArray(d.dimensions_m) ? `${(d.dimensions_m as number[]).join(' × ')} m` : null],
+      ['Fabricant', d.fabricant], ['Taille', d.taille], ['Grade', d.grade], ['Équipage', d.equipage], ['Rôle', d.role], ['Métier', d.metier === d.role ? null : d.metier],
+      ['Dimensions', Array.isArray(d.dimensions_m) ? `${(d.dimensions_m as number[]).map((n) => n.toLocaleString('fr-FR')).join(' × ')} m` : null],
       ['Type', d.type], ['Système', d.systeme], ['Rareté', d.rarete], ['Récolte', Array.isArray(d.recolte) ? (d.recolte as string[]).join(', ') : null],
       ['Donné par', d.faction], ['Systèmes', Array.isArray(d.systemes) ? (d.systemes as string[]).join(', ') : null],
       ['Fabrication', d.duree_s ? `${d.duree_s} s` : null], ['Niveau de crime maximum', d.crimestat_max],
@@ -148,7 +148,7 @@
                     <p class="c-legende">Prix relevés par les joueurs sur UEX{achats[0].lu_le ? `, dernier relevé le ${jour(achats[0].lu_le)}` : ''}. Ils peuvent avoir changé.</p>
                   {:else if prix.etat === 'chargement'}<p class="c-vide">Demande des prix à UEX…</p>
                   {:else if prix.etat === 'erreur' || prix.etat === 'aucun'}<p class="c-vide">Les prix viennent de UEX, pas des fichiers du jeu, et UEX ne répond pas pour l'instant.</p>
-                  {:else}<p class="c-vide">Aucune boutique connue de UEX ne le vend. Il se gagne, se fabrique ou se ramasse peut-être.</p>{/if}
+                  {:else}<p class="c-vide">{fiche.genre === 'vaisseau' ? 'Aucun vendeur en jeu connu de UEX.' : 'Aucune boutique connue de UEX ne le vend. Il se gagne, se fabrique ou se ramasse peut-être.'}</p>{/if}
                 </Tuile>
                 {#if locations.length}
                   <Tuile etiquette="Où le louer" icone="horloge" note={`à partir de ${aUEC(locations[0].prix_location!)} par jour`}>
@@ -272,7 +272,7 @@
   .rien { padding: var(--e-4) 10px; }
   .exemples { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--e-2); }
   .plus { margin: var(--e-2) 10px; }
-  .fiche { min-width: 0; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: var(--e-3); }
+  .fiche { container-type: inline-size; min-width: 0; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: var(--e-3); }
   .fiche > header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--e-4); }
   .accueil { align-items: center; justify-content: center; text-align: center; color: var(--c-texte-doux); }
   .accueil p { max-width: 46ch; }
@@ -300,5 +300,5 @@
   .description { font-size: var(--t-petit); white-space: pre-line; line-height: 1.5; }
   .etiquettes { display: flex; flex-wrap: wrap; gap: 6px; }
   footer { flex: none; }
-  @media (max-width: 1300px) { .tuiles { grid-template-columns: 1fr; } }
+  @container (max-width: 760px) { .tuiles { grid-template-columns: 1fr; } }
 </style>

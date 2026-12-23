@@ -89,7 +89,7 @@
             {#each ls as l (l.p.id)}
               {const a = $derived(l.visibles[0])}
               <button type="button" class={['ligne', { libre: !a && !l.fonction, cible: !!ecran.pose && l.pose, touche: l.visibles.some((x) => ecran.trouvees.has(cle(x))) && !!ecran.q.trim() }]}
-                title={l.visibles.map((x) => `${nom(x)} (${NOMS_FACONS[x.facon]})`).join('\n') || undefined}
+                title={l.visibles.map((x) => `${nom(x)} (${NOMS_FACONS[x.facon]})`).join('\n') || l.fonction || undefined}
                 onclick={() => (ecran.pose && l.pose ? ecran.poser(cote, c, l.p) : (ecran.selection = { cote, controle: c.id }))}>
                 <span class="glyphe">{seul(c) ? c.nom.replace('Bouton ', '') : l.p.glyphe}</span>
                 <span class="nom">

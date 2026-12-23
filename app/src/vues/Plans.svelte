@@ -1,11 +1,12 @@
 <script lang="ts">
   // « Plans et récompenses » : quoi gagner, par quel contrat, avec quoi le fabriquer.
   // Lecture seule : les données viennent des fichiers du jeu, les plans reçus du journal.
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import { Icone, Onglets } from '@copilote/ui';
   import { etat } from '../lib/etat.svelte';
   import { api } from '../lib/api';
   import { chargerPlans, donnees, joueur, mesPlans, plansInconnus, relireRecus } from '../lib/plans.svelte';
+  import { prendreFiche } from '../lib/demande.svelte';
   import Gains from '../plans/Gains.svelte';
   import VuePlans from '../plans/VuePlans.svelte';
   import VueWikelo from '../plans/VueWikelo.svelte';
@@ -31,6 +32,17 @@
     { id: 'chasse', nom: mesPlans.chasse.length ? `Ma chasse (${mesPlans.chasse.length})` : 'Ma chasse' }, { id: 'rangs', nom: 'Mes rangs' },
   ]);
   function ouvrir(id: string) { choisi = id; vue = 'plans'; }
+  let echange = $state<string | null>(null);
+  // Une fiche demandée par la recherche rapide : un plan, ou un échange de Wikelo (par son rang).
+  $effect(() => {
+    if (!d) return;
+    const f = prendreFiche('plans');
+    if (!f) return;
+    untrack(() => {
+      const rang = /^contrat:wikelo-(\d+)$/.exec(f)?.[1];
+      if (rang) { echange = d.cat.paquet.wikelo[Number(rang)]?.ids[0] ?? null; vue = 'wikelo'; } else ouvrir(f.replace(/^plan:/, ''));
+    });
+  });
 
   async function importer() {
     occupe = true;
@@ -68,7 +80,7 @@
       </section>
     {/if}
     {#if vue === 'plans'}<VuePlans bind:choisi />
-    {:else if vue === 'wikelo'}<VueWikelo />
+    {:else if vue === 'wikelo'}<VueWikelo bind:choisi={echange} />
     {:else if vue === 'chasse'}<VueChasse onouvrir={ouvrir} />
     {:else}<VueRangs />{/if}
     <footer class="c-legende">

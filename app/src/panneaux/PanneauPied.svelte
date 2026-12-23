@@ -161,7 +161,7 @@
 </div>
 
 <style>
-  .cadre { container-type: inline-size; height: 100%; }
+  .cadre { container-type: inline-size; height: 100%; overflow-x: clip; }
   .pied { display: grid; grid-template-columns: minmax(0, 372px) minmax(220px, 1fr) minmax(0, 372px); gap: var(--e-3); align-items: stretch; height: 100%; min-height: min(560px, calc(58 * var(--vh, 1vh))); }
   .colonne { display: flex; flex-direction: column; min-width: 0; }
   .colonne :global(.tuile) { flex: 1; gap: 14px; }
@@ -213,7 +213,9 @@
     .pied { grid-template-columns: 1fr 1fr; min-height: 0; }
     .scene { grid-column: 1 / -1; min-height: 300px; }
   }
-  @container (max-width: 380px) {
+  /* Panneau détaché étroit : une seule colonne, les constantes d'abord, la silhouette en dernier. */
+  @container (max-width: 520px) {
     .pied { grid-template-columns: 1fr; }
+    .scene { order: 1; }
   }
 </style>

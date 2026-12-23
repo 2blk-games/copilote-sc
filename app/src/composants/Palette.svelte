@@ -4,10 +4,11 @@
   import { onMount } from 'svelte';
   import { openUrl } from '@tauri-apps/plugin-opener';
   import {
-    coutEstime, coutLisible, EXEMPLES, MODELES, NOMS_GENRES, repondre,
+    aplatir, coutEstime, coutLisible, distanceLisible, EXEMPLES, MODELES, NOMS_GENRES, repondre,
     type Cible, type Fiche, type Reponse, type Trouvee,
   } from '@copilote/assistant';
   import { annuler, chargerIa, dejaRepondu, demander, ia, preparer, rafraichir, type Gardee, type Pret } from '../lib/assistant.svelte';
+  import { demanderFiche } from '../lib/demande.svelte';
   import { ouvrirFiche as ouvrirDansEncyclopedie } from '../lib/encyclopedie.svelte';
   import { etat } from '../lib/etat.svelte';
 
@@ -63,12 +64,14 @@
     }
   }
   const fermer = () => (ouvert = false);
+  /** Ouvre la palette, ou la ferme si elle est ouverte (Ctrl+K, bouton du menu). */
+  export function basculer() { if (ouvert) fermer(); else void ouvrir(); }
 
   onMount(() => {
     const touche = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        if (ouvert) fermer(); else void ouvrir();
+        basculer();
       }
     };
     window.addEventListener('keydown', touche);
@@ -88,9 +91,12 @@
   const MODULE_DU_GENRE: Partial<Record<Fiche['genre'], string>> = { lieu: 'carte', plan: 'plans', contrat: 'plans', commande: 'commandes', materiau: 'encyclopedie', objet: 'encyclopedie', vaisseau: 'encyclopedie' };
   const NOMS_MODULES: Record<string, string> = { carte: 'la Carte', plans: 'Plans', commandes: 'Commandes', minage: 'Minage', encyclopedie: 'l\'encyclopédie' };
 
-  /** Ouvre l'écran qui montre la fiche ; l'encyclopédie reçoit en plus la fiche à afficher. */
+  /** Ouvre l'écran qui montre la fiche, sur cette fiche. */
   function aller(cible: Cible | { module: string; fiche?: string }) {
-    if (cible.module === 'encyclopedie' && cible.fiche) ouvrirDansEncyclopedie(cible.fiche);
+    if (cible.fiche) {
+      if (cible.module === 'encyclopedie') ouvrirDansEncyclopedie(cible.fiche);
+      else demanderFiche(cible.module, cible.fiche);
+    }
     onaller(cible.module);
     fermer();
   }
@@ -165,7 +171,9 @@
     ou: 'Où', systeme: 'Système', au_sol: 'Au sol', services_du_jeu: 'Services (noms du jeu)', ou_trouver: 'Où en trouver', recolte: 'Récolte',
     rarete: 'Rareté', recette: 'Recette', contrats_qui_le_donnent: 'Contrats qui le donnent', touche_par_defaut: 'Touche par défaut',
     tes_touches: 'Tes touches', nom_en: 'Nom anglais', nom_fr: 'Nom français', non_attribuee: 'Sans touche', donnees: 'Origine',
-    chance_pct: 'chance', part_pct: 'part', distance_km: 'distance', scu: 'SCU', quantite: '×',
+    chance_pct: 'Chance', part_pct: 'Part', distance_km: 'Distance', scu: 'SCU', quantite: '×',
+    equipage: 'Équipage', role: 'Rôle', metier: 'Métier', dimensions_m: 'Dimensions', caracteristiques: 'Caractéristiques', recompenses: 'Récompenses',
+    crimestat_max: 'Niveau de crime maximum', duree_s: 'Fabrication', ou_trouver_autres: 'Autres endroits', prix_source: 'Prix', remarque_butin: 'Butin', faction: 'Donné par',
   };
   const libelle = (cle: string) => LIBELLES[cle] ?? cle.charAt(0).toUpperCase() + cle.slice(1).replace(/_/g, ' ');
   const nombre = (n: number) => n.toLocaleString('fr-FR', { maximumFractionDigits: 2 });
@@ -186,22 +194,24 @@
       if (k === 'parmi') return `parmi ${t}`;
       if (k === 'prix') return `${t} aUEC`;
       if (k === 'prix_location') return `${t} aUEC par jour`;
-      if (k === 'distance_km') return `à ${nombre(x as number)} km`;
+      if (k === 'distance_km') return `à ${distanceLisible(x as number) ?? ''}`;
       if (k.endsWith('_pct')) return `${t} %`;
       return `${libelle(k).toLowerCase()} ${t}`;
     }).filter(Boolean).join(' · ');
   }
-  const CACHEES = new Set(['id', 'genre', 'nom', 'description', 'remarque']);
-  const champs = $derived(detail ? Object.entries(detail).filter(([k, v]) => !CACHEES.has(k) && enTexte(v)) : []);
+  /** Valeur d'une ligne de la fiche : une distance se lit en Gm, Mm ou km. */
+  const valeurDe = (cle: string, v: unknown) => (cle.endsWith('_km') && typeof v === 'number' ? distanceLisible(v) ?? ''
+    : cle === 'dimensions_m' && Array.isArray(v) ? `${v.map(enTexte).join(' × ')} m`
+    : cle === 'duree_s' ? `${enTexte(v)} s` : enTexte(v));
+  /** Le nom anglais ne se répète pas quand seule une espace ou une casse le distingue du français. */
+  const memeNom = (x: string, y: string) => aplatir(x) === aplatir(y);
+  const CACHEES = new Set(['id', 'genre', 'nom', 'description', 'remarque', 'sous_titre', 'categorie', 'source', 'fichier', 'version_jeu', 'lu_le', 'confiance']);
+  const champs = $derived(detail ? Object.entries(detail).filter(([k, v]) => !CACHEES.has(k) && enTexte(v) && !(k === 'nom_fr' && v === (fiche?.nom_fr ?? fiche?.nom))) : []);
   const estListe = (v: unknown): v is unknown[] => Array.isArray(v) && v.some((x) => x && typeof x === 'object');
   const dateCourte = (iso: string) => new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
 </script>
 
-{#if !ouvert}
-  <button type="button" class="appel" onclick={ouvrir} aria-label="Rechercher ou poser une question (Ctrl+K)" title="Rechercher ou poser une question (Ctrl+K)">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>
-  </button>
-{:else}
+{#if ouvert}
   <div class="voile" role="presentation" onclick={(e) => { if (e.target === e.currentTarget) fermer(); }}>
     <div class="palette" role="dialog" aria-modal="true" aria-label="Recherche et assistant">
       <div class="saisie">
@@ -308,7 +318,7 @@
                   <li role="option" aria-selected={i === choisi}>
                     <button type="button" class={{ choisi: i === choisi }} onmouseenter={() => (choisi = i)} onfocus={() => (choisi = i)} onclick={() => { choisi = i; ouvrirFiche(t.fiche); }}>
                       <span class="genre">{NOMS_GENRES[t.fiche.genre]}</span>
-                      <span class="nom"><b>{t.fiche.nom_fr ?? t.fiche.nom}</b><small>{[t.fiche.nom_fr ? t.fiche.nom : '', t.fiche.sous_titre].filter(Boolean).join(' · ')}</small></span>
+                      <span class="nom"><b>{t.fiche.nom_fr ?? t.fiche.nom}</b><small>{[t.fiche.nom_fr && !memeNom(t.fiche.nom_fr, t.fiche.nom) ? t.fiche.nom : '', t.fiche.sous_titre].filter(Boolean).join(' · ')}</small></span>
                     </button>
                   </li>
                 {/each}
@@ -324,7 +334,7 @@
                         {#if estListe(v)}
                           <ul>{#each v.slice(0, 6) as x, i (i)}<li>{enTexte(x)}</li>{/each}</ul>
                           {#if v.length > 6}<small>et {v.length - 6} de plus</small>{/if}
-                        {:else}{enTexte(v)}{/if}
+                        {:else}{valeurDe(cle, v)}{/if}
                       </dd>
                     {/each}
                   </dl>
@@ -335,7 +345,7 @@
                 </article>
               {/if}
             </div>
-          {:else if !reponse && !reponseIa && !ia.enCours}
+          {:else if !reponse && !reponseIa && !ia.enCours && !erreurIa}
             <p class="vide">Rien dans les données du Copilote pour « {question} ».{#if question.length < 3} Continue à écrire.{/if}</p>
           {/if}
         {/if}
@@ -347,7 +357,7 @@
             <span class="doux">Pour une question plus libre, l'IA répond avec ta clé API Claude.</span>
             <button type="button" onclick={() => aller({ module: 'parametres' })}>Ajouter ma clé</button>
           {:else if plafondAtteint}
-            <span class="doux">Plafond du mois atteint ({coutLisible(ia.vue.reglages.plafondUsd)}). Il se règle dans Paramètres.</span>
+            <span class="doux">Plafond du mois atteint ({coutLisible(ia.vue.reglages.plafondUsd)}). Il se règle dans <button type="button" class="lien" onclick={() => aller({ module: 'parametres' })}>Paramètres</button>.</span>
           {:else}
             <span class="doux">
               {MODELES[ia.vue.reglages.modele].nom}{ia.vue.reglages.web ? ', avec recherche web sur les sites vérifiés' : ', sans recherche web'} ·
@@ -371,23 +381,11 @@
   .petit { font-size: var(--t-legende); margin: var(--e-2) 0 0; }
   .lien { background: none; border: 0; padding: 0; min-height: 0; color: var(--c-accent-texte); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; box-shadow: none; font: inherit; }
 
-  .appel {
-    /* Au-dessus du pied du tableau de bord, là où aucun écran ne pose de bouton. */
-    position: fixed; right: 18px; bottom: 54px; z-index: 40; display: grid; place-items: center;
-    width: 44px; height: 44px; min-height: 0; padding: 0; border-radius: 50%; border: 0; cursor: pointer;
-    background: var(--c-opaque); color: var(--c-accent-texte); box-shadow: inset 0 0 0 1px var(--c-trait-fort), 0 6px 20px rgb(0 0 0 / 45%);
-  }
-  .appel:hover { color: var(--c-texte-fort); box-shadow: inset 0 0 0 1px var(--c-accent), 0 6px 20px rgb(0 0 0 / 45%); }
-  .appel svg { width: 20px; height: 20px; }
-
   .voile { position: fixed; inset: 0; z-index: 60; background: rgba(2, 5, 12, 0.62); display: flex; justify-content: center; align-items: flex-start; padding-top: calc(9 * var(--vh, 1vh)); }
   .palette {
     width: min(920px, calc(100vw - 48px)); max-height: calc(80 * var(--vh, 1vh)); display: flex; flex-direction: column;
-    background: var(--c-opaque); border-radius: 14px; box-shadow: inset 0 0 0 1px var(--c-trait-fort), 0 24px 80px rgb(0 0 0 / 60%);
-    animation: entre 160ms var(--courbe);
+    background: var(--c-opaque); border-radius: var(--r-grand); box-shadow: inset 0 0 0 1px var(--c-trait-fort), 0 24px 80px rgb(0 0 0 / 60%);
   }
-  @keyframes entre { from { opacity: 0; transform: translateY(-8px); } }
-  @media (prefers-reduced-motion: reduce) { .palette { animation: none; } }
 
   .saisie { display: flex; align-items: center; gap: var(--e-3); padding: var(--e-3) var(--e-4); border-bottom: 1px solid var(--c-trait); color: var(--c-texte-doux); }
   .saisie input { flex: 1; min-width: 0; background: none; border: 0; box-shadow: none; outline: none; font-size: var(--t-titre); color: var(--c-texte-fort); padding: var(--e-1) 0; }
@@ -444,6 +442,4 @@
   .pied { display: flex; align-items: center; justify-content: space-between; gap: var(--e-4); padding: var(--e-3) var(--e-4); border-top: 1px solid var(--c-trait); font-size: var(--t-legende); }
   .pied button { flex: none; }
   .pied kbd { background: rgb(0 0 0 / 18%); color: inherit; }
-
-  @media (max-width: 760px) { .deux { grid-template-columns: 1fr; } .detail { position: static; } }
 </style>

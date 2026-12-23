@@ -2,6 +2,7 @@
   // Le bilan d'une session : résultat, gain par heure, livre de comptes, ce qui a été fait.
   import { Tuile, formatDuree, formatEcart, formatNombre } from '@copilote/ui';
   import { avancementObjectif, bilan, resumeTexte, type Motif, type SessionJeu } from '@copilote/session';
+  import { lisible } from '../lib/journal';
   import { etat, horloge } from '../lib/etat.svelte';
   import { carnet, enregistrerCarnet } from '../lib/session.svelte';
 
@@ -113,7 +114,7 @@
             <tbody>
               {#each [...b.mouvements].reverse() as m (m.ts_ms + ':' + m.solde)}
                 <tr>
-                  <td>{heure(m.ts_ms)}</td><td>{MOTIF_LIGNE[m.motif]}</td><td class="detail">{m.detail ?? ''}</td>
+                  <td>{heure(m.ts_ms)}</td><td>{MOTIF_LIGNE[m.motif]}</td><td class="detail">{lisible(m.detail ?? '')}</td>
                   <td class={['nombre', ton(m.ecart)]}>{formatEcart(m.ecart)}</td><td class="nombre">{formatNombre(m.solde)}</td>
                 </tr>
               {/each}
@@ -185,5 +186,5 @@
   dl { display: grid; grid-template-columns: auto 1fr; gap: 6px var(--e-4); margin: 0; }
   dt { color: var(--c-texte-doux); font-size: var(--t-petit); }
   dd { margin: 0; }
-  @media (max-width: 1100px) { .chiffres { grid-template-columns: repeat(2, 1fr); } .bas { grid-template-columns: 1fr; } }
+  @container (max-width: 1050px) { .chiffres { grid-template-columns: repeat(2, 1fr); } .bas { grid-template-columns: 1fr; } }
 </style>

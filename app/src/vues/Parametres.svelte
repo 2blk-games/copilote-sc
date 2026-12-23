@@ -148,6 +148,7 @@
   </div>
 </section>
 
+{#if !assistant}<ReglagesIa />{/if}
 {#if assistant}<p><button type="button" class="principal" onclick={enregistrer}>C'est parti</button></p>{/if}
 </div>
 <div>
@@ -178,26 +179,24 @@
       <label class="case">Où
         <select bind:value={reglages.hud.ancre} onchange={reglerHud}>{#each ANCRES_HUD as a (a.id)}<option value={a.id}>{a.nom}</option>{/each}</select>
       </label>
-      <label class="case">Écart au bord <input type="range" min="0" max="400" step="8" bind:value={reglages.hud.marge} style:--p={reglages.hud.marge / 4} onchange={reglerHud} /> <span class="doux">{reglages.hud.marge} px</span></label>
+      <label class="case"><span class="nom">Écart au bord</span> <input type="range" min="0" max="400" step="8" bind:value={reglages.hud.marge} style:--p={reglages.hud.marge / 4} onchange={reglerHud} /> <span class="doux nom">{reglages.hud.marge} px</span></label>
       <label class="case">Forme
-        <select bind:value={reglages.hud.forme} onchange={reglerHud}><option value="complet">Trois lignes</option><option value="bande">Une seule ligne</option></select>
+        <select bind:value={reglages.hud.forme} onchange={reglerHud}><option value="complet">Un cadre de quelques lignes</option><option value="bande">Une seule ligne</option></select>
       </label>
     </div>
   {/if}
-  {#if erreurHud}<p>{erreurHud}</p>{/if}
+  {#if erreurHud}<p class="c-ton-danger" role="alert">{erreurHud}</p>{/if}
   <p class="doux">Rien n'est injecté dans le jeu : c'est une fenêtre de Windows comme une autre. Si tu ne la vois pas en « Plein écran », passe le jeu en « Fenêtré sans bordure » dans ses options graphiques.</p>
 </section>
 {/if}
 
-
-{#if !assistant}<ReglagesIa />{/if}
 
 <section class="confidentialite">
   <h2>Ce que l'app fait de tes données</h2>
   <ul>
     <li>Elle lit Game.log, les anciens journaux, user.cfg et le mot de passe de télémétrie du profil du jeu. Elle n'écrit dans le dossier du jeu que si tu cliques : « L'activer pour moi » ci-dessus, ou les boutons de l'écran Traduction (avec copie de sauvegarde).</li>
     <li>Tout est gardé sur ton PC, dans le dossier de données ci-dessus. La télémétrie n'est envoyée nulle part.</li>
-    <li>Deux écrans contactent Internet : Trading (prix publics UEX et Star Citizen Wiki) et Traduction (téléchargement chez l'auteur, quand tu cliques).</li>
+    <li>Ce qui contacte Internet : les prix publics de UEX (Trading, Encyclopédie et recherche), Star Citizen Wiki (Trading), le téléchargement d'une traduction quand tu cliques, et la recherche d'une nouvelle version sur GitHub au lancement.</li>
     <li>L'assistant IA n'envoie rien tant que tu n'as pas mis ta clé et cliqué sur « Demander à l'IA ». Il envoie alors ta question à Anthropic, jamais ta position ni ta télémétrie.</li>
     <li>App non officielle, sans lien avec Cloud Imperium Games. Elle n'envoie une action au jeu que quand tu appuies sur un bouton de l'écran Actions, jamais toute seule.</li>
   </ul>
@@ -222,5 +221,6 @@
   .confidentialite li + li { margin-top: 6px; }
   .confidentialite ul { margin: 0; padding-left: 1.2em; color: var(--c-texte-doux); }
   details { margin-top: var(--e-3); }
+  .nom { white-space: nowrap; }
   .voix { padding-left: var(--e-5); }
 </style>

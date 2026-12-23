@@ -278,7 +278,7 @@ export function creerIndex(sources: Sources): Index {
     if (sansMarque && !parNom.has(sansMarque)) parNom.set(sansMarque, id);
     const taille = o.taille && !vehicule && o.genre !== 'armure' && o.genre !== 'vetement' && o.genre !== 'peinture' ? `taille ${o.taille}` : null;
     const sous_titre = vehicule
-      ? joindre(GENRE_OBJET[o.genre], o.fabricant, o.role_fr ?? o.role)
+      ? joindre(GENRE_OBJET[o.genre], o.fabricant, roleDe(o))
       : joindre(GENRE_OBJET[o.genre] ?? 'Objet', o.fabricant, taille);
     // Un vaisseau se cherche sans sa marque : « gladius » pour « Aegis Gladius ».
     ajouter({ id, genre, nom: o.nom, nom_fr: o.nom_fr ?? null, sous_titre }, o, vehicule ? [o.nom.split(' ').slice(1).join(' ')] : []);
@@ -515,6 +515,69 @@ const MOTS_BUTIN: Record<string, string> = {
   scrap: 'ferraille',
   loot: '',
   stash: 'cache',
+  soo: 'lieux de combat',
+  cz: 'zone contestée',
+  contestedzones: 'zones contestées',
+  dc: 'centre de distribution',
+  ugf: 'bunker',
+  grade: 'niveau',
+  asddelving: 'laboratoire ASD',
+  stormbreaker: 'Stormbreaker',
+  orbageddon: 'Orbageddon',
+  ageddons: 'Orbageddon',
+  councilscrip: 'bons du Council',
+  uniqueitem: 'objet unique',
+  template: '',
+  gen: '',
+  test: '',
+  lmg: 'mitrailleuse',
+  smg: 'pistolet-mitrailleur',
+  glauncher: 'lance-grenades',
+  generalloot: 'butin divers',
+  firepower: 'puissance de feu',
+  resources: 'ressources',
+  largeammo: 'grosses munitions',
+  superheavysuit: 'armure très lourde',
+  weaponscache: "cache d'armes",
+  antiquesandstuff: 'antiquités et divers',
+  jumptown: 'Jumptown',
+  contrabandpico: 'contrebande Pico',
+  crystalderelict: 'épave aux cristaux',
+  miningderelict: 'épave minière',
+  ammoandmedics: 'munitions et soins',
+  outpost: 'avant-poste',
+  securityoutpost: 'avant-poste de sécurité',
+  drinks: 'boissons',
+  glowsticks: 'bâtons lumineux',
+  acepilot: 'as du pilotage',
+  common0: 'courant',
+  boss: 'chef',
+  rockcracker: 'Rockcracker',
+  rockcrackermultitool: 'outil Rockcracker',
+  keycard: "carte d'accès",
+  wtndecryptionkeycard: 'carte de décryptage',
+  artkelvin: 'Art Kelvin',
+  mendoren: 'Mendoren',
+  remykettle: 'Remy Kettle',
+  juggernaut: 'Juggernaut',
+  fullarmour: 'armure complète',
+  jacket: 'veste',
+  radiationmedication: 'traitement contre les radiations',
+  welcometonyx: 'Bienvenue à Nyx',
+  corpse: 'cadavre',
+  andrandomloot: 'et butin divers',
+  highchance: 'bonne chance',
+  withrarechance: 'avec une chance de rare',
+  kopion: 'Kopion',
+  firerat: 'Fire Rat',
+  horizon: 'Horizon',
+  xenothreat: 'XenoThreat',
+  junk: 'bric-à-brac',
+  soldier: 'soldat',
+  derelictcommon: 'courant',
+  derelictuncommon: 'peu courant',
+  derelictrare: 'rare',
+  derelicttest: 'essai',
 };
 const CONTEXTE_FR: Record<string, string> = {
   contestedzone: 'Zone contestée',
@@ -656,6 +719,15 @@ export function nomZone(id: string, systeme: string): string {
   return `${id.replace(/^hpp_/, '').replace(/_/g, ' ')} (${SYSTEME_FR[systeme] ?? systeme})`;
 }
 
+/** Le rôle d'un vaisseau en français. Le jeu en laisse quelques-uns en anglais : on les compose avec les mots des autres. */
+const ROLES_FR: Record<string, string> = {
+  starter: 'Débutant', 'light fighter': 'Chasseur léger', 'medium fighter': 'Chasseur moyen', 'heavy fighter': 'Chasseur lourd', bomber: 'Bombardier', 'light freight': 'Transport léger',
+  'medium freight': 'Transport moyen', 'light mining': 'Exploitation minière légère', 'light salvage': 'Recyclage léger', 'medium salvage': 'Recyclage moyen', 'light refueling': 'Ravitaillement léger',
+  gunship: 'Canonnière volante', 'heavy gunship': 'Canonnière volante lourde', generalist: 'Polyvalent', modular: 'Modulaire', 'anti-air': 'Antiaérien', 'anti-vehicle': 'Antichar',
+  'light tank': 'Char léger', 'heavy tank': 'Char lourd', 'heavy dropship': 'Navette lourde', 'light carrier': 'Porte-vaisseaux léger', 'snub carrier': 'Porte-chasseurs', recovery: 'Récupération', cleaning: 'Nettoyage',
+};
+const roleDe = (o: ObjetCatalogue) => o.role_fr ?? o.role?.split(' / ').map((r) => ROLES_FR[r.toLowerCase()] ?? r).join(' / ');
+
 // ── Détail d'une fiche ────────────────────────────────────────────────────────
 
 /** Sépare les lignes « Clé: valeur » du début d'une description du jeu et le texte qui suit. */
@@ -668,6 +740,45 @@ export function lireDescription(texte: string | undefined): { caracteristiques: 
     else if (ligne.trim() || reste.length) reste.push(ligne.trim());
   }
   return { caracteristiques, texte: reste.join('\n').trim() };
+}
+
+/**
+ * Quand le jeu n'a pas de description française, ses lignes « Clé: valeur » arrivent en anglais :
+ * on les redit avec les mots que le jeu emploie dans ses descriptions françaises.
+ */
+const LIBELLES_FR: Record<string, string> = {
+  'item type': 'Type', type: 'Type', class: 'Classe', 'damage reduction': 'Réduction des dégâts', 'temp. rating': 'Amplitude thermique',
+  'radiation protection': 'Radioprotection', 'radiation scrub rate': 'Taux de dissipation des radiations', 'carrying capacity': 'Capacité de stockage',
+  'effective range': 'Portée pratique', attachments: 'Accessoires', 'rate of fire': 'Cadence de tir', 'fire rate': 'Cadence de tir', backpacks: 'Sacs à dos',
+  'magazine size': 'Capacité du chargeur', magazine: 'Chargeur', effects: 'Effets', effect: 'Effet', 'core compatibility': 'Compatibilité cuirasse',
+  ndr: 'V.N.', hei: 'I.H.', 'battery size': 'Capacité de la batterie', battery: 'Batterie', 'attachment point': 'Point d’attache',
+  'g-force tolerance': 'Tolérance aux G', 'tracking signal': 'Signal de pistage', 'aim time': 'Temps de visée', capacity: 'Capacité',
+  magnification: 'Grossissement', zoom: 'Grossissement', 'optimal charge window size': 'Fenêtre de charge optimale', instability: 'Instabilité',
+  'laser instability': 'Instabilité', resistance: 'Résistance', 'mining laser power': 'Puissance du laser', 'extraction laser power': 'Puissance d’extraction',
+  'visual recoil': 'Recul visuel', 'aim recoil': 'Recul en visée', 'recoil time': 'Durée du recul', 'inert material level': 'Matière inerte',
+  'backpack compatibility': 'Sacs à dos compatibles', 'optimal range': 'Portée optimale', 'maximum range': 'Portée maximale', 'max range': 'Portée maximale',
+  'max angle': 'Angle maximal', spread: 'Dispersion', 'module slots': 'Emplacements de module', 'optimal charge window rate': 'Vitesse de la fenêtre de charge',
+  'optimal charge rate': 'Taux de charge optimale', 'audible range': 'Portée sonore', damage: 'Dégâts', 'damage type': 'Type de dégâts', rockets: 'Roquettes',
+  duration: 'Durée', uses: 'Utilisations', 'projectile speed': 'Vitesse du projectile', parallax: 'Parallaxe', 'full strength distance': 'Distance à pleine puissance',
+};
+const VALEURS_FR: Record<string, string> = {
+  ballistic: 'Balistique', civilian: 'Civile', military: 'Militaire', industrial: 'Industrielle', stealth: 'Furtivité', competition: 'Compétition',
+  'energy (laser)': 'Laser', 'energy (electron)': 'Électrons', 'energy (plasma)': 'Plasma', none: 'aucun', all: 'Tous', light: 'Légers', medium: 'Intermédiaires', heavy: 'Lourds',
+  'assault rifle': "Fusil d'assaut", 'sniper rifle': 'Fusil de précision', shotgun: 'Fusil à pompe', pistol: 'Pistolet', smg: 'Pistolet-mitrailleur', lmg: 'Mitrailleuse',
+  'heavy armor': 'Armure lourde', 'medium armor': 'Armure intermédiaire', 'light armor': 'Armure légère', 'power plant': 'Générateur', cooler: 'Refroidisseur',
+  'shield generator': 'Générateur de bouclier', 'quantum drive': 'Moteur quantique', infrared: 'Infrarouge', electromagnetic: 'Électromagnétique', 'cross section': 'Surface équivalente',
+  'integrated battery': 'Batterie intégrée', optic: 'Viseur', barrel: 'Canon', underbarrel: 'Sous le canon', dehydrating: 'déshydratant', 'hyper-metabolic': 'hypermétabolique',
+  energizing: 'énergisant', kinetic: 'Cinétique', undersuit: 'Sous-combinaison', 'heavy backpack': 'Sac à dos lourd', 'medium backpack': 'Sac à dos moyen', 'light backpack': 'Sac à dos léger', 'racing helmet': 'Casque de course',
+  telescopic: 'Lunette', holographic: 'Holographique', reflex: 'Point rouge', suppressor: 'Silencieux', compensator: 'Compensateur', 'ballistic compensator': 'Compensateur balistique',
+  'energy stabilizer': "Stabilisateur d'énergie", flashlight: 'Lampe', melee: 'Corps-à-corps', 'medium & heavy': 'Intermédiaires et lourds', 'light & medium': 'Légers et intermédiaires',
+  hydrating: 'hydratant', hypermetabolic: 'hypermétabolique', hypometabolic: 'hypométabolique', toxic: 'toxique', fatiguing: 'fatigant', 'immune suppressing': 'immunosuppresseur',
+};
+/** Une ligne de description anglaise redite en français ; ce qu'on ne connaît pas reste tel quel. */
+export function traduireLigne([cle, valeur]: [string, string]): [string, string] {
+  const accessoire = (v: string) => v.replace(/^(Optics?|Barrel|Underbarrel) \(S(\d)\)$/i, (_, lieu: string, taille: string) => `${VALEURS_FR[lieu.toLowerCase().replace(/s$/, '')].toLowerCase()} (T${taille})`);
+  const fr = LIBELLES_FR[cle.toLowerCase()];
+  if (fr === 'Parallaxe') return [fr, { 'very low': 'Très faible', low: 'Faible', medium: 'Moyenne', high: 'Forte' }[valeur.trim().toLowerCase()] ?? valeur];
+  return [fr ?? cle, valeur.split(', ').map((v) => VALEURS_FR[v.trim().toLowerCase()] ?? accessoire(v.trim())).join(', ').replace(/(\d) rpm\b/i, '$1 coups/min')];
 }
 
 const couper = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
@@ -697,12 +808,13 @@ export function lireFiche(index: Index, id: string, options: OptionsFiche = {}):
     if (o.taille) f.taille = o.taille;
     if (o.grade) f.grade = o.grade;
     if (o.equipage) f.equipage = o.equipage;
-    if (o.role) f.role = o.role_fr ?? o.role;
+    if (o.role) f.role = roleDe(o);
     if (o.metier) f.metier = o.metier_fr ?? o.metier;
     if (o.dimensions_m) f.dimensions_m = o.dimensions_m;
     const d = s.catalogue?.descriptions ?? [];
     const desc = lireDescription(o.desc_fr != null ? d[o.desc_fr] : o.desc != null ? d[o.desc] : undefined);
-    const lignes = desc.caracteristiques.filter(([k]) => !REDITES.test(k));
+    const lues = desc.caracteristiques.filter(([k]) => !REDITES.test(k));
+    const lignes = o.desc_fr != null ? lues : lues.map(traduireLigne);
     if (lignes.length) f.caracteristiques = Object.fromEntries(lignes.slice(0, complet ? 40 : 10));
     if (desc.texte) f.description = complet ? desc.texte : couper(desc.texte, 300);
     f.fichier = o.source;

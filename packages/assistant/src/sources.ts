@@ -7,6 +7,8 @@ import { nomDe, originesTriees, type Contrat, type Plan } from '@copilote/missio
 import { astreDeZone, distanceDepuisIci, filAriane, nomZone, NOMS_SYSTEMES, type Contexte } from './contexte';
 import { Index, reunir, type Fiche, type Source } from './fiches';
 
+const RARETES: Record<string, string> = { common: 'courant', uncommon: 'peu courant', rare: 'rare', epic: 'épique', legendary: 'légendaire' };
+
 const GENRES_LIEUX: Record<string, string> = {
   etoile: 'Étoile', planete: 'Planète', lune: 'Lune', ville: 'Ville', station: 'Station', portail: 'Portail de saut',
   lagrange: 'Point de Lagrange', avant_poste: 'Avant-poste',
@@ -61,9 +63,9 @@ function matieres(c: Contexte): Source {
       const m = id.startsWith('materiau:') ? liste.find((x) => x.id === id.slice(9)) : undefined;
       if (!m) return null;
       return {
-        id, genre: 'materiau', nom: m.nom, nom_fr: m.nom_fr ?? undefined, recolte: m.modes.map(nomMode), rarete: m.rarete ?? undefined,
+        id, genre: 'materiau', nom: m.nom, nom_fr: m.nom_fr ?? undefined, recolte: m.modes.map(nomMode), rarete: m.rarete ? RARETES[m.rarete] ?? m.rarete : undefined,
         ou_trouver: gisementsDe(c, m.id).slice(0, 8),
-        remarque: 'part_pct = part de ce matériau parmi les gisements de la zone pour ce mode de récolte ; ce n\'est ni une densité ni une position.',
+        remarque: 'Le pourcentage est la part de ce matériau parmi les gisements de la zone pour ce mode de récolte ; ce n\'est ni une densité ni une position.',
         donnees: `fichiers du jeu ${c.gisements.version_jeu}`,
       };
     },

@@ -13,11 +13,14 @@ réponse, puis les défauts repérés (défilement, contenu rogné, texte coupé
 Ce relevé aide, il ne remplace pas de regarder les images.
 
 - **Scènes** : vide (jeu fermé), croisiere, combat, missile, quantum, pose, pied, minage, cargaison,
-  gamelog (journal seul, sans télémétrie), demo. Elles sont dans `scenes.mjs`.
-- **Routes** : `#/tableau/<general|vol|pied|minage|trading|carte|actions>`, `#/journal`, `#/trading`,
+  gamelog (journal seul, sans télémétrie), demo, menu (jeu lancé, au menu). Elles sont dans `scenes.mjs`.
+- **Routes** : `#/tableau/<general|vol|pied|minage|trading|carte|actions|session>`, `#/journal`, `#/trading`,
   `#/carte`, `#/plans/<plans|wikelo|chasse|rangs>`, `#/traduction`, `#/minage`, `#/commandes`,
-  `#/parametres`, `#/ecran` (2e écran) et `#/panneau-<id>` (panneau détaché).
-- **Options** : `--maj 0.9.0` (version disponible), `--assistant` (premier lancement), `--sans-modele`
+  `#/parametres`, `#/session/<bilan|partage|minuteurs|tournee|affaires|depart>`, `#/encyclopedie`,
+  `#/palette` (recherche rapide ouverte), `#/hud` (fenêtre posée sur le jeu), `#/ecran` (2e écran) et `#/panneau-<id>` (panneau détaché).
+- **Options** : `--session` (carnet rempli : minuteurs dont un échu, tournée, objectif), `--sans-uex` (UEX
+  injoignable), `--ia <sans|avec|erreur|plafond|lent>`, `--hud <complet|bande>`, `--fond <sombre|clair>`,
+  `--maj 0.9.0` (version disponible), `--assistant` (premier lancement), `--sans-modele`
   (pas d'hologramme), `--sans-commandes` (pas de profil), `--clic <bouton ou css=…>` (répétable),
   `--texte <recherche>`, `--attente <ms>`, `--dist <dossier>`.
 

@@ -63,7 +63,7 @@ export function chargerPrix(forcer = false): Promise<void> {
     } catch (e) {
       // Hors ligne ou UEX muet : on garde les anciens relevés s'il y en a.
       prix.etat = avant === 'pret' ? 'pret' : 'erreur';
-      prix.message = `Prix UEX injoignables (${e instanceof Error ? e.message : e}).`;
+      prix.message = e instanceof TypeError ? 'UEX injoignable : vérifie ta connexion à Internet.' : `Prix UEX non reçus : ${e instanceof Error ? e.message : e}.`;
     }
   })().finally(() => (enCours = null));
   return enCours;

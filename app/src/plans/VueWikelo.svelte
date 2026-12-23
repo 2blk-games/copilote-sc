@@ -9,7 +9,7 @@
   const d = $derived(donnees()!);
   let recherche = $state('');
   let genre = $state<'tous' | 'vaisseau' | 'objet'>('tous');
-  let choisi = $state<string | null>(null);
+  let { choisi = $bindable(null) }: { choisi?: string | null } = $props();
   const cibleDe = (w: Contrat): Cible => `wikelo:${w.ids[0]}`;
   const avance = (w: Contrat) => mesPlans.coches[cibleDe(w)]?.length ?? 0;
   const liste = $derived(chercherWikelo(d.cat, recherche, genre));
@@ -79,7 +79,7 @@
   .noms b { font-weight: 550; font-size: var(--t-petit); }
   .noms small { font-size: var(--t-mini); color: var(--c-texte-doux); }
   .rien { padding: var(--e-4) 10px; }
-  .fiche { min-height: 0; overflow: auto; align-self: start; max-height: 100%; }
+  .fiche { min-height: 0; overflow: auto; }
   header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--e-4); }
   header button { display: inline-flex; align-items: center; gap: var(--e-2); flex: none; }
   h2 { margin: 0 0 4px; font-size: var(--t-ecran); }

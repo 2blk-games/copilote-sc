@@ -93,5 +93,5 @@
   .parts b { min-width: 28px; text-align: center; font-variant-numeric: tabular-nums; }
   input[type='radio'] { width: 18px; height: 18px; accent-color: var(--c-accent); }
   .lien { align-self: start; }
-  @media (max-width: 1100px) { .grille { grid-template-columns: 1fr; } }
+  @container (max-width: 900px) { .grille { grid-template-columns: 1fr; } }
 </style>
