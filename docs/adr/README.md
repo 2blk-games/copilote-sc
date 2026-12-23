@@ -20,3 +20,4 @@ Modèle : Contexte, Décision, Conséquences, Statut (proposée, acceptée, remp
 | [0013](0013-assistant-ia.md) | Assistant : recherche et questions reconnues gratuites sur le PC, IA sur un clic avec la clé du joueur, plafonds, pas de contexte de jeu envoyé | Acceptée |
 | [0014](0014-sticks-en-volume-et-menu-par-groupes.md) | Sticks modélisés en volume par l'app (remplacé par 0015), hologramme d'objet sur un clic, menu en quatre groupes, livraisons par trajet | Acceptée |
 | [0015](0015-modele-3d-du-stick-telecharge-sur-un-clic.md) | Vrai modèle 3D du SOL-R (HOTAS Uplink) téléchargé chez son auteur sur un clic, jamais livré avec l'app ; remplace les sticks modélisés de la 0014 | Acceptée |
+| [0019](0019-trading-dessine-par-l-app.md) | Trading dessiné par l'app (liste et fiche), suivi des achats et des ventes rejoué depuis le journal de l'app ; la page v1 n'est plus montée dans Trading | Acceptée |

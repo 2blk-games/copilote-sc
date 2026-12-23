@@ -1,5 +1,20 @@
 # Journal des versions
 
+## À paraître · Le Trading refait dans l'app
+
+Validée pour le jeu : 5.0.0 par tests et en images. Pas encore essayée en jeu.
+
+- Trading : l'écran est maintenant dessiné par l'app, comme les autres. Une ligne par route à gauche (produit, trajet, chance d'avoir le stock, durée, mise, profit), la fiche de la route choisie à droite : profit attendu, fourchette si la soute part pleine, déroulé du temps, prix au départ et à l'arrivée, chargement, produit de repli, route à enchaîner.
+- Trading : « Ta situation » tient en une bande au-dessus des routes. Le vaisseau que tu pilotes, l'endroit où tu es et ton solde sont repris du jeu ; les réglages rares sont repliés dans « Réglages fins ».
+- Trading : plus de dossier du jeu à reconnecter. Tes achats et tes ventes viennent du journal de l'app : l'encadré « En soute » dit où vendre ce que tu transportes et avec quoi compléter, le Carnet de ventes donne le profit réel de chaque trajet et ce qu'il apprend.
+- Enchaînements : même forme, avec les étapes une à une et les trajets à vide.
+
+### Ce qu'il faut savoir
+
+- Les lignes d'achat et de vente du journal du jeu n'ont été vues qu'en 4.10.3. Si la 5.0 les a changées, « En soute » et le carnet restent vides : à vérifier au premier trajet.
+- Le carnet que l'ancienne page écrivait dans le dossier du jeu n'est plus tenu. L'historique vient du journal de l'app (importe tes anciennes parties depuis Session, onglet Journal).
+- Le minage à pied (écran Minage) est encore l'ancienne page.
+
 ## 0.10.2 · Le vrai SOL-R en 3D, et des Contrôles sans fausses alertes
 
 Validée pour le jeu : 5.0.0 par tests et en images. Pas encore essayée dans l'app installée.
