@@ -1,0 +1,537 @@
+{
+ "meta": {
+  "version_jeu": "5.0.0",
+  "lu_le": "2026-12-23",
+  "source": "DataCore (consumabletypesdatabase, entities/scitem/consumables, actorstatuscomponent/playerstatuspu), JSON StarBreaker",
+  "confiance": "moyenne",
+  "limites": "Valeurs des fiches, pas mesurées en jeu. Les effets sont des noms de fichier, mis en mots par l'app."
+ },
+ "bdl": {
+  "maximum": 200.0,
+  "baisse_par_s": 0.0167,
+  "surdose": 100.0,
+  "paliers": [
+   {
+    "type": "MildlyIntoxicated",
+    "de": 50.0,
+    "a": 75.0,
+    "effets": [
+     "DoubleVision",
+     "MoveSpeed",
+     "WeaponSway",
+     "Wheezing"
+    ]
+   },
+   {
+    "type": "Intoxicated",
+    "de": 75.0,
+    "a": 100.0,
+    "effets": [
+     "DoubleVision",
+     "DrunkLocomotion",
+     "DrunkManoeuvring",
+     "ImpactResistanceFlinch",
+     "ImpactResistanceKnockdown",
+     "ImpactResistanceStagger",
+     "ImpactResistanceTwitch",
+     "WeaponSway",
+     "Wheezing"
+    ]
+   },
+   {
+    "type": "Overdosed",
+    "de": 100.0,
+    "a": 200.0,
+    "effets": [
+     "DoubleVision",
+     "DrunkLocomotion",
+     "DrunkManoeuvring",
+     "ImpactResistanceFlinch",
+     "ImpactResistanceKnockdown",
+     "ImpactResistanceStagger",
+     "ImpactResistanceTwitch",
+     "MoveSpeed",
+     "MuffledAudio",
+     "OverdoseDamage",
+     "PassOutUnconscious",
+     "WeaponSway",
+     "Wheezing"
+    ]
+   }
+  ],
+  "fiche": "libs/foundry/records/actorstatuscomponent/playerstatuspu.json"
+ },
+ "injecteurs": [
+  {
+   "id": "crlf_consumable_adrenaline_01",
+   "nom": "AdrenaPen (Demexatrine)",
+   "nom_fr": "AdrénaPen (Déméxatrine)",
+   "description": "From the Empire’s most trusted medical company, the CureLife AdrenaPen can rapidly dispense doses of the synthetic adrenaline Demexatrine during emergency situations to help relieve muscle fatigue and symptoms related to being concussed. Use only as recommended.",
+   "description_fr": "Entreprise médicale la plus fiable de l’Empire, CureLife vous assure une injection rapide de Déméxatrine en cas d’urgence grâce à son AdrénaPen. Cette adrénaline de synthèse soulagera les courbatures et les symptômes consécutifs à un choc physique. Respectez la notice d’utilisation.",
+   "substances": [
+    "Demexatrine"
+   ],
+   "volume_uscu": 15,
+   "bdl": 15.0,
+   "soin": 0.0,
+   "faim": 0.0,
+   "soif": 0.0,
+   "repit_radiation_s": null,
+   "effets": [
+    {
+     "type": "StunRecoveryMask"
+    },
+    {
+     "type": "ImpactResistanceKnockdownMask"
+    },
+    {
+     "type": "ImpactResistanceStaggerMask"
+    },
+    {
+     "type": "ImpactResistanceTwitchMask"
+    },
+    {
+     "type": "ImpactResistanceFlinchMask"
+    },
+    {
+     "type": "MoveSpeedMask"
+    },
+    {
+     "type": "WeaponSwayMask"
+    },
+    {
+     "type": "ADSEnterMask"
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/consumables/crlf_consumable_adrenaline_01.json"
+  },
+  {
+   "id": "crlf_consumable_adrenaline_02",
+   "nom": "AdrenaPen Xtra",
+   "nom_fr": null,
+   "description": "From the Empire’s most trusted medical company, the CureLife AdrenaPen Xtra contains a mixture of the synthetic adrenaline Demexatrine and an anticholinergic antiemetic, giving it extra power to relieve muscle fatigue and symptoms related to being concussed.",
+   "description_fr": null,
+   "substances": [],
+   "volume_uscu": 15,
+   "bdl": 15.0,
+   "soin": 0.0,
+   "faim": 0.0,
+   "soif": 0.0,
+   "repit_radiation_s": null,
+   "effets": [
+    {
+     "type": "StunRecoveryMask"
+    },
+    {
+     "type": "ImpactResistanceKnockdownMask"
+    },
+    {
+     "type": "ImpactResistanceStaggerMask"
+    },
+    {
+     "type": "ImpactResistanceTwitchMask"
+    },
+    {
+     "type": "ImpactResistanceFlinchMask"
+    },
+    {
+     "type": "MoveSpeedMask"
+    },
+    {
+     "type": "WeaponSwayMask"
+    },
+    {
+     "type": "ADSEnterMask"
+    },
+    {
+     "type": "CognitiveBoost"
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/consumables/crlf_consumable_adrenaline_02.json"
+  },
+  {
+   "id": "crlf_consumable_gopill_01",
+   "nom": "BoostPen (Modamphetamine)",
+   "nom_fr": null,
+   "description": "From the Empire’s most trusted medical company, the CureLife BoostPen delivers a dose of the potent stimulant Modamphetamine to increase wakefulness and diminish awareness of pain in emergency situations.",
+   "description_fr": null,
+   "substances": [],
+   "volume_uscu": 15,
+   "bdl": 15.0,
+   "soin": 0.0,
+   "faim": 0.0,
+   "soif": 0.0,
+   "repit_radiation_s": null,
+   "effets": [
+    {
+     "type": "HurtLocomotionMask"
+    },
+    {
+     "type": "TraversalLockMask"
+    },
+    {
+     "type": "TraversalLockProneMask"
+    },
+    {
+     "type": "PainGruntMask"
+    },
+    {
+     "type": "ArmsLockMask"
+    },
+    {
+     "type": "StunRecoveryMask"
+    },
+    {
+     "type": "ImpactResistanceKnockdownMask"
+    },
+    {
+     "type": "ImpactResistanceStaggerMask"
+    },
+    {
+     "type": "ImpactResistanceTwitchMask"
+    },
+    {
+     "type": "ImpactResistanceFlinchMask"
+    },
+    {
+     "type": "MoveSpeedMask"
+    },
+    {
+     "type": "WeaponSwayMask"
+    },
+    {
+     "type": "ADSEnterMask"
+    },
+    {
+     "type": "WheezingAudioMask"
+    },
+    {
+     "type": "BloodVisionMask"
+    },
+    {
+     "type": "MuffledAudioInjuryMask"
+    },
+    {
+     "type": "StaminaRegenMask"
+    },
+    {
+     "type": "StaminaPoolMask"
+    },
+    {
+     "type": "Atrophic",
+     "duree_s": 900.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/consumables/crlf_consumable_gopill_01.json"
+  },
+  {
+   "id": "crlf_consumable_gopill_02",
+   "nom": "BoostPen Xtra",
+   "nom_fr": null,
+   "description": "From the Empire’s most trusted medical company, the CureLife BoostPen Xtra delivers a high dose of the potent stimulant Modamphetamine to greatly increase wakefulness and diminish awareness of pain in emergency situations.",
+   "description_fr": null,
+   "substances": [],
+   "volume_uscu": 15,
+   "bdl": 15.0,
+   "soin": 0.0,
+   "faim": 0.0,
+   "soif": 0.0,
+   "repit_radiation_s": null,
+   "effets": [
+    {
+     "type": "HurtLocomotionMask"
+    },
+    {
+     "type": "TraversalLockMask"
+    },
+    {
+     "type": "TraversalLockProneMask"
+    },
+    {
+     "type": "PainGruntMask"
+    },
+    {
+     "type": "ArmsLockMask"
+    },
+    {
+     "type": "StunRecoveryMask"
+    },
+    {
+     "type": "ImpactResistanceFlinchMask"
+    },
+    {
+     "type": "ImpactResistanceKnockdownMask"
+    },
+    {
+     "type": "ImpactResistanceStaggerMask"
+    },
+    {
+     "type": "ImpactResistanceTwitchMask"
+    },
+    {
+     "type": "MoveSpeedMask"
+    },
+    {
+     "type": "WeaponSwayMask"
+    },
+    {
+     "type": "ADSEnterMask"
+    },
+    {
+     "type": "WheezingAudioMask"
+    },
+    {
+     "type": "BloodVisionMask"
+    },
+    {
+     "type": "MuffledAudioInjuryMask"
+    },
+    {
+     "type": "StaminaPoolMask"
+    },
+    {
+     "type": "StaminaRegenMask"
+    },
+    {
+     "type": "Atrophic",
+     "duree_s": 1800.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/consumables/crlf_consumable_gopill_02.json"
+  },
+  {
+   "id": "crlf_consumable_healing_01",
+   "nom": "MedPen (Hemozal)",
+   "nom_fr": "MedPen (Hemozal)",
+   "description": "From the Empire’s most trusted medical company, the CureLife MedPen can rapidly dispense doses of the coagulant Hemozal during emergency situations to help relieve bleeding and improve a patient’s overall vitals. Use only as recommended.",
+   "description_fr": "Entreprise médicale la plus fiable de l’Empire, CureLife vous assure une injection rapide d’Hemozal en cas d’urgence grâce à son MedPen. Ce coagulant stoppera l’hémorragie et permettra d’améliorer les constantes vitales du patient. Suivre les recommandations médicales.",
+   "substances": [
+    "Hemozal"
+   ],
+   "volume_uscu": 30,
+   "bdl": 30.0,
+   "soin": 112.5,
+   "faim": 0.0,
+   "soif": 0.0,
+   "repit_radiation_s": null,
+   "effets": [],
+   "fiche": "libs/foundry/records/entities/scitem/consumables/crlf_consumable_healing_01.json"
+  },
+  {
+   "id": "crlf_consumable_overdoserevival_01",
+   "nom": "DetoxPen (Resurgera)",
+   "nom_fr": "DetoxPen (Resurgera)",
+   "description": "From the Empire’s most trusted medical company, the CureLife DetoxPen can rapidly dispense doses of the detoxicant Resurgera during emergency situations to help relieve symptoms associated with high blood drug levels (BDL) and overdoses. Use only as recommended.",
+   "description_fr": "Entreprise médicale la plus fiable de l’Empire, CureLife vous assure une injection rapide de Resurgera en cas d’urgence grâce à son DetoxPen. Ce détoxifiant soulagera les symptômes liés à un taux élevé de drogues dans le sang (T.D.S.) et aux overdoses. Respectez la notice d’utilisation.",
+   "substances": [
+    "Resurgera"
+   ],
+   "volume_uscu": 15,
+   "bdl": 0.0,
+   "soin": 0.0,
+   "faim": 0.0,
+   "soif": 0.0,
+   "repit_radiation_s": null,
+   "effets": [
+    {
+     "type": "OverdoseRevival"
+    },
+    {
+     "type": "OverdoseRevivalBDLDecay"
+    },
+    {
+     "type": "DrugDurationMultiplier"
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/consumables/crlf_consumable_overdoserevival_01.json"
+  },
+  {
+   "id": "crlf_consumable_oxygen_01",
+   "nom": "OxyPen",
+   "nom_fr": null,
+   "description": "This easy-to-carry disposable first-aid system is designed to refill pressure suit oxygen reserves in emergency situations. Compatible with most standard suits, the Curelife OxyPen is an ideal solution for preventing hypoxia and providing immediate access to lifesaving oxygen.",
+   "description_fr": null,
+   "substances": [],
+   "volume_uscu": 500,
+   "bdl": 0.0,
+   "soin": 0.0,
+   "faim": 0.0,
+   "soif": 0.0,
+   "repit_radiation_s": null,
+   "effets": [
+    {
+     "type": "Oxygene"
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/consumables/crlf_consumable_oxygen_01.json"
+  },
+  {
+   "id": "crlf_consumable_painkiller_01",
+   "nom": "OpioPen (Roxaphen)",
+   "nom_fr": "OpioPen (Roxaphène)",
+   "description": "From the Empire’s most trusted medical company, the CureLife OpioPen can rapidly dispense doses of the pain reliever Roxaphen during emergency situations to help relieve symptoms associated with impaired mobility and partial paralysis. Use only as recommended.",
+   "description_fr": "Entreprise médicale la plus fiable de l’Empire, CureLife vous assure une injection rapide de Roxaphène en cas d’urgence grâce à son OpioPen. Cet analgésique soulagera les symptômes liés à la mobilité réduite et à la paralysie partielle. Respectez la notice d’utilisation.",
+   "substances": [
+    "Roxaphen"
+   ],
+   "volume_uscu": 15,
+   "bdl": 15.0,
+   "soin": 0.0,
+   "faim": 0.0,
+   "soif": 0.0,
+   "repit_radiation_s": null,
+   "effets": [
+    {
+     "type": "HurtLocomotionMask"
+    },
+    {
+     "type": "TraversalLockMask"
+    },
+    {
+     "type": "TraversalLockProneMask"
+    },
+    {
+     "type": "PainGruntMask"
+    },
+    {
+     "type": "ArmsLockMask"
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/consumables/crlf_consumable_painkiller_01.json"
+  },
+  {
+   "id": "crlf_consumable_radiation_01",
+   "nom": "DeconPen (Canoiodide)",
+   "nom_fr": null,
+   "description": "The DeconPen from CureLife delivers a rapid injection of Canoiodide, a proprietary medicinal compound that treats radiation exposure.",
+   "description_fr": null,
+   "substances": [
+    "Radiation"
+   ],
+   "volume_uscu": 1,
+   "bdl": 15.0,
+   "soin": 0.0,
+   "faim": 0.0,
+   "soif": 0.0,
+   "repit_radiation_s": null,
+   "effets": [
+    {
+     "type": "RadiationAntidote"
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/consumables/crlf_consumable_radiation_01.json"
+  },
+  {
+   "id": "crlf_consumable_radiation_02",
+   "nom": "DeconPen Xtra",
+   "nom_fr": null,
+   "description": "The DeconPen Xtra from CureLife delivers a rapid injection of both Canoiodide and Hemozal to not only treat radiation exposure but also improve a patient’s overall vitals, getting patients stabilized faster than ever.",
+   "description_fr": null,
+   "substances": [],
+   "volume_uscu": 1,
+   "bdl": 15.0,
+   "soin": 100.0,
+   "faim": 0.0,
+   "soif": 0.0,
+   "repit_radiation_s": null,
+   "effets": [
+    {
+     "type": "RadiationAntidote"
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/consumables/crlf_consumable_radiation_02.json"
+  },
+  {
+   "id": "crlf_consumable_steroid_01",
+   "nom": "CorticoPen (Sterogen)",
+   "nom_fr": "CorticoPen (Stérogène)",
+   "description": "From the Empire’s most trusted medical company, the CureLife CorticoPen can rapidly dispense doses of the corticosteroid Sterogen during emergency situations to help relieve symptoms associated with muscle weakness and respiratory damage. Use only as recommended.",
+   "description_fr": "Entreprise médicale la plus fiable de l’Empire, CureLife vous assure une injection rapide de Stérogène en cas d’urgence grâce à son OpioPen. Ces corticostéroïdes soulageront les symptômes liés à la faiblesse musculaire et aux affections des voies respiratoires. Respectez la notice d’utilisation.",
+   "substances": [
+    "Sterogen"
+   ],
+   "volume_uscu": 15,
+   "bdl": 15.0,
+   "soin": 0.0,
+   "faim": 0.0,
+   "soif": 0.0,
+   "repit_radiation_s": null,
+   "effets": [
+    {
+     "type": "StaminaRegenMask"
+    },
+    {
+     "type": "StaminaPoolMask"
+    },
+    {
+     "type": "WheezingAudioMask"
+    },
+    {
+     "type": "BloodVisionMask"
+    },
+    {
+     "type": "MuffledAudioInjuryMask"
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/consumables/crlf_consumable_steroid_01.json"
+  },
+  {
+   "id": "crlf_consumable_steroid_02",
+   "nom": "CorticoPen Xtra",
+   "nom_fr": null,
+   "description": "From the Empire’s most trusted medical company, the CureLife CorticoPen Xtra dispenses the corticosteroid Sterogen with an extra boost of anticholinergic antiemetic to help relieve muscle weakness and blurred vision.",
+   "description_fr": null,
+   "substances": [],
+   "volume_uscu": 15,
+   "bdl": 15.0,
+   "soin": 0.0,
+   "faim": 0.0,
+   "soif": 0.0,
+   "repit_radiation_s": null,
+   "effets": [
+    {
+     "type": "StaminaRegenMask"
+    },
+    {
+     "type": "StaminaPoolMask"
+    },
+    {
+     "type": "WheezingAudioMask"
+    },
+    {
+     "type": "BloodVisionMask"
+    },
+    {
+     "type": "MuffledAudioInjuryMask"
+    },
+    {
+     "type": "Energizing"
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/consumables/crlf_consumable_steroid_02.json"
+  },
+  {
+   "id": "crlf_consumable_tpn_01",
+   "nom": "VitalityPen",
+   "nom_fr": null,
+   "description": "From the Empire’s most trusted medical company, the CureLife VitalityPen delivers a combination of total parenteral nutrition and the detoxicant Resurgera to help relieve symptoms associated with malnutrition and high blood drug levels (BDL).",
+   "description_fr": null,
+   "substances": [],
+   "volume_uscu": 15,
+   "bdl": 0.0,
+   "soin": 0.0,
+   "faim": 300.0,
+   "soif": 300.0,
+   "repit_radiation_s": null,
+   "effets": [
+    {
+     "type": "OverdoseRevivalBDLDecay"
+    },
+    {
+     "type": "DrugDurationMultiplier"
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/consumables/crlf_consumable_tpn_01.json"
+  }
+ ]
+}

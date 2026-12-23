@@ -1,6 +1,6 @@
 // Le hangar : l'arsenal du patch (armes, boucliers, vaisseaux), chargé à la demande, et la flotte du joueur.
 // La flotte est tenue par le joueur et gardée dans le stockage local de la vue web, sur ce PC seulement.
-import { Arsenal, lireFlotte, type PaquetArmurerie, type PaquetEquipement, type VaisseauPossede } from '@copilote/equipement';
+import { Arsenal, lireFlotte, type PaquetArmurerie, type PaquetSoins, type PaquetVivres, type PaquetEquipement, type VaisseauPossede } from '@copilote/equipement';
 
 const CLE = 'copilote.hangar.v1';
 
@@ -23,6 +23,17 @@ export function chargerArmurerie() {
     .then((p) => { armurerie.paquet = p.default as unknown as PaquetArmurerie; })
     .catch((e) => { armurerie.erreur = String(e); demandeArmurerie = null; });
   return demandeArmurerie;
+}
+
+/** Les stylos médicaux du patch, chargés quand on ouvre la vue Soins. */
+export const soins: { paquet: PaquetSoins | null; erreur: string } = $state({ paquet: null, erreur: '' });
+let demandeSoins: Promise<void> | null = null;
+
+export function chargerSoins() {
+  demandeSoins ??= import('../../../donnees/patchs/5.0.0/soins.json')
+    .then((p) => { soins.paquet = p.default as unknown as PaquetSoins; })
+    .catch((e) => { soins.erreur = String(e); demandeSoins = null; });
+  return demandeSoins;
 }
 
 function lire(): VaisseauPossede[] {
@@ -89,4 +100,15 @@ export function ajouterCompare(id: string) {
 export function retirerCompare(id: string) {
   compares.ids = compares.ids.filter((i) => i !== id);
   garderCompares();
+}
+
+/** Ce qui se mange et se boit dans le patch, chargé quand on ouvre la vue Vivres. */
+export const vivres: { paquet: PaquetVivres | null; erreur: string } = $state({ paquet: null, erreur: '' });
+let demandeVivres: Promise<void> | null = null;
+
+export function chargerVivres() {
+  demandeVivres ??= import('../../../donnees/patchs/5.0.0/vivres.json')
+    .then((p) => { vivres.paquet = p.default as unknown as PaquetVivres; })
+    .catch((e) => { vivres.erreur = String(e); demandeVivres = null; });
+  return demandeVivres;
 }

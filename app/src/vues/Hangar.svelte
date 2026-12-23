@@ -1,9 +1,9 @@
 <script lang="ts">
   // Écran Hangar : l'équipement de combat d'un vaisseau (celui du jeu, puis le tien), le comparateur d'armes, le comparateur de vaisseaux,
-  // le voyage quantique, ta flotte, et l'équipement à pied (armes et armures). Les chiffres viennent des fiches du jeu du patch ; rien n'est réglé dans le jeu depuis ici.
+  // le voyage quantique, ta flotte, et l'équipement à pied (armes, armures, soins, vivres). Les chiffres viennent des fiches du jeu du patch ; rien n'est réglé dans le jeu depuis ici.
   import { onMount } from 'svelte';
   import { Onglets, formatJour } from '@copilote/ui';
-  import { armurerie, chargerArmurerie, chargerArsenal, hangar, maFlotte, regard } from '../lib/hangar.svelte';
+  import { armurerie, chargerArmurerie, chargerArsenal, chargerSoins, chargerVivres, hangar, maFlotte, regard, soins, vivres } from '../lib/hangar.svelte';
   import Equipement from '../hangar/Equipement.svelte';
   import Armes from '../hangar/Armes.svelte';
   import Flotte from '../hangar/Flotte.svelte';
@@ -11,10 +11,14 @@
   import Comparer from '../hangar/Comparer.svelte';
   import ArmesPied from '../hangar/ArmesPied.svelte';
   import Armures from '../hangar/Armures.svelte';
+  import Soins from '../hangar/Soins.svelte';
+  import Vivres from '../hangar/Vivres.svelte';
 
   onMount(() => { chargerArsenal(); });
   const aPied = $derived(regard.vue === 'armes-pied' || regard.vue === 'armures');
   $effect(() => { if (aPied) chargerArmurerie(); });
+  $effect(() => { if (regard.vue === 'soins') chargerSoins(); });
+  $effect(() => { if (regard.vue === 'vivres') chargerVivres(); });
 
   const onglets = $derived([
     { id: 'equipement', nom: 'Équipement' },
@@ -24,6 +28,8 @@
     { id: 'flotte', nom: maFlotte.liste.length ? `Ma flotte (${maFlotte.liste.length})` : 'Ma flotte' },
     { id: 'armes-pied', nom: 'Armes à pied' },
     { id: 'armures', nom: 'Armures' },
+    { id: 'soins', nom: 'Soins' },
+    { id: 'vivres', nom: 'Vivres' },
   ]);
 </script>
 
@@ -36,7 +42,15 @@
     {/if}
   </header>
   <div class="corps">
-    {#if aPied}
+    {#if regard.vue === 'soins'}
+      {#if soins.erreur}<p class="c-vide">Les données de soins n'ont pas pu être lues : {soins.erreur}</p>
+      {:else if !soins.paquet}<p class="c-vide">Lecture des fiches du jeu…</p>
+      {:else}<Soins paquet={soins.paquet} />{/if}
+    {:else if regard.vue === 'vivres'}
+      {#if vivres.erreur}<p class="c-vide">Les données des vivres n'ont pas pu être lues : {vivres.erreur}</p>
+      {:else if !vivres.paquet}<p class="c-vide">Lecture des fiches du jeu…</p>
+      {:else}<Vivres paquet={vivres.paquet} />{/if}
+    {:else if aPied}
       {#if armurerie.erreur}<p class="c-vide">Les données d'équipement à pied n'ont pas pu être lues : {armurerie.erreur}</p>
       {:else if !armurerie.paquet}<p class="c-vide">Lecture des fiches du jeu…</p>
       {:else if regard.vue === 'armes-pied'}<ArmesPied paquet={armurerie.paquet} />

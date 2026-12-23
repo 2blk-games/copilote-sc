@@ -1,0 +1,2479 @@
+{
+ "meta": {
+  "version_jeu": "5.0.0",
+  "lu_le": "2026-12-23",
+  "source": "DataCore (consumabletypesdatabase, entities/scitem/carryables/1h), JSON StarBreaker",
+  "confiance": "moyenne",
+  "limites": "Valeurs des fiches pour l'objet entier, pas mesurées en jeu. Ce que fait chaque effet n'est pas écrit dans les fiches."
+ },
+ "vivres": [
+  {
+   "id": "drink_bottle_beer_01_smoltz_a",
+   "nom": "Smoltz (Bottle)",
+   "nom_fr": "Smoltz (bouteille)",
+   "genre": "boisson",
+   "faim": 0.0,
+   "soif": 22.5,
+   "bdl": 5.0,
+   "effets": [
+    {
+     "type": "CognitiveImpair"
+    },
+    {
+     "type": "Dehydrating"
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/drink_bottle_beer_01_smoltz_a.json"
+  },
+  {
+   "id": "drink_bottle_cruz_01_a",
+   "nom": "CRUZ Flow",
+   "nom_fr": "CRUZ Flow",
+   "genre": "boisson",
+   "faim": 30.0,
+   "soif": 33.8,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Hypertrophic"
+    },
+    {
+     "type": "HypoMetabolic"
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/drink_bottle_cruz_01_a.json"
+  },
+  {
+   "id": "drink_bottle_cruz_01_dark_a",
+   "nom": "CRUZ Dark",
+   "nom_fr": "CRUZ Dark",
+   "genre": "boisson",
+   "faim": 30.0,
+   "soif": 33.8,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Hypertrophic"
+    },
+    {
+     "type": "HypoMetabolic"
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/drink_bottle_cruz_01_dark_a.json"
+  },
+  {
+   "id": "drink_bottle_cruz_01_lux_a",
+   "nom": "CRUZ Lux",
+   "nom_fr": "CRUZ Lux",
+   "genre": "boisson",
+   "faim": 30.0,
+   "soif": 33.8,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Hypertrophic"
+    },
+    {
+     "type": "HypoMetabolic"
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/drink_bottle_cruz_01_lux_a.json"
+  },
+  {
+   "id": "drink_bottle_cruz_01_pulse_a",
+   "nom": "CRUZ Pulse",
+   "nom_fr": "CRUZ Pulse",
+   "genre": "boisson",
+   "faim": 30.0,
+   "soif": 33.8,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Hypertrophic"
+    },
+    {
+     "type": "HypoMetabolic"
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/drink_bottle_cruz_01_pulse_a.json"
+  },
+  {
+   "id": "drink_bottle_gg_01_a",
+   "nom": "Citrus Rush Smoothie",
+   "nom_fr": "Smoothie Citrus Rush",
+   "genre": "boisson",
+   "faim": 15.0,
+   "soif": 39.4,
+   "bdl": 0.0,
+   "effets": [],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/drink_bottle_gg_01_a.json"
+  },
+  {
+   "id": "drink_bottle_gg_01_detox_a",
+   "nom": "Sol Detox Smoothie",
+   "nom_fr": "Smoothie Sol Detox",
+   "genre": "boisson",
+   "faim": 15.0,
+   "soif": 39.4,
+   "bdl": 0.0,
+   "effets": [],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/drink_bottle_gg_01_detox_a.json"
+  },
+  {
+   "id": "drink_bottle_gg_01_garden_a",
+   "nom": "Fresh Garden Smoothie",
+   "nom_fr": "Smoothie du jardin",
+   "genre": "boisson",
+   "faim": 15.0,
+   "soif": 39.4,
+   "bdl": 0.0,
+   "effets": [],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/drink_bottle_gg_01_garden_a.json"
+  },
+  {
+   "id": "drink_bottle_gg_01_renew_a",
+   "nom": "Red Renew Smoothie",
+   "nom_fr": "Smoothie Rafraîchissement rouge",
+   "genre": "boisson",
+   "faim": 15.0,
+   "soif": 39.4,
+   "bdl": 0.0,
+   "effets": [],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/drink_bottle_gg_01_renew_a.json"
+  },
+  {
+   "id": "drink_bottle_gg_01_vitality_a",
+   "nom": "Green Vitality Smoothie",
+   "nom_fr": "Smoothie Vitalité Verte",
+   "genre": "boisson",
+   "faim": 15.0,
+   "soif": 39.4,
+   "bdl": 0.0,
+   "effets": [],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/drink_bottle_gg_01_vitality_a.json"
+  },
+  {
+   "id": "drink_bottle_gg_01_warrior_a",
+   "nom": "Weekend Warrior Smoothie",
+   "nom_fr": "Smoothie Guerrier du week-end",
+   "genre": "boisson",
+   "faim": 15.0,
+   "soif": 39.4,
+   "bdl": 0.0,
+   "effets": [],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/drink_bottle_gg_01_warrior_a.json"
+  },
+  {
+   "id": "drink_bottle_hoffdor_01_a",
+   "nom": "Hoffdor (Bottle)",
+   "nom_fr": "Hoffdor (bouteille)",
+   "genre": "boisson",
+   "faim": 0.0,
+   "soif": 22.5,
+   "bdl": 5.0,
+   "effets": [
+    {
+     "type": "CognitiveImpair"
+    },
+    {
+     "type": "Dehydrating"
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/drink_bottle_hoffdor_01_a.json"
+  },
+  {
+   "id": "drink_bottle_llb_01_a",
+   "nom": "Terra Liberty Ale (Bottle)",
+   "nom_fr": "Terra Liberty Ale (bouteille)",
+   "genre": "boisson",
+   "faim": 0.0,
+   "soif": 22.5,
+   "bdl": 5.0,
+   "effets": [
+    {
+     "type": "CognitiveImpair"
+    },
+    {
+     "type": "Dehydrating"
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/drink_bottle_llb_01_a.json"
+  },
+  {
+   "id": "drink_bottle_llb_01_gen_a",
+   "nom": "Gen Liberty Ale (Bottle)",
+   "nom_fr": "Gen Liberty Ale (bouteille)",
+   "genre": "boisson",
+   "faim": 0.0,
+   "soif": 22.5,
+   "bdl": 5.0,
+   "effets": [
+    {
+     "type": "CognitiveImpair"
+    },
+    {
+     "type": "Dehydrating"
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/drink_bottle_llb_01_gen_a.json"
+  },
+  {
+   "id": "drink_bottle_llb_01_pike_a",
+   "nom": "Pike Liberty Ale (Bottle)",
+   "nom_fr": "Pike Liberty Ale (bouteille)",
+   "genre": "boisson",
+   "faim": 0.0,
+   "soif": 22.5,
+   "bdl": 5.0,
+   "effets": [
+    {
+     "type": "CognitiveImpair"
+    },
+    {
+     "type": "Dehydrating"
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/drink_bottle_llb_01_pike_a.json"
+  },
+  {
+   "id": "drink_bottle_lula_01_a",
+   "nom": "Lula's Pitambu Fruit Juice",
+   "nom_fr": "Jus de pitambu de Lula",
+   "genre": "boisson",
+   "faim": 14.0,
+   "soif": 35.0,
+   "bdl": 0.0,
+   "effets": [],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/drink_bottle_lula_01_a.json"
+  },
+  {
+   "id": "drink_bottle_milk_01_chocolate_a",
+   "nom": "Ermer Family Farms Chocolate Milk",
+   "nom_fr": "Lait au chocolat d’Ermer Family Farms",
+   "genre": "boisson",
+   "faim": 9.0,
+   "soif": 30.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Energizing"
+    },
+    {
+     "type": "HyperMetabolic"
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/drink_bottle_milk_01_chocolate_a.json"
+  },
+  {
+   "id": "drink_bottle_smoltz_01_light_a",
+   "nom": "Smoltz Light (Bottle)",
+   "nom_fr": "Smoltz allégée (bouteille)",
+   "genre": "boisson",
+   "faim": 0.0,
+   "soif": 22.5,
+   "bdl": 5.0,
+   "effets": [
+    {
+     "type": "CognitiveImpair"
+    },
+    {
+     "type": "Dehydrating"
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/drink_bottle_smoltz_01_light_a.json"
+  },
+  {
+   "id": "drink_bottle_smoothie_01_a",
+   "nom": "Berry Blend Smoothie",
+   "nom_fr": "Smoothie aux fruits rouges",
+   "genre": "boisson",
+   "faim": 14.0,
+   "soif": 35.0,
+   "bdl": 0.0,
+   "effets": [],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/drink_bottle_smoothie_01_a.json"
+  },
+  {
+   "id": "drink_bottle_smoothie_01_citrus_a",
+   "nom": "Citrus Blend Smoothie",
+   "nom_fr": "Smoothie aux agrumes",
+   "genre": "boisson",
+   "faim": 14.0,
+   "soif": 35.0,
+   "bdl": 0.0,
+   "effets": [],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/drink_bottle_smoothie_01_citrus_a.json"
+  },
+  {
+   "id": "drink_bottle_smoothie_01_fv_a",
+   "nom": "F&V Blend Smoothie",
+   "nom_fr": "Smoothie FL",
+   "genre": "boisson",
+   "faim": 14.0,
+   "soif": 35.0,
+   "bdl": 0.0,
+   "effets": [],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/drink_bottle_smoothie_01_fv_a.json"
+  },
+  {
+   "id": "drink_bottle_smoothie_01_green_a",
+   "nom": "Green Blend Smoothie",
+   "nom_fr": "Smoothie vert",
+   "genre": "boisson",
+   "faim": 14.0,
+   "soif": 35.0,
+   "bdl": 0.0,
+   "effets": [],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/drink_bottle_smoothie_01_green_a.json"
+  },
+  {
+   "id": "drink_bottle_synergy_01_a",
+   "nom": "Synergy",
+   "nom_fr": "Synergy",
+   "genre": "boisson",
+   "faim": 6.0,
+   "soif": 43.8,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Energizing"
+    },
+    {
+     "type": "Hydrating"
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/drink_bottle_synergy_01_a.json"
+  },
+  {
+   "id": "drink_bottle_synergy_01_plus_a",
+   "nom": "Synergy+",
+   "nom_fr": "Synergy+",
+   "genre": "boisson",
+   "faim": 6.0,
+   "soif": 43.8,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Energizing"
+    },
+    {
+     "type": "Hydrating"
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/drink_bottle_synergy_01_plus_a.json"
+  },
+  {
+   "id": "drink_bottle_vestal_01_a",
+   "nom": "Vestal Water",
+   "nom_fr": "Eau de Vestal",
+   "genre": "boisson",
+   "faim": 0.0,
+   "soif": 43.8,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Hydrating"
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/drink_bottle_vestal_01_a.json"
+  },
+  {
+   "id": "drink_bottle_water_01_a",
+   "nom": "Water Bottle",
+   "nom_fr": "Bouteille d’eau",
+   "genre": "boisson",
+   "faim": 0.0,
+   "soif": 43.8,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Hydrating"
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/drink_bottle_water_01_a.json"
+  },
+  {
+   "id": "drink_bottle_water_old_1_a",
+   "nom": "Reclaimed Water",
+   "nom_fr": null,
+   "genre": "boisson",
+   "faim": 0.0,
+   "soif": 43.8,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Hydrating"
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/drink_bottle_water_old_1_a.json"
+  },
+  {
+   "id": "drink_can_bm_01_a",
+   "nom": "Black Mountain Sujin Tea (Medium Blend)",
+   "nom_fr": "Thé au sujin Black Mountain (mélange doux)",
+   "genre": "boisson",
+   "faim": 0.0,
+   "soif": 22.8,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "CognitiveBoost"
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/drink_can_bm_01_a.json"
+  },
+  {
+   "id": "drink_can_bm_01_mild_a",
+   "nom": "Black Mountain Sujin Tea (Mild)",
+   "nom_fr": "Thé au sujin Black Mountain (léger)",
+   "genre": "boisson",
+   "faim": 0.0,
+   "soif": 22.8,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "CognitiveBoost"
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/drink_can_bm_01_mild_a.json"
+  },
+  {
+   "id": "drink_can_bm_01_rich_a",
+   "nom": "Black Mountain Sujin Tea (Rich)",
+   "nom_fr": "Thé au sujin Black Mountain (riche)",
+   "genre": "boisson",
+   "faim": 0.0,
+   "soif": 22.8,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "CognitiveBoost"
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/drink_can_bm_01_rich_a.json"
+  },
+  {
+   "id": "drink_can_crushable_01_a",
+   "nom": "Pips A20",
+   "nom_fr": "Pips A20",
+   "genre": "boisson",
+   "faim": 0.0,
+   "soif": 26.2,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Energizing"
+    },
+    {
+     "type": "CognitiveBoost"
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/drink_can_crushable_01_a.json"
+  },
+  {
+   "id": "drink_can_fizzz_01_a",
+   "nom": "Fizzz Cola",
+   "nom_fr": "Fizzz Cola",
+   "genre": "boisson",
+   "faim": 0.0,
+   "soif": 16.2,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Energizing"
+    },
+    {
+     "type": "HyperMetabolic"
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/drink_can_fizzz_01_a.json"
+  },
+  {
+   "id": "drink_can_fizzz_01_berry_a",
+   "nom": "Fizzz Triple Berry",
+   "nom_fr": "Fizzz Triple Berry",
+   "genre": "boisson",
+   "faim": 0.0,
+   "soif": 16.2,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Energizing"
+    },
+    {
+     "type": "HyperMetabolic"
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/drink_can_fizzz_01_berry_a.json"
+  },
+  {
+   "id": "drink_can_fizzz_01_muscat_a",
+   "nom": "Fizzz Muscat",
+   "nom_fr": "Fizzz Muscat",
+   "genre": "boisson",
+   "faim": 0.0,
+   "soif": 16.2,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Energizing"
+    },
+    {
+     "type": "HyperMetabolic"
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/drink_can_fizzz_01_muscat_a.json"
+  },
+  {
+   "id": "drink_can_fizzz_01_peach_a",
+   "nom": "Fizzz Peach",
+   "nom_fr": "Fizzz Peach",
+   "genre": "boisson",
+   "faim": 0.0,
+   "soif": 16.2,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Energizing"
+    },
+    {
+     "type": "HyperMetabolic"
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/drink_can_fizzz_01_peach_a.json"
+  },
+  {
+   "id": "drink_can_fizzz_01_soursop_a",
+   "nom": "Fizzz Soursop",
+   "nom_fr": "Fizzz Soursop",
+   "genre": "boisson",
+   "faim": 0.0,
+   "soif": 16.2,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Energizing"
+    },
+    {
+     "type": "HyperMetabolic"
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/drink_can_fizzz_01_soursop_a.json"
+  },
+  {
+   "id": "drink_can_flood_01_a",
+   "nom": "Flood Energy",
+   "nom_fr": "Flood Energy",
+   "genre": "boisson",
+   "faim": 0.0,
+   "soif": 18.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Dehydrating"
+    },
+    {
+     "type": "CognitiveBoost"
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/drink_can_flood_01_a.json"
+  },
+  {
+   "id": "drink_can_guc_01_a",
+   "nom": "Get Up Coffee  (Milk)",
+   "nom_fr": "Get Up Coffee (lait)",
+   "genre": "boisson",
+   "faim": 0.0,
+   "soif": 13.5,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Dehydrating"
+    },
+    {
+     "type": "CognitiveBoost"
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/drink_can_guc_01_a.json"
+  },
+  {
+   "id": "drink_can_guc_01_black_a",
+   "nom": "Get Up Coffee (Black)",
+   "nom_fr": "Get Up Coffee (noir)",
+   "genre": "boisson",
+   "faim": 0.0,
+   "soif": 13.5,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Dehydrating"
+    },
+    {
+     "type": "CognitiveBoost"
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/drink_can_guc_01_black_a.json"
+  },
+  {
+   "id": "drink_can_guc_01_cinnamon_a",
+   "nom": "Get Up Coffee (Cinnamon)",
+   "nom_fr": "Get Up Coffee (cannelle)",
+   "genre": "boisson",
+   "faim": 0.0,
+   "soif": 13.5,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Dehydrating"
+    },
+    {
+     "type": "CognitiveBoost"
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/drink_can_guc_01_cinnamon_a.json"
+  },
+  {
+   "id": "drink_can_guc_01_decaf_a",
+   "nom": "Get Up Coffee (Decaf)",
+   "nom_fr": "Get Up Coffee (décaf)",
+   "genre": "boisson",
+   "faim": 0.0,
+   "soif": 13.5,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Dehydrating"
+    },
+    {
+     "type": "CognitiveBoost"
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/drink_can_guc_01_decaf_a.json"
+  },
+  {
+   "id": "drink_can_guc_01_mocha_a",
+   "nom": "Get Up Coffee (Mocha)",
+   "nom_fr": "Get Up Coffee (moka)",
+   "genre": "boisson",
+   "faim": 0.0,
+   "soif": 13.5,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Dehydrating"
+    },
+    {
+     "type": "CognitiveBoost"
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/drink_can_guc_01_mocha_a.json"
+  },
+  {
+   "id": "drink_can_pips_01_q66_a",
+   "nom": "Pips Q66",
+   "nom_fr": "Pips Q66",
+   "genre": "boisson",
+   "faim": 0.0,
+   "soif": 26.2,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Energizing"
+    },
+    {
+     "type": "CognitiveBoost"
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/drink_can_pips_01_q66_a.json"
+  },
+  {
+   "id": "drink_can_pips_01_t17_a",
+   "nom": "Pips Energy T17",
+   "nom_fr": "Pips Energy T17",
+   "genre": "boisson",
+   "faim": 0.0,
+   "soif": 26.2,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Energizing"
+    },
+    {
+     "type": "CognitiveBoost"
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/drink_can_pips_01_t17_a.json"
+  },
+  {
+   "id": "drink_screwtop_tumbler_1_a",
+   "nom": "Magnus IV Water Bottle",
+   "nom_fr": null,
+   "genre": "boisson",
+   "faim": 0.0,
+   "soif": 43.8,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Hydrating"
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/drink_screwtop_tumbler_1_a.json"
+  },
+  {
+   "id": "drink_screwtop_tumbler_1_b",
+   "nom": "\"Quantainium\" Water Bottle",
+   "nom_fr": null,
+   "genre": "boisson",
+   "faim": 0.0,
+   "soif": 43.8,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Hydrating"
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/drink_screwtop_tumbler_1_b.json"
+  },
+  {
+   "id": "food_bar_busters_01_a",
+   "nom": "Buster's Chocolate Bar",
+   "nom_fr": "Barre chocolatée Buster’s",
+   "genre": "nourriture",
+   "faim": 10.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Energizing",
+     "duree_s": 1200.0
+    },
+    {
+     "type": "HyperMetabolic",
+     "duree_s": 600.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_bar_busters_01_a.json"
+  },
+  {
+   "id": "food_bar_com_01_a",
+   "nom": "Cal-O-Meal \"Chocolate Deluxe\" Protein Bar",
+   "nom_fr": "Barre protéinée « Délice chocolaté » Cal‑O‑Meal",
+   "genre": "nourriture",
+   "faim": 20.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Hypertrophic",
+     "duree_s": 1200.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_bar_com_01_a.json"
+  },
+  {
+   "id": "food_bar_com_01_lunes_a",
+   "nom": "Cal-O-Meal \"Lunes\" Protein Bar",
+   "nom_fr": "Barre protéinée Cal‑O‑Meal au lunès.",
+   "genre": "nourriture",
+   "faim": 20.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Hypertrophic",
+     "duree_s": 1200.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_bar_com_01_lunes_a.json"
+  },
+  {
+   "id": "food_bar_com_01_vanilla_a",
+   "nom": "Cal-O-Meal \"Vanilla\" Protein Bar",
+   "nom_fr": "Barre protéinée Cal‑O‑Meal à la vanille",
+   "genre": "nourriture",
+   "faim": 20.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Hypertrophic",
+     "duree_s": 1200.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_bar_com_01_vanilla_a.json"
+  },
+  {
+   "id": "food_bar_onemeal_01_a",
+   "nom": "OneMeal Nutrition Bar (Roast Chicken)",
+   "nom_fr": "Barre énergétique Tout-en-un (Poulet rôti)",
+   "genre": "nourriture",
+   "faim": 21.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "HypoMetabolic",
+     "duree_s": 1200.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_bar_onemeal_01_a.json"
+  },
+  {
+   "id": "food_bar_onemeal_01_salmon_a",
+   "nom": "OneMeal Nutrition Bar (Spicy Salmon)",
+   "nom_fr": "Barre énergétique Tout-en-un (Saumon épicé)",
+   "genre": "nourriture",
+   "faim": 20.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Hypertrophic",
+     "duree_s": 1200.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_bar_onemeal_01_salmon_a.json"
+  },
+  {
+   "id": "food_bar_onemeal_01_steak_a",
+   "nom": "OneMeal Nutrition Bar (Grilled Steak)",
+   "nom_fr": "Barre énergétique Tout-en-un (Entrecôte)",
+   "genre": "nourriture",
+   "faim": 21.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "HypoMetabolic",
+     "duree_s": 1200.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_bar_onemeal_01_steak_a.json"
+  },
+  {
+   "id": "food_bar_onemeal_01_tofu_a",
+   "nom": "OneMeal Nutrition Bar (Fried Tofu)",
+   "nom_fr": "Barre énergétique Tout-en-un (Tofu frit)",
+   "genre": "nourriture",
+   "faim": 21.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "HypoMetabolic",
+     "duree_s": 1200.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_bar_onemeal_01_tofu_a.json"
+  },
+  {
+   "id": "food_bar_snaggle_01_a",
+   "nom": "Snaggle Stick (Original)",
+   "nom_fr": "Snagglestick (Original)",
+   "genre": "nourriture",
+   "faim": 14.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Hypertrophic",
+     "duree_s": 1200.0
+    },
+    {
+     "type": "Dehydrating",
+     "duree_s": 600.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_bar_snaggle_01_a.json"
+  },
+  {
+   "id": "food_bar_snaggle_01_newaustin_a",
+   "nom": "Snaggle Stick (New Austin Bold)",
+   "nom_fr": "Snagglestick (New Austin Bold)",
+   "genre": "nourriture",
+   "faim": 14.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Hypertrophic",
+     "duree_s": 1200.0
+    },
+    {
+     "type": "Dehydrating",
+     "duree_s": 600.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_bar_snaggle_01_newaustin_a.json"
+  },
+  {
+   "id": "food_bar_snaggle_01_pepper_a",
+   "nom": "Snaggle Protein Stick (Pepper^3)",
+   "nom_fr": "Snagglestick protéiné (Triple Pepper)",
+   "genre": "nourriture",
+   "faim": 14.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Hypertrophic",
+     "duree_s": 1200.0
+    },
+    {
+     "type": "Dehydrating",
+     "duree_s": 600.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_bar_snaggle_01_pepper_a.json"
+  },
+  {
+   "id": "food_bar_snaggle_01_smoke_a",
+   "nom": "Snaggle Stick (Smoke Daddy)",
+   "nom_fr": "Snagglestick (Smoke Daddy)",
+   "genre": "nourriture",
+   "faim": 14.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Hypertrophic",
+     "duree_s": 1200.0
+    },
+    {
+     "type": "Dehydrating",
+     "duree_s": 600.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_bar_snaggle_01_smoke_a.json"
+  },
+  {
+   "id": "food_bar_snaggle_01_tikoro_a",
+   "nom": "Snaggle Stick (Tikoro Bite)",
+   "nom_fr": "Snagglestick (Tikoro Bite)",
+   "genre": "nourriture",
+   "faim": 14.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Hypertrophic",
+     "duree_s": 1200.0
+    },
+    {
+     "type": "Dehydrating",
+     "duree_s": 600.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_bar_snaggle_01_tikoro_a.json"
+  },
+  {
+   "id": "food_burger_wham_01_a",
+   "nom": "Whamburger",
+   "nom_fr": "Whamburger",
+   "genre": "nourriture",
+   "faim": 38.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Dehydrating",
+     "duree_s": 900.0
+    },
+    {
+     "type": "Hypertrophic",
+     "duree_s": 1800.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_burger_wham_01_a.json"
+  },
+  {
+   "id": "food_burger_wham_01_chicken_a",
+   "nom": "Chicken Wham",
+   "nom_fr": "Wham poulet",
+   "genre": "nourriture",
+   "faim": 38.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Dehydrating",
+     "duree_s": 900.0
+    },
+    {
+     "type": "Hypertrophic",
+     "duree_s": 1800.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_burger_wham_01_chicken_a.json"
+  },
+  {
+   "id": "food_burger_wham_01_dlux_a",
+   "nom": "Whamburger D-Lux",
+   "nom_fr": "Whamburger Deluxe",
+   "genre": "nourriture",
+   "faim": 38.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Dehydrating",
+     "duree_s": 900.0
+    },
+    {
+     "type": "Hypertrophic",
+     "duree_s": 1800.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_burger_wham_01_dlux_a.json"
+  },
+  {
+   "id": "food_burger_wham_01_veggie_a",
+   "nom": "Veggie Wham",
+   "nom_fr": "Wham Végé",
+   "genre": "nourriture",
+   "faim": 38.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Dehydrating",
+     "duree_s": 900.0
+    },
+    {
+     "type": "Hypertrophic",
+     "duree_s": 1800.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_burger_wham_01_veggie_a.json"
+  },
+  {
+   "id": "food_burrito_01_a",
+   "nom": "Dak Galbi Chicken Burrito",
+   "nom_fr": "Burrito au poulet Dak Galbi",
+   "genre": "nourriture",
+   "faim": 34.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Dehydrating",
+     "duree_s": 900.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_burrito_01_a.json"
+  },
+  {
+   "id": "food_burrito_01_beef_a",
+   "nom": "Citrus Beef Burrito",
+   "nom_fr": "Burrito au bœuf aux agrumes",
+   "genre": "nourriture",
+   "faim": 34.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Dehydrating",
+     "duree_s": 900.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_burrito_01_beef_a.json"
+  },
+  {
+   "id": "food_burrito_01_chile_a",
+   "nom": "Chile Birria Burrito",
+   "nom_fr": "Burrito à la birria pimentée",
+   "genre": "nourriture",
+   "faim": 34.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Dehydrating",
+     "duree_s": 900.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_burrito_01_chile_a.json"
+  },
+  {
+   "id": "food_burrito_01_musaka_a",
+   "nom": "Musaka Burrito",
+   "nom_fr": "Burrito à la moussaka",
+   "genre": "nourriture",
+   "faim": 34.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Dehydrating",
+     "duree_s": 900.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_burrito_01_musaka_a.json"
+  },
+  {
+   "id": "food_burrito_02_a",
+   "nom": "Tilapia Verde Burrito",
+   "nom_fr": "Burrito Tilapia Verde",
+   "genre": "nourriture",
+   "faim": 45.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Hypertrophic",
+     "duree_s": 1800.0
+    },
+    {
+     "type": "HypoMetabolic",
+     "duree_s": 1800.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_burrito_02_a.json"
+  },
+  {
+   "id": "food_burrito_torp_01_a",
+   "nom": "Carnita-ritas Burrito",
+   "nom_fr": "Burrito Carnita‑ritas",
+   "genre": "nourriture",
+   "faim": 38.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Dehydrating",
+     "duree_s": 900.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_burrito_torp_01_a.json"
+  },
+  {
+   "id": "food_burrito_torp_01_ham_a",
+   "nom": "Cheddar Ham Burrito",
+   "nom_fr": "Burrito Cheddar Ham",
+   "genre": "nourriture",
+   "faim": 38.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Dehydrating",
+     "duree_s": 900.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_burrito_torp_01_ham_a.json"
+  },
+  {
+   "id": "food_burrito_torp_01_madras_a",
+   "nom": "Madras Asada Burrito",
+   "nom_fr": "Burrito Asado Madras",
+   "genre": "nourriture",
+   "faim": 38.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Dehydrating",
+     "duree_s": 900.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_burrito_torp_01_madras_a.json"
+  },
+  {
+   "id": "food_burrito_torp_01_shrimp_a",
+   "nom": "Shrimp Typhoon Burrito",
+   "nom_fr": "Burrito Shrimp Typhoon",
+   "genre": "nourriture",
+   "faim": 38.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Dehydrating",
+     "duree_s": 900.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_burrito_torp_01_shrimp_a.json"
+  },
+  {
+   "id": "food_burrito_torp_01_strog_a",
+   "nom": "Strog-N-Off Burrito",
+   "nom_fr": "Burrito Strog-N-Off",
+   "genre": "nourriture",
+   "faim": 38.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Dehydrating",
+     "duree_s": 900.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_burrito_torp_01_strog_a.json"
+  },
+  {
+   "id": "food_burrito_torp_02_a",
+   "nom": "Locked-on Lentil Burrito",
+   "nom_fr": "Burrito Locked-on Lentil",
+   "genre": "nourriture",
+   "faim": 49.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Hypertrophic",
+     "duree_s": 1800.0
+    },
+    {
+     "type": "HypoMetabolic",
+     "duree_s": 1800.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_burrito_torp_02_a.json"
+  },
+  {
+   "id": "food_burrito_torp_02_ppc_a",
+   "nom": "PPC Burrito",
+   "nom_fr": "Burrito PPC",
+   "genre": "nourriture",
+   "faim": 49.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Hypertrophic",
+     "duree_s": 1800.0
+    },
+    {
+     "type": "HypoMetabolic",
+     "duree_s": 1800.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_burrito_torp_02_ppc_a.json"
+  },
+  {
+   "id": "food_carafi_plain",
+   "nom": "Carafi Cube",
+   "nom_fr": null,
+   "genre": "nourriture",
+   "faim": 38.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_carafi_plain.json"
+  },
+  {
+   "id": "food_chickenleg_1_a",
+   "nom": "Aloprat Skewer",
+   "nom_fr": null,
+   "genre": "nourriture",
+   "faim": 18.0,
+   "soif": 6.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Hydrating",
+     "duree_s": 1800.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_chickenleg_1_a.json"
+  },
+  {
+   "id": "food_fruit_apple_01_a",
+   "nom": "Vermillion Apple",
+   "nom_fr": "Pomme rouge",
+   "genre": "nourriture",
+   "faim": 18.0,
+   "soif": 6.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Hydrating",
+     "duree_s": 1800.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_fruit_apple_01_a.json"
+  },
+  {
+   "id": "food_fruit_watermelon_01_a",
+   "nom": "Watermelon (Slice)",
+   "nom_fr": "Pastèque (part)",
+   "genre": "nourriture",
+   "faim": 14.0,
+   "soif": 10.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "HyperMetabolic",
+     "duree_s": 900.0
+    },
+    {
+     "type": "Hydrating",
+     "duree_s": 1800.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_fruit_watermelon_01_a.json"
+  },
+  {
+   "id": "food_grub_seanut_1_lemon",
+   "nom": "Fried Seanut with Sauce",
+   "nom_fr": null,
+   "genre": "nourriture",
+   "faim": 34.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Dehydrating",
+     "duree_s": 900.0
+    },
+    {
+     "type": "HyperMetabolic",
+     "duree_s": 900.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_grub_seanut_1_lemon.json"
+  },
+  {
+   "id": "food_grub_seanut_1_live",
+   "nom": "Seanut",
+   "nom_fr": null,
+   "genre": "nourriture",
+   "faim": 34.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Dehydrating",
+     "duree_s": 900.0
+    },
+    {
+     "type": "HyperMetabolic",
+     "duree_s": 900.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_grub_seanut_1_live.json"
+  },
+  {
+   "id": "food_grub_seanut_1_plain",
+   "nom": "Fried Seanut",
+   "nom_fr": null,
+   "genre": "nourriture",
+   "faim": 34.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Dehydrating",
+     "duree_s": 900.0
+    },
+    {
+     "type": "HyperMetabolic",
+     "duree_s": 900.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_grub_seanut_1_plain.json"
+  },
+  {
+   "id": "food_hotdog_01_a",
+   "nom": "Classic Dog",
+   "nom_fr": "Hot‑dog original",
+   "genre": "nourriture",
+   "faim": 34.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Dehydrating",
+     "duree_s": 900.0
+    },
+    {
+     "type": "HyperMetabolic",
+     "duree_s": 900.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_hotdog_01_a.json"
+  },
+  {
+   "id": "food_hotdog_01_breakfast_a",
+   "nom": "Breakfast Dog",
+   "nom_fr": "Hot‑dog du matin",
+   "genre": "nourriture",
+   "faim": 34.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Dehydrating",
+     "duree_s": 900.0
+    },
+    {
+     "type": "HyperMetabolic",
+     "duree_s": 900.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_hotdog_01_breakfast_a.json"
+  },
+  {
+   "id": "food_hotdog_01_chili_a",
+   "nom": "Chili Dog",
+   "nom_fr": "Hot‑dog au chili",
+   "genre": "nourriture",
+   "faim": 34.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Dehydrating",
+     "duree_s": 900.0
+    },
+    {
+     "type": "HyperMetabolic",
+     "duree_s": 900.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_hotdog_01_chili_a.json"
+  },
+  {
+   "id": "food_hotdog_01_cruiser_a",
+   "nom": "Cruiser Dog",
+   "nom_fr": "Hot‑dog Voyageur",
+   "genre": "nourriture",
+   "faim": 34.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Dehydrating",
+     "duree_s": 900.0
+    },
+    {
+     "type": "HyperMetabolic",
+     "duree_s": 900.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_hotdog_01_cruiser_a.json"
+  },
+  {
+   "id": "food_hotdog_01_double_a",
+   "nom": "Double Dog",
+   "nom_fr": "Double hot‑dog",
+   "genre": "nourriture",
+   "faim": 34.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Dehydrating",
+     "duree_s": 900.0
+    },
+    {
+     "type": "HyperMetabolic",
+     "duree_s": 900.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_hotdog_01_double_a.json"
+  },
+  {
+   "id": "food_hotdog_01_melty_a",
+   "nom": "Melty Dog",
+   "nom_fr": "Hot‑dog fondant",
+   "genre": "nourriture",
+   "faim": 34.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Dehydrating",
+     "duree_s": 900.0
+    },
+    {
+     "type": "HyperMetabolic",
+     "duree_s": 900.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_hotdog_01_melty_a.json"
+  },
+  {
+   "id": "food_hotdog_01_veggie_a",
+   "nom": "Veggie Dog",
+   "nom_fr": "Hot‑dog Végé",
+   "genre": "nourriture",
+   "faim": 34.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Dehydrating",
+     "duree_s": 900.0
+    },
+    {
+     "type": "HyperMetabolic",
+     "duree_s": 900.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_hotdog_01_veggie_a.json"
+  },
+  {
+   "id": "food_hotdog_01_yakisoba_a",
+   "nom": "Yakisoba Dog",
+   "nom_fr": "Hot‑dog Yakisoba",
+   "genre": "nourriture",
+   "faim": 34.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Dehydrating",
+     "duree_s": 900.0
+    },
+    {
+     "type": "HyperMetabolic",
+     "duree_s": 900.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_hotdog_01_yakisoba_a.json"
+  },
+  {
+   "id": "food_icecream_eff_01_a",
+   "nom": "Ermer Family Farms Chibanzoo Ice Cream",
+   "nom_fr": "Glace à la chibanzoo d’Ermer Family Farms",
+   "genre": "nourriture",
+   "faim": 10.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Energizing",
+     "duree_s": 1200.0
+    },
+    {
+     "type": "HyperMetabolic",
+     "duree_s": 600.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_icecream_eff_01_a.json"
+  },
+  {
+   "id": "food_icecream_eff_01_choc_a",
+   "nom": "Ermer Family Farms Chocolate Ice Cream",
+   "nom_fr": "Glace au chocolat d’Ermer Family Farms",
+   "genre": "nourriture",
+   "faim": 10.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Energizing",
+     "duree_s": 1200.0
+    },
+    {
+     "type": "HyperMetabolic",
+     "duree_s": 600.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_icecream_eff_01_choc_a.json"
+  },
+  {
+   "id": "food_icecream_eff_01_coffee_a",
+   "nom": "Ermer Family Farms Coffee Ice Cream",
+   "nom_fr": "Glace au café d’Ermer Family Farms",
+   "genre": "nourriture",
+   "faim": 10.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Energizing",
+     "duree_s": 1200.0
+    },
+    {
+     "type": "HyperMetabolic",
+     "duree_s": 600.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_icecream_eff_01_coffee_a.json"
+  },
+  {
+   "id": "food_icecream_eff_01_fatfree_a",
+   "nom": "Ermer Family Farms Fat Free Ice Cream",
+   "nom_fr": "Glace légère d’Ermer Family Farms",
+   "genre": "nourriture",
+   "faim": 10.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Energizing",
+     "duree_s": 1200.0
+    },
+    {
+     "type": "HyperMetabolic",
+     "duree_s": 600.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_icecream_eff_01_fatfree_a.json"
+  },
+  {
+   "id": "food_icecream_eff_01_lunes_a",
+   "nom": "Ermer Family Farms Lunes Ice Cream",
+   "nom_fr": "Glace au lunès d’Ermer Family Farms",
+   "genre": "nourriture",
+   "faim": 10.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Energizing",
+     "duree_s": 1200.0
+    },
+    {
+     "type": "HyperMetabolic",
+     "duree_s": 600.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_icecream_eff_01_lunes_a.json"
+  },
+  {
+   "id": "food_sachet_carafi",
+   "nom": "Carafi Packet",
+   "nom_fr": null,
+   "genre": "nourriture",
+   "faim": 80.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Hypertrophic",
+     "duree_s": 3600.0
+    },
+    {
+     "type": "HypoMetabolic",
+     "duree_s": 3600.0
+    },
+    {
+     "type": "CognitiveBoost",
+     "duree_s": 3600.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_sachet_carafi.json"
+  },
+  {
+   "id": "food_sachet_grub_seanut_2_a",
+   "nom": "Nomo Grub Packet",
+   "nom_fr": null,
+   "genre": "nourriture",
+   "faim": 80.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Hypertrophic",
+     "duree_s": 3600.0
+    },
+    {
+     "type": "HypoMetabolic",
+     "duree_s": 3600.0
+    },
+    {
+     "type": "CognitiveBoost",
+     "duree_s": 3600.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_sachet_grub_seanut_2_a.json"
+  },
+  {
+   "id": "food_sachet_mre_01_a",
+   "nom": "Ma's Ready to Eat Traveler's Day Dinner",
+   "nom_fr": "Ma’s Ready to Eat : Journée du pèlerin",
+   "genre": "nourriture",
+   "faim": 40.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Dehydrating",
+     "duree_s": 1800.0
+    },
+    {
+     "type": "HyperMetabolic",
+     "duree_s": 1800.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_sachet_mre_01_a.json"
+  },
+  {
+   "id": "food_sachet_mre_01_chicken_a",
+   "nom": "Ma's Ready to Eat Chicken Patty Dinner",
+   "nom_fr": "Ma’s Ready to Eat : Steak de poulet",
+   "genre": "nourriture",
+   "faim": 40.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Dehydrating",
+     "duree_s": 1800.0
+    },
+    {
+     "type": "HyperMetabolic",
+     "duree_s": 1800.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_sachet_mre_01_chicken_a.json"
+  },
+  {
+   "id": "food_sachet_omni_01_a",
+   "nom": "Grilled Chicken Roll Omni Pack",
+   "nom_fr": "Omni pack : Wrap de poulet",
+   "genre": "nourriture",
+   "faim": 70.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Hypertrophic",
+     "duree_s": 3600.0
+    },
+    {
+     "type": "HypoMetabolic",
+     "duree_s": 3600.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_sachet_omni_01_a.json"
+  },
+  {
+   "id": "food_sachet_omni_01_tunaveg_a",
+   "nom": "Tuna with Vegetables Omni Pack",
+   "nom_fr": "Omni pack : Thon aux légumes",
+   "genre": "nourriture",
+   "faim": 70.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Hypertrophic",
+     "duree_s": 3600.0
+    },
+    {
+     "type": "HypoMetabolic",
+     "duree_s": 3600.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_sachet_omni_01_tunaveg_a.json"
+  },
+  {
+   "id": "food_sachet_readymeal_01_beef_a",
+   "nom": "ReadyMeal (Beef Chunks)",
+   "nom_fr": "ReadyMeal (bœuf)",
+   "genre": "nourriture",
+   "faim": 60.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_sachet_readymeal_01_beef_a.json"
+  },
+  {
+   "id": "food_sachet_readymeal_01_burrito_a",
+   "nom": "ReadyMeal (Bean and Rice Burrito)",
+   "nom_fr": "ReadyMeal (burrito riz‑haricots)",
+   "genre": "nourriture",
+   "faim": 60.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_sachet_readymeal_01_burrito_a.json"
+  },
+  {
+   "id": "food_sachet_readymeal_01_meatball_a",
+   "nom": "ReadyMeal (Meatball Marinara)",
+   "nom_fr": "ReadyMeal (boulettes marinara)",
+   "genre": "nourriture",
+   "faim": 60.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_sachet_readymeal_01_meatball_a.json"
+  },
+  {
+   "id": "food_sachet_readymeal_01_noodles_a",
+   "nom": "ReadyMeal (Chicken Patty and Noodles)",
+   "nom_fr": "ReadyMeal (nouilles et steak de poulet)",
+   "genre": "nourriture",
+   "faim": 60.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_sachet_readymeal_01_noodles_a.json"
+  },
+  {
+   "id": "food_sachet_readymeal_01_vegetarian_a",
+   "nom": "ReadyMeal (Vegetarian)",
+   "nom_fr": "ReadyMeal (végétarien)",
+   "genre": "nourriture",
+   "faim": 60.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_sachet_readymeal_01_vegetarian_a.json"
+  },
+  {
+   "id": "food_sachet_uee_01_a",
+   "nom": "ReadyMeal (Chicken Dinner)",
+   "nom_fr": "ReadyMeal (plat au poulet)",
+   "genre": "nourriture",
+   "faim": 80.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Hypertrophic",
+     "duree_s": 3600.0
+    },
+    {
+     "type": "HypoMetabolic",
+     "duree_s": 3600.0
+    },
+    {
+     "type": "CognitiveBoost",
+     "duree_s": 3600.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_sachet_uee_01_a.json"
+  },
+  {
+   "id": "food_sachet_uee_01_formula_a",
+   "nom": "Special Operation Formula Combat Ration",
+   "nom_fr": "Ration de combat : Formule opérations spéciales",
+   "genre": "nourriture",
+   "faim": 80.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Hypertrophic",
+     "duree_s": 3600.0
+    },
+    {
+     "type": "HypoMetabolic",
+     "duree_s": 3600.0
+    },
+    {
+     "type": "CognitiveBoost",
+     "duree_s": 3600.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_sachet_uee_01_formula_a.json"
+  },
+  {
+   "id": "food_sachet_uee_01_lamb_a",
+   "nom": "Lamb Tagine Combat Ration",
+   "nom_fr": "Ration de combat : Tajine d’agneau",
+   "genre": "nourriture",
+   "faim": 80.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Hypertrophic",
+     "duree_s": 3600.0
+    },
+    {
+     "type": "HypoMetabolic",
+     "duree_s": 3600.0
+    },
+    {
+     "type": "CognitiveBoost",
+     "duree_s": 3600.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_sachet_uee_01_lamb_a.json"
+  },
+  {
+   "id": "food_sandwich_01_a",
+   "nom": "Yeast Extract and Butter Sandwich",
+   "nom_fr": "Sandwich à l’extrait de levure et au beurre",
+   "genre": "nourriture",
+   "faim": 38.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_sandwich_01_a.json"
+  },
+  {
+   "id": "food_sandwich_01_captain_a",
+   "nom": "Captain's Mix Sandwich",
+   "nom_fr": "Sandwich du Capitaine",
+   "genre": "nourriture",
+   "faim": 38.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_sandwich_01_captain_a.json"
+  },
+  {
+   "id": "food_sandwich_01_hamcheese_a",
+   "nom": "Ham and Cheese Sandwich",
+   "nom_fr": "Sandwich jambon‑fromage",
+   "genre": "nourriture",
+   "faim": 38.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_sandwich_01_hamcheese_a.json"
+  },
+  {
+   "id": "food_sandwich_01_lengua_a",
+   "nom": "Lengua Sandwich",
+   "nom_fr": "Sandwich Lengua",
+   "genre": "nourriture",
+   "faim": 38.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_sandwich_01_lengua_a.json"
+  },
+  {
+   "id": "food_sandwich_01_tunasalad_a",
+   "nom": "Tuna Salad Sandwich",
+   "nom_fr": "Sandwich au thon",
+   "genre": "nourriture",
+   "faim": 38.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_sandwich_01_tunasalad_a.json"
+  },
+  {
+   "id": "food_sandwich_twyns_01_a",
+   "nom": "Godmother Sandwich",
+   "nom_fr": "Sandwich de Marraine",
+   "genre": "nourriture",
+   "faim": 41.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_sandwich_twyns_01_a.json"
+  },
+  {
+   "id": "food_sandwich_twyns_01_avocado_a",
+   "nom": "Avocado and Corn Sandwich",
+   "nom_fr": "Sandwich avocat et maïs",
+   "genre": "nourriture",
+   "faim": 41.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_sandwich_twyns_01_avocado_a.json"
+  },
+  {
+   "id": "food_sandwich_twyns_01_bacon_a",
+   "nom": "Bacon Club Sandwich",
+   "nom_fr": "Sandwich Bacon Club",
+   "genre": "nourriture",
+   "faim": 41.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_sandwich_twyns_01_bacon_a.json"
+  },
+  {
+   "id": "food_sandwich_twyns_01_bologna_a",
+   "nom": "Bologna Sandwich",
+   "nom_fr": "Sandwich Bolognaise",
+   "genre": "nourriture",
+   "faim": 41.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_sandwich_twyns_01_bologna_a.json"
+  },
+  {
+   "id": "food_sandwich_twyns_01_merguez_a",
+   "nom": "Merguez Sandwich",
+   "nom_fr": "Sandwich merguez",
+   "genre": "nourriture",
+   "faim": 41.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_sandwich_twyns_01_merguez_a.json"
+  },
+  {
+   "id": "food_sandwich_twyns_01_pork_a",
+   "nom": "Pork Katsu Sandwich",
+   "nom_fr": "Sandwich Katsu au porc",
+   "genre": "nourriture",
+   "faim": 41.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_sandwich_twyns_01_pork_a.json"
+  },
+  {
+   "id": "food_sandwich_twyns_01_turkey_a",
+   "nom": "Turkey Sandwich",
+   "nom_fr": "Sandwich à la dinde",
+   "genre": "nourriture",
+   "faim": 41.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_sandwich_twyns_01_turkey_a.json"
+  },
+  {
+   "id": "food_skewered_mystery_meat_1_a",
+   "nom": "Meat Skewer",
+   "nom_fr": null,
+   "genre": "nourriture",
+   "faim": 18.0,
+   "soif": 6.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Hydrating",
+     "duree_s": 1800.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_skewered_mystery_meat_1_a.json"
+  },
+  {
+   "id": "food_tin_bogo_01_a",
+   "nom": "Bo-Go (Angeli Original)",
+   "nom_fr": "Bo‑Go (recette originale)",
+   "genre": "nourriture",
+   "faim": 30.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_tin_bogo_01_a.json"
+  },
+  {
+   "id": "food_tin_bogo_01_crawdads_a",
+   "nom": "Bo-Go (Crawdad)",
+   "nom_fr": "Bo‑Go (écrevisse)",
+   "genre": "nourriture",
+   "faim": 30.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_tin_bogo_01_crawdads_a.json"
+  },
+  {
+   "id": "food_tin_bogo_01_hotsweet_a",
+   "nom": "Bo-Go (Hot and Sweet)",
+   "nom_fr": "Bo‑Go (doux et épicé)",
+   "genre": "nourriture",
+   "faim": 30.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_tin_bogo_01_hotsweet_a.json"
+  },
+  {
+   "id": "food_tin_bogo_01_langoustine_a",
+   "nom": "Bo-Go (Langoustine and Lamb)",
+   "nom_fr": "Bo‑Go (agneau et langoustine)",
+   "genre": "nourriture",
+   "faim": 30.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_tin_bogo_01_langoustine_a.json"
+  },
+  {
+   "id": "food_tin_mre_01_a",
+   "nom": "Ma's Ready to Eat Beef Home Stew",
+   "nom_fr": "Ma’s Ready to Eat : Ragoût de bœuf",
+   "genre": "nourriture",
+   "faim": 36.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Dehydrating",
+     "duree_s": 1200.0
+    },
+    {
+     "type": "HyperMetabolic",
+     "duree_s": 1200.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_tin_mre_01_a.json"
+  },
+  {
+   "id": "food_tin_mre_01_chicken_a",
+   "nom": "Ma's Ready to Eat Chicken Home Stew",
+   "nom_fr": "Ma’s Ready to Eat : Ragoût de poulet",
+   "genre": "nourriture",
+   "faim": 36.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Dehydrating",
+     "duree_s": 1200.0
+    },
+    {
+     "type": "HyperMetabolic",
+     "duree_s": 1200.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_tin_mre_01_chicken_a.json"
+  },
+  {
+   "id": "food_tin_mre_01_fish_a",
+   "nom": "Ma's Ready to Eat Fish Home Stew",
+   "nom_fr": "Ma’s Ready to Eat : Ragoût de poisson",
+   "genre": "nourriture",
+   "faim": 36.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Dehydrating",
+     "duree_s": 1200.0
+    },
+    {
+     "type": "HyperMetabolic",
+     "duree_s": 1200.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_tin_mre_01_fish_a.json"
+  },
+  {
+   "id": "food_tin_mre_01_noodle_a",
+   "nom": "Ma's Ready to Eat Noodle Red",
+   "nom_fr": "Ma’s Ready to Eat : Nouilles épicées",
+   "genre": "nourriture",
+   "faim": 36.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Dehydrating",
+     "duree_s": 1200.0
+    },
+    {
+     "type": "HyperMetabolic",
+     "duree_s": 1200.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_tin_mre_01_noodle_a.json"
+  },
+  {
+   "id": "food_tin_mre_01_vegetable_a",
+   "nom": "Ma's Ready to Eat Vegetable Soup",
+   "nom_fr": "Ma’s Ready to Eat : Soupe de légumes",
+   "genre": "nourriture",
+   "faim": 36.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Dehydrating",
+     "duree_s": 1200.0
+    },
+    {
+     "type": "HyperMetabolic",
+     "duree_s": 1200.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_tin_mre_01_vegetable_a.json"
+  },
+  {
+   "id": "food_tin_noodle_1_a",
+   "nom": "Carafi Noodles",
+   "nom_fr": null,
+   "genre": "nourriture",
+   "faim": 36.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Dehydrating",
+     "duree_s": 1200.0
+    },
+    {
+     "type": "HyperMetabolic",
+     "duree_s": 1200.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_tin_noodle_1_a.json"
+  },
+  {
+   "id": "food_tin_omni_01_a",
+   "nom": "Boumbo Stew Omni Pack",
+   "nom_fr": "Omni pack : Ragoût Boumbo",
+   "genre": "nourriture",
+   "faim": 56.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Hypertrophic",
+     "duree_s": 2400.0
+    },
+    {
+     "type": "HypoMetabolic",
+     "duree_s": 2400.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_tin_omni_01_a.json"
+  },
+  {
+   "id": "food_tin_omni_01_chicken_a",
+   "nom": "Chicken Pesto Omni Pack",
+   "nom_fr": "Omni pack : Poulet au pesto",
+   "genre": "nourriture",
+   "faim": 56.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Hypertrophic",
+     "duree_s": 2400.0
+    },
+    {
+     "type": "HypoMetabolic",
+     "duree_s": 2400.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_tin_omni_01_chicken_a.json"
+  },
+  {
+   "id": "food_tin_omni_01_stirfry_a",
+   "nom": "Stir Fry Vegetables and Beef Omni Pack",
+   "nom_fr": "Omni pack : Bœuf aux légumes sautés",
+   "genre": "nourriture",
+   "faim": 56.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Hypertrophic",
+     "duree_s": 2400.0
+    },
+    {
+     "type": "HypoMetabolic",
+     "duree_s": 2400.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_tin_omni_01_stirfry_a.json"
+  },
+  {
+   "id": "food_tin_omni_01_vegan_a",
+   "nom": "Vegan Delight Omni Pack",
+   "nom_fr": "Omni pack : Délice végan",
+   "genre": "nourriture",
+   "faim": 56.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Hypertrophic",
+     "duree_s": 2400.0
+    },
+    {
+     "type": "HypoMetabolic",
+     "duree_s": 2400.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_tin_omni_01_vegan_a.json"
+  },
+  {
+   "id": "food_tin_uee_01_a",
+   "nom": "Spiced Protein Stew Combat Ration",
+   "nom_fr": "Ration de combat : Ragoût épicé protéiné",
+   "genre": "nourriture",
+   "faim": 64.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Hypertrophic",
+     "duree_s": 2400.0
+    },
+    {
+     "type": "HypoMetabolic",
+     "duree_s": 2400.0
+    },
+    {
+     "type": "CognitiveBoost",
+     "duree_s": 2400.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_tin_uee_01_a.json"
+  },
+  {
+   "id": "food_tin_uee_01_chili_a",
+   "nom": "Chili Mac Combat Ration",
+   "nom_fr": "Ration de combat : Chili mac",
+   "genre": "nourriture",
+   "faim": 64.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Hypertrophic",
+     "duree_s": 2400.0
+    },
+    {
+     "type": "HypoMetabolic",
+     "duree_s": 2400.0
+    },
+    {
+     "type": "CognitiveBoost",
+     "duree_s": 2400.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_tin_uee_01_chili_a.json"
+  },
+  {
+   "id": "food_tin_uee_01_paneer_a",
+   "nom": "Sag Paneer Combat Ration",
+   "nom_fr": "Ration de combat : Saag paneer",
+   "genre": "nourriture",
+   "faim": 64.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Hypertrophic",
+     "duree_s": 2400.0
+    },
+    {
+     "type": "HypoMetabolic",
+     "duree_s": 2400.0
+    },
+    {
+     "type": "CognitiveBoost",
+     "duree_s": 2400.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/food_tin_uee_01_paneer_a.json"
+  },
+  {
+   "id": "harvestable_bluebilva",
+   "nom": "Blue Bilva",
+   "nom_fr": "Bilva bleue",
+   "genre": "nourriture",
+   "faim": 23.0,
+   "soif": 10.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Hydrating",
+     "duree_s": 1800.0
+    },
+    {
+     "type": "Energizing",
+     "duree_s": 1800.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/harvestable_bluebilva.json"
+  },
+  {
+   "id": "harvestable_goldenmedmon",
+   "nom": "Golden Medmon",
+   "nom_fr": "Médomon doré",
+   "genre": "nourriture",
+   "faim": 39.0,
+   "soif": 19.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Energizing",
+     "duree_s": 2400.0
+    },
+    {
+     "type": "Hydrating",
+     "duree_s": 2400.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/harvestable_goldenmedmon.json"
+  },
+  {
+   "id": "harvestable_heartofthewoods",
+   "nom": "Heart of the Woods",
+   "nom_fr": "Cœur des bois",
+   "genre": "nourriture",
+   "faim": 31.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/harvestable_heartofthewoods.json"
+  },
+  {
+   "id": "harvestable_jumpinglime",
+   "nom": "Jumping Limes",
+   "nom_fr": "Limettes sauteuses",
+   "genre": "nourriture",
+   "faim": 9.0,
+   "soif": 6.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Dehydrating",
+     "duree_s": 600.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/harvestable_jumpinglime.json"
+  },
+  {
+   "id": "harvestable_oza",
+   "nom": "Oza",
+   "nom_fr": "Oza",
+   "genre": "nourriture",
+   "faim": 9.0,
+   "soif": 7.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Hydrating",
+     "duree_s": 1200.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/harvestable_oza.json"
+  },
+  {
+   "id": "harvestable_pitambu",
+   "nom": "Pitambu",
+   "nom_fr": "Pitambu",
+   "genre": "nourriture",
+   "faim": 25.0,
+   "soif": 10.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Hydrating",
+     "duree_s": 1800.0
+    },
+    {
+     "type": "HypoMetabolic",
+     "duree_s": 1800.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/harvestable_pitambu.json"
+  },
+  {
+   "id": "harvestable_ventslug",
+   "nom": "Vent Slug",
+   "nom_fr": null,
+   "genre": "nourriture",
+   "faim": 34.0,
+   "soif": 0.0,
+   "bdl": 0.0,
+   "effets": [
+    {
+     "type": "Dehydrating",
+     "duree_s": 900.0
+    },
+    {
+     "type": "HyperMetabolic",
+     "duree_s": 900.0
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/carryables/1h/harvestable_ventslug.json"
+  }
+ ]
+}
