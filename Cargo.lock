@@ -679,7 +679,7 @@ dependencies = [
 
 [[package]]
 name = "copilote-sc"
-version = "0.10.2"
+version = "0.11.0"
 dependencies = [
  "chrono",
  "gamelog",
@@ -1368,7 +1368,7 @@ dependencies = [
 
 [[package]]
 name = "gamelog"
-version = "0.10.2"
+version = "0.11.0"
 dependencies = [
  "chrono",
  "regex",
@@ -1898,7 +1898,7 @@ dependencies = [
 
 [[package]]
 name = "ia"
-version = "0.10.2"
+version = "0.11.0"
 dependencies = [
  "anthropic",
  "chrono",
@@ -2231,7 +2231,7 @@ dependencies = [
 
 [[package]]
 name = "journal"
-version = "0.10.2"
+version = "0.11.0"
 dependencies = [
  "rusqlite",
  "serde",
@@ -3643,7 +3643,7 @@ dependencies = [
 
 [[package]]
 name = "scanner"
-version = "0.10.2"
+version = "0.11.0"
 dependencies = [
  "regex",
  "serde",
@@ -4592,7 +4592,7 @@ dependencies = [
 
 [[package]]
 name = "telemetrie"
-version = "0.10.2"
+version = "0.11.0"
 dependencies = [
  "quick-xml 0.38.4",
  "sc-telemetry-client",
@@ -4977,7 +4977,7 @@ checksum = "35ce68ad442924d0ecb5b35745e9f6c4acff2825ebb76cfccafacef9eed5315f"
 
 [[package]]
 name = "traduction"
-version = "0.10.2"
+version = "0.11.0"
 dependencies = [
  "serde",
  "serde_json",

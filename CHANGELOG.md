@@ -1,6 +1,6 @@
 # Journal des versions
 
-## À paraître · Le Trading et le minage à pied refaits dans l'app
+## 0.11.0 · Le Trading et le minage à pied refaits dans l'app
 
 Validée pour le jeu : 5.0.0 par tests et en images. Pas encore essayée en jeu.
 
