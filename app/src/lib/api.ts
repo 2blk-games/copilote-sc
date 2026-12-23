@@ -1,5 +1,5 @@
 // Les commandes du moteur Rust (app/src-tauri/src/lib.rs), typées.
-import { invoke } from '@tauri-apps/api/core';
+import { invoke } from './pont';
 import type { ActionJeu, EvenementJournal } from '@copilote/domaine';
 
 export interface Config {
@@ -13,6 +13,11 @@ export interface Config {
   starbreaker?: string | null;
   /** Profil Joystick Gremlin lu par l'écran Commandes ; null = le dernier ouvert dans Joystick Gremlin. */
   profilGremlin?: string | null;
+  /** joystick_gremlin.exe et RSI Launcher.exe ; null = trouvés par l'app. */
+  gremlinExe?: string | null;
+  lanceurRsi?: string | null;
+  /** Sticks que l'écran Lancement cache au jeu ; null = ceux du profil Joystick Gremlin. */
+  sticksCaches?: string[] | null;
 }
 
 export interface VueConfig {
@@ -71,6 +76,22 @@ export interface EtatCommandes {
   gremlin: FichierTexte | null;
 }
 
+/** Écran Lancement (app/src-tauri/src/lancement.rs et hidhide.rs). */
+export interface ProfilGremlin { nom: string; chemin: string; modifieMs: number; sticks: string[]; modes: string[] }
+export interface EtatGremlin {
+  exe: string | null;
+  lance: boolean;
+  /** Dernier profil ouvert par Joystick Gremlin. */
+  charge: string | null;
+  /** Profil à utiliser : choisi dans l'app, sinon le dernier ouvert. */
+  choisi: string | null;
+  profils: ProfilGremlin[];
+}
+export interface AppareilHid { cle: string; nom: string; vjoy: boolean; cache: boolean; visible: boolean | null }
+export interface EtatHidHide { installe: boolean; actif: boolean; inverse: boolean; applis: string[]; appareils: AppareilHid[]; erreur: string | null }
+export interface EtatJeu { lance: boolean; lanceur: string | null; lanceurOuvert: boolean }
+export interface Manette { index: number; vjoy: boolean; axes: number[]; boutons: number; chapeau: number }
+
 export interface FichierTexte { nom: string; chemin: string; xml: string }
 
 export interface IndexHologrammes {
@@ -108,7 +129,48 @@ export interface ReponseIa {
   etat: VueIa;
 }
 
+/** Réglages FOIP et suivi de la tête du jeu (app/src-tauri/src/visage.rs). */
+export interface VueVisage {
+  /** Présents dans le fichier du jeu ; un absent vaut la valeur par défaut du jeu. */
+  valeurs: Record<string, number>;
+  cameraChoisie: boolean;
+  camera: { nom: string; largeur: number; hauteur: number; ips: number; format: string } | null;
+  jeuOuvert: boolean;
+  peutRevenir: boolean;
+}
+
+/** Panneau sur un téléphone (app/src-tauri/src/telephone_app.rs). */
+export interface VueTelephone {
+  actif: boolean;
+  /** null : le serveur ne tourne pas. */
+  port: number | null;
+  erreur: string | null;
+  /** Les téléphones peuvent envoyer des actions au jeu. */
+  actions: boolean;
+  adresses: { ip: string; carte: string }[];
+  /** Secondes restantes du code d'appairage, null sans code. */
+  codeS: number | null;
+  appareils: { id: string; nom: string; ajouteLe: number; vuLe: number; connecte: boolean }[];
+}
+/** Ce que le pare-feu de Windows laisse passer ; `inconnu` : on n'affirme rien. */
+export type PareFeu = 'ouvert' | 'ferme' | 'inconnu';
+export interface InvitationTelephone { adresse: string; /** Sans avertissement du navigateur. */ directe: boolean; qr: { taille: number; trace: string } }
+
 export const api = {
+  telephoneEtat: () => invoke<VueTelephone>('telephone_etat'),
+  telephoneActiver: (actif: boolean) => invoke<VueTelephone>('telephone_activer', { actif }),
+  telephoneActions: (actif: boolean) => invoke<VueTelephone>('telephone_actions', { actif }),
+  telephoneRetirer: (id: string) => invoke<VueTelephone>('telephone_retirer', { id }),
+  /** Le QR code d'appairage ; `nouveau` : un code neuf, l'ancien ne marche plus. */
+  telephoneInviter: (ip: string, nouveau: boolean) => invoke<InvitationTelephone>('telephone_inviter', { ip, nouveau }),
+  telephonePareFeu: () => invoke<PareFeu>('telephone_pare_feu'),
+  /** Windows demande l'accord du joueur. */
+  telephoneOuvrirPareFeu: () => invoke<PareFeu>('telephone_ouvrir_pare_feu'),
+  telephoneCarnet: (carnet: unknown) => invoke<void>('telephone_carnet', { carnet }),
+  lireVisage: () => invoke<VueVisage>('lire_visage'),
+  /** Jeu fermé seulement. N'écrit que les réglages donnés. */
+  enregistrerVisage: (valeurs: Record<string, number>) => invoke<VueVisage>('enregistrer_visage', { valeurs }),
+  revenirVisage: () => invoke<VueVisage>('revenir_visage'),
   iaEtat: () => invoke<VueIa>('ia_etat'),
   /** Chaîne vide = effacer la clé. */
   iaEnregistrerCle: (cle: string) => invoke<VueIa>('ia_enregistrer_cle', { cle }),
@@ -134,12 +196,30 @@ export const api = {
   lireScan: () => invoke<{ masse: number; resistance: number; instabilite: number | null } | null>('lire_scan'),
   hologrammesIndex: () => invoke<IndexHologrammes | null>('hologrammes_index'),
   hologramme: (fichier: string) => invoke<ArrayBuffer>('hologramme', { fichier }),
+  /** Le modèle 3D du SOL-R (écran Commandes) est-il déjà sur ce PC ? */
+  modeleStickPresent: () => invoke<boolean>('modele_stick_present'),
+  /** Télécharge ce modèle chez son auteur. Seulement sur un clic du joueur. */
+  telechargerModeleStick: () => invoke<void>('telecharger_modele_stick'),
+  modeleStick: () => invoke<ArrayBuffer>('modele_stick'),
+  /** Demande le modèle d'un objet du jeu (clic du joueur) ; il arrive dans l'index quelques secondes après. */
+  genererHologramme: (classe: string, nom: string) => invoke<void>('generer_hologramme', { classe, nom }),
   /** HUD sur le jeu : fenêtre transparente toujours devant, posée dans un coin de l'écran principal. */
   reglerHud: (affiche: boolean, ancre: string, marge: number, largeur: number, hauteur: number) =>
     invoke<void>('regler_hud', { affiche, ancre, marge, largeur, hauteur }),
   etatCommandes: () => invoke<EtatCommandes>('etat_commandes'),
   /** Écrit `layout_<nom>.xml` à côté des exports du jeu ; rend son chemin. N'écrase rien. */
   ecrireProfilCommandes: (nom: string, contenu: string) => invoke<string>('ecrire_profil_commandes', { nom, contenu }),
+  lancementGremlin: () => invoke<EtatGremlin>('lancement_gremlin'),
+  /** `regler` : fenêtre ouverte pour modifier le profil ; sinon profil actif, fenêtre réduite. */
+  lancementOuvrirGremlin: (profil: string | null, regler: boolean) => invoke<void>('lancement_ouvrir_gremlin', { profil, regler }),
+  lancementFermerGremlin: (forcer: boolean) => invoke<void>('lancement_fermer_gremlin', { forcer }),
+  lancementCopierProfil: (profil: string, nom: string) => invoke<string>('lancement_copier_profil', { profil, nom }),
+  lancementHidHide: () => invoke<EtatHidHide>('lancement_hidhide'),
+  lancementMasquer: (masquer: boolean, cles: string[]) => invoke<EtatHidHide>('lancement_masquer', { masquer, cles }),
+  /** Les manettes que voit un programme ordinaire, donc le jeu. `relire` : refaire la liste. */
+  lancementManettes: (relire: boolean) => invoke<Manette[]>('lancement_manettes', { relire }),
+  lancementJeu: () => invoke<EtatJeu>('lancement_jeu'),
+  lancementOuvrirLanceur: () => invoke<void>('lancement_ouvrir_lanceur'),
   actionsJeu: () => invoke<ActionJeu[]>('actions_jeu'),
   /** Une action par appui du joueur, jamais automatiquement (licence du SDK). */
   declencherAction: (nom: string, maintienMs?: number) =>

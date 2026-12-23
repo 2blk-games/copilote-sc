@@ -18,3 +18,11 @@ Modèle : Contexte, Décision, Conséquences, Statut (proposée, acceptée, remp
 | [0011](0011-identite-verriere.md) | Identité visuelle « Verrière » : verre bleu nuit, un seul accent, une mesure par tuile, écran Vol en scène autour du vaisseau | Acceptée |
 | [0012](0012-profils-de-commandes.md) | Commandes : lecture croisée Joystick Gremlin et jeu, l'app écrit un profil neuf à charger en jeu, jamais les commandes en place | Acceptée |
 | [0013](0013-assistant-ia.md) | Assistant : recherche et questions reconnues gratuites sur le PC, IA sur un clic avec la clé du joueur, plafonds, pas de contexte de jeu envoyé | Acceptée |
+| [0014](0014-sticks-en-volume-et-menu-par-groupes.md) | Sticks modélisés en volume par l'app (remplacé par 0015), hologramme d'objet sur un clic, menu en quatre groupes, livraisons par trajet | Acceptée |
+| [0015](0015-modele-3d-du-stick-telecharge-sur-un-clic.md) | Vrai modèle 3D du SOL-R (HOTAS Uplink) téléchargé chez son auteur sur un clic, jamais livré avec l'app ; remplace les sticks modélisés de la 0014 | Acceptée |
+| [0016](0016-foip-et-suivi-du-visage.md) | FOIP et suivi de la tête réglés depuis l'app : réglages du joueur seulement, sur un clic, jeu fermé, avec retour en arrière | Acceptée |
+| [0017](0017-lancement-centralise.md) | Lancement centralisé : une séquence d'étapes prépare Joystick Gremlin, HidHide, les réglages et le lanceur RSI sur un clic, par les moyens officiels de chaque outil | Acceptée |
+| [0018](0018-ce-que-le-joueur-utilise.md) | L'app demande au premier démarrage si le joueur utilise des joysticks et une webcam, et retire ce qui ne lui sert pas | Acceptée |
+| [0019](0019-trading-dessine-par-l-app.md) | Trading dessiné par l'app (liste et fiche), suivi des achats et des ventes rejoué depuis le journal de l'app ; la page v1 n'est plus montée dans Trading | Acceptée |
+| [0020](0020-panneau-sur-telephone.md) | Un téléphone du réseau local devient un panneau tactile : page chiffrée servie par le PC, jumelage par QR code, éteint par défaut | Acceptée |
+| [0021](0021-l-app-dit-quelle-version-elle-est.md) | Le numéro de version toujours visible dans le menu, l'origine de la construction (publiée, essai numéroté) écrite à la compilation | Acceptée |

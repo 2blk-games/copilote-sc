@@ -1,20 +1,18 @@
 <script lang="ts">
   // Propose la nouvelle version au lancement (ADR 0010). Rien ne s'installe sans le clic du joueur.
   import { onMount } from 'svelte';
-  import { check, type Update } from '@tauri-apps/plugin-updater';
   import { relaunch } from '@tauri-apps/plugin-process';
+  import { majTrouvee, verifierMaj, version } from '../lib/version.svelte';
 
-  let maj = $state<Update | null>(null);
   let etape = $state<'propose' | 'telecharge' | 'erreur'>('propose');
   let recu = $state(0);
   let total = $state(0);
-  let ferme = $state(false);
+  const maj = $derived(majTrouvee());
+  const ferme = $derived(version.bulleFermee);
 
   onMount(() => {
     // Laisse l'app démarrer avant d'aller voir sur GitHub ; sans réseau, on se tait.
-    const t = setTimeout(async () => {
-      try { maj = await check(); } catch (e) { console.warn('mise à jour non vérifiée', e); }
-    }, 4000);
+    const t = setTimeout(verifierMaj, 4000);
     return () => clearTimeout(t);
   });
 
@@ -42,7 +40,7 @@
       {#if maj.body}<p class="notes">{maj.body}</p>{/if}
       <div class="boutons">
         <button type="button" class="principal" onclick={installer}>Mettre à jour</button>
-        <button type="button" onclick={() => (ferme = true)}>Plus tard</button>
+        <button type="button" onclick={() => (version.bulleFermee = true)}>Plus tard</button>
       </div>
     {:else if etape === 'telecharge'}
       <p><strong>Téléchargement de la {maj.version}</strong> {total ? pct + ' %' : ''}</p>
@@ -50,7 +48,7 @@
       <p class="notes">L'app se relance toute seule une fois installée.</p>
     {:else}
       <p><strong>La mise à jour a échoué.</strong> Réessaie plus tard.</p>
-      <div class="boutons"><button type="button" onclick={() => (ferme = true)}>Fermer</button></div>
+      <div class="boutons"><button type="button" onclick={() => (version.bulleFermee = true)}>Fermer</button></div>
     {/if}
   </aside>
 {/if}

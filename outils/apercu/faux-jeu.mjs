@@ -75,6 +75,49 @@ const TRADUCTIONS = {
   dossierJeu: 'D:\\Jeux\\Roberts Space Industries\\StarCitizen\\LIVE', versionJeu: '5.0.0', jeuOuvert: false,
 };
 
+const VISAGE = {
+  valeurs: { FoIPCameraRotation: 1, HeadtrackingSource: 2, HeadtrackingThirdPersonCameraToggle: 1, HeadTrackingFacewareYawMultiplier: 8, HeadTrackingFacewarePitchMultiplier: 8, HeadtrackingInactivityTime: 2 },
+  cameraChoisie: true, camera: { nom: 'HD Pro Webcam C920', largeur: 1920, hauteur: 1080, ips: 30, format: 'MJPG' }, jeuOuvert: false, peutRevenir: false,
+};
+
+/** Écran Lancement : `setup` = pret (tout est réglé), a-faire (rien n'est lancé), double (sticks visibles, Gremlin ouvert), sans (rien d'installé). */
+function lancement(setup) {
+  const exe = 'D:\\Jeux\\Joystick\\Joystick Gremlin\\joystick_gremlin.exe', dossier = 'D:\\Jeux\\Joystick\\Preset SOL-R 2\\';
+  const pret = setup === 'pret', sans = setup === 'sans';
+  const profil = (nom, jours) => ({ nom, chemin: `${dossier}${nom}.xml`, modifieMs: Date.now() - jours * 86_400_000, sticks: ['Sol-R [L] Flightstick', 'Sol-R [R] Flightstick'], modes: ['SCM Mode', 'Modifier', 'Nav Mode', 'Auxiliary Mode'] });
+  const hidhide = (cache) => sans ? { installe: false, actif: false, inverse: false, applis: [], appareils: [], erreur: null } : {
+    installe: true, actif: cache, inverse: false, applis: cache ? [exe] : [], erreur: null,
+    appareils: [
+      { cle: 'VID_044F&PID_0001', nom: 'Sol-R [L] Flightstick', vjoy: false, cache, visible: !cache }, { cle: 'VID_044F&PID_0002', nom: 'Sol-R [R] Flightstick', vjoy: false, cache, visible: !cache },
+      { cle: 'VID_1234&PID_BEAD', nom: 'vJoy - Virtual Joystick', vjoy: true, cache: false, visible: true },
+    ],
+  };
+  const gremlin = (lance) => ({ exe: sans ? null : exe, lance, charge: sans ? null : `${dossier}SOL-R 2 Nate.xml`, choisi: sans ? null : `${dossier}SOL-R 2 Nate.xml`, profils: sans ? [] : [profil('SOL-R 2 Nate', 3), profil('SOL-R 2 minage', 21)] });
+  const axes = [32767, 32767, 32767, 32767, 32767, 0];
+  return {
+    lancement_gremlin: gremlin(pret || setup === 'double'), lancement_hidhide: hidhide(pret), lancement_masquer: hidhide(true),
+    lancement_manettes: sans ? [] : [0, 1].map((index) => ({ index, vjoy: true, axes, boutons: 0, chapeau: 65535 })),
+    lancement_jeu: { lance: false, lanceur: sans ? null : 'C:\\Program Files\\Roberts Space Industries\\RSI Launcher\\RSI Launcher.exe', lanceurOuvert: pret },
+    lancement_ouvrir_gremlin: null, lancement_fermer_gremlin: null, lancement_copier_profil: `${dossier}copie.xml`, lancement_ouvrir_lanceur: null,
+  };
+}
+
+/** Panneau sur téléphone : `eteint`, `code` (QR code affiché), `secours` (page publique absente), `bloque` (pare-feu fermé) ou `relie`. Le QR code est un dessin d'aperçu, il ne mène nulle part. */
+function telephone(cas) {
+  const taille = 33, repere = (x, y) => [[0, 0], [taille - 7, 0], [0, taille - 7]].find(([a, b]) => x >= a - 1 && x <= a + 7 && y >= b - 1 && y <= b + 7);
+  let trace = '', graine = 7;
+  for (let y = 0; y < taille; y++) for (let x = 0; x < taille; x++) {
+    graine = (graine * 1103515245 + 12345) % 2147483648;
+    const r = repere(x, y);
+    const bord = r && Math.max(Math.abs(x - r[0] - 3), Math.abs(y - r[1] - 3));
+    if (r ? bord !== 2 && bord !== 4 : graine % 97 < 47) trace += `M${x} ${y}h1v1h-1z`;
+  }
+  const marche = cas !== 'eteint';
+  const vue = { actif: marche, port: marche ? 29420 : null, erreur: null, actions: true, adresses: [{ ip: '192.168.1.24', carte: 'Ethernet' }, { ip: '192.168.56.1', carte: 'VirtualBox' }], codeS: ['code', 'secours', 'bloque'].includes(cas) ? 540 : null,
+    appareils: cas === 'relie' ? [{ id: 'a', nom: 'Android · Chrome', ajouteLe: Date.now() - 864e5, vuLe: Date.now(), connecte: true }, { id: 'b', nom: 'iPad · Safari', ajouteLe: Date.now() - 9 * 864e5, vuLe: Date.now() - 3 * 864e5, connecte: false }] : [] };
+  return { telephone_etat: vue, telephone_activer: vue, telephone_actions: vue, telephone_retirer: vue, telephone_carnet: null, telephone_inviter: { adresse: 'https://192.168.1.24:29420', directe: cas !== 'secours', qr: { taille, trace } }, telephone_pare_feu: cas === 'bloque' ? 'ferme' : 'ouvert', telephone_ouvrir_pare_feu: 'ouvert' };
+}
+
 /** Toutes les réponses pour une scène. `options` : maj (version proposée), assistant (premier lancement), sansModele, ia, session, hud. */
 export function reponses(racine, scene, options = {}) {
   const maintenant = Date.now();
@@ -90,7 +133,10 @@ export function reponses(racine, scene, options = {}) {
     ia: options.ia ?? 'sans',
     stockage: {
       ...(options.session ? { 'copilote.session.v1': JSON.stringify(carnet(maintenant)) } : {}),
-      ...(options.hud ? { 'copilote.reglages.v1': JSON.stringify({ hud: { actif: true, ancre: 'haut-droite', marge: 32, forme: options.hud } }) } : {}),
+      'copilote.reglages.v1': JSON.stringify({
+        ...(options.hud ? { hud: { actif: true, ancre: 'haut-droite', marge: 32, forme: options.hud } } : {}),
+        ...(options.outils === 'question' ? {} : { outils: { sticks: !['aucun', 'webcam'].includes(options.outils), webcam: !['aucun', 'sticks'].includes(options.outils) } }),
+      }),
     },
     binaires: options.sansModele ? {} : { 'rsi_hermes.glb': vaisseau().toString('base64'), 'misc_prospector.glb': vaisseau().toString('base64'), 'pilote.glb': mannequin().toString('base64') },
     commandes: {
@@ -107,12 +153,18 @@ export function reponses(racine, scene, options = {}) {
       importer_historique: { fichiers: 12, evenements: 3480 },
       lire_scan: null, regler_hud: null, ...assistantIa(options.ia ?? 'sans'),
       hologrammes_index: options.sansModele ? null : { version_jeu: '5.0.0', vaisseaux: { rsi_hermes: { nom: 'RSI Hermes', fichier: 'rsi_hermes.glb', genre: 'vaisseau' }, misc_prospector: { nom: 'MISC Prospector', fichier: 'misc_prospector.glb', genre: 'vaisseau' } } },
+      generer_hologramme: null,
+      modele_stick_present: !!options.modeleStick, telecharger_modele_stick: null,
       etat_commandes: options.sansCommandes ? { fichier: null, erreur: 'Dossier du jeu non choisi', profil: { peripheriques: [], liaisons: [] }, materiel: { sticksThrustmaster: null, gremlin: null }, actuel: null, profils: [], gremlin: null } : commandes(racine),
       ecrire_profil_commandes: 'D:\\Jeux\\StarCitizen\\LIVE\\user\\client\\0\\controls\\mappings\\layout_essai.xml',
+      ...lancement(options.setup ?? 'pret'), ...telephone(options.telephone ?? 'eteint'),
       actions_jeu: etat.actionsDisponibles ? actions : [],
       declencher_action: 'ok',
+      // Un vrai profil 5.0 (22 décembre 2026) : image tournée de 90°, FOIP jamais choisie, suivi éteint.
+      lire_visage: { ...VISAGE, jeuOuvert: !vide }, enregistrer_visage: { ...VISAGE, peutRevenir: true }, revenir_visage: VISAGE,
       lire_traductions: { ...TRADUCTIONS, jeuOuvert: !vide && scene !== 'gamelog' }, installer_traduction: TRADUCTIONS, activer_traduction: TRADUCTIONS, desinstaller_traduction: { ...TRADUCTIONS, etat: { ...TRADUCTIONS.etat, installee: null, active: false } },
       'plugin:updater|check': options.maj ? { rid: 7, currentVersion: '0.8.0', version: options.maj, date: null, body: 'Nouvel écran Plans et récompenses.\nÉcran Commandes : tes deux sticks dessinés.\nCorrections de l’écran Vol.', rawJson: {} } : null,
+      'plugin:app|version': options.maj ? '0.8.0' : JSON.parse(lire(racine, 'app/package.json')).version,
       'plugin:dialog|open': null, 'plugin:opener|open_url': null, 'plugin:process|restart': null,
     },
   };
@@ -134,6 +186,7 @@ export function poserFauxTauri({ commandes, binaires, etiquette, stockage = {}, 
     invoke: async (commande, args = {}) => {
       if (commande === 'plugin:event|listen') { ecoutes.set(++n, args); return n; }
       if (commande === 'plugin:event|unlisten') { ecoutes.delete(args.eventId); return null; }
+      if (commande === 'modele_stick') return (await fetch('/__modele-stick')).arrayBuffer();
       if (commande === 'hologramme') {
         const b = binaires[args.fichier];
         if (!b) throw 'fichier absent';
@@ -154,6 +207,9 @@ export function poserFauxTauri({ commandes, binaires, etiquette, stockage = {}, 
         await new Promise((ok) => setTimeout(ok, ia === 'lent' ? 1e9 : 300));
         if (ia === 'erreur') throw 'La clé API a été refusée par Anthropic. Vérifie-la dans les réglages.';
       }
+      if (commande === 'lancement_masquer') commandes.lancement_hidhide = commandes.lancement_masquer;
+      if (commande === 'lancement_ouvrir_gremlin') commandes.lancement_gremlin.lance = true;
+      if (commande === 'lancement_ouvrir_lanceur') commandes.lancement_jeu.lanceurOuvert = true;
       if (commande in commandes) return structuredClone(commandes[commande]);
       if (commande.startsWith('plugin:window|') || commande.startsWith('plugin:resources|')) return null;
       inconnues.push(commande);
@@ -168,20 +224,25 @@ export function uex(chemin, racine) {
   const lieux = [['Area18', 'ArcCorp'], ['Lorville', 'Hurston'], ['New Babbage', 'microTech'], ['Orison', 'Crusader'], ['Port Tressler', 'microTech'], ['Everus Harbor', 'Hurston'], ['Baijini Point', 'ArcCorp'], ['Seraphim', 'Crusader']];
   const biens = ['Laranite', 'Agricium', 'Gold', 'Titanium', 'Medical Supplies', 'Quartz', 'Tungsten', 'Beryl'];
   const terminaux = lieux.map(([nickname, orbit_name], i) => ({ id: i + 1, id_orbit: i, moon_name: null, nickname, orbit_name, planet_name: orbit_name, star_system_name: 'Stanton', faction_name: 'United Empire of Earth', city_name: i < 4 ? nickname : null, space_station_name: i < 4 ? null : nickname, max_container_size: 32, is_auto_load: 1, is_available_live: 1 }));
+  // Les gemmes ne s'achètent nulle part : quelques acheteurs seulement, dont un avant-poste posé sur une lune.
+  const gemmes = [['Janalite', 2_150_000], ['Hadanite', 1_180_000], ['Dolivine', 310_000], ['Aphorite', 152_000], ['Feynmaline', 402_000], ['Beradom', 268_000], ['Glacosite', 181_000]];
+  terminaux.push({ id: 9, id_orbit: 3, moon_name: 'Daymar', nickname: 'Shubin SCD-1', orbit_name: 'Crusader', planet_name: 'Crusader', star_system_name: 'Stanton', faction_name: 'United Empire of Earth', city_name: null, space_station_name: null, max_container_size: 8, is_auto_load: 0, is_available_live: 1 });
   if (chemin.startsWith('terminals')) return terminaux;
   if (/^(items|vehicles)/.test(chemin)) {
     catalogue ??= JSON.parse(lire(racine, 'donnees/patchs/5.0.0/catalogue.json')).objets;
-    const vendus = catalogue.filter((o) => o.genre !== 'vaisseau' && /P4-AR|MedPen|Laser Pointer|Helmet/i.test(o.nom)).slice(0, 120), vaisseaux = catalogue.filter((o) => o.genre === 'vaisseau').sort((a, b) => /Cutlass/.test(b.nom) - /Cutlass/.test(a.nom)).slice(0, 60);
+    const vendus = catalogue.filter((o) => o.genre !== 'vaisseau' && /P4-AR|MedPen|Laser Pointer|Helmet/i.test(o.nom)).slice(0, 120), vaisseaux = catalogue.filter((o) => o.genre === 'vaisseau').sort((a, b) => /Cutlass|Hermes/.test(b.nom) - /Cutlass|Hermes/.test(a.nom)).slice(0, 60);
     const releve = { date_added: 1_700_000_000, date_modified: Math.round(Date.now() / 1000) - 86_400 * 3 };
     if (chemin.startsWith('items_prices_all')) return vendus.flatMap((o, i) => terminaux.slice(0, 1 + (i % 8)).map((t, k) => ({ id: i * 10 + k, id_item: i, id_terminal: t.id, price_buy: 900 + i * 37 + k * 11, price_sell: 0, item_name: o.nom, item_uuid: o.id, terminal_name: `Boutique ${t.nickname}`, ...releve })));
     if (chemin.startsWith('vehicles_')) return vaisseaux.flatMap((o, i) => terminaux.slice(0, 1 + (i % 3)).map((t, k) => ({ id: i * 10 + k, id_vehicle: i + 1, id_terminal: t.id, [chemin.includes('rentals') ? 'price_rent' : 'price_buy']: chemin.includes('rentals') ? 21_000 + i * 900 + k : 1_100_000 + i * 73_000, vehicle_name: o.nom.split(' ').slice(1).join(' '), terminal_name: `${chemin.includes('rentals') ? 'Loueur' : 'Vendeur'} ${t.nickname}`, ...releve })));
-    return vaisseaux.map((o, i) => ({ id: i + 1, name: o.nom, uuid: o.id }));
+    return vaisseaux.map((o, i) => ({ id: i + 1, name: o.nom, name_full: o.nom, uuid: o.id, is_spaceship: 1, scu: /Hermes/.test(o.nom) ? 288 : (i * 37) % 5 ? 8 + ((i * 53) % 400) : 0, container_sizes: '1,2,4,8,16,24,32' }));
   }
   if (chemin.startsWith('commodities_prices_history')) return [];
-  if (chemin.startsWith('commodities_prices_all')) return biens.flatMap((commodity_name, c) => terminaux.map((t, i) => {
+  if (chemin.startsWith('commodities_prices_all')) return [...gemmes.flatMap(([commodity_name, prix], g) => [0, 1, 2, 4, 8].filter((i) => (i + g) % 4 !== 3).map((i, k) => (
+    { id_commodity: biens.length + g + 1, id_terminal: terminaux[i].id, price_buy: 0, price_sell: Math.round(prix * (1 - k * 0.035 - (i === 8 ? 0.06 : 0))), scu_buy: 0, scu_buy_avg: 0, scu_sell: 12, scu_sell_avg: 10, date_modified: Math.round(Date.now() / 1000) - 3600 * (2 + i * 5), commodity_name, container_sizes: '1', status_sell: 2, price_buy_avg: 0, price_sell_avg: Math.round(prix * 0.95) }
+  ))), ...biens.flatMap((commodity_name, c) => terminaux.slice(0, 8).map((t, i) => {
     const achat = (i + c) % 3 === 0, prix = 900 + c * 420;
     return { id_commodity: c + 1, id_terminal: t.id, price_buy: achat ? prix : 0, price_sell: achat ? 0 : Math.round(prix * (1.12 + ((i * 7 + c) % 5) / 40)), scu_buy: achat ? 900 : 0, scu_buy_avg: 800, scu_sell: achat ? 0 : 700, scu_sell_avg: 640, date_modified: Math.round(Date.now() / 1000) - 3600 * (1 + i), commodity_name, container_sizes: '1,2,4,8,16,24,32', status_sell: 3, price_buy_avg: prix, price_sell_avg: prix * 1.15 };
-  }));
+  }))];
   if (chemin.startsWith('commodities_prices')) return [];
-  return biens.map((name, i) => ({ id: i + 1, name, is_illegal: 0, is_temporary: 0 }));
+  return [...biens, ...gemmes.map(([nom]) => nom)].map((name, i) => ({ id: i + 1, name, is_illegal: 0, is_temporary: 0 }));
 }

@@ -26,7 +26,7 @@ body::before {
 }
 /* Titres : étroits, en casse normale. */
 :where(h1, h2, h3):not(:where(.carte *)) { font-family: var(--police-titre); font-stretch: var(--etroit); font-weight: 600; color: var(--c-texte-fort); line-height: 1.1; }
-:where(h1):not(:where(.carte *)) { font-size: var(--t-ecran); margin: 0 0 var(--e-4); }
+:where(h1):not(:where(.carte *)) { font-size: var(--t-ecran); margin: 0 0 var(--e-4); letter-spacing: -0.005em; }
 :where(h2):not(:where(.carte *)) { font-size: var(--t-fort); }
 :where(h3):not(:where(.carte *)) { font-size: var(--t-titre); }
 :where(:focus-visible) { outline: 2px solid var(--c-texte-fort); outline-offset: 2px; }
@@ -164,16 +164,19 @@ a:hover { color: var(--c-accent-texte); }
   background: var(--plaque);
   border: 1px solid var(--c-trait);
   border-radius: var(--r-grand);
-  padding: var(--e-4) 18px;
+  padding: var(--tuile-marge, var(--e-4) 18px);
 }
 .c-plaque::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--reflet); pointer-events: none; }
 
 /* Tableau de données (journal, commandes) : un <table class="c-tableau"> ordinaire. */
 .c-tableau { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--t-petit); }
-.c-tableau th, .c-tableau td { padding: 9px 12px; border-bottom: 1px solid rgba(140, 185, 255, 0.1); text-align: left; }
+.c-tableau th, .c-tableau td { padding: 11px 14px; border-bottom: 1px solid rgba(140, 185, 255, 0.1); text-align: left; }
 .c-tableau thead th { font-size: var(--t-mini); font-weight: 600; letter-spacing: var(--capitales); text-transform: uppercase; color: var(--c-texte-doux); border-bottom-color: var(--c-trait); }
 .c-tableau tbody tr:hover > * { background: var(--c-voile); }
 .c-tableau tbody tr:last-child > * { border-bottom: 0; }
+/* Dans une tuile sans marge, le tableau s'aligne sur le titre de la tuile. */
+.tuile.nue .c-tableau :is(th, td):first-child { padding-left: var(--tuile-bord, 16px); }
+.tuile.nue .c-tableau :is(th, td):last-child { padding-right: var(--tuile-bord, 16px); }
 .c-tableau .nombre { text-align: right; font-variant-numeric: tabular-nums; }
 
 /* Grille de tuiles : autant de colonnes que la largeur le permet. */

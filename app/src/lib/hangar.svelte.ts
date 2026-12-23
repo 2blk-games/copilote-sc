@@ -1,6 +1,6 @@
 // Le hangar : l'arsenal du patch (armes, boucliers, vaisseaux), chargé à la demande, et la flotte du joueur.
 // La flotte est tenue par le joueur et gardée dans le stockage local de la vue web, sur ce PC seulement.
-import { Arsenal, lireFlotte, type PaquetEquipement, type VaisseauPossede } from '@copilote/equipement';
+import { Arsenal, lireFlotte, type PaquetArmurerie, type PaquetEquipement, type VaisseauPossede } from '@copilote/equipement';
 
 const CLE = 'copilote.hangar.v1';
 
@@ -12,6 +12,17 @@ export function chargerArsenal() {
     .then((p) => { hangar.arsenal = new Arsenal(p.default as unknown as PaquetEquipement); })
     .catch((e) => { hangar.erreur = String(e); demande = null; });
   return demande;
+}
+
+/** L'équipement à pied du patch (armes, armures), chargé quand on ouvre une de ses vues. */
+export const armurerie: { paquet: PaquetArmurerie | null; erreur: string } = $state({ paquet: null, erreur: '' });
+let demandeArmurerie: Promise<void> | null = null;
+
+export function chargerArmurerie() {
+  demandeArmurerie ??= import('../../../donnees/patchs/5.0.0/armurerie.json')
+    .then((p) => { armurerie.paquet = p.default as unknown as PaquetArmurerie; })
+    .catch((e) => { armurerie.erreur = String(e); demandeArmurerie = null; });
+  return demandeArmurerie;
 }
 
 function lire(): VaisseauPossede[] {
@@ -49,3 +60,33 @@ export function regarder(id: string, cle: string | null = null) {
 }
 
 export const nouvelleCle = () => Math.random().toString(36).slice(2, 10);
+
+// --- Comparateur : les vaisseaux mis côte à côte, gardés sur ce PC. ---
+const CLE_COMPARER = 'copilote.comparer.v1';
+export const MAX_COMPARES = 4;
+
+function lireCompares(): string[] {
+  try {
+    const x = JSON.parse(localStorage.getItem(CLE_COMPARER) ?? '[]');
+    return Array.isArray(x) ? x.filter((i) => typeof i === 'string').slice(0, MAX_COMPARES) : [];
+  } catch {
+    return [];
+  }
+}
+
+export const compares: { ids: string[] } = $state({ ids: lireCompares() });
+
+function garderCompares() {
+  try { localStorage.setItem(CLE_COMPARER, JSON.stringify(compares.ids)); } catch { /* stockage local refusé : la liste vit le temps de la session */ }
+}
+
+export function ajouterCompare(id: string) {
+  if (compares.ids.includes(id) || compares.ids.length >= MAX_COMPARES) return;
+  compares.ids = [...compares.ids, id];
+  garderCompares();
+}
+
+export function retirerCompare(id: string) {
+  compares.ids = compares.ids.filter((i) => i !== id);
+  garderCompares();
+}

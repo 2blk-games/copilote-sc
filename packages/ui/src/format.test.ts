@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatChrono, formatDistance, formatDuree, formatEcart, formatNombre, part } from './format';
+import { formatChrono, formatDistance, formatDuree, formatEcart, formatJour, formatNombre, part } from './format';
 
 const f = '\u202f';
 
@@ -48,4 +48,14 @@ describe('part', () => {
     expect(part(5, 3)).toBe(1);
     expect(part(1, 0)).toBe(0);
   });
+});
+
+describe('formatJour', () => {
+  const ici = new Date('2026-12-23T12:00:00');
+  it("écrit le jour et le mois en court, sans l'année en cours", () => {
+    expect(formatJour('2026-12-22T12:00:00', ici)).toBe('22 déc.');
+    expect(formatJour(new Date('2026-07-01T12:00:00').getTime(), ici)).toBe('1 juil.');
+  });
+  it("ajoute l'année quand elle diffère", () => expect(formatJour('2025-01-03T12:00:00', ici)).toBe('3 janv. 2025'));
+  it('rend une chaîne vide pour une date illisible', () => expect(formatJour('pas une date', ici)).toBe(''));
 });

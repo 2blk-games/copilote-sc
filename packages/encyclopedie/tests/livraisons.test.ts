@@ -1,7 +1,7 @@
 // Tests sur le vrai paquet 5.0.0 des contrats de transport.
 import { describe, expect, it } from 'vitest';
 import paquetBrut from '../../../donnees/patchs/5.0.0/livraisons.json';
-import { astreDuFichier, enCommun, filtrer, frequentation, nomMarchandise, replier, tournees, RANGS_TRANSPORT, type PaquetLivraisons } from '../src/index';
+import { astreDuFichier, enCommun, filtrer, frequentation, nomMarchandise, lieuxDeLAstre, replier, surRoute, tournees, zonesLivraison, RANGS_TRANSPORT, type PaquetLivraisons } from '../src/index';
 
 const p = paquetBrut as unknown as PaquetLivraisons;
 const lieu = (nom: string) => p.lieux.findIndex((l) => l.nom === nom);
@@ -93,5 +93,44 @@ describe('tournées', () => {
     expect(enCommun(a, b).depart).toContain(lieu('Everus Harbor'));
     expect(nomMarchandise('Iron_Ore')).toBe('Minerai de fer');
     expect(nomMarchandise('RantaDung')).toBe('Ranta Dung');
+  });
+  it('trouve les contrats qui se font sur un trajet donné', () => {
+    const a = lieu('Everus Harbor'), b = lieu('Teasa Spaceport');
+    const route = surRoute(p, [a], [b]);
+    expect(route.length).toBeGreaterThan(0);
+    for (const x of route) {
+      expect(x.contrat.departs.some((g) => g.includes(a))).toBe(true);
+      expect(x.contrat.arrivees.some((g) => g.includes(b))).toBe(true);
+      expect(x.departs_ici).toEqual([a]);
+      expect(x.depart_sur).toBe(x.departs_possibles === 1);
+    }
+    // Les trajets fixés des deux côtés passent devant ceux que le serveur peut tirer ailleurs.
+    const surs = route.map((x) => x.depart_sur && x.arrivee_sur);
+    expect(surs.indexOf(false) === -1 || surs.lastIndexOf(true) < surs.indexOf(false)).toBe(true);
+    // Dans l'autre sens, ce ne sont pas les mêmes contrats.
+    const retour = surRoute(p, [b], [a]).map((x) => x.contrat.id);
+    expect(retour).not.toEqual(route.map((x) => x.contrat.id));
+    expect(surRoute(p, [], [b])).toEqual([]);
+  });
+  it('élargit une zone à un astre et à ses lunes', () => {
+    const hurston = lieuxDeLAstre(p, 'Stanton1'), avecLunes = lieuxDeLAstre(p, 'Stanton1', true);
+    expect(hurston.length).toBeGreaterThan(0);
+    expect(avecLunes.length).toBeGreaterThan(hurston.length);
+    for (const i of avecLunes) expect(p.lieux[i].astre).toMatch(/^Stanton1[a-f]?$/);
+    const large = surRoute(p, avecLunes, lieuxDeLAstre(p, 'Stanton2', true));
+    const etroit = surRoute(p, [lieu('Everus Harbor')], lieuxDeLAstre(p, 'Stanton2', true));
+    expect(large.length).toBeGreaterThanOrEqual(etroit.length);
+    // Un retrait dont tous les lieux possibles sont dans la zone est sûr, même s'il y en a plusieurs.
+    const local = surRoute(p, avecLunes, avecLunes);
+    expect(local.some((x) => (x.depart_sur && x.departs_possibles > 1) || (x.arrivee_sur && x.arrivees_possibles > 1))).toBe(true);
+  });
+  it('propose les alentours des planètes et Pyro comme zones', () => {
+    const zones = zonesLivraison(p);
+    const hurston = zones.find((z) => z.id === 'alentours:Stanton1')!;
+    expect(hurston.lieux).toContain(lieu('Everus Harbor'));
+    expect(hurston.lieux.some((i) => p.lieux[i].astre === 'HUR_L1')).toBe(true);
+    expect(hurston.lieux.some((i) => p.lieux[i].astre === 'Lorville')).toBe(true);
+    expect(zones.find((z) => z.id === 'systeme:Pyro')!.lieux.every((i) => /^(Pyro|Region)/.test(p.lieux[i].astre!))).toBe(true);
+    expect(new Set(zones.map((z) => z.id)).size).toBe(zones.length);
   });
 });

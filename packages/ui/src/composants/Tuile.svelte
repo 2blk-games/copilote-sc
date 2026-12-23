@@ -35,9 +35,9 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: var(--e-2);
+    gap: var(--tuile-ecart, var(--e-2));
     min-width: 0;
-    padding: 13px 16px 14px;
+    padding: var(--tuile-marge, 13px 16px 14px);
     border: 1px solid var(--c-trait);
     border-radius: var(--r-grand);
     background: var(--plaque);
@@ -46,7 +46,7 @@
   .tuile::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--reflet); pointer-events: none; }
   .tuile.nue { padding: 0; }
   .tete { display: flex; align-items: center; gap: var(--e-2); min-height: 18px; white-space: nowrap; color: var(--c-accent); }
-  .nue .tete { padding: 13px 16px 0; }
+  .nue .tete { padding: var(--tuile-tete, 13px 16px 0); }
   .etiquette {
     margin: 0;
     font-size: var(--t-mini);

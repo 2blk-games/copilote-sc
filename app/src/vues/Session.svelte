@@ -14,8 +14,10 @@
   import Tournee from '../session/Tournee.svelte';
   import Affaires from '../session/Affaires.svelte';
   import Depart from '../session/Depart.svelte';
+  import Journal from './Journal.svelte';
+  import { nav } from '../lib/navigation.svelte';
 
-  let vue = $state('bilan');
+  const vue = $derived(nav.vues.session ?? 'bilan');
   let evenements = $state.raw<Ev[]>([]);
   /** Le journal n'est lu en entier que depuis cet instant ; null = rien ne manque. */
   let completDepuis = $state<number | null>(null);
@@ -60,13 +62,14 @@
     { id: 'tournee', nom: aLivrer ? `Tournée (${aLivrer})` : 'Tournée' },
     { id: 'affaires', nom: 'Mes affaires' },
     { id: 'depart', nom: aFaire && aFaire < carnet.depart.length ? `Avant de partir (${aFaire})` : 'Avant de partir' },
+    { id: 'journal', nom: 'Journal' },
   ]);
 </script>
 
 <div class="ecran">
   <header>
     <h1>Session</h1>
-    <Onglets nom="Vues" choix={onglets} actif={vue} onchoisir={(id: string) => (vue = id)} />
+    <Onglets nom="Vues" choix={onglets} actif={vue} onchoisir={(id: string) => (nav.vues.session = id)} />
   </header>
   <div class="corps">
     {#if vue === 'bilan'}<Bilan {sessions} {erreur} />
@@ -74,12 +77,13 @@
     {:else if vue === 'minuteurs'}<Minuteurs />
     {:else if vue === 'tournee'}<Tournee />
     {:else if vue === 'affaires'}<Affaires {evenements} />
+    {:else if vue === 'journal'}<Journal />
     {:else}<Depart />{/if}
   </div>
 </div>
 
 <style>
-  .ecran { height: calc(100 * var(--vh, 1vh) - 40px); display: flex; flex-direction: column; gap: var(--e-3); }
+  .ecran { height: calc(100 * var(--vh, 1vh) - var(--page-haut) - var(--page-bas)); display: flex; flex-direction: column; gap: var(--e-4); }
   header { flex: none; display: flex; align-items: center; gap: var(--e-5); flex-wrap: wrap; }
   h1 { margin: 0; }
   .corps { flex: 1; min-height: 0; overflow: auto; container-type: inline-size; }

@@ -1,0 +1,118 @@
+// Les étapes du lancement, dans l'ordre. Le jeu lit ses réglages et ses manettes en démarrant :
+// tout ce qui le concerne passe donc avant le lanceur.
+import { open } from '@tauri-apps/plugin-dialog';
+import { openUrl } from '@tauri-apps/plugin-opener';
+import { ecran } from '../commandes/etat.svelte';
+import { api } from '../lib/api';
+import { aller } from '../lib/navigation.svelte';
+import { utilise } from '../lib/outils';
+import { reglages } from '../lib/reglages.svelte';
+import { verifierVisage, type EtapeVisage } from '../lib/visage';
+import { constatCommandes, constatEssai, constatGremlin, constatHidHide, constatJeu, constatLien, constatSticks } from './constats';
+import { lancement as l } from './etat.svelte';
+import PanneauEssai from './PanneauEssai.svelte';
+import PanneauGremlin from './PanneauGremlin.svelte';
+import PanneauHidHide from './PanneauHidHide.svelte';
+import type { Etape } from './sequence';
+
+async function choisirExe(titre: string, cle: 'gremlinExe' | 'lanceurRsi') {
+  const f = await open({ title: titre, filters: [{ name: 'Programme', extensions: ['exe'] }] });
+  if (typeof f === 'string') await l.regler({ [cle]: f });
+}
+const vjoysDuJeu = () => (ecran.brut?.profil.peripheriques ?? []).filter((p) => p.genre === 'joystick' && /vjoy/i.test(p.produit)).length;
+async function commandes() { if (!ecran.brut) await ecran.charger(); }
+
+const sticks: Etape = {
+  id: 'sticks', nom: 'Sticks', ordre: 10, outil: 'sticks', bloquante: true,
+  pourquoi: 'Tes sticks doivent être branchés avant le reste : Joystick Gremlin et le jeu les cherchent en démarrant.',
+  async verifier() {
+    const [h, g] = await Promise.all([l.lireHidHide(), l.lireGremlin()]);
+    const attendus = new Set(l.profil?.sticks ?? []).size;
+    const utilise = !!g.exe && attendus > 0;
+    if (h.installe && !h.erreur) return constatSticks(h.appareils.filter((a) => !a.vjoy).length, utilise ? attendus : 0);
+    await commandes();
+    return constatSticks(ecran.brut?.materiel.sticksThrustmaster ?? null, utilise ? attendus : 0);
+  },
+};
+
+const hidhide: Etape = {
+  id: 'hidhide', nom: 'HidHide', ordre: 20, outil: 'sticks', bloquante: false, panneau: PanneauHidHide,
+  pourquoi: 'Cache tes vrais sticks au jeu, qui ne voit plus que les vJoy : pas de double commande, et des numéros de joystick qui ne changent pas.',
+  async verifier() {
+    const [h, g] = await Promise.all([l.lireHidHide(), l.lireGremlin(), l.lireConfig()]);
+    const c = constatHidHide(h, g, l.aCacher);
+    return h.installe ? c : { ...c, corrections: [{ nom: 'Page officielle de HidHide', faire: () => openUrl('https://github.com/nefarius/HidHide/releases') }] };
+  },
+  preparer: () => l.masquer(true),
+};
+
+const gremlin: Etape = {
+  id: 'gremlin', nom: 'Joystick Gremlin', ordre: 30, outil: 'sticks', bloquante: true, panneau: PanneauGremlin, delaiMs: 20_000,
+  pourquoi: 'Traduit tes sticks en boutons vJoy, avec les couches de ton profil. S\'il est fermé, le jeu ne reçoit rien.',
+  async verifier() {
+    const c = constatGremlin(await l.lireGremlin(), l.gremlinARelancer);
+    if (l.gremlin!.exe || c.statut === 'absent') return c;
+    return { ...c, corrections: [{ nom: 'Choisir joystick_gremlin.exe', faire: () => choisirExe('Joystick Gremlin', 'gremlinExe') }] };
+  },
+  preparer: () => l.ouvrirGremlin(),
+};
+
+const essai: Etape = {
+  id: 'essai', nom: 'Ce que voit le jeu', ordre: 40, outil: 'sticks', bloquante: false, panneau: PanneauEssai,
+  pourquoi: 'Le Copilote n\'est pas autorisé dans HidHide : il voit les mêmes manettes que Star Citizen.',
+  async verifier() {
+    await commandes();
+    return constatEssai(await l.lireManettes(true), vjoysDuJeu(), l.bouges);
+  },
+};
+
+const actions: Etape = {
+  id: 'commandes', nom: 'Commandes du jeu', ordre: 50, outil: 'sticks', bloquante: false,
+  pourquoi: 'Compare ce que tes boutons envoient et ce que le jeu attend dans cette version.',
+  async verifier() {
+    await ecran.charger();
+    const attendus = l.manettes.filter((m) => m.vjoy).length;
+    const c = constatCommandes(!!ecran.actuel, vjoysDuJeu(), attendus, ecran.problemes);
+    return c.statut === 'pret' ? c : { ...c, corrections: [{ nom: 'Ouvrir l\'écran Commandes', faire: () => { ecran.volet = 'controles'; aller('commandes'); } }] };
+  },
+};
+
+let vueVisage: EtapeVisage | null = null;
+const visage: Etape = {
+  id: 'visage', nom: 'Webcam et suivi de la tête', ordre: 60, outil: 'webcam', bloquante: false, surClicSeulement: true,
+  pourquoi: 'Le jeu lit ses réglages FOIP en démarrant : ils doivent être bons avant.',
+  async verifier() {
+    const v = (vueVisage = await verifierVisage());
+    const detail = v.points.length > 1 ? `${v.points.join('. ')}.` : undefined;
+    const statut = v.etat === 'ok' ? 'pret' : v.etat === 'a_regler' && v.corriger ? 'a_faire' : 'attention';
+    return { statut, resume: v.resume, detail, corrections: [{ nom: 'Régler la webcam', faire: () => aller('visage') }] };
+  },
+  preparer: async () => { await vueVisage?.corriger?.(); },
+};
+
+const lien: Etape = {
+  id: 'lien', nom: 'Lien avec le jeu', ordre: 70, bloquante: false, surClicSeulement: true,
+  pourquoi: 'Le Copilote suit ta partie grâce au dossier du jeu et à la télémétrie officielle, que le jeu lit en démarrant.',
+  async verifier() {
+    const { dossierJeu, telemetrie } = await l.lireConfig();
+    const c = constatLien(dossierJeu ? await api.inspecterDossierJeu(dossierJeu) : null, telemetrie);
+    return c.statut === 'pret' ? c : { ...c, corrections: [{ nom: 'Ouvrir les réglages', faire: () => aller('parametres', 'reglages') }] };
+  },
+  preparer: async () => { if (l.config?.dossierJeu) await api.activerTelemetrieUserCfg(l.config.dossierJeu); },
+};
+
+const jeu: Etape = {
+  id: 'jeu', nom: 'Star Citizen', ordre: 100, bloquante: false, delaiMs: 20_000,
+  pourquoi: 'Ouvre le lanceur RSI. Le bouton « Launch Game » reste à toi.',
+  async verifier() {
+    const j = await l.lireJeu();
+    if (!j.lance) l.jeuARelancer = false;
+    const c = constatJeu(j, l.jeuARelancer);
+    return c.statut === 'probleme' ? { ...c, corrections: [{ nom: 'Choisir RSI Launcher.exe', faire: () => choisirExe('Lanceur RSI', 'lanceurRsi') }] } : c;
+  },
+  preparer: () => api.lancementOuvrirLanceur(),
+};
+
+const ETAPES: Etape[] = [sticks, hidhide, gremlin, essai, actions, visage, lien, jeu];
+/** Les étapes utiles à ce joueur, d'après ce qu'il a dit utiliser. */
+export const etapes = () => ETAPES.filter((e) => utilise(reglages.outils, e.outil));

@@ -9,4 +9,29 @@
     donnees: [marchandises, terminaux, distances]
     sources: [uex]
   tests: [packages/trading/tests/parite-v1.test.ts, packages/trading/tests/comportement.test.ts]
-  notes: "Parité exacte avec copilote-sc.html v1 (600 jeux aléatoires). Les tables DIST et ENV sont encore dans src/tables.ts : à déplacer dans un paquet de données de patch. Pas encore branché sur l'interface (l'écran Trading affiche la v1)."
+  notes: "Parité exacte avec copilote-sc.html v1 (600 jeux aléatoires). La table DIST est encore dans src/tables.ts : à déplacer dans un paquet de données de patch. La table ENV (conditions de surface, 4.10.3) a été retirée le 23/12/2026 avec la page v1. Branché sur l'écran Trading de l'app le 23/12/2026 (ADR 0019)."
+- id: trading.classement
+  nom: Classement des routes pour l'affichage (tri, doublons, route à enchaîner sans repartir à vide)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-23
+  verifie_par: [tests]
+  depend_de:
+    sources: [uex]
+  tests: [packages/trading/tests/suivi.test.ts]
+  notes: "Port de renderRoutes de la v1, sans valeur de jeu : ne dépend que du résultat de trading.routes."
+- id: trading.suivi
+  nom: Suivi du commerce rejoué depuis le journal (soute, ventes et profit réel, refus, vitesse quantum mesurée, facteur de durée, où vendre, de quoi compléter, bilan)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-23
+  verifie_par: [tests]
+  depend_de:
+    gamelog: [achat_marchandise, vente_marchandise, transaction_refusee, lieu_inventaire, quantum_route, quantum_arrivee]
+    telemetrie: [actor.state.location]
+    donnees: [marchandises, terminaux, distances]
+    sources: [uex, wiki-api]
+  tests: [packages/trading/tests/suivi.test.ts]
+  notes: "Vérifié par tests sur des événements construits à la main, à la forme de ceux de crates/gamelog. Les règles d'achat, de vente et de refus n'ont été vues qu'en 4.10.3 : à vérifier au premier trajet en 5.0. Les codes de lieu sans rapport avec le nom du terminal (LOCMAP) viennent de la v1."

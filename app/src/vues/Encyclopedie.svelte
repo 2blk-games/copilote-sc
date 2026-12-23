@@ -4,10 +4,9 @@
   // où l'acheter ou le louer (prix UEX), où le ramasser (tables de butin) ou le miner (gisements).
   // Lecture seule : rien n'est envoyé au jeu, et seule la demande de prix à UEX sort du PC.
   import { onMount } from 'svelte';
-  import { Icone, Onglets, Tuile } from '@copilote/ui';
+  import { Icone, Onglets, Tuile, formatJour } from '@copilote/ui';
   import { chercher, lireFiche, normaliser, ouTrouver, type Fiche, type GenreFiche, type Trouvaille } from '@copilote/encyclopedie';
   import { chargerEncyclopedie, chargerPrix, lIndex, prix, vue } from '../lib/encyclopedie.svelte';
-  import VueLivraisons from '../encyclopedie/VueLivraisons.svelte';
 
   let message = $state('');
   let limite = $state(80);
@@ -61,7 +60,7 @@
 
   const aUEC = (n: number) => `${Math.round(n).toLocaleString('fr-FR')} aUEC`;
   const pct = (n: number | undefined) => (n == null ? '' : `${n.toLocaleString('fr-FR')} %`);
-  const jour = (iso: string | number | null | undefined) => (iso ? new Date(iso).toLocaleDateString('fr-FR') : '');
+  const jour = (iso: string | number | null | undefined) => (iso ? formatJour(iso) : '');
   const nomDe = (f: Fiche) => f.nom_fr ?? f.nom;
   /** Le nom anglais, quand il diffère du français affiché. */
   const autreNom = (f: Fiche) => (f.nom_fr && normaliser(f.nom_fr) !== normaliser(f.nom) ? `${f.nom} · ` : '');
@@ -89,23 +88,18 @@
 <div class="ecran">
   <header>
     <h1>Encyclopédie</h1>
-    <Onglets nom="Vue" choix={[{ id: 'fiches', nom: 'Recherche' }, { id: 'livraisons', nom: 'Livraisons' }]} actif={vue.mode} onchoisir={(id: string) => (vue.mode = id as 'fiches' | 'livraisons')} />
-    {#if vue.mode === 'fiches'}<Onglets nom="Genre de fiche" choix={GENRES} actif={vue.genre} onchoisir={(id: string) => { vue.genre = id as GenreFiche | ''; vue.choisie = null; }} />{/if}
+    <Onglets nom="Genre de fiche" choix={GENRES} actif={vue.genre} onchoisir={(id: string) => { vue.genre = id as GenreFiche | ''; vue.choisie = null; }} />
     <div class="droite">
-      {#if vue.mode === 'fiches'}
       <span class="c-legende" role="status">
         {#if prix.etat === 'chargement'}Demande des prix à UEX…
         {:else if prix.message}{prix.message}
         {:else if prix.etat === 'pret'}{prix.nombre.toLocaleString('fr-FR')} prix UEX, demandés le {jour(prix.demande_le)}{/if}
       </span>
       <button type="button" class="petit" onclick={() => chargerPrix(true)} disabled={prix.etat === 'chargement' || !index} title="Redemande les prix des boutiques à UEX">Actualiser les prix</button>
-      {/if}
     </div>
   </header>
 
-  {#if vue.mode === 'livraisons'}
-    <VueLivraisons />
-  {:else if index}
+  {#if index}
     <div class="deux">
       <section class="c-plaque gauche" aria-label="Recherche">
         <input type="search" bind:this={champ} placeholder="Un objet, un vaisseau, un minerai, un lieu…" aria-label="Chercher dans l'encyclopédie"
@@ -269,7 +263,7 @@
 </div>
 
 <style>
-  .ecran { height: calc(100 * var(--vh, 1vh) - 40px); display: flex; flex-direction: column; gap: var(--e-3); }
+  .ecran { height: calc(100 * var(--vh, 1vh) - var(--page-haut) - var(--page-bas)); display: flex; flex-direction: column; gap: var(--e-4); }
   .ecran > header { display: flex; align-items: center; gap: var(--e-5); flex-wrap: wrap; }
   h1 { margin: 0; }
   .droite { margin-left: auto; display: flex; align-items: center; gap: var(--e-3); }

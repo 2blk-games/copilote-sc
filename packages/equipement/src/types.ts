@@ -47,6 +47,19 @@ export interface Bouclier extends Fiche {
   delai_tombe_s?: number;
 }
 
+export interface MoteurQuantique extends Fiche {
+  /** Vitesse de croisière du saut. */
+  vitesse_m_s: number;
+  acceleration_1_m_s2?: number;
+  acceleration_2_m_s2?: number;
+  /** Temps de mise en route avant le départ. */
+  mise_en_route_s?: number;
+  /** Temps de repos après un saut. */
+  repos_s?: number;
+  /** Carburant quantique brûlé, en SCU par gigamètre (unité déduite, voir l'atelier). */
+  carburant_scu_par_gm: number;
+}
+
 export interface Composant extends Fiche {
   genre: 'generateurs' | 'refroidisseurs' | 'quantum' | 'radars';
 }
@@ -74,7 +87,19 @@ export interface Vaisseau {
   generateurs: string[];
   refroidisseurs: string[];
   quantum: string[];
+  /** Capacité du ou des réservoirs de carburant quantique, en SCU. */
+  reservoir_quantique_scu?: number;
   radars: string[];
+  /** Vitesses du contrôleur de vol : croisière de combat (SCM), postcombustion, vitesse maximale. */
+  vol?: { scm_m_s?: number; boost_avant_m_s?: number; boost_arriere_m_s?: number; max_m_s?: number };
+  /** Blindage : ses points, et la part des dégâts qu'il laisse passer par genre (1 = tout passe). */
+  blindage?: { points: number; degats_recus: Degats };
+  /** Soute, en SCU : somme des grilles de chargement d'origine. Absent : pas de grille. */
+  soute_scu?: number;
+  /** Réservoirs d'hydrogène, en SCU. */
+  hydrogene_scu?: number;
+  /** Boîte qui contient le vaisseau, du plus grand côté au plus petit, en mètres. */
+  dimensions_m?: number[];
 }
 
 export interface PaquetEquipement {
@@ -86,6 +111,8 @@ export interface PaquetEquipement {
   armes: Arme[];
   missiles: Missile[];
   boucliers: Bouclier[];
+  /** Absent des paquets d'avant la vue « Quantique ». */
+  quantiques?: MoteurQuantique[];
   composants: Composant[];
   vaisseaux: Vaisseau[];
 }

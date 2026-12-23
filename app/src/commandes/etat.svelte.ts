@@ -26,6 +26,10 @@ class EcranCommandes {
   contexte = $state('vol');
   mode = $state(MODE_DIRECT);
   q = $state('');
+  /** Montrer aussi les commandes sans action dans la situation affichée. */
+  libres = $state(false);
+  /** Les sticks montrés : les deux, ou un seul en grand. */
+  sticks = $state<'deux' | Cote>('deux');
   selection = $state<Selection | null>(null);
   survol = $state<Selection | null>(null);
   pose = $state<Pose | null>(null);

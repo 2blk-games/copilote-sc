@@ -1,0 +1,12 @@
+{
+  "name": "@copilote/suivi-visage",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Réglages FOIP et suivi de la tête du jeu : lecture, diagnostic et réglage conseillé pour une webcam. TypeScript pur, données du paquet de patch.",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": { "test": "vitest run", "typecheck": "tsc --noEmit" },
+  "devDependencies": { "typescript": "^5.9.3", "vitest": "~4.0.18" }
+}

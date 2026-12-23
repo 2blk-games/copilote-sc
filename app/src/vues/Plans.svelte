@@ -2,7 +2,7 @@
   // « Plans et récompenses » : quoi gagner, par quel contrat, avec quoi le fabriquer.
   // Lecture seule : les données viennent des fichiers du jeu, les plans reçus du journal.
   import { onMount, untrack } from 'svelte';
-  import { Icone, Onglets } from '@copilote/ui';
+  import { Icone, Onglets, formatJour } from '@copilote/ui';
   import { etat } from '../lib/etat.svelte';
   import { api } from '../lib/api';
   import { chargerPlans, donnees, joueur, mesPlans, plansInconnus, relireRecus } from '../lib/plans.svelte';
@@ -84,14 +84,14 @@
     {:else if vue === 'chasse'}<VueChasse onouvrir={ouvrir} />
     {:else}<VueRangs />{/if}
     <footer class="c-legende">
-      Fichiers du jeu {d.cat.paquet.version_jeu}, lus le {new Date(d.cat.paquet.lu_le).toLocaleDateString('fr-FR')}. Le montant en aUEC est fixé par le serveur, il n'y est pas.
+      Fichiers du jeu {d.cat.paquet.version_jeu}, lus le {formatJour(d.cat.paquet.lu_le)}. Le montant en aUEC est fixé par le serveur, il n'y est pas.
       {#if plansInconnus().length}Reçus mais inconnus de ces données : {plansInconnus().join(', ')}.{/if}
     </footer>
   {:else if !message}<p class="c-vide">Lecture des plans…</p>{/if}
 </div>
 
 <style>
-  .ecran { height: calc(100 * var(--vh, 1vh) - 40px); display: flex; flex-direction: column; gap: var(--e-3); }
+  .ecran { height: calc(100 * var(--vh, 1vh) - var(--page-haut) - var(--page-bas)); display: flex; flex-direction: column; gap: var(--e-4); }
   header { display: flex; align-items: center; gap: var(--e-5); flex-wrap: wrap; }
   h1 { margin: 0; }
   .droite { margin-left: auto; display: flex; align-items: center; gap: var(--e-3); }

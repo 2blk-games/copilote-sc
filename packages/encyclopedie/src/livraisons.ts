@@ -189,3 +189,87 @@ export function enCommun(a: ContratLivraison, b: ContratLivraison): { depart: nu
   const commun = (x: number[][], y: number[][]) => unique(x).filter((i) => unique(y).includes(i));
   return { depart: commun(a.departs, b.departs), arrivee: commun(a.arrivees, b.arrivees) };
 }
+
+export interface ContratSurRoute {
+  contrat: ContratLivraison;
+  /** Un retrait tombe à coup sûr dans la zone de départ : tous ses lieux possibles y sont. */
+  depart_sur: boolean;
+  /** Une livraison tombe à coup sûr dans la zone d'arrivée. */
+  arrivee_sur: boolean;
+  /** Lieux possibles du retrait le mieux placé (1 quand il est fixé) ; ceux dans la zone d'abord dans `departs_ici`. */
+  departs_possibles: number;
+  departs_ici: number[];
+  arrivees_possibles: number;
+  arrivees_ici: number[];
+  /** Arrêts du contrat qui ne peuvent tomber ni dans la zone de départ (retraits) ni dans celle d'arrivée (livraisons). */
+  arrets_ailleurs: number;
+}
+
+/** L'arrêt le mieux placé pour une zone : celui qui y tombe à coup sûr, sinon celui qui a le moins d'autres lieux possibles. */
+function meilleurArret(groupes: number[][], zone: Set<number>): { sur: boolean; possibles: number; ici: number[] } | null {
+  let mieux: { sur: boolean; possibles: number; ici: number[] } | null = null;
+  for (const g of groupes) {
+    const ici = g.filter((i) => zone.has(i));
+    if (!ici.length) continue;
+    const x = { sur: ici.length === g.length, possibles: g.length, ici };
+    if (!mieux || Number(x.sur) > Number(mieux.sur) || (x.sur === mieux.sur && x.possibles / x.ici.length < mieux.possibles / mieux.ici.length)) mieux = x;
+  }
+  return mieux;
+}
+
+/**
+ * Les contrats qui peuvent se faire sur un trajet : un retrait possible dans la zone de départ et une
+ * livraison possible dans la zone d'arrivée. Une zone est un lieu seul ou tous les lieux d'un astre.
+ * D'abord ceux dont le trajet est fixé des deux côtés, puis ceux qui ont le moins d'autres tirages possibles.
+ */
+export function surRoute(p: PaquetLivraisons, depart: Iterable<number>, arrivee: Iterable<number>, contrats: ContratLivraison[] = p.contrats): ContratSurRoute[] {
+  const A = new Set(depart), B = new Set(arrivee);
+  const trouves: ContratSurRoute[] = [];
+  for (const contrat of contrats) {
+    const d = meilleurArret(contrat.departs, A), a = meilleurArret(contrat.arrivees, B);
+    if (!d || !a) continue;
+    const ailleurs = contrat.departs.filter((g) => !g.some((i) => A.has(i))).length + contrat.arrivees.filter((g) => !g.some((i) => B.has(i))).length;
+    trouves.push({ contrat, depart_sur: d.sur, arrivee_sur: a.sur, departs_possibles: d.possibles, departs_ici: d.ici, arrivees_possibles: a.possibles, arrivees_ici: a.ici, arrets_ailleurs: ailleurs });
+  }
+  /** Part des tirages qui tombent sur le trajet, si le serveur tirait au hasard (indicatif : sa règle n'est pas connue). */
+  const part = (x: ContratSurRoute) => (x.departs_ici.length / x.departs_possibles) * (x.arrivees_ici.length / x.arrivees_possibles);
+  return trouves.sort((x, y) => part(y) - part(x) || x.arrets_ailleurs - y.arrets_ailleurs
+    || RANGS_TRANSPORT.indexOf(x.contrat.rang ?? '') - RANGS_TRANSPORT.indexOf(y.contrat.rang ?? '') || (y.contrat.scu_total ?? 0) - (x.contrat.scu_total ?? 0) || x.contrat.titre.localeCompare(y.contrat.titre));
+}
+
+/** Les lieux d'un astre ; `lunes` : avec ceux de ses lunes (« Stanton1 » prend « Stanton1a »…). */
+export function lieuxDeLAstre(p: PaquetLivraisons, astre: string, lunes = false): number[] {
+  return p.lieux.flatMap((l, i) => (l.astre === astre || (lunes && l.astre?.startsWith(astre) && /^[a-f]$/.test(l.astre.slice(astre.length))) ? [i] : []));
+}
+
+/** Une zone de départ ou d'arrivée plus large qu'un lieu. */
+export interface ZoneLivraison {
+  id: string;
+  /** `alentours` : une planète, ses lunes et ses points de Lagrange ; `astre` : un seul astre ; `systeme` : tout un système. */
+  genre: 'alentours' | 'astre' | 'systeme';
+  /** Code de l'astre dans le jeu (« Stanton1 »), ou du système (« Pyro »). */
+  code: string;
+  lieux: number[];
+}
+
+/** Début du code des points de Lagrange de chaque planète de Stanton (« HUR_L1 »). */
+const LAGRANGE: Record<string, string> = { Stanton1: 'HUR', Stanton2: 'CRU', Stanton3: 'ARC', Stanton4: 'MIC' };
+/** Villes rangées à part par le jeu, rattachées à leur planète. */
+const VILLES: Record<string, string> = { Lorville: 'Stanton1' };
+
+/** Les zones qu'on peut choisir à la place d'un lieu : alentours de chaque planète, astres qui ont plusieurs lieux, Pyro entier. */
+export function zonesLivraison(p: PaquetLivraisons): ZoneLivraison[] {
+  const zones: ZoneLivraison[] = [];
+  const codes = [...new Set(p.lieux.map((l) => l.astre).filter((a): a is string => !!a))].sort();
+  for (const [planete, prefixe] of Object.entries(LAGRANGE)) {
+    const lieux = p.lieux.flatMap((l, i) => (l.astre && (l.astre === planete || new RegExp(`^${planete}[a-f]$`).test(l.astre) || l.astre.startsWith(`${prefixe}_L`) || VILLES[l.astre] === planete) ? [i] : []));
+    if (lieux.length > 1) zones.push({ id: `alentours:${planete}`, genre: 'alentours', code: planete, lieux });
+  }
+  for (const code of codes) {
+    const lieux = lieuxDeLAstre(p, code);
+    if (lieux.length > 1 && /^Stanton\d[a-f]?$/.test(code)) zones.push({ id: `astre:${code}`, genre: 'astre', code, lieux });
+  }
+  const pyro = p.lieux.flatMap((l, i) => (l.astre && /^(Pyro|Region[A-D])/.test(l.astre) ? [i] : []));
+  if (pyro.length > 1) zones.push({ id: 'systeme:Pyro', genre: 'systeme', code: 'Pyro', lieux: pyro });
+  return zones;
+}

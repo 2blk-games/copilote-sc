@@ -52,6 +52,37 @@ pub struct Outils {
     pub dossier: PathBuf,
 }
 
+impl Outils {
+    /// Les outils d'après les réglages : StarBreaker (réglé, ou rangé dans le dossier des données)
+    /// et le Data.p4k du jeu. None tant que le dossier du jeu n'est pas réglé.
+    pub fn depuis(config: &crate::config::Config, donnees: &Path) -> Option<Self> {
+        let jeu = config.dossier_jeu.as_ref()?;
+        Some(Self {
+            starbreaker: config.starbreaker.clone().unwrap_or_else(|| {
+                donnees
+                    .join("outils")
+                    .join("starbreaker")
+                    .join("starbreaker.exe")
+            }),
+            p4k: jeu.join("Data.p4k"),
+            dossier: donnees.join("hologrammes"),
+        })
+    }
+
+    /// Ce qui manque pour générer un modèle, dit au joueur ; None si tout est là.
+    pub fn manque(&self) -> Option<&'static str> {
+        if !self.starbreaker.exists() {
+            Some(
+                "StarBreaker n'est pas installé dans le dossier des données (outils\\starbreaker).",
+            )
+        } else if !self.p4k.exists() {
+            Some("Data.p4k introuvable dans le dossier du jeu réglé dans Paramètres.")
+        } else {
+            None
+        }
+    }
+}
+
 /// Lance la génération en fond si le modèle manque et que les outils sont là.
 pub fn assurer(outils: Outils, classe: String, nom: String) {
     if !classe_valide(&classe) || !outils.starbreaker.exists() || !outils.p4k.exists() {

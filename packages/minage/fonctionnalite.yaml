@@ -19,4 +19,15 @@
   depend_de:
     donnees: [patchs/5.0.0/gisements.json]
   tests: [packages/minage/tests/gisements.test.ts]
-  notes: "Parts lues dans le DataCore 5.0 (harvestable/providerpresets). Une part n'est ni une densité ni une position. Le rattachement des champs de Lagrange (types A à G) à un point précis n'est pas dans le DataCore. Pas encore d'écran."
+  notes: "Parts lues dans le DataCore 5.0 (harvestable/providerpresets). Une part n'est ni une densité ni une position. Le rattachement des champs de Lagrange (types A à G) à un point précis n'est pas dans le DataCore. Écrans : Encyclopédie, et Minage « À pied et au ROC » (minage.recolte)."
+- id: minage.recolte
+  nom: Récolte au sol, à la main et au ROC (gemmes du mode, valeur moyenne d'un SCU par planète et lune, prix de référence)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-23
+  verifie_par: [tests]
+  depend_de:
+    donnees: [patchs/5.0.0/gisements.json]
+  tests: [packages/minage/tests/recolte.test.ts]
+  notes: "Les parts viennent du paquet ; les prix de vente sont fournis par l'appelant (relevés UEX), jamais codés. La valeur d'un astre suppose que chaque gisement donne autant : une part n'est pas une densité."

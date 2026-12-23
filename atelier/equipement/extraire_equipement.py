@@ -253,6 +253,60 @@ EXCLUS_VAISSEAU = ('_pu_', '_ai_', '_ea_', '_display', '_unmanned', '_tutorial',
                    '_derelict', '_wreck', '_mission', '_template', '_npc', '_gamemaster', '_indestructible',
                    '_cinematic', '_static', '_teach', 'eaobjective', 'orbital_sentry', 'probe_', '_dunlevy')
 
+# --- Moteurs quantiques ---
+quantiques = {}
+dossier_q = os.path.join(SHIPS, 'quantumdrive')
+for f in sorted(os.listdir(dossier_q)) if os.path.isdir(dossier_q) else []:
+    chemin = os.path.join(dossier_q, f)
+    if not f.endswith('.json') or interdit(f):
+        continue
+    d = charger(chemin)
+    qp = composant(d, 'SCItemQuantumDriveParams')
+    if not qp or attachdef(d).get('Type') != 'QuantumDrive':
+        continue
+    p = qp.get('params') or {}
+    r = fiche_base(d, chemin)
+    r.update({'vitesse_m_s': p.get('driveSpeed'), 'acceleration_1_m_s2': p.get('stageOneAccelRate'),
+              'acceleration_2_m_s2': p.get('stageTwoAccelRate'), 'mise_en_route_s': p.get('spoolUpTime'),
+              'repos_s': p.get('cooldownTime'), 'carburant_scu_par_gm': qp.get('quantumFuelRequirement')})
+    # L'unité de « quantumFuelRequirement » n'est pas écrite dans la fiche : la lecture admise par les outils de la
+    # communauté est « millième de SCU par mégamètre », soit des SCU par gigamètre. À confirmer en jeu.
+    if r['nom'] and r['vitesse_m_s'] and r['carburant_scu_par_gm']:
+        quantiques[r['id'].lower()] = r
+
+def capacite_reservoir(d):
+    """Capacité d'un réservoir, en SCU (ResourceContainer.capacity)."""
+    c = (composant(d, 'ResourceContainer') or {}).get('capacity') or {}
+    return c.get('standardCargoUnits') or (c.get('centiSCU') or 0) / 100 or (c.get('microSCU') or 0) / 1e6
+
+def capacite_soute(d):
+    """SCU d'une grille de soute : ses dimensions intérieures comptées en caisses de 1,25 m de côté."""
+    chemin = ref_vers_chemin((composant(d, 'SCItemInventoryContainerComponentParams') or {}).get('containerParams'))
+    if not chemin or not os.path.exists(chemin):
+        return 0
+    dim = (charger(chemin).get('_RecordValue_') or {}).get('interiorDimensions') or {}
+    n = 1
+    for axe in ('x', 'y', 'z'):
+        n *= int(((dim.get(axe) or 0) + 1e-6) // 1.25)
+    return n
+
+def lire_vol(d):
+    """Vitesses du contrôleur de vol (IFCSParams)."""
+    i = composant(d, 'IFCSParams') or {}
+    # Les vitesses de rotation de speedProfile sont les mêmes sur presque tous les vaisseaux (60, 60, 200) :
+    # ce ne sont pas celles que l'on sent en jeu, on ne les garde pas.
+    r = {'scm_m_s': i.get('scmSpeed'), 'boost_avant_m_s': i.get('boostSpeedForward'), 'boost_arriere_m_s': i.get('boostSpeedBackward'),
+         'max_m_s': i.get('maxSpeed')}
+    return {k: v for k, v in r.items() if v}
+
+def lire_blindage(d):
+    """Points du blindage et part des dégâts qu'il laisse passer (SCItemVehicleArmorParams)."""
+    a = composant(d, 'SCItemVehicleArmorParams') or {}
+    m = a.get('damageMultiplier') or {}
+    r = {'points': (composant(d, 'SHealthComponentParams') or {}).get('Health'),
+         'degats_recus': {fr: m.get(k) for k, fr in GENRES_DEGATS.items() if m.get(k) is not None and fr in ('physique', 'energie', 'distorsion')}}
+    return r if r['points'] else None
+
 AUTRES = {'PowerPlant': 'generateurs', 'Cooler': 'refroidisseurs', 'QuantumDrive': 'quantum', 'Radar': 'radars'}
 composants_vus = {}
 
@@ -293,6 +347,20 @@ def parcourir(chargement, v, parent=None, poste='pilote', port_racine=None):
             v['missiles'][missiles[cid]['id']] = v['missiles'].get(missiles[cid]['id'], 0) + 1
         elif t == 'Shield' and cid in boucliers:
             v['boucliers'].append(boucliers[cid]['id'])
+        elif t == 'QuantumFuelTank':
+            v['reservoir_quantique_scu'] = round(v.get('reservoir_quantique_scu', 0) + capacite_reservoir(d), 4)
+        elif t == 'FuelTank':
+            v['hydrogene_scu'] = round(v.get('hydrogene_scu', 0) + capacite_reservoir(d), 4)
+        elif t == 'CargoGrid':
+            v['soute_scu'] = v.get('soute_scu', 0) + capacite_soute(d)
+        elif t == 'FlightController' and 'vol' not in v:
+            vol = lire_vol(d)
+            if vol:
+                v['vol'] = vol
+        elif t == 'Armor' and 'blindage' not in v:
+            b = lire_blindage(d)
+            if b:
+                v['blindage'] = b
         elif t in AUTRES and not interdit(os.path.basename(chemin)):
             fb = fiche_base(d, chemin)
             if fb['nom']:
@@ -317,6 +385,10 @@ for f in sorted(os.listdir(base)):
     v = {'id': classe(d), 'nom': n_en, 'nom_fr': n_fr, 'fabricant': fabricant(vc.get('manufacturer')),
          'equipage': vc.get('crewSize'), 'role': nom(vc.get('vehicleRole'))[0], 'source': rel(chemin),
          'armes': [], 'missiles': {}, 'boucliers': [], 'generateurs': [], 'refroidisseurs': [], 'quantum': [], 'radars': []}
+    boite = vc.get('maxBoundingBoxSize') or {}
+    if boite.get('y'):
+        # Boîte qui contient le vaisseau. L'ordre des axes change d'une fiche à l'autre : du plus grand au plus petit.
+        v['dimensions_m'] = sorted([boite.get('x') or 0, boite.get('y') or 0, boite.get('z') or 0], reverse=True)
     parcourir((composant(d, 'SEntityComponentDefaultLoadoutParams') or {}).get('loadout'), v)
     vaisseaux.append(v)
 
@@ -338,10 +410,11 @@ sortie = {
     'armes': sorted(armes.values(), key=lambda a: (a['taille'] or 0, a['nom'])),
     'missiles': sorted(missiles.values(), key=lambda a: (a['taille'] or 0, a['nom'])),
     'boucliers': sorted(boucliers.values(), key=lambda a: (a['taille'] or 0, a['nom'])),
+    'quantiques': sorted(quantiques.values(), key=lambda a: (a['taille'] or 0, a['nom'])),
     'composants': sorted(composants_vus.values(), key=lambda a: (a['genre'], a['taille'] or 0, a['nom'])),
     'vaisseaux': vaisseaux,
 }
 with open(SORTIE, 'w', encoding='utf-8') as f:
     json.dump(sortie, f, ensure_ascii=False, separators=(',', ':'))
-print(len(armes), 'armes,', len(missiles), 'missiles,', len(boucliers), 'boucliers,',
+print(len(quantiques), 'moteurs quantiques,', len(armes), 'armes,', len(missiles), 'missiles,', len(boucliers), 'boucliers,',
       len(composants_vus), 'composants,', len(vaisseaux), 'vaisseaux')

@@ -1,14 +1,21 @@
 <script lang="ts">
   // Paramètres, et assistant du premier lancement (même écran, guidé).
   import { onMount } from 'svelte';
+  import VersionApp from '../composants/VersionApp.svelte';
   import { open } from '@tauri-apps/plugin-dialog';
   import { Alerte, Pastille } from '@copilote/ui';
   import { api, type Config, type InfoDossierJeu } from '../lib/api';
   import { etat } from '../lib/etat.svelte';
   import { reglages, enregistrer as enregistrerReglages } from '../lib/reglages.svelte';
+  import { OUTILS } from '../lib/outils';
   import { ALERTES, dire } from '../lib/voix.svelte';
   import { ANCRES_HUD, appliquerHud } from '../lib/hud-fenetre';
   import ReglagesIa from '../composants/ReglagesIa.svelte';
+  import { Onglets } from '@copilote/ui';
+  import { disponible, nav } from '../lib/navigation.svelte';
+  import Traduction from './Traduction.svelte';
+  import SuiviVisage from './SuiviVisage.svelte';
+  import Telephone from './Telephone.svelte';
 
   function basculerVoix(id: string) {
     reglages.voixCoupees = reglages.voixCoupees.includes(id) ? reglages.voixCoupees.filter((x) => x !== id) : [...reglages.voixCoupees, id];
@@ -16,6 +23,9 @@
   }
 
   let { assistant = false, ontermine }: { assistant?: boolean; ontermine: () => void } = $props();
+  const VUES = [{ id: 'reglages', nom: 'Réglages' }, { id: 'visage', nom: 'Webcam et tête' }, { id: 'telephone', nom: 'Téléphone' }, { id: 'traduction', nom: 'Traduction du jeu' }];
+  const vues = $derived(VUES.filter((v) => disponible(v.id)));
+  const vue = $derived(assistant ? 'reglages' : (vues.find((v) => v.id === nav.vues.parametres)?.id ?? 'reglages'));
 
   let config: Config = $state({ dossierJeu: null, dossierDonnees: null, telemetrie: true, assistantFait: false, demo: false, masquerCaptures: false });
   let dossierDonneesDefaut = $state('');
@@ -95,8 +105,18 @@
 
 <header>
   <h1>{assistant ? 'Bienvenue dans Copilote SC' : 'Paramètres'}</h1>
-  {#if !assistant}<button type="button" class="principal" onclick={enregistrer}>Enregistrer</button>{/if}
+  {#if !assistant}
+    <Onglets nom="Vues" choix={vues} actif={vue} onchoisir={(id: string) => (nav.vues.parametres = id)} />
+    {#if vue === 'reglages'}<button type="button" class="principal" onclick={enregistrer}>Enregistrer</button>{/if}
+  {/if}
 </header>
+{#if vue === 'traduction'}
+  <Traduction />
+{:else if vue === 'visage'}
+  <SuiviVisage />
+{:else if vue === 'telephone'}
+  <Telephone />
+{:else}
 {#if assistant}
   <p class="intro">Trois réglages et c'est prêt. Rien ne quitte ton PC : l'app lit les fichiers du jeu et la télémétrie locale, et garde tout dans une base sur ton disque.</p>
 {/if}
@@ -161,6 +181,14 @@
 </div>
 <div>
 {#if !assistant}
+<VersionApp />
+<section>
+  <h2>Ce que tu utilises</h2>
+  {#each OUTILS as o (o.id)}
+    <label class="case"><input type="checkbox" checked={reglages.outils[o.id] !== false} onchange={(ev) => { reglages.outils[o.id] = ev.currentTarget.checked; enregistrerReglages(); }} /> {o.nom}</label>
+  {/each}
+  <p class="doux">Une case décochée retire de l'app les écrans et les étapes de lancement qui vont avec, tout de suite. HidHide et Joystick Gremlin restent réglés comme ils le sont.</p>
+</section>
 <section>
   <h2>Affichage et alertes</h2>
   <label class="case"><input type="checkbox" bind:checked={config.demo} /> Mode démo : une partie simulée de 2 minutes en boucle (rien n'est écrit dans le journal)</label>
@@ -202,19 +230,22 @@
 <section class="confidentialite">
   <h2>Ce que l'app fait de tes données</h2>
   <ul>
-    <li>Elle lit Game.log, les anciens journaux, user.cfg et le mot de passe de télémétrie du profil du jeu. Elle n'écrit dans le dossier du jeu que si tu cliques : « L'activer pour moi » ci-dessus, ou les boutons de l'écran Traduction (avec copie de sauvegarde).</li>
-    <li>Tout est gardé sur ton PC, dans le dossier de données ci-dessus. La télémétrie n'est envoyée nulle part.</li>
+    <li>Elle lit Game.log, les anciens journaux, user.cfg et le mot de passe de télémétrie du profil du jeu. Elle n'écrit dans le dossier du jeu que si tu cliques : « L'activer pour moi » ci-dessus, « Préparer » dans l'écran Lancement, les boutons de l'écran Traduction, un nouveau profil de commandes, ou « Enregistrer dans le jeu » de l'écran Webcam et tête (avec retour en arrière).</li>
+    <li>L'image de ta webcam s'affiche seulement dans l'écran Webcam et tête, quand tu l'allumes. Elle n'est ni enregistrée ni envoyée.</li>
+    <li>Tout est gardé sur ton PC, dans le dossier de données ci-dessus. La télémétrie ne part jamais sur Internet. Si tu relies un téléphone (vue Téléphone, éteinte par défaut), il la reçoit chiffrée, par ton réseau local.</li>
     <li>Ce qui contacte Internet : les prix publics de UEX (Trading, Encyclopédie et recherche), Star Citizen Wiki (Trading), le téléchargement d'une traduction quand tu cliques, et la recherche d'une nouvelle version sur GitHub au lancement.</li>
     <li>L'assistant IA n'envoie rien tant que tu n'as pas mis ta clé et cliqué sur « Demander à l'IA ». Il envoie alors à Anthropic ta question, les fiches de données du jeu qu'il consulte pour y répondre et, si tu actives la recherche web, ce qu'il lit sur les sites autorisés. Jamais ta position, ton vaisseau, ton solde, ton pseudo, tes touches ni tes rangs.</li>
-    <li>App non officielle, sans lien avec Cloud Imperium Games. Elle n'envoie une action au jeu que quand tu appuies sur un bouton de l'écran Actions, jamais toute seule.</li>
+    <li>App non officielle, sans lien avec Cloud Imperium Games. Elle n'envoie une action au jeu que quand tu appuies sur un de ses boutons, sur le PC ou sur un téléphone relié, jamais toute seule.</li>
   </ul>
 </section>
 </div>
 </div>
+{/if}
 
 <style>
   h2 { font-size: var(--t-fort); margin: 0 0 var(--e-2); }
-  header { display: flex; align-items: center; justify-content: space-between; gap: var(--e-4); margin-bottom: var(--e-4); }
+  header { display: flex; align-items: center; gap: var(--e-5); margin-bottom: var(--e-4); }
+  header .principal { margin-left: auto; }
   h1 { margin: 0; }
   /* Deux colonnes dès qu'il y a la place : les réglages à gauche, le reste à droite. */
   .colonnes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(520px, 100%), 1fr)); gap: 0 var(--e-4); align-items: start; }

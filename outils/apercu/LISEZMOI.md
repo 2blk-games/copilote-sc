@@ -14,18 +14,34 @@ Ce relevé aide, il ne remplace pas de regarder les images.
 
 - **Scènes** : vide (jeu fermé), croisiere, combat, missile, quantum, pose, pied, minage, cargaison,
   gamelog (journal seul, sans télémétrie), demo, menu (jeu lancé, au menu). Elles sont dans `scenes.mjs`.
-- **Routes** : `#/tableau/<general|vol|pied|minage|trading|carte|actions|session>`, `#/journal`, `#/trading`,
-  `#/carte`, `#/plans/<plans|wikelo|chasse|rangs>`, `#/traduction`, `#/minage`, `#/commandes`,
-  `#/parametres`, `#/session/<bilan|partage|minuteurs|tournee|affaires|depart>`, `#/encyclopedie`,
-  `#/encyclopedie/livraisons`, `#/hangar/<equipement|armes|flotte>`,
+- **Routes** : `#/tableau/<general|vol|pied|minage|trading|carte|actions|session>`, `#/trading/<routes|plans|livraisons|loi|journal|doc>`,
+  `#/carte`, `#/plans/<plans|wikelo|chasse|rangs>`, `#/minage/<casse|pied>`, `#/commandes`, `#/lancement`,
+  `#/parametres/<reglages|traduction>`, `#/session/<bilan|partage|minuteurs|tournee|affaires|depart|journal>`, `#/encyclopedie`,
+  `#/hangar/<equipement|armes|quantique|comparer|flotte|armes-pied|armures>`,
   `#/palette` (recherche rapide ouverte), `#/hud` (fenêtre posée sur le jeu), `#/ecran` (2e écran) et `#/panneau-<id>` (panneau détaché).
-- **Options** : `--session` (carnet rempli : minuteurs dont un échu, tournée, objectif), `--flotte` (Hangar : quatre vaisseaux), `--sans-uex` (UEX
+- **Options** : `--setup <pret|a-faire|double|sans>` (écran Lancement), `--outils <tous|sticks|webcam|aucun|question>` (ce que le joueur utilise ; `question` : premier démarrage), `--telephone <eteint|code|secours|bloque|relie>` (Paramètres › Téléphone), `--session` (carnet rempli : minuteurs dont un échu, tournée, objectif), `--flotte` (Hangar : quatre vaisseaux), `--sans-uex` (UEX
   injoignable), `--ia <sans|avec|erreur|plafond|lent>`, `--hud <complet|bande>`, `--fond <sombre|clair>`,
   `--maj 0.9.0` (version disponible), `--assistant` (premier lancement), `--sans-modele`
-  (pas d'hologramme), `--sans-commandes` (pas de profil), `--clic <bouton ou css=…>` (répétable),
+  (pas d'hologramme), `--sans-commandes` (pas de profil), `--modele-stick <fichier.glb>` (le modèle 3D du
+  SOL-R, qui n'est pas dans le dépôt : sans lui, l'écran Commandes montre l'invitation à le télécharger),
+  `--clic <bouton ou css=…>` (répétable),
   `--texte <recherche>`, `--attente <ms>`, `--dist <dossier>`.
 
 Playwright vient de l'installation globale (`npm root -g`) avec son navigateur déjà en place : l'outil
 n'installe rien. Aucun appel ne sort : UEX reçoit des prix inventés, le reste est coupé. Le vaisseau et
 le mannequin sont de simples volumes fabriqués par `modele.mjs`, pas des modèles du jeu.
 Une nouvelle commande Tauri de l'app s'ajoute dans `faux-jeu.mjs`, sinon l'aperçu la signale.
+
+Sur une machine chargée ou sans carte graphique, un écran en 3D (Commandes, Vol) peut mettre plusieurs secondes à répondre : un « introuvable » isolé sur un clic du menu se vérifie en relançant la vue seule.
+
+## Le panneau du téléphone
+
+    npm run build -w app
+    node outils/apercu/telephone.mjs --sortie /tmp/tel --echelle 2
+
+Le vrai serveur Rust (`crates/telephone/examples/vitrine.rs`) sert le panneau à un téléphone simulé : jumelage, plein écran, verrou de veille, verrou des actions, coupure du PC. Le script signale les textes coupés et les cibles trop petites.
+
+Deux autres scripts, mêmes préparatifs :
+
+- `node outils/apercu/telephone-direct.mjs` : la liaison directe (page publique, WebTransport), sans avertissement, avec PC relancé, adresse changée, réouverture sans Internet. Il faut une adresse privée sur la machine.
+- `node outils/apercu/telephone-veille.mjs` : l'écran reste-t-il allumé quand le téléphone refuse ou reprend le verrou, et pendant trois heures simulées.

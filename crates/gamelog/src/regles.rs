@@ -227,6 +227,20 @@ static REGLES: LazyLock<Vec<Regle>> = LazyLock::new(|| {
                 })
             },
         ),
+        r(
+            "camera_foip",
+            "[FACEWARE] Selected camera:",
+            r"\[FACEWARE\] Selected camera: (\d+)x(\d+) ([\d.]+) fps - (\S+) (.+)",
+            |c| {
+                Some(Evenement::CameraFoip {
+                    largeur: texte(c, 1).parse().ok()?,
+                    hauteur: texte(c, 2).parse().ok()?,
+                    ips: nombre(c, 3)?,
+                    format: texte(c, 4),
+                    nom: texte(c, 5),
+                })
+            },
+        ),
     ]
 });
 

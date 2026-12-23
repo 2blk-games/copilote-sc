@@ -100,6 +100,19 @@
     donnees: [patchs/5.0.0/minage.json]
   tests: [packages/minage/tests/calcul.test.ts]
   notes: "Modèle de casse communautaire (confiance moyenne) : à confirmer en jeu sur quelques roches."
+- id: minage.au_sol
+  nom: Écran Minage, onglet « À pied et au ROC » (gemmes du mode et leur meilleur acheteur, planètes et lunes classées, fiche avec les acheteurs, astre du joueur choisi d'office)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-23
+  verifie_par: [tests]
+  depend_de:
+    telemetrie: [actor.state.location]
+    donnees: [patchs/5.0.0/gisements.json, patchs/5.0.0/carte.json]
+    sources: [uex]
+  tests: [packages/minage/tests/recolte.test.ts]
+  notes: "ADR 0019. Remplace l'onglet minage de la page v1 (parts et conditions de surface de la 4.10.3 écrites dans la page). Vu en images le 23/12 avec des prix simulés (ROC, à la main, Pyro, sans UEX, petit écran). Les noms de gemmes d'UEX n'ont pas été relus avec le vrai UEX en 5.0 : une gemme qu'UEX nommerait autrement s'affiche sans prix. Rien essayé en jeu."
 - id: commandes.installation
   nom: Écran Commandes (les deux SOL-R 2 dessinés, action de chaque bouton par situation et par couche, recherche, modifications, état des sticks, de Joystick Gremlin et des vJoy)
   cycle: experimental
@@ -158,17 +171,19 @@
     donnees: [patchs/5.0.0/minage.json]
   tests: [app/tests/roche.test.ts, packages/minage/tests/calcul.test.ts]
   notes: "La roche est fabriquée par l'app (aucun modèle du jeu) : le jeu ne donne ni la forme ni la composition de la roche visée."
-- id: trading.pont_jeu
-  nom: La page Trading reçoit vaisseau et solde de la télémétrie
+- id: trading.ecran
+  nom: Écran Trading dessiné par l'app (situation, routes et enchaînements en liste et fiche, en soute, carnet de ventes, méthode), vaisseau, position et solde repris du jeu
   cycle: experimental
   cree_pour: 5.0.0
   verifie_pour: 5.0.0
-  verifie_le: 2026-12-21
+  verifie_le: 2026-12-23
   verifie_par: [tests]
   depend_de:
-    telemetrie: [vehicle.state.name, actor.state.uec_balance]
-  tests: []
-  notes: "À vérifier en jeu."
+    telemetrie: [vehicle.state.name, actor.state.uec_balance, actor.state.location]
+    gamelog: [achat_marchandise, vente_marchandise, transaction_refusee, lieu_inventaire, quantum_route, quantum_arrivee]
+    sources: [uex, wiki-api]
+  tests: [packages/trading/tests/suivi.test.ts, packages/trading/tests/parite-v1.test.ts]
+  notes: "ADR 0019. Remplace la page v1 montée dans un cadre et son pont postMessage (page retirée de l'app le 23/12). Vu en images le 23/12 avec des prix et un journal simulés (routes, en soute, enchaînements, carnet, méthode, sans jeu). Rien essayé en jeu ni avec le vrai UEX depuis l'app installée."
 
 - id: carte.ecran
   nom: Écran Carte (globes, recherche de services et de ressources, fiche, trajet depuis la position du joueur, ouverture de la carte du jeu)
@@ -236,6 +251,16 @@
   depend_de: {}
   tests: []
   notes: "Indépendant du jeu. Compilé et vérifié par svelte-check ; le premier vrai passage d'une version à la suivante reste à voir sur le PC de Nate."
+- id: app.version_visible
+  nom: Numéro de version toujours visible dans le menu, origine de la construction et recherche de mise à jour dans Paramètres
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-23
+  verifie_par: [tests]
+  depend_de: {}
+  tests: [app/tests/version.test.ts]
+  notes: "ADR 0021. Indépendant du jeu. Vérifié par tests et en images (essai, publiée, mise à jour disponible). À voir sur un vrai installeur : le numéro rendu par Tauri et les variables posées par la CI."
 - id: plans.ecran
   nom: Écran Plans et récompenses (plans, Wikelo, liste de chasse, rangs) et panneau « À gagner »
   cycle: experimental
@@ -270,3 +295,70 @@
     donnees: [patchs/5.0.0/catalogue.json, patchs/5.0.0/butin.json, patchs/5.0.0/gisements.json, patchs/5.0.0/carte.json, patchs/5.0.0/missions.json, patchs/5.0.0/livraisons.json]
   tests: [packages/encyclopedie/tests/encyclopedie.test.ts, packages/encyclopedie/tests/livraisons.test.ts, app/tests/uex.test.ts]
   notes: "Vu en image le 23/12 à 1600 × 900 avec un état simulé et des réponses UEX inventées à la forme de l'API ; la vraie demande à UEX depuis l'app installée reste à voir chez Nate. Les prix sont demandés à UEX sans jeton à l'ouverture de l'écran et gardés un jour sur le PC ; rien du joueur n'est envoyé."
+- id: commandes.sticks_3d
+  nom: Les deux SOL-R 2 en 3D sur l'écran Commandes (vrai modèle téléchargé chez son auteur sur un clic, repères par commande, vue qu'on tourne)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-23
+  verifie_par: [tests]
+  depend_de:
+    donnees: [patchs/5.0.0/commandes.json]
+    fichiers_locaux: [controls/mappings, profil Joystick Gremlin]
+  tests: [app/tests/modeleStick.test.ts, app/tests/ecranCommandes.test.ts, packages/commandes/tests/commandes.test.ts]
+  notes: "ADR 0015. Vérifié le 23/12 par tests (repères, téléchargement refusé si le fichier n'est pas celui attendu) et en images avec le vrai modèle (deux sticks, un seul, commande choisie, gâchette vue de l'arrière, invitation sans modèle). Le téléchargement depuis l'app installée et le rendu sous Windows restent à voir chez Nate. Bouton 29 = appui du mini-stick et axes 7 et 8 = axes virtuels des deux molettes : supposé d'après la notice, pas vérifié sur ses sticks (Nate ne sait pas, 23/12)."
+- id: plans.apercu_3d
+  nom: Hologramme de l'objet d'un plan, généré depuis le jeu sur un clic
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-23
+  verifie_par: [tests]
+  depend_de:
+    donnees: [patchs/5.0.0/missions.json, patchs/5.0.0/catalogue.json]
+    fichiers_locaux: [hologrammes/index.json]
+  tests: [app/tests/hologramme.test.ts]
+  notes: "Vu en image le 23/12 avec un index et un modèle simulés (bouton, attente, modèle affiché). L'export d'un objet par StarBreaker n'a pas été essayé sur un vrai jeu : 1 692 des 1 720 plans ont une classe d'objet au catalogue."
+- id: app.navigation
+  nom: Menu en quatre groupes, vues rangées par métier (Journal dans Session, Traduction dans Paramètres, minage à pied dans Minage, Livraisons dans Trading)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-23
+  verifie_par: [tests]
+  depend_de: {}
+  tests: []
+  notes: "Vérifié par la tournée en images de tous les écrans le 23/12."
+- id: lancement.sequence
+  nom: Lancement centralisé (sticks, HidHide, Joystick Gremlin et son profil, essai des sticks, commandes, webcam, lien avec le jeu, lanceur RSI)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-23
+  verifie_par: [tests]
+  depend_de:
+    fichiers_jeu: [user/client/0/Profiles/default/actionmaps.xml]
+    donnees: [commandes.json, suivi_visage.json]
+  tests: [app/tests/lancement.test.ts, app/src-tauri/src/lancement.rs, app/src-tauri/src/hidhide.rs]
+  notes: "ADR 0017. Options de Joystick Gremlin (R14.3, R15, 16.2) et sortie de HidHideCLI relevées dans leur code source, pas sur un PC. À vérifier chez Nate : HidHide, ouverture de Gremlin, lecture des vJoy, lanceur."
+- id: app.outils_du_joueur
+  nom: Choix du premier démarrage (joysticks, webcam) qui retire de l'app ce qui ne sert pas au joueur
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-23
+  verifie_par: [tests]
+  depend_de: {}
+  tests: [app/tests/outils.test.ts]
+  notes: "ADR 0018. Vérifié par tests et en images (question, aucun outil, webcam seule, sticks seuls, tout). La détection qui coche d'avance reste à voir sur un vrai PC."
+- id: telephone.panneau
+  nom: Panneau tactile sur un téléphone du réseau local (pages qui suivent la situation, actions, mission, minuteurs), écran tenu allumé
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-23
+  verifie_par: [tests]
+  depend_de:
+    donnees: [patchs/5.0.0/raccourcis.json]
+  tests: [crates/telephone/tests/serveur.rs, crates/telephone/tests/direct.rs, packages/domaine/tests/panneau-auto.test.ts, app/tests/bascules.test.ts]
+  notes: "ADR 0020. Vérifié avec un téléphone simulé et le vrai serveur (outils/apercu/telephone.mjs, telephone-direct.mjs, telephone-veille.mjs) : jumelage, liaison directe sans avertissement, secours HTTPS, pages automatiques, écran tenu allumé (verrou refusé, repris, trois heures simulées), verrou des actions, coupure du PC. Règle du pare-feu créée et relue sur un vrai Windows (CI). À vérifier : vrai téléphone, en jeu."

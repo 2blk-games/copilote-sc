@@ -25,12 +25,15 @@ ia.workspace = true
 journal.workspace = true
 scanner.workspace = true
 telemetrie.workspace = true
+telephone.workspace = true
 traduction.workspace = true
 sc-telemetry-client.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 tokio.workspace = true
 chrono.workspace = true
+sha2.workspace = true
+ureq.workspace = true
 roxmltree = "0.20"
 
 [target.'cfg(windows)'.dependencies]

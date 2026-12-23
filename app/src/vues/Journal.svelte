@@ -45,7 +45,7 @@
 </script>
 
 <header>
-  <h1>Journal</h1>
+  <p class="doux">{stats ? `${formatNombre(stats.total)} événements dans ${stats.fichier}` : 'Tout ce que l\'app a lu du jeu, du plus récent au plus ancien.'}</p>
   <div class="actions">
     <select bind:value={genre} onchange={charger} aria-label="Type d'événement">
       <option value="">Tous les événements</option>
@@ -54,7 +54,6 @@
     <button type="button" onclick={importer} disabled={occupe}>Importer les anciens Game.log</button>
   </div>
 </header>
-{#if stats}<p class="doux">{formatNombre(stats.total)} événements dans {stats.fichier}</p>{/if}
 {#if message}<p>{message}</p>{/if}
 
 <table class="c-tableau">
@@ -70,12 +69,12 @@
 
 <style>
   header { display: flex; align-items: center; justify-content: space-between; gap: var(--e-4); flex-wrap: wrap; }
-  h1 { margin: 0; }
+  header p { margin: 0; }
   .actions { display: flex; gap: var(--e-3); }
   .doux { color: var(--c-texte-doux); }
   td { overflow-wrap: anywhere; }
   /* L'en-tête reste en vue pendant qu'on fait défiler. */
-  thead th { position: sticky; top: -18px; z-index: 1; background: var(--c-opaque); }
+  thead th { position: sticky; top: 0; z-index: 1; background: var(--c-opaque); }
   .heure { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--c-texte-doux); }
   .genre { display: inline-flex; align-items: center; gap: 9px; white-space: nowrap; font-weight: 600; color: var(--c-texte-fort); }
   .genre i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--c-texte-discret); }

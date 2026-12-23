@@ -3,12 +3,17 @@
 mod commandes;
 mod config;
 mod etat;
+mod hidhide;
 mod hologrammes;
 mod hud;
 mod ia_app;
+mod lancement;
+mod modele_stick;
 mod moteur;
 mod secret;
+mod telephone_app;
 mod traduction;
+mod visage;
 
 use std::path::PathBuf;
 use std::sync::atomic::Ordering;
@@ -162,6 +167,24 @@ async fn lire_scan() -> Result<Option<scanner::Scan>, String> {
 fn hologrammes_index(p: Etat) -> Option<serde_json::Value> {
     let f = p.dossier_donnees().join("hologrammes").join("index.json");
     serde_json::from_str(&std::fs::read_to_string(f).ok()?).ok()
+}
+
+/// Génère l'hologramme d'un objet du jeu (arme, armure, composant) à la demande du joueur, comme pour
+/// un vaisseau (ADR 0009) : lecture seule du Data.p4k, modèle gardé sur le PC. Rend tout de suite ;
+/// l'avancement se lit dans l'index (`en_cours`, `echec`, `fichier`).
+#[tauri::command]
+fn generer_hologramme(p: Etat, classe: String, nom: String) -> Result<(), String> {
+    if !hologrammes::classe_valide(&classe) {
+        return Err("nom d'objet refusé".into());
+    }
+    let config = p.config.lock().unwrap().clone();
+    let outils = hologrammes::Outils::depuis(&config, &p.dossier_donnees())
+        .ok_or("Le dossier du jeu n'est pas réglé dans Paramètres.")?;
+    if let Some(manque) = outils.manque() {
+        return Err(manque.into());
+    }
+    hologrammes::assurer(outils, classe, nom);
+    Ok(())
 }
 
 /// Un modèle .glb du dossier des hologrammes, en binaire. Nom de fichier simple seulement.
@@ -378,6 +401,10 @@ fn fenetre_focusable(fenetre: tauri::WebviewWindow, focusable: bool) -> Result<(
 /// Les actions que le jeu accepte (liste blanche du jeu), ou celles de la démo.
 #[tauri::command]
 fn actions_jeu(p: Etat) -> Vec<telemetrie::ActionJeu> {
+    liste_actions(&p)
+}
+
+fn liste_actions(p: &Partage) -> Vec<telemetrie::ActionJeu> {
     if p.demo.load(Ordering::Relaxed) {
         return telemetrie::demo::actions();
     }
@@ -396,6 +423,16 @@ async fn declencher_action(
     p: Etat<'_>,
     nom: String,
     maintien_ms: Option<u32>,
+) -> Result<&'static str, String> {
+    envoyer_action(&p, nom, maintien_ms, "pc").await
+}
+
+/// Le seul chemin vers `TriggerGameAction`, pour le PC comme pour le téléphone (`depuis`).
+async fn envoyer_action(
+    p: &Partage,
+    nom: String,
+    maintien_ms: Option<u32>,
+    depuis: &str,
 ) -> Result<&'static str, String> {
     {
         let mut dernieres = p.derniere_action.lock().unwrap();
@@ -424,7 +461,7 @@ async fn declencher_action(
             source: "app".into(),
             genre: "action_envoyee".into(),
             version_jeu: None,
-            donnees: serde_json::json!({ "action": nom, "statut": statut }),
+            donnees: serde_json::json!({ "action": nom, "statut": statut, "depuis": depuis }),
         }]);
     }
     Ok(statut)
@@ -432,12 +469,19 @@ async fn declencher_action(
 
 /// Quelle fenêtre peut appeler quelle commande de l'app. Les `capabilities` ne couvrent que les
 /// greffons : sans cette règle, toutes les fenêtres auraient toutes les commandes.
-/// Le HUD ne fait que lire l'état ; l'IA (payante) et le réglage du HUD sont à la principale.
+/// Le HUD ne fait que lire l'état ; l'IA (payante), le réglage du HUD, ceux du jeu et le lancement
+/// (programmes ouverts, sticks cachés) sont à la principale, comme l'appairage d'un téléphone.
 fn commande_permise(fenetre: &str, commande: &str) -> bool {
     match fenetre {
         "principale" => true,
         hud::ETIQUETTE => commande == "etat_courant",
-        _ => !commande.starts_with("ia_") && commande != "regler_hud",
+        _ => {
+            !commande.starts_with("ia_")
+                && !commande.starts_with("lancement_")
+                && !commande.starts_with("telephone_")
+                && !commande.ends_with("_visage")
+                && commande != "regler_hud"
+        }
     }
 }
 
@@ -468,12 +512,36 @@ pub fn run() {
             traduction::installer_traduction,
             traduction::activer_traduction,
             traduction::desinstaller_traduction,
+            visage::lire_visage,
+            visage::enregistrer_visage,
+            visage::revenir_visage,
             etat_commandes,
             ecrire_profil_commandes,
             lire_scan,
             hologrammes_index,
+            generer_hologramme,
             hologramme,
+            modele_stick::modele_stick_present,
+            modele_stick::telecharger_modele_stick,
+            modele_stick::modele_stick,
             hud::regler_hud,
+            lancement::lancement_gremlin,
+            lancement::lancement_ouvrir_gremlin,
+            lancement::lancement_fermer_gremlin,
+            lancement::lancement_copier_profil,
+            lancement::lancement_hidhide,
+            lancement::lancement_masquer,
+            lancement::lancement_manettes,
+            lancement::lancement_jeu,
+            lancement::lancement_ouvrir_lanceur,
+            telephone_app::telephone_etat,
+            telephone_app::telephone_activer,
+            telephone_app::telephone_actions,
+            telephone_app::telephone_retirer,
+            telephone_app::telephone_inviter,
+            telephone_app::telephone_carnet,
+            telephone_app::telephone_pare_feu,
+            telephone_app::telephone_ouvrir_pare_feu,
         ]);
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
@@ -512,6 +580,7 @@ pub fn run() {
             });
             app.manage(Arc::clone(&partage));
             app.manage(Arc::new(ia_app::EtatIa::default()));
+            telephone_app::installer(app)?;
             tauri::async_runtime::spawn(moteur::boucle(app.handle().clone(), partage, rx));
             Ok(())
         })
@@ -558,11 +627,16 @@ mod tests {
             "ecrire_profil_commandes",
             "declencher_action",
             "regler_hud",
+            "lancement_masquer",
+            "telephone_inviter",
         ] {
             assert!(!commande_permise(hud::ETIQUETTE, c), "{c}");
             assert!(commande_permise("principale", c), "{c}");
         }
         assert!(!commande_permise("f-ecran", "ia_demander"));
+        assert!(!commande_permise("f-ecran", "lancement_ouvrir_gremlin"));
+        assert!(!commande_permise("f-ecran", "enregistrer_visage"));
+        assert!(!commande_permise("f-ecran", "telephone_inviter"));
         assert!(commande_permise("f-ecran", "fenetre_focusable"));
         assert!(commande_permise("f-panneau-actions", "declencher_action"));
     }

@@ -12,7 +12,12 @@ export interface Liaison {
   multiTap?: number;
 }
 
-export interface OptionsStick { instance: number; produit: string | null; inversions: string[] }
+export interface OptionsStick {
+  instance: number;
+  produit: string | null;
+  /** Inversions écrites dans le fichier. Un axe absent garde le réglage d'origine du jeu, qui peut être inversé. */
+  inversions: Record<string, boolean>;
+}
 
 export interface FichierCommandes {
   /** `actionmaps` : le fichier du jeu ; `profil` : un profil exporté. */
@@ -51,7 +56,7 @@ export function lireCommandes(xml: string): FichierCommandes {
       }
   const sticks = enfants(c, 'options').filter((o) => o.attrs.type === 'joystick').map((o) => ({
     instance: Number(o.attrs.instance), produit: o.attrs.Product?.trim() || null,
-    inversions: o.enfants.filter((e) => e.attrs.invert === '1').map((e) => e.nom),
+    inversions: Object.fromEntries(o.enfants.filter((e) => e.attrs.invert !== undefined).map((e) => [e.nom, e.attrs.invert === '1'])),
   }));
   return { format: c === racine ? 'profil' : 'actionmaps', nom: c.attrs.profileName ?? null, liaisons, sticks, racine };
 }

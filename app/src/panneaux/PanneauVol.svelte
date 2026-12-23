@@ -155,9 +155,11 @@
 {/if}
 
 <style>
-  .instruments { display: grid; grid-template-rows: 156fr 104fr 122fr 106fr; gap: var(--e-3); height: 100%; min-height: 524px; }
+  .instruments { display: grid; grid-template-rows: 160fr 104fr 122fr 102fr; gap: var(--e-3); height: 100%; min-height: 524px; }
   .instruments :global(.tuile) { min-height: 0; justify-content: space-between; gap: 6px; padding-bottom: 13px; }
   .instruments :global(.tuile > .c-barre), .instruments :global(.tuile > .vario) { margin-bottom: 4px; }
+  /* La vitesse porte quatre étages (titre, chiffre et boost, barre, échelle) : on les serre pour garder la marge du bas. */
+  .instruments > :global(.tuile:first-child) { gap: 4px; }
   .paire { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e-3); min-height: 0; }
   .paire.large { grid-template-columns: 1.15fr 0.85fr; }
   .paire.vario-large { grid-template-columns: 0.82fr 1.18fr; }
@@ -167,7 +169,7 @@
   .boost { display: grid; grid-template-columns: auto auto; align-items: baseline; justify-items: end; gap: 4px 8px; min-width: 108px; padding-bottom: 4px; }
   .boost .c-mot, .boost .c-barre { grid-column: 1 / 3; }
   .boost .c-barre { justify-self: stretch; margin: 2px 0; }
-  .echelle { display: flex; justify-content: space-between; margin: -2px 0 2px; font-size: var(--t-mini); color: var(--c-texte-doux); }
+  .echelle { display: flex; justify-content: space-between; margin: -2px 0 0; font-size: var(--t-mini); color: var(--c-texte-doux); }
 
   /* Verticale : une piste, le zéro au milieu. */
   .vario { position: relative; flex: none; height: 5px; border-radius: 3px; background: rgba(140, 185, 255, 0.13); }

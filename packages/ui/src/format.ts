@@ -14,6 +14,16 @@ export function formatEcart(n: number): string {
   return (n > 0 ? '+' : '') + formatNombre(n);
 }
 
+/**
+ * Jour court pour dater une source : « 22 déc. », avec l'année si ce n'est pas celle en cours (« 3 janv. 2025 »).
+ * Une date illisible donne une chaîne vide.
+ */
+export function formatJour(date: string | number | Date, maintenant: Date = new Date()): string {
+  const d = new Date(date);
+  if (Number.isNaN(d.getTime())) return '';
+  return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', ...(d.getFullYear() === maintenant.getFullYear() ? {} : { year: 'numeric' }) });
+}
+
 /** Durée lisible sur le second écran : 108 → « 1 min 48 », 42 → « 42 s », 3700 → « 1 h 01 ». */
 export function formatDuree(secondes: number): string {
   const s = Math.max(0, Math.round(secondes));

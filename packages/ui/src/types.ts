@@ -48,6 +48,8 @@ export interface ModuleNav {
   nom: string;
   /** Attribut `d` d'un tracé SVG 24×24, dessiné au trait. */
   icone: string;
+  /** Titre du groupe du menu où le module se range ; les modules d'un même groupe se suivent. */
+  groupe?: string;
 }
 
 /** Un arc de jauge sur un cadran. Angles en degrés, 0 en haut, sens horaire. */

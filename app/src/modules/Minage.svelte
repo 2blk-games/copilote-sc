@@ -11,6 +11,7 @@
   import { api } from '../lib/api';
   import { Hologramme } from '../lib/hologramme';
   import { construireRoche, echellePourMasse } from '../lib/roche';
+  import { VERDICTS as LIBELLES } from '../lib/minage-bilan';
   import { minage, enregistrerMinage, equipement, changerEquipement, paquet } from '../lib/minage.svelte';
 
   let { compact = false }: { compact?: boolean } = $props();
@@ -88,14 +89,6 @@
 
   const fois = (x: number) => (x > 9 ? 'plus de 9 fois' : `${x.toLocaleString('fr-FR', { maximumFractionDigits: 1 })} fois`);
 
-  const LIBELLES = {
-    vide: ['Scanne une roche', 'Tape la masse et la résistance du panneau de scan.'],
-    cassable: ['Cassable', ''],
-    juste: ['Tout juste', 'Presque à fond : vise le haut de la zone verte.'],
-    trop_fort: ['Trop puissant', 'Même au minimum, ça déborde : tire par petites rafales.'],
-    a_plusieurs: ['À plusieurs lasers', 'Tous les lasers ensemble, au même réglage.'],
-    impossible: ['Impossible', 'Pas assez de puissance : laisse-la, ou viens à plusieurs.'],
-  } as const;
   const ton = $derived<Ton>(({ vide: 'neutre', cassable: 'ok', juste: 'attention', trop_fort: 'attention', a_plusieurs: 'attention', impossible: 'danger' } as const)[r.verdict]);
   // Le cadran de puissance : une échelle de 0 à 100 % de gaz sur trois quarts de tour.
   // L'arc allumé va jusqu'au gaz à donner et l'aiguille s'y pose.

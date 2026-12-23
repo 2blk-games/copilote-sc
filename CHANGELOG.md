@@ -1,5 +1,98 @@
 # Journal des versions
 
+## À paraître · Lancement centralisé, webcam et suivi de la tête, panneau sur téléphone, Hangar étendu
+
+Validée pour le jeu : 5.0.0 par tests et en images. Pas encore essayée en jeu. Les durées et le carburant de la vue Quantique sont des estimations.
+
+- Le numéro de version est toujours affiché en bas du menu, avec son état : « à jour », « mise à jour », ou « essai 150 » pour un installeur d'essai. Paramètres a une tuile « Version » : d'où vient cette version, quand elle a été compilée, et un bouton « Chercher une mise à jour ».
+- Nouvel écran Lancement : « Préparer et lancer » vérifie tes sticks, les cache au jeu avec HidHide, ouvre Joystick Gremlin avec ton profil déjà actif, contrôle les vJoy, tes commandes et ta webcam, puis ouvre le lanceur RSI. L'écran a la forme des autres : où tu en es en haut, les étapes à gauche, l'étape choisie à droite avec ses réglages. Il s'ouvre sur la première étape qui te demande quelque chose.
+- Profils Joystick Gremlin : choisir celui du lancement, le dupliquer, l'ouvrir dans Gremlin pour le modifier.
+- Essai des sticks en direct, vu comme le jeu les voit. Bouton pour remontrer tes sticks aux autres jeux.
+- En option : tout préparer dès l'ouverture du Copilote.
+- Au premier démarrage, le Copilote demande si tu utilises un joystick et une webcam. Ce que tu ne coches pas disparaît : écran Commandes, étapes HidHide et Joystick Gremlin, réglages FOIP. Ça se change dans Paramètres.
+- Lancement : nouvelle étape « Lien avec le jeu » (dossier du jeu et télémétrie), utile aussi au clavier et à la souris.
+- Paramètres, nouvelle vue « Webcam et tête » : l'app lit tes réglages FOIP et suivi de la tête, dit ce qui bloque et propose un réglage pour une simple webcam. Sensibilité, zones sans effet et moments où la tête est suivie se règlent au même endroit.
+- Essai de la webcam dans l'app : image tournée comme dans le jeu, repère pour la tête, avis sur la lumière.
+- Enregistrement sur un clic, jeu fermé, avec un bouton pour remettre les réglages d'avant.
+- Ton téléphone devient un petit panneau tactile à poser sur le bureau : vitesse, coque, boucliers, réserves, saut quantique, santé, mission, minuteurs et grosses touches d'actions. À relier une fois dans Paramètres › Téléphone, en scannant un QR code ; rien à installer. Éteint par défaut.
+- Téléphone : la page suit ce que tu fais (vol, combat, minage, chargement, à pied). Tu choisis laquelle s'ouvre dans chaque situation, sur le téléphone.
+- Téléphone : l'écran reste allumé pendant que tu joues, comme devant une vidéo. Si le téléphone refuse, le panneau le dit.
+- Téléphone : le Copilote vérifie que le pare-feu de Windows laisse passer le téléphone et l'ouvre sur un clic.
+- Hangar, nouvelle vue « Quantique » : le moteur quantique de ton vaisseau, la distance qu'il franchit avec un plein, et pour un trajet (« Je pars de », « Je vais à ») le temps de saut, le carburant brûlé et la part du plein. L'app prévient quand un plein ne suffit pas.
+- Tableau des moteurs de la même taille (vitesse, mise en route, repos, carburant, autonomie) avec « Essayer » pour voir ce que chacun change sur ton trajet.
+- Hangar, nouvelle vue « Armes à pied » : les 45 armes de poing et d'épaule du jeu comparées (dégâts par tir et par seconde, cadence, chargeur, portée), avec un curseur « Distance de la cible » qui montre ce qu'il reste des dégâts de loin.
+- Hangar, nouvelle vue « Armures » : ce que chaque classe arrête, et les ensembles triés par froid ou chaleur supportés. Tape la température qu'il fait dehors pour ne garder que les armures qui tiennent.
+- Hangar, nouvelle vue « Comparer » : jusqu'à quatre vaisseaux côte à côte (dégâts, missiles, boucliers, blindage, vitesses, saut quantique, hydrogène, soute), la meilleure valeur de chaque ligne mise en avant. Ton vaisseau du moment et ceux de ta flotte s'ajoutent d'un clic.
+- Trading, nouvelle vue « Loi » : là où tu es, ce qu'il est interdit de transporter, les substances contrôlées et leur seuil, ce que coûte la fourrière, et la liste des infractions du jeu avec leurs mérites de prison. Les montants des amendes ne sont pas montrés, les fichiers du jeu ne les donnent pas de façon sûre.
+
+## 0.11.0 · Le Trading et le minage à pied refaits dans l'app
+
+Validée pour le jeu : 5.0.0 par tests et en images. Pas encore essayée en jeu.
+
+- Trading : l'écran est maintenant dessiné par l'app, comme les autres. Une ligne par route à gauche (produit, trajet, chance d'avoir le stock, durée, mise, profit), la fiche de la route choisie à droite : profit attendu, fourchette si la soute part pleine, déroulé du temps, prix au départ et à l'arrivée, chargement, produit de repli, route à enchaîner.
+- Trading : « Ta situation » tient en une bande au-dessus des routes. Le vaisseau que tu pilotes, l'endroit où tu es et ton solde sont repris du jeu ; les réglages rares sont repliés dans « Réglages fins ».
+- Trading : plus de dossier du jeu à reconnecter. Tes achats et tes ventes viennent du journal de l'app : l'encadré « En soute » dit où vendre ce que tu transportes et avec quoi compléter, le Carnet de ventes donne le profit réel de chaque trajet et ce qu'il apprend.
+- Enchaînements : même forme, avec les étapes une à une et les trajets à vide.
+- Minage, « À pied et au ROC » : refait lui aussi. Les gemmes du mode avec leur prix et leur meilleur acheteur, les planètes et lunes classées par ce que vaut un SCU ramassé, et la fiche de l'astre : ce qu'on y trouve, où vendre, sur place ou ailleurs. L'astre où tu te trouves est choisi d'office.
+- Minage : les parts de chaque gemme viennent maintenant des fichiers du jeu 5.0, plus d'un tableau recopié à la main. Pyro passe de quatre astres à onze.
+- L'ancienne page n'est plus dans l'app : tous les écrans parlent enfin le même langage.
+- Tableau de bord : dans une tuile étroite, le journal écrit le détail sous le mot au lieu de le couper. La tuile Vitesse ne mord plus sur sa marge.
+- Hangar, Minage, Plans, Encyclopédie : la source des données s'écrit partout pareil, « Fichiers du jeu 5.0.0, lus le 22 déc. ».
+
+### Ce qu'il faut savoir
+
+- Les lignes d'achat et de vente du journal du jeu n'ont été vues qu'en 4.10.3. Si la 5.0 les a changées, « En soute » et le carnet restent vides : à vérifier au premier trajet.
+- Le carnet que l'ancienne page écrivait dans le dossier du jeu n'est plus tenu. L'historique vient du journal de l'app (importe tes anciennes parties depuis Session, onglet Journal).
+- Minage à pied : les températures et l'air de chaque lune ne sont plus affichés. Ils venaient d'un relevé de la 4.10.3 qui n'a pas pu être revérifié pour la 5.0. « ROC plein » disparaît pour la même raison : le prix est donné par SCU.
+
+## 0.10.2 · Le vrai SOL-R en 3D, et des Contrôles sans fausses alertes
+
+Validée pour le jeu : 5.0.0 par tests et en images. Pas encore essayée dans l'app installée.
+
+- Commandes : les sticks dessinés par l'app laissent la place au vrai modèle 3D du SOL-R, celui de l'app gratuite HOTAS Uplink (DeltaWerks), avec ses textures et ses inscriptions.
+- Ce modèle n'est pas livré avec le Copilote, sa licence ne le permet pas : le bouton « Télécharger le modèle » le prend une fois chez son auteur (20 Mo) et le garde sur ton PC.
+- Chaque commande a son repère sur le modèle, relié à son étiquette. On tourne le stick à la souris, et il se tourne seul pour montrer les gâchettes.
+- Commandes, Contrôles : deux fausses alertes en moins. Quand une commande ou une inversion d'axe est déjà le réglage d'origine du jeu, le jeu ne l'écrit pas dans son fichier ; l'app la croyait perdue. Elle compare maintenant au réglage d'origine, dans les deux sens pour les inversions, et ne réclame plus les actions que le patch a retirées.
+- Commandes, Contrôles : les commandes des écrans de bord (MFD), que le jeu efface à chaque chargement de profil, ont leur propre message, avec quoi faire.
+
+### Ce qu'il faut savoir
+
+- La 0.10.1 se trompait sur deux points : le socle n'est pas octogonal, et celui du stick gauche n'est pas tourné d'un demi-tour. Les deux socles sont identiques ; seule la poignée change de main.
+- Supposé d'après la notice, pas vérifié sur un stick : le bouton 29 est l'appui sur le mini-stick, et les axes 7 et 8 sont ceux des deux molettes.
+- DeltaWerks n'a pas été consulté. S'il retire son fichier, le téléchargement échoue avec un message ; ceux qui ont déjà le modèle le gardent.
+- Sans le modèle, les étiquettes et le reste de l'écran marchent quand même.
+
+## 0.10.1 · Des sticks qui ressemblent au vrai SOL-R 2
+
+Validée pour le jeu : 5.0.0 par tests et en images. Pas encore essayée dans l'app installée.
+
+- Commandes : le modèle 3D des sticks est refait d'après les photos des SOL-R 2 de Nate. Socle octogonal blanc au plateau noir, bague moletée, repose-main, poignée aux flancs en gomme, capot blanc en coin et façade noire couchée vers le pilote.
+- Les commandes sont à leur vraie place : chapeaux 30 et 40 de part et d'autre du mini-stick, boutons orange 35 et 39, molette en bas de la façade ; gâchette noire au bout du capot, gâchette orange dessous, levier du petit doigt sur la poignée ; sur le socle, interrupteurs, boutons en losange, molette crantée, sélecteur 20 à 23 et curseur de poussée en biais.
+- Le socle du stick gauche est tourné d'un demi-tour, comme sur le bureau.
+
+### Ce qu'il faut savoir
+
+- Aucun modèle 3D réutilisable du SOL-R 2 n'a été trouvé en ligne (Thrustmaster ne publie que des accessoires à imprimer) : le modèle reste fait par l'app, en formes simples.
+- La place du bouton 29 et celle du curseur et du cadran de réglage ne se lisent pas sur les photos : elles sont supposées.
+
+## 0.10.0 · Sticks en 3D, livraisons par trajet, menu rangé et pages aérées
+
+Validée pour le jeu : 5.0.0 par tests et en images (tous les écrans photographiés avec un jeu simulé). Rien de cette version n'a encore été essayé dans l'app installée ni en jeu.
+
+- Commandes : tes deux SOL-R 2 sont maintenant en volume. Glisse pour tourner un stick, clique une pièce (gâchette, chapeau, molette…) pour voir ce qu'elle fait dans toutes les couches ; le stick se tourne seul vers la pièce choisie. Tu peux n'afficher qu'un stick, et les commandes libres sont masquées tant que tu ne les demandes pas. Les fils des étiquettes ne partent plus de travers.
+- Trading › Livraisons : dis « Je pars de » et « Je vais à » (un lieu, ou un astre et ses alentours) : l'app liste les contrats de transport faisables sur ce trajet, à l'aller et au retour. « Là où je suis » remplit le départ, et les contrats que tu as déjà acceptés sont marqués.
+- Plans : la fiche d'un plan a un aperçu. « Voir en 3D » sort le modèle de l'objet depuis ton jeu, sur ton PC, et le garde pour la suite.
+- Menu : dix écrans rangés en quatre groupes (En jeu, Métiers, Vaisseau, Savoir). Le Journal est dans Session, la Traduction dans Paramètres, le minage à pied et au ROC dans Minage, les Livraisons dans Trading.
+- Toutes les pages ont plus d'air : marges plus larges, tuiles moins serrées, traits plus doux, tableaux alignés sur leur titre.
+- Mise à jour : si tu as la 0.9.x, l'app te propose cette version toute seule au lancement.
+
+### Ce qu'il faut savoir
+
+- Le modèle des sticks est fait par l'app d'après des photos du produit : la place d'un bouton est approchée.
+- Le jeu ne dit pas à l'app quels contrats sont proposés en ce moment : Livraisons montre ceux qui peuvent tomber sur ton trajet d'après les fichiers du jeu, à chercher ensuite au terminal.
+- L'aperçu 3D d'un plan n'a pas encore été essayé sur un vrai jeu : si l'outil d'extraction ne sait pas sortir un objet, la fiche le dit.
+- Trading garde ses calculs d'avant (routes, enchaînements, carnet) : seule l'enveloppe change dans cette version.
+
 ## 0.9.1 · Hangar plus juste, et ce que la première vraie tournée sous Windows a montré
 
 Validée pour le jeu : 5.0.0 par tests, et pour la première fois par une tournée de tous les écrans dans l'app lancée sur Windows (sans le jeu).

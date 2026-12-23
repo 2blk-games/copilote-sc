@@ -46,7 +46,6 @@
   const nombre = (n: number) => n.toLocaleString('fr-FR');
 </script>
 
-<h1>Traduction du jeu</h1>
 <p class="doux">Des traductions faites par des joueurs, téléchargées chez leurs auteurs. Un seul fichier est ajouté à côté du jeu, et tout revient comme avant quand tu désinstalles.</p>
 
 {#if vue?.jeuOuvert}<div class="bloc"><Alerte>Star Citizen est ouvert. Ferme-le pour changer de traduction.</Alerte></div>{/if}
@@ -108,7 +107,6 @@
 {/if}
 
 <style>
-  h1 { margin: 0 0 var(--e-2); }
   h2 { font-size: var(--t-fort); margin: 0; }
   p { margin: 0; }
   .doux { color: var(--c-texte-doux); max-width: 70ch; margin-bottom: var(--e-4); }

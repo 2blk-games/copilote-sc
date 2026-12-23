@@ -202,3 +202,4 @@ export function masseMax(p: PaquetMinage, tetes: Tete[], resistance: number, gad
   return Math.floor(bas);
 }
 export * from './gisements';
+export * from './recolte';
