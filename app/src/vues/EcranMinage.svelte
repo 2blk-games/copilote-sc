@@ -1,7 +1,8 @@
 <script lang="ts">
   // Minage : le calculateur de casse (vaisseau) et, pour le minage à la main et au ROC, quoi ramasser,
   // sur quel astre et où le vendre.
-  import { Onglets } from '@copilote/ui';
+  import { Onglets, formatJour } from '@copilote/ui';
+  import { paquet } from '../lib/minage.svelte';
   import { nav } from '../lib/navigation.svelte';
   import Minage from '../modules/Minage.svelte';
   import AuSol from '../minage/AuSol.svelte';
@@ -14,7 +15,7 @@
   <header>
     <h1>Minage</h1>
     <Onglets nom="Vues" choix={onglets} actif={vue} onchoisir={(id: string) => (nav.vues.minage = id)} />
-    <span class="c-legende">{vue === 'casse' ? 'Lasers et modules des fichiers du jeu' : 'Gisements des fichiers du jeu, prix relevés par UEX'}</span>
+    <span class="c-legende">{vue === 'casse' ? `Fichiers du jeu ${paquet.version_jeu}, lus le ${formatJour(paquet.lu_le)}` : 'Gisements des fichiers du jeu, prix relevés par UEX'}</span>
   </header>
   <div class="corps">
     {#if vue === 'casse'}<Minage />{:else}<AuSol />{/if}

@@ -2,7 +2,7 @@
   // Écran Hangar : l'équipement de combat d'un vaisseau (celui du jeu, puis le tien), le comparateur d'armes
   // et ta flotte. Les chiffres viennent des fiches du jeu du patch ; rien n'est réglé dans le jeu depuis ici.
   import { onMount } from 'svelte';
-  import { Onglets } from '@copilote/ui';
+  import { Onglets, formatJour } from '@copilote/ui';
   import { chargerArsenal, hangar, maFlotte, regard } from '../lib/hangar.svelte';
   import Equipement from '../hangar/Equipement.svelte';
   import Armes from '../hangar/Armes.svelte';
@@ -22,7 +22,7 @@
     <h1>Hangar</h1>
     <Onglets nom="Vues" choix={onglets} actif={regard.vue} onchoisir={(id: string) => (regard.vue = id)} />
     {#if hangar.arsenal}
-      <span class="c-legende">Fiches du jeu {hangar.arsenal.paquet.version_jeu}, lues le {new Date(hangar.arsenal.paquet.lu_le).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}</span>
+      <span class="c-legende">Fichiers du jeu {hangar.arsenal.paquet.version_jeu}, lus le {formatJour(hangar.arsenal.paquet.lu_le)}</span>
     {/if}
   </header>
   <div class="corps">
