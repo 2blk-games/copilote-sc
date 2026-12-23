@@ -27,7 +27,9 @@ Rien n'est envoyé au jeu : l'app ouvre des programmes du joueur et règle ses p
 
 ## Limites
 
-- Rien n'a encore été essayé sur un vrai PC avec HidHide et Joystick Gremlin.
+- Premier essai sur le PC de Nate le 23 décembre 2026 au soir : HidHide, les vJoy, les commandes et le lanceur sont bien lus. L'ouverture de Gremlin par l'app reste à voir.
+- La liste d'appareils d'un profil Joystick Gremlin contient aussi d'anciens sticks et les vJoy : seuls ceux qui ont une action sont attendus. Un stick manquant est signalé sans arrêter la préparation, et le joueur peut dire qu'il ne s'en sert pas.
+- Des vJoy visibles ne prouvent rien : l'essai n'est « prêt » que si Gremlin est ouvert et qu'un geste est arrivé sur chaque vJoy.
 - « Gremlin ouvert avec le bon profil » ne prouve pas que le profil est actif : seul l'essai des sticks le montre.
 - Windows ne donne que les 32 premiers boutons et 6 axes d'un vJoy à cet essai.
 - Un stick caché ne marche plus dans un jeu joué sans Gremlin tant qu'on ne l'a pas remontré.
