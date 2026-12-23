@@ -1,5 +1,20 @@
 # Journal des versions
 
+## 0.10.2 · Le vrai SOL-R en 3D sur l'écran Commandes
+
+Validée pour le jeu : 5.0.0 par tests et en images. Pas encore essayée dans l'app installée.
+
+- Commandes : les sticks dessinés par l'app laissent la place au vrai modèle 3D du SOL-R, celui de l'app gratuite HOTAS Uplink (DeltaWerks), avec ses textures et ses inscriptions.
+- Ce modèle n'est pas livré avec le Copilote, sa licence ne le permet pas : le bouton « Télécharger le modèle » le prend une fois chez son auteur (20 Mo) et le garde sur ton PC.
+- Chaque commande a son repère sur le modèle, relié à son étiquette. On tourne le stick à la souris, et il se tourne seul pour montrer les gâchettes.
+
+### Ce qu'il faut savoir
+
+- La 0.10.1 se trompait sur deux points : le socle n'est pas octogonal, et celui du stick gauche n'est pas tourné d'un demi-tour. Les deux socles sont identiques ; seule la poignée change de main.
+- D'après la notice, le bouton 29 est l'appui sur le mini-stick, et les axes 7 et 8 sont ceux des deux molettes : à confirmer sur tes sticks.
+- DeltaWerks n'a pas été consulté. S'il retire son fichier, le téléchargement échoue avec un message ; ceux qui ont déjà le modèle le gardent.
+- Sans le modèle, les étiquettes et le reste de l'écran marchent quand même.
+
 ## 0.10.1 · Des sticks qui ressemblent au vrai SOL-R 2
 
 Validée pour le jeu : 5.0.0 par tests et en images. Pas encore essayée dans l'app installée.
