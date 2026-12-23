@@ -29,3 +29,5 @@ Playwright vient de l'installation globale (`npm root -g`) avec son navigateur d
 n'installe rien. Aucun appel ne sort : UEX reçoit des prix inventés, le reste est coupé. Le vaisseau et
 le mannequin sont de simples volumes fabriqués par `modele.mjs`, pas des modèles du jeu.
 Une nouvelle commande Tauri de l'app s'ajoute dans `faux-jeu.mjs`, sinon l'aperçu la signale.
+
+Sur une machine chargée ou sans carte graphique, un écran en 3D (Commandes, Vol) peut mettre plusieurs secondes à répondre : un « introuvable » isolé sur un clic du menu se vérifie en relançant la vue seule.
