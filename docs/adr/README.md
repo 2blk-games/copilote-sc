@@ -19,3 +19,4 @@ Modèle : Contexte, Décision, Conséquences, Statut (proposée, acceptée, remp
 | [0012](0012-profils-de-commandes.md) | Commandes : lecture croisée Joystick Gremlin et jeu, l'app écrit un profil neuf à charger en jeu, jamais les commandes en place | Acceptée |
 | [0013](0013-assistant-ia.md) | Assistant : recherche et questions reconnues gratuites sur le PC, IA sur un clic avec la clé du joueur, plafonds, pas de contexte de jeu envoyé | Acceptée |
 | [0014](0014-sticks-en-volume-et-menu-par-groupes.md) | Sticks modélisés en volume par l'app, hologramme d'objet sur un clic, menu en quatre groupes, livraisons par trajet | Acceptée |
+| [0015](0016-foip-et-suivi-du-visage.md) | FOIP et suivi de la tête réglés depuis l'app : réglages du joueur seulement, sur un clic, jeu fermé, avec retour en arrière | Acceptée |

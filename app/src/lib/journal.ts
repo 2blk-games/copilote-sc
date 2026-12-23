@@ -31,6 +31,7 @@ const GENRES: Record<string, { nom: string; ton: TonJournal }> = {
   entree_univers: { nom: "Entrée dans l'univers", ton: 'accent' },
   action_envoyee: { nom: 'Action envoyée', ton: 'neutre' },
   version_jeu: { nom: 'Version du jeu', ton: 'neutre' },
+  camera_foip: { nom: 'Webcam choisie', ton: 'neutre' },
   branche_jeu: { nom: 'Branche du jeu', ton: 'neutre' },
 };
 const ISSUES: Record<string, string> = { complete: 'Réussie', completed: 'Réussie', success: 'Réussie', abandon: 'Abandonnée', abandoned: 'Abandonnée', fail: 'Échouée', failed: 'Échouée' };

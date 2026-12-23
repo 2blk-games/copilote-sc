@@ -1,0 +1,7 @@
+id: camera_foip
+nom: "Webcam ouverte par le jeu pour la FOIP"
+cree_pour: 5.0.0
+vu_en: [5.0.0]
+verifie_pour: 5.0.0
+verifie_le: 2026-12-23
+exemple: "<2026-12-21T21:21:56.764Z> [FACEWARE] Selected camera: 1920x1080 30.00 fps - MJPG HD Pro Webcam C920"

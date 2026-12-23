@@ -20,6 +20,7 @@
     "@copilote/missions": "*",
     "@copilote/equipement": "*",
     "@copilote/session": "*",
+    "@copilote/suivi-visage": "*",
     "@copilote/trading": "*",
     "@copilote/ui": "*",
     "@fontsource-variable/archivo": "^5.3.1",

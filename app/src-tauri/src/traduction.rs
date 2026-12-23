@@ -111,7 +111,7 @@ fn maintenant() -> String {
 
 /// Le client du jeu tourne-t-il ? Simple liste des processus, sans toucher à celui du jeu.
 #[cfg(windows)]
-fn jeu_ouvert() -> Result<bool, String> {
+pub(crate) fn jeu_ouvert() -> Result<bool, String> {
     use std::os::windows::process::CommandExt;
     const CREATE_NO_WINDOW: u32 = 0x0800_0000;
     let sortie = std::process::Command::new("tasklist")
@@ -123,6 +123,6 @@ fn jeu_ouvert() -> Result<bool, String> {
 }
 
 #[cfg(not(windows))]
-fn jeu_ouvert() -> Result<bool, String> {
+pub(crate) fn jeu_ouvert() -> Result<bool, String> {
     Ok(false)
 }

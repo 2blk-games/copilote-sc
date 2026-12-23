@@ -1,5 +1,13 @@
 # Journal des versions
 
+## À paraître · Webcam et suivi de la tête
+
+Validée pour le jeu : 5.0.0 par tests et en images. Pas encore essayée en jeu.
+
+- Paramètres, nouvelle vue « Webcam et tête » : l'app lit tes réglages FOIP et suivi de la tête, dit ce qui bloque et propose un réglage pour une simple webcam. Sensibilité, zones sans effet et moments où la tête est suivie se règlent au même endroit.
+- Essai de la webcam dans l'app : image tournée comme dans le jeu, repère pour la tête, avis sur la lumière.
+- Enregistrement sur un clic, jeu fermé, avec un bouton pour remettre les réglages d'avant.
+
 ## 0.10.1 · Des sticks qui ressemblent au vrai SOL-R 2
 
 Validée pour le jeu : 5.0.0 par tests et en images. Pas encore essayée dans l'app installée.

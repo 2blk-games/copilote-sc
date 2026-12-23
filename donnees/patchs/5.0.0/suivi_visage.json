@@ -1,0 +1,288 @@
+{
+ "version_jeu": "5.0.0",
+ "lu_le": "2026-12-23T11:45:00Z",
+ "source": "fichiers-jeu-local",
+ "confiance": "moyenne",
+ "remarque": "Identifiants, variables et valeurs par défaut : Data/Libs/Config/Profiles/default/attributes.xml du jeu 5.0.205 du joueur (sûr). Libellés d'après global.ini. Sens des choix (source, rotation) : aide des variables de la console du jeu, relevée par voidput/sc-gamedata-extractor (console-g.md) et recoupée avec d'autres outils publics ; pas encore essayé en jeu par l'app. Bornes des curseurs : choix de l'app, dans celles relevées par la communauté. Le choix de la webcam est un code propre au jeu (FoIPCameraSelection) : l'app le lit mais ne sait pas le fabriquer.",
+ "fichier": "user/client/0/Profiles/default/attributes.xml",
+ "camera_choisie": "FoIPCameraSelection",
+ "menu_jeu": "Options › Comms, FOIP, VR & Head Tracking",
+ "webcam_conseillee": {
+  "remarque": "Aide du jeu : MJPG préféré, entre 320 et 1920 pixels de large, 30 images par seconde au moins ; plus l'image est grande, plus elle pèse sur le processeur. 640 × 480 est le minimum donné par le support de CIG (page du 4 février 2026).",
+  "format": "MJPG",
+  "largeur_legere": 1280,
+  "largeur_conseillee": 640,
+  "hauteur_conseillee": 480,
+  "ips": 30
+ },
+ "conseil_webcam": {
+  "EnableFacewareSystemLive": 1,
+  "HeadtrackingSource": 2,
+  "FoIPCameraRotation": 0,
+  "HeadtrackingToggle": 1
+ },
+ "actions": [
+  "headtrack_enabled",
+  "headtrack_recenter_device",
+  "foip_recalibrate",
+  "foip_viewownplayer"
+ ],
+ "reglages": [
+  {
+   "id": "EnableFacewareSystemLive",
+   "cvar": "g_enableFacewareSystemLive",
+   "groupe": "foip",
+   "nom": "FOIP : ton visage anime ton personnage",
+   "type": "bascule",
+   "defaut": -1,
+   "aide": "Les joueurs proches voient tes expressions. Le suivi de la tête par webcam en a besoin aussi."
+  },
+  {
+   "id": "FoIPCameraRotation",
+   "cvar": "g_foipCameraRotation",
+   "groupe": "foip",
+   "nom": "Rotation de l'image",
+   "type": "choix",
+   "defaut": 0,
+   "choix": [
+    {
+     "valeur": 0,
+     "nom": "Aucune"
+    },
+    {
+     "valeur": 1,
+     "nom": "90°"
+    },
+    {
+     "valeur": 2,
+     "nom": "180°"
+    },
+    {
+     "valeur": 3,
+     "nom": "270°"
+    }
+   ],
+   "aide": "Le jeu tourne l'image avant de chercher ton visage. Webcam posée normalement : aucune."
+  },
+  {
+   "id": "HeadtrackingSource",
+   "cvar": "g_headtrackingSource",
+   "groupe": "tete",
+   "nom": "Ce qui suit ta tête",
+   "type": "choix",
+   "defaut": 0,
+   "choix": [
+    {
+     "valeur": 0,
+     "nom": "Rien"
+    },
+    {
+     "valeur": 2,
+     "nom": "Webcam (Faceware)"
+    },
+    {
+     "valeur": 1,
+     "nom": "TrackIR"
+    },
+    {
+     "valeur": 3,
+     "nom": "Tobii"
+    },
+    {
+     "valeur": 5,
+     "nom": "Casque VR"
+    }
+   ]
+  },
+  {
+   "id": "HeadtrackingToggle",
+   "cvar": "g_headtrackingToggleEnabled",
+   "groupe": "tete",
+   "nom": "Suivi allumé dès le lancement",
+   "type": "bascule",
+   "defaut": 0,
+   "aide": "Sinon, il faut l'allumer en jeu avec sa touche."
+  },
+  {
+   "id": "HeadtrackingThirdPersonCameraToggle",
+   "cvar": "g_headtrackingThirdPersonCameraEnabled",
+   "groupe": "tete",
+   "nom": "Suivre aussi en vue extérieure",
+   "type": "bascule",
+   "defaut": 0
+  },
+  {
+   "id": "HeadtrackingEnableSeatPositionOffset",
+   "cvar": "g_headtrackingSeatPositionOffsetEnabled",
+   "groupe": "tete",
+   "nom": "Se pencher dans le cockpit",
+   "type": "bascule",
+   "defaut": 1,
+   "aide": "Avancer ou décaler la tête déplace la vue, pas seulement la tourner."
+  },
+  {
+   "id": "HeadtrackingEnableRollSeat",
+   "cvar": "g_headtrackingRollSeatEnabled",
+   "groupe": "tete",
+   "nom": "Incliner la tête, assis",
+   "type": "bascule",
+   "defaut": 1
+  },
+  {
+   "id": "HeadtrackingEnableRollFPS",
+   "cvar": "g_headtrackingRollFPSEnabled",
+   "groupe": "tete",
+   "nom": "Incliner la tête, à pied",
+   "type": "bascule",
+   "defaut": 0
+  },
+  {
+   "id": "HeadtrackingDisableDuringSeat",
+   "cvar": "g_headtrackingToggleDisableDuringSeat",
+   "groupe": "quand",
+   "nom": "Assis dans un vaisseau",
+   "type": "bascule",
+   "defaut": 0,
+   "inverse": true
+  },
+  {
+   "id": "HeadtrackingDisableDuringWalking",
+   "cvar": "g_headtrackingToggleDisableDuringWalking",
+   "groupe": "quand",
+   "nom": "À pied",
+   "type": "bascule",
+   "defaut": 1,
+   "inverse": true
+  },
+  {
+   "id": "HeadtrackingDisableDuringVehicleAds",
+   "cvar": "g_headtrackingToggleDisableDuringVehicleAds",
+   "groupe": "quand",
+   "nom": "Visée de précision du vaisseau",
+   "type": "bascule",
+   "defaut": 1,
+   "inverse": true
+  },
+  {
+   "id": "HeadtrackingDisableDuringADS",
+   "cvar": "g_headtrackingToggleDisableDuringADS",
+   "groupe": "quand",
+   "nom": "Visée à l'épaule",
+   "type": "bascule",
+   "defaut": 1,
+   "inverse": true
+  },
+  {
+   "id": "HeadtrackingDisableDuringMobiGlas",
+   "cvar": "g_headtrackingToggleDisableDuringMobiglass",
+   "groupe": "quand",
+   "nom": "mobiGlas ouvert",
+   "type": "bascule",
+   "defaut": 1,
+   "inverse": true
+  },
+  {
+   "id": "HeadtrackingDisableDuringIM",
+   "cvar": "g_headtrackingToggleDisableDuringInteractionMode",
+   "groupe": "quand",
+   "nom": "Mode interaction",
+   "type": "bascule",
+   "defaut": 0,
+   "inverse": true
+  },
+  {
+   "id": "HeadTrackingFacewareYawMultiplier",
+   "cvar": "g_facewareHeadTrackYawMultiplier",
+   "groupe": "finesse",
+   "nom": "Sensibilité gauche-droite",
+   "type": "nombre",
+   "defaut": 8,
+   "min": 0,
+   "max": 15,
+   "pas": 0.5
+  },
+  {
+   "id": "HeadTrackingFacewarePitchMultiplier",
+   "cvar": "g_facewareHeadTrackPitchMultiplier",
+   "groupe": "finesse",
+   "nom": "Sensibilité haut-bas",
+   "type": "nombre",
+   "defaut": 8,
+   "min": 0,
+   "max": 15,
+   "pas": 0.5
+  },
+  {
+   "id": "HeadTrackingFacewareRollMultiplier",
+   "cvar": "g_facewareHeadTrackRollMultiplier",
+   "groupe": "finesse",
+   "nom": "Sensibilité de l'inclinaison",
+   "type": "nombre",
+   "defaut": 1.5,
+   "min": 0,
+   "max": 15,
+   "pas": 0.5
+  },
+  {
+   "id": "HeadTrackingFaceWareDeadzoneRotationYaw",
+   "cvar": "g_facewareHeadTrackingRotationDeadZoneYaw",
+   "groupe": "finesse",
+   "nom": "Zone sans effet gauche-droite",
+   "type": "nombre",
+   "defaut": 10,
+   "min": 0,
+   "max": 45,
+   "pas": 0.5,
+   "unite": "°",
+   "aide": "Plus elle est large, plus la vue reste calme quand tu regardes devant toi."
+  },
+  {
+   "id": "HeadTrackingFaceWareDeadzoneRotationPitch",
+   "cvar": "g_facewareHeadTrackingRotationDeadZonePitch",
+   "groupe": "finesse",
+   "nom": "Zone sans effet haut-bas",
+   "type": "nombre",
+   "defaut": 10,
+   "min": 0,
+   "max": 45,
+   "pas": 0.5,
+   "unite": "°"
+  },
+  {
+   "id": "HeadTrackingFaceWareDeadzoneRotationRoll",
+   "cvar": "g_facewareHeadTrackingRotationDeadZoneRoll",
+   "groupe": "finesse",
+   "nom": "Zone sans effet de l'inclinaison",
+   "type": "nombre",
+   "defaut": 2,
+   "min": 0,
+   "max": 45,
+   "pas": 0.5,
+   "unite": "°"
+  },
+  {
+   "id": "HeadtrackingGlobalSmoothingRotation",
+   "cvar": "g_headtrackingGlobalSmoothingRotation",
+   "groupe": "finesse",
+   "nom": "Lissage de la rotation",
+   "type": "nombre",
+   "defaut": 0,
+   "min": 0,
+   "max": 1,
+   "pas": 0.05,
+   "aide": "Réduit les tremblements de la vue, avec un peu de retard en échange."
+  },
+  {
+   "id": "HeadtrackingInactivityTime",
+   "cvar": "g_headtrackingInactivityTime",
+   "groupe": "finesse",
+   "nom": "Couper si le visage est perdu depuis",
+   "type": "nombre",
+   "defaut": 2,
+   "min": 0.5,
+   "max": 15,
+   "pas": 0.5,
+   "unite": " s"
+  }
+ ]
+}

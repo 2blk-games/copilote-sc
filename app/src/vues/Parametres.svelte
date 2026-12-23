@@ -12,6 +12,7 @@
   import { Onglets } from '@copilote/ui';
   import { nav } from '../lib/navigation.svelte';
   import Traduction from './Traduction.svelte';
+  import SuiviVisage from './SuiviVisage.svelte';
 
   function basculerVoix(id: string) {
     reglages.voixCoupees = reglages.voixCoupees.includes(id) ? reglages.voixCoupees.filter((x) => x !== id) : [...reglages.voixCoupees, id];
@@ -100,12 +101,14 @@
 <header>
   <h1>{assistant ? 'Bienvenue dans Copilote SC' : 'Paramètres'}</h1>
   {#if !assistant}
-    <Onglets nom="Vues" choix={[{ id: 'reglages', nom: 'Réglages' }, { id: 'traduction', nom: 'Traduction du jeu' }]} actif={vue} onchoisir={(id: string) => (nav.vues.parametres = id)} />
+    <Onglets nom="Vues" choix={[{ id: 'reglages', nom: 'Réglages' }, { id: 'visage', nom: 'Webcam et tête' }, { id: 'traduction', nom: 'Traduction du jeu' }]} actif={vue} onchoisir={(id: string) => (nav.vues.parametres = id)} />
     {#if vue === 'reglages'}<button type="button" class="principal" onclick={enregistrer}>Enregistrer</button>{/if}
   {/if}
 </header>
 {#if vue === 'traduction'}
   <Traduction />
+{:else if vue === 'visage'}
+  <SuiviVisage />
 {:else}
 {#if assistant}
   <p class="intro">Trois réglages et c'est prêt. Rien ne quitte ton PC : l'app lit les fichiers du jeu et la télémétrie locale, et garde tout dans une base sur ton disque.</p>
@@ -212,7 +215,8 @@
 <section class="confidentialite">
   <h2>Ce que l'app fait de tes données</h2>
   <ul>
-    <li>Elle lit Game.log, les anciens journaux, user.cfg et le mot de passe de télémétrie du profil du jeu. Elle n'écrit dans le dossier du jeu que si tu cliques : « L'activer pour moi » ci-dessus, ou les boutons de l'écran Traduction (avec copie de sauvegarde).</li>
+    <li>Elle lit Game.log, les anciens journaux, user.cfg et le mot de passe de télémétrie du profil du jeu. Elle n'écrit dans le dossier du jeu que si tu cliques : « L'activer pour moi » ci-dessus, les boutons de l'écran Traduction, un nouveau profil de commandes, ou « Enregistrer dans le jeu » de l'écran Webcam et tête (avec retour en arrière).</li>
+    <li>L'image de ta webcam s'affiche seulement dans l'écran Webcam et tête, quand tu l'allumes. Elle n'est ni enregistrée ni envoyée.</li>
     <li>Tout est gardé sur ton PC, dans le dossier de données ci-dessus. La télémétrie n'est envoyée nulle part.</li>
     <li>Ce qui contacte Internet : les prix publics de UEX (Trading, Encyclopédie et recherche), Star Citizen Wiki (Trading), le téléchargement d'une traduction quand tu cliques, et la recherche d'une nouvelle version sur GitHub au lancement.</li>
     <li>L'assistant IA n'envoie rien tant que tu n'as pas mis ta clé et cliqué sur « Demander à l'IA ». Il envoie alors à Anthropic ta question, les fiches de données du jeu qu'il consulte pour y répondre et, si tu actives la recherche web, ce qu'il lit sur les sites autorisés. Jamais ta position, ton vaisseau, ton solde, ton pseudo, tes touches ni tes rangs.</li>

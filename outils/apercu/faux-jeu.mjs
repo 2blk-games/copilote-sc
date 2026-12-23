@@ -75,6 +75,11 @@ const TRADUCTIONS = {
   dossierJeu: 'D:\\Jeux\\Roberts Space Industries\\StarCitizen\\LIVE', versionJeu: '5.0.0', jeuOuvert: false,
 };
 
+const VISAGE = {
+  valeurs: { FoIPCameraRotation: 1, HeadtrackingSource: 2, HeadtrackingThirdPersonCameraToggle: 1, HeadTrackingFacewareYawMultiplier: 8, HeadTrackingFacewarePitchMultiplier: 8, HeadtrackingInactivityTime: 2 },
+  cameraChoisie: true, camera: { nom: 'HD Pro Webcam C920', largeur: 1920, hauteur: 1080, ips: 30, format: 'MJPG' }, jeuOuvert: false, peutRevenir: false,
+};
+
 /** Toutes les réponses pour une scène. `options` : maj (version proposée), assistant (premier lancement), sansModele, ia, session, hud. */
 export function reponses(racine, scene, options = {}) {
   const maintenant = Date.now();
@@ -112,6 +117,8 @@ export function reponses(racine, scene, options = {}) {
       ecrire_profil_commandes: 'D:\\Jeux\\StarCitizen\\LIVE\\user\\client\\0\\controls\\mappings\\layout_essai.xml',
       actions_jeu: etat.actionsDisponibles ? actions : [],
       declencher_action: 'ok',
+      // Un vrai profil 5.0 (22 décembre 2026) : image tournée de 90°, FOIP jamais choisie, suivi éteint.
+      lire_visage: { ...VISAGE, jeuOuvert: !vide }, enregistrer_visage: { ...VISAGE, peutRevenir: true }, revenir_visage: VISAGE,
       lire_traductions: { ...TRADUCTIONS, jeuOuvert: !vide && scene !== 'gamelog' }, installer_traduction: TRADUCTIONS, activer_traduction: TRADUCTIONS, desinstaller_traduction: { ...TRADUCTIONS, etat: { ...TRADUCTIONS.etat, installee: null, active: false } },
       'plugin:updater|check': options.maj ? { rid: 7, currentVersion: '0.8.0', version: options.maj, date: null, body: 'Nouvel écran Plans et récompenses.\nÉcran Commandes : tes deux sticks dessinés.\nCorrections de l’écran Vol.', rawJson: {} } : null,
       'plugin:dialog|open': null, 'plugin:opener|open_url': null, 'plugin:process|restart': null,

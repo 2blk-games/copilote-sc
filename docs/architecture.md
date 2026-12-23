@@ -87,7 +87,7 @@ L’app lit trois sources sur ton PC et les fusionne en un seul flux d’événe
 | --- | --- | --- |
 | Télémétrie (gRPC) | Solde, lieu, juridiction, mission suivie, quantum, vaisseau, événements de vie | Jeu lancé et télémétrie activée |
 | Game.log | Achats et ventes de marchandises, achats en boutique, missions acceptées et terminées (ou abandonnées), plans de craft reçus, kiosques, sauts quantum, vaisseau piloté, version du jeu | Toujours, y compris relecture des anciens journaux (`logbackups`) |
-| Fichiers de profil | `actionmaps.xml` et layouts exportés, `attributes.xml` (mot de passe télémétrie), `user.cfg` | Au démarrage et quand le fichier change |
+| Fichiers de profil | `actionmaps.xml` et layouts exportés, `attributes.xml` (mot de passe télémétrie, FOIP et suivi de la tête), `user.cfg` | Au démarrage et quand le fichier change |
 
 Quand télémétrie et Game.log disent la même chose (un lieu, un saut), la télémétrie gagne ; le Game.log sert de secours quand elle est coupée.
 
@@ -258,7 +258,8 @@ Idées reprises de l'analyse de Spooner Systems (idées seulement, aucun code ni
 - **Route dans le jeu** : `TriggerGameAction` n'accepte qu'un nom d'action et une durée, donc l'app **ne peut pas poser la destination**. Sur un appui d'1 s (ADR 0006), elle ouvre la carte du jeu (`v_starmap`) et copie le nom à chercher ; la destination quantum lue ensuite dans la télémétrie confirme que la route est réglée. Aucune frappe simulée.
 - **Hologrammes** : générés hors de l'app par `atelier/hologrammes/hologrammes.py` (StarBreaker, sans intérieur ni matériaux) dans `<dossier des données>/hologrammes/` avec un `index.json` (classe, nom anglais). L'app lit seulement ce dossier et rend le .glb en three.js. Les modèles ne vont jamais dans le dépôt ni l'installeur. Même rendu pour trois objets (`app/src/lib/hologramme.ts`) : le vaisseau piloté (écran Vol), la silhouette en armure de l'écran À pied (`pilote*.glb` du même dossier, posée et articulée ; la télémétrie ne dit pas quelle armure est portée) et la roche du cadran de minage, fabriquée par l'app (`app/src/lib/roche.ts`, aucun modèle du jeu). Le modèle est dessiné d'abord en profondeur seule puis en lumière, pour ne montrer que sa surface, avec ses arêtes vives.
 - **Trading** : la page v1 reçoit vaisseau et solde par `postMessage` (même origine).
-- **Réglages du jeu** (FOIP, VOIP, graphismes) : repoussé. Les réglages sont dans `user/client/0/Profiles/default/attributes.xml`, mais le sens des valeurs (WindowMode, Upscaling, HeadtrackingSource…) n'est écrit ni dans le DataCore ni dans une source sûre : à établir en jeu avant d'écrire quoi que ce soit.
+- **FOIP et suivi de la tête** (ADR 0016) : écran Paramètres › Webcam et tête. Lit et change, sur un clic et jeu fermé, les réglages listés dans `donnees/patchs/5.0.0/suivi_visage.json` (`user/client/0/Profiles/default/attributes.xml`). Diagnostic et réglage conseillé dans `packages/suivi-visage`, écriture dans `app/src-tauri/src/visage.rs`.
+- **Autres réglages du jeu** (VOIP, graphismes) : repoussés. Leur liste et leurs valeurs d'origine sont dans `Data/Libs/Config/Profiles/default/attributes.xml` des fichiers du jeu, mais le sens de certains choix (WindowMode, Upscaling…) reste à établir avant d'écrire quoi que ce soit.
 
 ### Plans, récompenses et Wikelo (22 décembre 2026)
 
