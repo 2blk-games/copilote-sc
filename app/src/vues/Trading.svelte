@@ -11,11 +11,13 @@
   import Livraisons from '../trading/Livraisons.svelte';
   import Carnet from '../trading/Carnet.svelte';
   import Methode from '../trading/Methode.svelte';
+  import Loi from '../trading/Loi.svelte';
 
   const onglets = [
     { id: 'routes', nom: 'Routes' },
     { id: 'plans', nom: 'Enchaînements' },
     { id: 'livraisons', nom: 'Livraisons' },
+    { id: 'loi', nom: 'Loi' },
     { id: 'journal', nom: 'Carnet de ventes' },
     { id: 'doc', nom: 'Méthode' },
   ];
@@ -27,10 +29,11 @@
   <header>
     <h1>Trading</h1>
     <Onglets nom="Vues" choix={onglets} actif={vue} onchoisir={(id: string) => (nav.vues.trading = id)} />
-    <span class="c-legende">{vue === 'livraisons' ? 'Contrats de transport, fichiers du jeu' : vue === 'journal' ? 'Achats et ventes lus dans le journal du jeu' : 'Prix et stocks relevés par UEX'}</span>
+    <span class="c-legende">{vue === 'livraisons' ? 'Contrats de transport, fichiers du jeu' : vue === 'loi' ? 'Interdits et infractions, fichiers du jeu' : vue === 'journal' ? 'Achats et ventes lus dans le journal du jeu' : 'Prix et stocks relevés par UEX'}</span>
   </header>
   <div class="corps">
     {#if vue === 'livraisons'}<Livraisons />
+    {:else if vue === 'loi'}<Loi />
     {:else if vue === 'journal'}<Carnet />
     {:else if vue === 'doc'}<Methode />
     {:else}
