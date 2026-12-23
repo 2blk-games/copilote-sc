@@ -10,7 +10,7 @@ La plupart des questions d'un joueur ont leur réponse dans les paquets de donn�
 
 Quatre étages, du gratuit au payant, dans une seule palette ouverte par Ctrl+K :
 
-1. **Recherche de fiches** (`packages/assistant`, TypeScript pur) : lieux, matériaux, plans, échanges Wikelo, commandes, en français ou en anglais, fautes de frappe tolérées. Aucun réseau.
+1. **Recherche de fiches** (`packages/assistant`, TypeScript pur) : lieux, matériaux, plans, échanges Wikelo, commandes, objets et vaisseaux, en français ou en anglais, fautes de frappe tolérées. Aucun réseau.
 2. **Questions reconnues** : une table de formes écrite à la main (« où trouver X », « quelle touche pour X », « plan X », « où réparer ») donne une réponse calculée sur le PC, triée par distance depuis le lieu du joueur.
 3. **IA sur les données de l'app** : sur un clic, la question part à l'API Claude avec la clé du joueur. Claude dispose de cinq outils en lecture seule (`chercher`, `lire_fiche`, `ou_trouver_materiau`, `lieux_avec_service`, `etat_donnees`) exécutés par l'app sur ses paquets.
 4. **IA avec recherche web** : l'outil de recherche de l'API, limité aux sites de `donnees/sources-web.yaml` et à trois recherches par question.
@@ -47,5 +47,5 @@ Côté code :
 - La réponse arrive d'un bloc (les étapes s'affichent, pas le texte au fil de l'eau).
 - Une question arrêtée en cours n'est pas comptée dans le total du mois, alors qu'Anthropic facture ce qui a déjà été traité. La limite de dépense de la Console Claude reste le garde-fou de dernier recours.
 - Pas de repli automatique sur un autre modèle quand Claude refuse une question : l'app le dit et s'arrête.
-- Boutiques, prix et vaisseaux ne sont pas dans l'index tant que l'encyclopédie n'est pas branchée (`Contexte.sources` est prévu pour elle).
+- Objets, vaisseaux et boutiques viennent de l'encyclopédie (`@copilote/encyclopedie`, branchée par `Contexte.sources`). Les prix sont des relevés UEX : sans eux, « où acheter » ne liste que le butin et le dit.
 - Les prix par modèle sont écrits dans `crates/ia/src/tarifs.rs` (lus le 22 décembre 2026) ; s'ils changent, le coût affiché sera faux jusqu'à la mise à jour de l'app.
