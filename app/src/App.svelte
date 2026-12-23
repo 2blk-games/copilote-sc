@@ -22,6 +22,7 @@
   import Session from './vues/Session.svelte';
   import Hangar from './vues/Hangar.svelte';
   import Commandes from './vues/Commandes.svelte';
+  import PremierDemarrage from './vues/PremierDemarrage.svelte';
   import Parametres from './vues/Parametres.svelte';
   import MiseAJour from './composants/MiseAJour.svelte';
   import AnnoncesMinuteurs from './composants/AnnoncesMinuteurs.svelte';
@@ -30,8 +31,9 @@
   import { enregistrer as enregistrerReglages, reglages } from './lib/reglages.svelte';
   import VueHud from './vues/Hud.svelte';
   import Encyclopedie from './vues/Encyclopedie.svelte';
+  import { choixFait } from './lib/outils';
   import Palette from './composants/Palette.svelte';
-  import { aller, nav } from './lib/navigation.svelte';
+  import { aller, disponible, nav } from './lib/navigation.svelte';
 
   const route = location.hash.replace(/^#\//, '');
   const panneau = route.startsWith('panneau-') ? PANNEAUX[route.slice(8)] : null;
@@ -52,7 +54,10 @@
     { id: 'encyclopedie', groupe: 'Savoir', nom: 'Encyclopédie', icone: 'M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6zM15 9h2' },
     { id: 'parametres', groupe: '', nom: 'Paramètres', icone: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3' },
   ];
+  const menu = $derived(modules.filter((m) => disponible(m.id)));
   const actif = $derived(nav.module);
+  /** La question du premier démarrage passe avant tout ; elle est posée une fois, aussi après une mise à jour. */
+  let demander = $state(principale && !choixFait(reglages.outils));
   let assistant = $state(false);
   let palette: { basculer: () => void } | undefined = $state();
 
@@ -75,14 +80,16 @@
       });
       const { config } = await api.lireConfig();
       if (config.masquerCaptures) await getCurrentWindow().setContentProtected(true);
-      if (!config.assistantFait) {
-        assistant = true;
-        aller('parametres', 'reglages');
-      } else {
-        await preparerAOuverture();
-      }
+      assistant = !config.assistantFait;
+      if (assistant) aller('parametres', 'reglages');
+      else if (!demander) await preparerAOuverture();
     }
   });
+
+  function apresChoix() {
+    demander = false;
+    if (!assistant) void preparerAOuverture();
+  }
 
   const tele = $derived(etat.connexions.telemetrie);
   const libelleTele = $derived(
@@ -98,9 +105,11 @@
   <main class="seul panneau"><panneau.composant /></main>
 {:else if !principale}
   <main class="seul"><SecondEcran /></main>
+{:else if demander}
+  <PremierDemarrage ontermine={apresChoix} />
 {:else}
   <div class="cadre">
-    <BarreModules {modules} {actif} onchoisir={(id: string) => aller(id)} onrechercher={() => palette?.basculer()}>
+    <BarreModules modules={menu} {actif} onchoisir={(id: string) => aller(id)} onrechercher={() => palette?.basculer()}>
       {#snippet pied()}
         <EtatConnexion libelle={etat.connexions.gamelog === 'lecture' ? 'Journal du jeu lu' : 'Journal du jeu introuvable'}
           etat={etat.connexions.gamelog === 'lecture' ? 'ok' : 'arret'} />

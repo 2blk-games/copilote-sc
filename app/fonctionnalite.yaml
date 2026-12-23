@@ -305,7 +305,7 @@
   tests: []
   notes: "Vérifié par la tournée en images de tous les écrans le 23/12."
 - id: lancement.sequence
-  nom: Lancement centralisé (sticks, HidHide, Joystick Gremlin et son profil, essai des sticks, commandes, webcam, lanceur RSI)
+  nom: Lancement centralisé (sticks, HidHide, Joystick Gremlin et son profil, essai des sticks, commandes, webcam, lien avec le jeu, lanceur RSI)
   cycle: experimental
   cree_pour: 5.0.0
   verifie_pour: 5.0.0
@@ -316,3 +316,13 @@
     donnees: [commandes.json, suivi_visage.json]
   tests: [app/tests/lancement.test.ts, app/src-tauri/src/lancement.rs, app/src-tauri/src/hidhide.rs]
   notes: "ADR 0017. Options de Joystick Gremlin (R14.3, R15, 16.2) et sortie de HidHideCLI relevées dans leur code source, pas sur un PC. À vérifier chez Nate : HidHide, ouverture de Gremlin, lecture des vJoy, lanceur."
+- id: app.outils_du_joueur
+  nom: Choix du premier démarrage (joysticks, webcam) qui retire de l'app ce qui ne sert pas au joueur
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-23
+  verifie_par: [tests]
+  depend_de: {}
+  tests: [app/tests/outils.test.ts]
+  notes: "ADR 0018. Vérifié par tests et en images (question, aucun outil, webcam seule, sticks seuls, tout). La détection qui coche d'avance reste à voir sur un vrai PC."

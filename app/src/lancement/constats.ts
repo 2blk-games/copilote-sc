@@ -1,5 +1,5 @@
 // Ce que l'app conclut de l'état lu sur le PC. Rien n'est lu ni écrit ici : tout se teste.
-import type { EtatGremlin, EtatHidHide, EtatJeu, Manette, ProfilGremlin } from '../lib/api';
+import type { EtatGremlin, EtatHidHide, EtatJeu, InfoDossierJeu, Manette, ProfilGremlin } from '../lib/api';
 import type { Constat } from './sequence';
 
 const s = (n: number) => (n > 1 ? 's' : '');
@@ -75,6 +75,15 @@ export function constatCommandes(lues: boolean, vjoys: number, attendus: number,
   if (vjoys < attendus) return { statut: 'attention', resume: `Le jeu connaît ${vjoys} vJoy sur ${attendus}`, detail: 'Charge ton profil de commandes dans le jeu : Options, commandes, Profils de contrôle.' };
   if (problemes) return { statut: 'attention', resume: `${problemes} point${s(problemes)} à voir dans tes commandes` };
   return { statut: 'pret', resume: 'Tes boutons mènent aux bonnes actions' };
+}
+
+/** `info` : null si aucun dossier du jeu n'est choisi. `voulue` : le joueur veut la télémétrie. */
+export function constatLien(info: InfoDossierJeu | null, voulue: boolean): Constat {
+  if (!info?.valide) return { statut: 'attention', resume: 'Dossier du jeu à choisir', detail: 'Sans lui, le Copilote ne peut pas suivre ta partie.' };
+  if (!voulue) return { statut: 'pret', resume: 'Journal du jeu seul, télémétrie coupée dans tes réglages' };
+  // Le mot de passe est créé par le jeu quand la télémétrie est activée dans ses options.
+  if (info.telemetrieUserCfg || info.motDePasseTrouve) return { statut: 'pret', resume: `Dossier et télémétrie trouvés${info.version ? `, jeu ${info.version}` : ''}` };
+  return { statut: 'a_faire', resume: 'La télémétrie du jeu est coupée', detail: 'L\'app ajoute une ligne à user.cfg et garde une copie de l\'ancien fichier. Tu peux aussi l\'activer dans les options du jeu.' };
 }
 
 export function constatJeu(j: EtatJeu, aRelancer: boolean): Constat {

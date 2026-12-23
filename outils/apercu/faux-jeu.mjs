@@ -117,7 +117,10 @@ export function reponses(racine, scene, options = {}) {
     ia: options.ia ?? 'sans',
     stockage: {
       ...(options.session ? { 'copilote.session.v1': JSON.stringify(carnet(maintenant)) } : {}),
-      ...(options.hud ? { 'copilote.reglages.v1': JSON.stringify({ hud: { actif: true, ancre: 'haut-droite', marge: 32, forme: options.hud } }) } : {}),
+      'copilote.reglages.v1': JSON.stringify({
+        ...(options.hud ? { hud: { actif: true, ancre: 'haut-droite', marge: 32, forme: options.hud } } : {}),
+        ...(options.outils === 'question' ? {} : { outils: { sticks: !['aucun', 'webcam'].includes(options.outils), webcam: !['aucun', 'sticks'].includes(options.outils) } }),
+      }),
     },
     binaires: options.sansModele ? {} : { 'rsi_hermes.glb': vaisseau().toString('base64'), 'misc_prospector.glb': vaisseau().toString('base64'), 'pilote.glb': mannequin().toString('base64') },
     commandes: {

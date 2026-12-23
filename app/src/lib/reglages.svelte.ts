@@ -1,6 +1,8 @@
 // Préférences d'affichage propres à ce PC (panneaux masqués, onglet automatique, voix),
 // gardées dans le stockage local de la vue web. Les réglages du moteur sont dans config.json.
 
+import type { Outils } from './outils';
+
 const CLE = 'copilote.reglages.v1';
 
 export interface Reglages {
@@ -13,9 +15,11 @@ export interface Reglages {
   volume: number;
   /** HUD posé sur le jeu : affiché ou non, coin de l'écran, écart au bord (px), forme. */
   hud: { actif: boolean; ancre: string; marge: number; forme: 'complet' | 'bande' };
+  /** Ce que le joueur utilise (joysticks, webcam) : le reste de l'app s'y adapte. */
+  outils: Outils;
 }
 
-const DEFAUT: Reglages = { ongletAuto: true, masques: {}, voix: false, voixCoupees: [], volume: 1, hud: { actif: false, ancre: 'haut-droite', marge: 32, forme: 'complet' } };
+const DEFAUT: Reglages = { ongletAuto: true, masques: {}, voix: false, voixCoupees: [], volume: 1, hud: { actif: false, ancre: 'haut-droite', marge: 32, forme: 'complet' }, outils: { sticks: null, webcam: null } };
 
 function lire(): Reglages {
   try {

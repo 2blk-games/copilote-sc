@@ -5,8 +5,10 @@ import { openUrl } from '@tauri-apps/plugin-opener';
 import { ecran } from '../commandes/etat.svelte';
 import { api } from '../lib/api';
 import { aller } from '../lib/navigation.svelte';
+import { utilise } from '../lib/outils';
+import { reglages } from '../lib/reglages.svelte';
 import { verifierVisage, type EtapeVisage } from '../lib/visage';
-import { constatCommandes, constatEssai, constatGremlin, constatHidHide, constatJeu, constatSticks } from './constats';
+import { constatCommandes, constatEssai, constatGremlin, constatHidHide, constatJeu, constatLien, constatSticks } from './constats';
 import { lancement as l } from './etat.svelte';
 import PanneauEssai from './PanneauEssai.svelte';
 import PanneauGremlin from './PanneauGremlin.svelte';
@@ -21,7 +23,7 @@ const vjoysDuJeu = () => (ecran.brut?.profil.peripheriques ?? []).filter((p) => 
 async function commandes() { if (!ecran.brut) await ecran.charger(); }
 
 const sticks: Etape = {
-  id: 'sticks', nom: 'Sticks', ordre: 10, bloquante: true,
+  id: 'sticks', nom: 'Sticks', ordre: 10, outil: 'sticks', bloquante: true,
   pourquoi: 'Tes sticks doivent être branchés avant le reste : Joystick Gremlin et le jeu les cherchent en démarrant.',
   async verifier() {
     const [h, g] = await Promise.all([l.lireHidHide(), l.lireGremlin()]);
@@ -34,7 +36,7 @@ const sticks: Etape = {
 };
 
 const hidhide: Etape = {
-  id: 'hidhide', nom: 'HidHide', ordre: 20, bloquante: false, panneau: PanneauHidHide,
+  id: 'hidhide', nom: 'HidHide', ordre: 20, outil: 'sticks', bloquante: false, panneau: PanneauHidHide,
   pourquoi: 'Cache tes vrais sticks au jeu, qui ne voit plus que les vJoy : pas de double commande, et des numéros de joystick qui ne changent pas.',
   async verifier() {
     const [h, g] = await Promise.all([l.lireHidHide(), l.lireGremlin(), l.lireConfig()]);
@@ -45,7 +47,7 @@ const hidhide: Etape = {
 };
 
 const gremlin: Etape = {
-  id: 'gremlin', nom: 'Joystick Gremlin', ordre: 30, bloquante: true, panneau: PanneauGremlin, delaiMs: 20_000,
+  id: 'gremlin', nom: 'Joystick Gremlin', ordre: 30, outil: 'sticks', bloquante: true, panneau: PanneauGremlin, delaiMs: 20_000,
   pourquoi: 'Traduit tes sticks en boutons vJoy, avec les couches de ton profil. S\'il est fermé, le jeu ne reçoit rien.',
   async verifier() {
     const c = constatGremlin(await l.lireGremlin(), l.gremlinARelancer);
@@ -56,7 +58,7 @@ const gremlin: Etape = {
 };
 
 const essai: Etape = {
-  id: 'essai', nom: 'Ce que voit le jeu', ordre: 40, bloquante: false, panneau: PanneauEssai,
+  id: 'essai', nom: 'Ce que voit le jeu', ordre: 40, outil: 'sticks', bloquante: false, panneau: PanneauEssai,
   pourquoi: 'Le Copilote n\'est pas autorisé dans HidHide : il voit les mêmes manettes que Star Citizen.',
   async verifier() {
     await commandes();
@@ -65,7 +67,7 @@ const essai: Etape = {
 };
 
 const actions: Etape = {
-  id: 'commandes', nom: 'Commandes du jeu', ordre: 50, bloquante: false,
+  id: 'commandes', nom: 'Commandes du jeu', ordre: 50, outil: 'sticks', bloquante: false,
   pourquoi: 'Compare ce que tes boutons envoient et ce que le jeu attend dans cette version.',
   async verifier() {
     await ecran.charger();
@@ -77,7 +79,7 @@ const actions: Etape = {
 
 let vueVisage: EtapeVisage | null = null;
 const visage: Etape = {
-  id: 'visage', nom: 'Webcam et suivi de la tête', ordre: 60, bloquante: false, surClicSeulement: true,
+  id: 'visage', nom: 'Webcam et suivi de la tête', ordre: 60, outil: 'webcam', bloquante: false, surClicSeulement: true,
   pourquoi: 'Le jeu lit ses réglages FOIP en démarrant : ils doivent être bons avant.',
   async verifier() {
     const v = (vueVisage = await verifierVisage());
@@ -86,6 +88,17 @@ const visage: Etape = {
     return { statut, resume: v.resume, detail, corrections: [{ nom: 'Régler la webcam', faire: () => aller('visage') }] };
   },
   preparer: async () => { await vueVisage?.corriger?.(); },
+};
+
+const lien: Etape = {
+  id: 'lien', nom: 'Lien avec le jeu', ordre: 70, bloquante: false, surClicSeulement: true,
+  pourquoi: 'Le Copilote suit ta partie grâce au dossier du jeu et à la télémétrie officielle, que le jeu lit en démarrant.',
+  async verifier() {
+    const { dossierJeu, telemetrie } = await l.lireConfig();
+    const c = constatLien(dossierJeu ? await api.inspecterDossierJeu(dossierJeu) : null, telemetrie);
+    return c.statut === 'pret' ? c : { ...c, corrections: [{ nom: 'Ouvrir les réglages', faire: () => aller('parametres', 'reglages') }] };
+  },
+  preparer: async () => { if (l.config?.dossierJeu) await api.activerTelemetrieUserCfg(l.config.dossierJeu); },
 };
 
 const jeu: Etape = {
@@ -100,4 +113,6 @@ const jeu: Etape = {
   preparer: () => api.lancementOuvrirLanceur(),
 };
 
-export const ETAPES: Etape[] = [sticks, hidhide, gremlin, essai, actions, visage, jeu];
+const ETAPES: Etape[] = [sticks, hidhide, gremlin, essai, actions, visage, lien, jeu];
+/** Les étapes utiles à ce joueur, d'après ce qu'il a dit utiliser. */
+export const etapes = () => ETAPES.filter((e) => utilise(reglages.outils, e.outil));

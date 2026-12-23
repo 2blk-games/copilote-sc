@@ -1,6 +1,7 @@
 // La séquence de lancement : des étapes indépendantes, déroulées dans l'ordre (ADR 0017).
 // Ajouter une étape = un fichier qui rend une `Etape`, et une ligne dans `etapes.ts`.
 import type { Component } from 'svelte';
+import type { Outil } from '../lib/outils';
 
 /** `a_faire` : l'app sait le régler seule. `attention` : à savoir, sans arrêter la séquence.
  *  `probleme` : il faut le joueur. `absent` : l'outil n'est pas installé, l'étape est sautée. */
@@ -25,6 +26,8 @@ export interface Etape {
   /** Pourquoi cette étape compte, en une phrase. */
   pourquoi: string;
   ordre: number;
+  /** Étape montrée seulement au joueur qui utilise cet outil ; absent = pour tout le monde. */
+  outil?: Outil;
   /** Un problème ici arrête la séquence : la suite ne servirait à rien. */
   bloquante: boolean;
   /** Regarde sans rien changer sur le PC. */

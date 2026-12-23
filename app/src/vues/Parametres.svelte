@@ -6,11 +6,12 @@
   import { api, type Config, type InfoDossierJeu } from '../lib/api';
   import { etat } from '../lib/etat.svelte';
   import { reglages, enregistrer as enregistrerReglages } from '../lib/reglages.svelte';
+  import { OUTILS } from '../lib/outils';
   import { ALERTES, dire } from '../lib/voix.svelte';
   import { ANCRES_HUD, appliquerHud } from '../lib/hud-fenetre';
   import ReglagesIa from '../composants/ReglagesIa.svelte';
   import { Onglets } from '@copilote/ui';
-  import { nav } from '../lib/navigation.svelte';
+  import { disponible, nav } from '../lib/navigation.svelte';
   import Traduction from './Traduction.svelte';
   import SuiviVisage from './SuiviVisage.svelte';
 
@@ -20,7 +21,9 @@
   }
 
   let { assistant = false, ontermine }: { assistant?: boolean; ontermine: () => void } = $props();
-  const vue = $derived(assistant ? 'reglages' : (nav.vues.parametres ?? 'reglages'));
+  const VUES = [{ id: 'reglages', nom: 'Réglages' }, { id: 'visage', nom: 'Webcam et tête' }, { id: 'traduction', nom: 'Traduction du jeu' }];
+  const vues = $derived(VUES.filter((v) => disponible(v.id)));
+  const vue = $derived(assistant ? 'reglages' : (vues.find((v) => v.id === nav.vues.parametres)?.id ?? 'reglages'));
 
   let config: Config = $state({ dossierJeu: null, dossierDonnees: null, telemetrie: true, assistantFait: false, demo: false, masquerCaptures: false });
   let dossierDonneesDefaut = $state('');
@@ -101,7 +104,7 @@
 <header>
   <h1>{assistant ? 'Bienvenue dans Copilote SC' : 'Paramètres'}</h1>
   {#if !assistant}
-    <Onglets nom="Vues" choix={[{ id: 'reglages', nom: 'Réglages' }, { id: 'visage', nom: 'Webcam et tête' }, { id: 'traduction', nom: 'Traduction du jeu' }]} actif={vue} onchoisir={(id: string) => (nav.vues.parametres = id)} />
+    <Onglets nom="Vues" choix={vues} actif={vue} onchoisir={(id: string) => (nav.vues.parametres = id)} />
     {#if vue === 'reglages'}<button type="button" class="principal" onclick={enregistrer}>Enregistrer</button>{/if}
   {/if}
 </header>
@@ -175,6 +178,13 @@
 <div>
 {#if !assistant}
 <section>
+  <h2>Ce que tu utilises</h2>
+  {#each OUTILS as o (o.id)}
+    <label class="case"><input type="checkbox" checked={reglages.outils[o.id] !== false} onchange={(ev) => { reglages.outils[o.id] = ev.currentTarget.checked; enregistrerReglages(); }} /> {o.nom}</label>
+  {/each}
+  <p class="doux">Une case décochée retire de l'app les écrans et les étapes de lancement qui vont avec, tout de suite. HidHide et Joystick Gremlin restent réglés comme ils le sont.</p>
+</section>
+<section>
   <h2>Affichage et alertes</h2>
   <label class="case"><input type="checkbox" bind:checked={config.demo} /> Mode démo : une partie simulée de 2 minutes en boucle (rien n'est écrit dans le journal)</label>
   <label class="case"><input type="checkbox" bind:checked={config.masquerCaptures} /> Cacher les fenêtres de l'app des captures d'écran et du streaming</label>
@@ -215,7 +225,7 @@
 <section class="confidentialite">
   <h2>Ce que l'app fait de tes données</h2>
   <ul>
-    <li>Elle lit Game.log, les anciens journaux, user.cfg et le mot de passe de télémétrie du profil du jeu. Elle n'écrit dans le dossier du jeu que si tu cliques : « L'activer pour moi » ci-dessus, les boutons de l'écran Traduction, un nouveau profil de commandes, ou « Enregistrer dans le jeu » de l'écran Webcam et tête (avec retour en arrière).</li>
+    <li>Elle lit Game.log, les anciens journaux, user.cfg et le mot de passe de télémétrie du profil du jeu. Elle n'écrit dans le dossier du jeu que si tu cliques : « L'activer pour moi » ci-dessus, « Préparer » dans l'écran Lancement, les boutons de l'écran Traduction, un nouveau profil de commandes, ou « Enregistrer dans le jeu » de l'écran Webcam et tête (avec retour en arrière).</li>
     <li>L'image de ta webcam s'affiche seulement dans l'écran Webcam et tête, quand tu l'allumes. Elle n'est ni enregistrée ni envoyée.</li>
     <li>Tout est gardé sur ton PC, dans le dossier de données ci-dessus. La télémétrie n'est envoyée nulle part.</li>
     <li>Ce qui contacte Internet : les prix publics de UEX (Trading, Encyclopédie et recherche), Star Citizen Wiki (Trading), le téléchargement d'une traduction quand tu cliques, et la recherche d'une nouvelle version sur GitHub au lancement.</li>

@@ -1,7 +1,7 @@
 // Où en est la séquence. Gardé hors de l'écran : on peut changer de page pendant qu'elle tourne.
 import { aller } from '../lib/navigation.svelte';
 import { lancement } from './etat.svelte';
-import { ETAPES } from './etapes';
+import { etapes as etapesUtiles } from './etapes';
 import { derouler, messageDe, preparerEtape, verifier, type Constat, type Correction, type Etape } from './sequence';
 
 class Deroule {
@@ -22,7 +22,7 @@ class Deroule {
     this.tourne = true;
     try {
       // L'une après l'autre : les étapes se servent de ce que les précédentes ont lu.
-      for (const e of ETAPES) { this.#poser(e.id, null); this.#poser(e.id, await verifier(e)); }
+      for (const e of etapesUtiles()) { this.#poser(e.id, null); this.#poser(e.id, await verifier(e)); }
     } finally { this.tourne = false; }
   }
 
@@ -32,7 +32,7 @@ class Deroule {
     this.bilan = null;
     lancement.recommencerEssai();
     try {
-      const etapes = lancement.reglages.lanceur ? ETAPES : ETAPES.filter((e) => e.id !== 'jeu');
+      const etapes = etapesUtiles().filter((e) => e.id !== 'jeu' || lancement.reglages.lanceur);
       const arret = await derouler(etapes, { auto, suivre: (id, c) => this.#poser(id, c) });
       this.bilan = { arret: arret?.nom ?? null, reste: etapes.filter((e) => !['pret', 'absent'].includes(this.constats[e.id]?.statut)).length };
     } finally { this.tourne = false; }
@@ -52,7 +52,7 @@ class Deroule {
     this.#poser(id, null);
     try {
       await faire();
-      this.#poser(id, await verifier(ETAPES.find((x) => x.id === id)!));
+      this.#poser(id, await verifier(etapesUtiles().find((x) => x.id === id)!));
     } catch (e) {
       this.#poser(id, { statut: 'probleme', resume: messageDe(e) });
     } finally { this.tourne = false; }

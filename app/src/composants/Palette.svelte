@@ -10,6 +10,7 @@
   import { annuler, chargerIa, dejaRepondu, demander, ia, preparer, rafraichir, type Gardee, type Pret } from '../lib/assistant.svelte';
   import { demanderFiche } from '../lib/demande.svelte';
   import { ouvrirFiche as ouvrirDansEncyclopedie } from '../lib/encyclopedie.svelte';
+  import { disponible } from '../lib/navigation.svelte';
   import { etat } from '../lib/etat.svelte';
 
   let { onaller }: { onaller: (module: string) => void } = $props();
@@ -95,7 +96,9 @@
     if (ouvert && pret) void rafraichir(pret).then(() => version++);
   });
 
-  const MODULE_DU_GENRE: Partial<Record<Fiche['genre'], string>> = { lieu: 'carte', plan: 'plans', contrat: 'plans', commande: 'commandes', materiau: 'encyclopedie', objet: 'encyclopedie', vaisseau: 'encyclopedie' };
+  const MODULES_DES_GENRES: Partial<Record<Fiche['genre'], string>> = { lieu: 'carte', plan: 'plans', contrat: 'plans', commande: 'commandes', materiau: 'encyclopedie', objet: 'encyclopedie', vaisseau: 'encyclopedie' };
+  /** L'écran qui montre ce genre de fiche, s'il est affiché chez ce joueur (sans stick, pas d'écran Commandes). */
+  const moduleDe = (g: Fiche['genre']) => { const m = MODULES_DES_GENRES[g]; return m && disponible(m) ? m : undefined; };
   const NOMS_MODULES: Record<string, string> = { carte: 'la Carte', plans: 'Plans', commandes: 'Commandes', minage: 'Minage', encyclopedie: 'l\'encyclopédie' };
 
   /** Ouvre l'écran qui montre la fiche, sur cette fiche. */
@@ -108,7 +111,7 @@
     fermer();
   }
   function ouvrirFiche(f: Fiche) {
-    const module = MODULE_DU_GENRE[f.genre];
+    const module = moduleDe(f.genre);
     if (module) aller({ module, fiche: f.id });
   }
 
@@ -306,7 +309,7 @@
             <section class="reponse">
               <header>
                 <h2>{reponse.titre}</h2>
-                {#if reponse.cible}<button type="button" class="lien" onclick={() => aller(reponse.cible!)}>Ouvrir dans {NOMS_MODULES[reponse.cible.module]}</button>{/if}
+                {#if reponse.cible && disponible(reponse.cible.module)}<button type="button" class="lien" onclick={() => aller(reponse.cible!)}>Ouvrir dans {NOMS_MODULES[reponse.cible.module]}</button>{/if}
               </header>
               {#if reponse.sous_titre}<p class="doux">{reponse.sous_titre}</p>{/if}
               <ul class="lignes">
@@ -357,8 +360,8 @@
                     {/each}
                   </dl>
                   {#if typeof detail.remarque === 'string'}<p class="note">{detail.remarque}</p>{/if}
-                  {#if MODULE_DU_GENRE[fiche.genre]}
-                    <button type="button" onclick={() => ouvrirFiche(fiche)}>Ouvrir dans {NOMS_MODULES[MODULE_DU_GENRE[fiche.genre]!]} <kbd>Entrée</kbd></button>
+                  {#if moduleDe(fiche.genre)}
+                    <button type="button" onclick={() => ouvrirFiche(fiche)}>Ouvrir dans {NOMS_MODULES[moduleDe(fiche.genre)!]} <kbd>Entrée</kbd></button>
                   {/if}
                 </article>
               {/if}

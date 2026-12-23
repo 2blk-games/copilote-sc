@@ -8,6 +8,8 @@ Validée pour le jeu : 5.0.0 par tests et en images. Pas encore essayée en jeu.
 - Profils Joystick Gremlin : choisir celui du lancement, le dupliquer, l'ouvrir dans Gremlin pour le modifier.
 - Essai des sticks en direct, vu comme le jeu les voit. Bouton pour remontrer tes sticks aux autres jeux.
 - En option : tout préparer dès l'ouverture du Copilote.
+- Au premier démarrage, le Copilote demande si tu utilises un joystick et une webcam. Ce que tu ne coches pas disparaît : écran Commandes, étapes HidHide et Joystick Gremlin, réglages FOIP. Ça se change dans Paramètres.
+- Lancement : nouvelle étape « Lien avec le jeu » (dossier du jeu et télémétrie), utile aussi au clavier et à la souris.
 - Paramètres, nouvelle vue « Webcam et tête » : l'app lit tes réglages FOIP et suivi de la tête, dit ce qui bloque et propose un réglage pour une simple webcam. Sensibilité, zones sans effet et moments où la tête est suivie se règlent au même endroit.
 - Essai de la webcam dans l'app : image tournée comme dans le jeu, repère pour la tête, avis sur la lumière.
 - Enregistrement sur un clic, jeu fermé, avec un bouton pour remettre les réglages d'avant.

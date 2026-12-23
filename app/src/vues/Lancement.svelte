@@ -4,7 +4,7 @@
   import { Icone } from '@copilote/ui';
   import { deroule } from '../lancement/deroule.svelte';
   import { lancement } from '../lancement/etat.svelte';
-  import { ETAPES } from '../lancement/etapes';
+  import { etapes } from '../lancement/etapes';
   import type { Statut } from '../lancement/sequence';
 
   let ouverte = $state<string | null>(null);
@@ -12,7 +12,7 @@
 
   const TONS: Record<Statut, string> = { pret: 'ok', a_faire: 'accent', attention: 'attention', probleme: 'danger', absent: 'eteint' };
   const MOTS: Record<Statut, string> = { pret: 'Prêt', a_faire: 'À faire', attention: 'À voir', probleme: 'Bloqué', absent: 'Absent' };
-  const lisibles = $derived(ETAPES.map((e) => ({ e, c: deroule.constats[e.id], tourne: deroule.encours.includes(e.id) })));
+  const lisibles = $derived(etapes().map((e) => ({ e, c: deroule.constats[e.id], tourne: deroule.encours.includes(e.id) })));
   const comptees = $derived(lisibles.filter((x) => x.c && x.c.statut !== 'absent'));
   const pretes = $derived(comptees.filter((x) => x.c.statut === 'pret').length);
   const phrase = $derived.by(() => {
@@ -26,7 +26,7 @@
   // Un arrêt ouvre l'étape en cause ; à la fin, l'essai des sticks s'ouvre pour confirmer.
   $effect(() => {
     const b = deroule.bilan;
-    if (b) ouverte = b.arret ? (ETAPES.find((e) => e.nom === b.arret)?.id ?? null) : deroule.constats.essai?.statut === 'pret' ? 'essai' : null;
+    if (b) ouverte = b.arret ? (etapes().find((e) => e.nom === b.arret)?.id ?? null) : deroule.constats.essai?.statut === 'pret' ? 'essai' : null;
   });
 </script>
 
