@@ -18,4 +18,5 @@ Modèle : Contexte, Décision, Conséquences, Statut (proposée, acceptée, remp
 | [0011](0011-identite-verriere.md) | Identité visuelle « Verrière » : verre bleu nuit, un seul accent, une mesure par tuile, écran Vol en scène autour du vaisseau | Acceptée |
 | [0012](0012-profils-de-commandes.md) | Commandes : lecture croisée Joystick Gremlin et jeu, l'app écrit un profil neuf à charger en jeu, jamais les commandes en place | Acceptée |
 | [0013](0013-assistant-ia.md) | Assistant : recherche et questions reconnues gratuites sur le PC, IA sur un clic avec la clé du joueur, plafonds, pas de contexte de jeu envoyé | Acceptée |
-| [0014](0014-sticks-en-volume-et-menu-par-groupes.md) | Sticks modélisés en volume par l'app, hologramme d'objet sur un clic, menu en quatre groupes, livraisons par trajet | Acceptée |
+| [0014](0014-sticks-en-volume-et-menu-par-groupes.md) | Sticks modélisés en volume par l'app (remplacé par 0015), hologramme d'objet sur un clic, menu en quatre groupes, livraisons par trajet | Acceptée |
+| [0015](0015-modele-3d-du-stick-telecharge-sur-un-clic.md) | Vrai modèle 3D du SOL-R (HOTAS Uplink) téléchargé chez son auteur sur un clic, jamais livré avec l'app ; remplace les sticks modélisés de la 0014 | Acceptée |
