@@ -14,8 +14,9 @@
       {
         "label": "principale",
         "title": "Copilote SC",
-        "width": 1280,
-        "height": 820,
+        "width": 1600,
+        "height": 900,
+        "maximized": true,
         "minWidth": 900,
         "minHeight": 600
       }

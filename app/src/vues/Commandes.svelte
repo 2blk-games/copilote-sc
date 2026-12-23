@@ -77,7 +77,7 @@
             {const ou = $derived(lieu(a.carte, a.id))}
             <li><button type="button" onclick={() => montrer(a.carte, a.id)}>
               <strong>{nomAction(a)}</strong>
-              <span class="c-legende">{contexteDe(a.carte)?.nom ?? a.carte}{a.nom_fr && a.nom_en !== a.nom_fr ? ` · ${a.nom_en}` : ''}</span>
+              <span class="c-legende">{contexteDe(a.carte)?.nom ?? a.carte}{a.nom_en && a.nom_en !== nomAction(a) ? ` · ${a.nom_en}` : ''}</span>
               <span class={['ou', { nulle: !ou }]}>{ou ?? 'Pas sur les sticks'}</span>
             </button></li>
           {:else}
@@ -217,7 +217,7 @@
   .barre { display: grid; grid-template-columns: minmax(280px, 520px) 1fr; gap: 10px var(--e-4); align-items: center; }
   .recherche { position: relative; }
   .recherche input { width: 100%; height: 40px; font-size: var(--t-corps); }
-  .resultats { position: absolute; z-index: 30; left: 0; right: -120px; top: 44px; margin: 0; padding: 4px; list-style: none; max-height: 60vh; overflow: auto; background: var(--c-opaque); border-radius: var(--r-grand); box-shadow: inset 0 0 0 1px var(--c-trait-fort), 0 18px 48px rgba(0, 0, 0, 0.55); }
+  .resultats { position: absolute; z-index: 30; left: 0; right: -120px; top: 44px; margin: 0; padding: 4px; list-style: none; max-height: calc(60 * var(--vh, 1vh)); overflow: auto; background: var(--c-opaque); border-radius: var(--r-grand); box-shadow: inset 0 0 0 1px var(--c-trait-fort), 0 18px 48px rgba(0, 0, 0, 0.55); }
   .resultats button { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: 1fr auto; gap: 1px 14px; width: 100%; padding: 8px 10px; border-radius: var(--r-moyen); }
   .resultats button:hover, .resultats button:focus-visible { background: var(--c-voile-fort); }
   .resultats strong { font-weight: 500; color: var(--c-texte-fort); }

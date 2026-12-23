@@ -2,7 +2,8 @@
 import { decouper, type Liaison } from './actionmaps';
 import type { ActionJeu, PaquetCommandes } from './croisement';
 
-const propre = (s: string) => s.replace(/\u00a0/g, ' ').replace(/\u202f/g, ' ');
+// Certains textes du jeu portent un « \n » écrit en toutes lettres, ou un vrai saut de ligne.
+const propre = (s: string) => s.replace(/\\n|\n/g, ' ').replace(/\u00a0/g, ' ').replace(/\u202f/g, ' ').replace(/ {2,}/g, ' ').trim();
 
 /** Traductions rédigées par l'app (libelles_fr_app.json) pour ce que le jeu ne nomme pas en français. */
 export interface LibellesApp {
