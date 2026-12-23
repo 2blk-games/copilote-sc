@@ -9,7 +9,7 @@ export const GENRES_DEGATS: Record<string, string> = {
 
 export const somme = (d: Degats | undefined) => Object.values(d ?? {}).reduce((s, v) => s + v, 0);
 
-/** Les fiches donnent-elles ses dégâts ? Celles des armes à distorsion portent zéro : c'est « inconnu », pas « aucun ». */
+/** Les fiches donnent-elles ses dégâts ? Zéro partout veut dire « inconnu », pas « aucun ». */
 export const degatsConnus = (a: Arme) => somme(a.mode === 'faisceau' ? a.degats_s : a.degats_tir) > 0;
 
 /** Dégâts d'un tir (tous les plombs d'un canon à dispersion comptés) ; null pour un faisceau ou des dégâts inconnus. */
