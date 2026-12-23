@@ -14,7 +14,7 @@ export type Agir = (faire: Correction['faire']) => Promise<boolean>;
 
 export interface Constat {
   statut: Statut;
-  /** Une phrase courte, lue sans déplier l'étape. */
+  /** Une phrase courte, lue dans la liste des étapes. */
   resume: string;
   detail?: string;
   corrections?: Correction[];
@@ -38,7 +38,7 @@ export interface Etape {
   surClicSeulement?: boolean;
   /** Temps laissé à un programme pour s'ouvrir après `preparer`. */
   delaiMs?: number;
-  /** Ce qui s'ouvre quand on déplie l'étape. `agir` exécute un geste du joueur puis relit l'étape. */
+  /** Ce que montre la fiche de l'étape choisie, sous ses gestes. `agir` exécute un geste du joueur puis relit l'étape. */
   panneau?: Component<{ agir: Agir }>;
 }
 
