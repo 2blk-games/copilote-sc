@@ -257,19 +257,9 @@ pub async fn boucle(app: AppHandle, p: Arc<Partage>, mut rx: mpsc::UnboundedRece
                 .unwrap_or_default();
             if etat.mode == "live" && !classe.is_empty() && classe != derniere_classe {
                 let config = p.config.lock().unwrap().clone();
-                let donnees = p.dossier_donnees();
-                if let Some(jeu) = config.dossier_jeu {
+                if let Some(outils) = crate::hologrammes::Outils::depuis(&config, &p.dossier_donnees()) {
                     crate::hologrammes::assurer(
-                        crate::hologrammes::Outils {
-                            starbreaker: config.starbreaker.unwrap_or_else(|| {
-                                donnees
-                                    .join("outils")
-                                    .join("starbreaker")
-                                    .join("starbreaker.exe")
-                            }),
-                            p4k: jeu.join("Data.p4k"),
-                            dossier: donnees.join("hologrammes"),
-                        },
+                        outils,
                         classe.clone(),
                         etat.vaisseau
                             .as_ref()

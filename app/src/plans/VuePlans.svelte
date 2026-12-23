@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Apercu3D from './Apercu3D.svelte';
   // Chercher un plan : la liste à gauche, la fiche à droite (recette, contrats qui le donnent, qualité).
   import { untrack } from 'svelte';
   import { Curseur, Icone, ListeDeroulante, Tuile } from '@copilote/ui';
@@ -26,6 +27,8 @@
   const aMoi = $derived(!!plan && possede(plan, joueur()));
   const cible = $derived(`plan:${plan?.id ?? ''}` as const);
   const effets = $derived(plan ? effetsQualite(plan, qualite) : []);
+  /** La classe de l'objet dans le jeu : l'identifiant du plan sans son préfixe (vérifié sur 1 692 des 1 720 plans de la 5.0.0). */
+  const classeDe = (p: { id: string }) => (/^bp_craft_[a-z0-9_-]+$/i.test(p.id) ? p.id.slice(9) : '');
 </script>
 
 <div class="deux">
@@ -76,6 +79,7 @@
       <div class="tuiles">
         <Tuile etiquette="Où l'obtenir" icone="contrat">{#key plan.id}<Origines id={plan.id} />{/key}</Tuile>
         <div class="colonne">
+          {#if classeDe(plan)}<Tuile etiquette="Aperçu" icone="vaisseau"><Apercu3D classe={classeDe(plan)} nom={nomDe(plan)} /></Tuile>{/if}
           <Tuile etiquette="Recette" icone="plan" note={plan.choisir_emplacements ? `${plan.choisir_emplacements} au choix` : null}>
             {#if plan.recette.length}<Besoins {cible} />{:else}<p class="c-vide">Recette absente des fichiers du jeu.</p>{/if}
           </Tuile>

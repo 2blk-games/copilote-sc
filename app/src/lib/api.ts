@@ -134,6 +134,8 @@ export const api = {
   lireScan: () => invoke<{ masse: number; resistance: number; instabilite: number | null } | null>('lire_scan'),
   hologrammesIndex: () => invoke<IndexHologrammes | null>('hologrammes_index'),
   hologramme: (fichier: string) => invoke<ArrayBuffer>('hologramme', { fichier }),
+  /** Demande le modèle d'un objet du jeu (clic du joueur) ; il arrive dans l'index quelques secondes après. */
+  genererHologramme: (classe: string, nom: string) => invoke<void>('generer_hologramme', { classe, nom }),
   /** HUD sur le jeu : fenêtre transparente toujours devant, posée dans un coin de l'écran principal. */
   reglerHud: (affiche: boolean, ancre: string, marge: number, largeur: number, hauteur: number) =>
     invoke<void>('regler_hud', { affiche, ancre, marge, largeur, hauteur }),

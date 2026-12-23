@@ -164,6 +164,24 @@ fn hologrammes_index(p: Etat) -> Option<serde_json::Value> {
     serde_json::from_str(&std::fs::read_to_string(f).ok()?).ok()
 }
 
+/// Génère l'hologramme d'un objet du jeu (arme, armure, composant) à la demande du joueur, comme pour
+/// un vaisseau (ADR 0009) : lecture seule du Data.p4k, modèle gardé sur le PC. Rend tout de suite ;
+/// l'avancement se lit dans l'index (`en_cours`, `echec`, `fichier`).
+#[tauri::command]
+fn generer_hologramme(p: Etat, classe: String, nom: String) -> Result<(), String> {
+    if !hologrammes::classe_valide(&classe) {
+        return Err("nom d'objet refusé".into());
+    }
+    let config = p.config.lock().unwrap().clone();
+    let outils = hologrammes::Outils::depuis(&config, &p.dossier_donnees())
+        .ok_or("Le dossier du jeu n'est pas réglé dans Paramètres.")?;
+    if let Some(manque) = outils.manque() {
+        return Err(manque.into());
+    }
+    hologrammes::assurer(outils, classe, nom);
+    Ok(())
+}
+
 /// Un modèle .glb du dossier des hologrammes, en binaire. Nom de fichier simple seulement.
 #[tauri::command]
 async fn hologramme(p: Etat<'_>, fichier: String) -> Result<tauri::ipc::Response, String> {
@@ -472,6 +490,7 @@ pub fn run() {
             ecrire_profil_commandes,
             lire_scan,
             hologrammes_index,
+            generer_hologramme,
             hologramme,
             hud::regler_hud,
         ]);
