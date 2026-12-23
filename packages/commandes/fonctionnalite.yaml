@@ -23,13 +23,13 @@
   tests: [packages/commandes/tests/commandes.test.ts, app/src-tauri/src/commandes.rs]
   notes: "ADR 0012. Le profil reprend l'en-tête d'un export du jeu. Pas encore chargé en jeu : à confirmer par Nate au premier profil écrit."
 - id: commandes.controles
-  nom: Contrôles automatiques des commandes (action disparue du patch, entrée sans bouton, actions qui partent ensemble, écart au profil de référence)
+  nom: Contrôles automatiques des commandes (action disparue du patch, entrée sans bouton, actions qui partent ensemble, écart au profil de référence, réglages d'origine du jeu compris)
   cycle: experimental
   cree_pour: 5.0.0
   verifie_pour: 5.0.0
-  verifie_le: 2026-12-22
+  verifie_le: 2026-12-23
   verifie_par: [tests]
   depend_de:
     donnees: [patchs/5.0.0/commandes.json]
   tests: [packages/commandes/tests/commandes.test.ts]
-  notes: "La liste des actions du patch comprend les actions sans libellé (clé internes de commandes.json), pour ne pas les prendre pour des actions disparues."
+  notes: "La liste des actions du patch comprend les actions sans libellé (clé internes de commandes.json), pour ne pas les prendre pour des actions disparues. Vérifié aussi le 23/12 sur les vrais fichiers de Nate : deux fausses alertes retirées (souris des véhicules au sol et inversion mgv_move, égales aux réglages d'origine que le jeu n'écrit pas), 8 commandes MFD vraiment effacées."

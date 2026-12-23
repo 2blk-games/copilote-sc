@@ -67,7 +67,7 @@
   <label class="reglage">
     <input type="checkbox" checked={r.inverse ? valeurs[r.id] === 0 : valeurs[r.id] === 1}
       onchange={(e) => (valeurs[r.id] = e.currentTarget.checked !== !!r.inverse ? 1 : 0)} />
-    <span>{r.nom}{#if valeurs[r.id] < 0} <em>pas encore choisi</em>{/if}{#if r.aide}<small>{r.aide}</small>{/if}</span>
+    <span>{r.nom}{#if valeurs[r.id] < 0}{" · "}<em>pas encore choisi</em>{/if}{#if r.aide}<small>{r.aide}</small>{/if}</span>
   </label>
 {/snippet}
 {#snippet choix(r: Reglage)}

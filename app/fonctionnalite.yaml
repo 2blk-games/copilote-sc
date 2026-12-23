@@ -271,7 +271,7 @@
   tests: [packages/encyclopedie/tests/encyclopedie.test.ts, packages/encyclopedie/tests/livraisons.test.ts, app/tests/uex.test.ts]
   notes: "Vu en image le 23/12 à 1600 × 900 avec un état simulé et des réponses UEX inventées à la forme de l'API ; la vraie demande à UEX depuis l'app installée reste à voir chez Nate. Les prix sont demandés à UEX sans jeton à l'ouverture de l'écran et gardés un jour sur le PC ; rien du joueur n'est envoyé."
 - id: commandes.sticks_3d
-  nom: Les deux SOL-R 2 en volume sur l'écran Commandes (modèle fait par l'app, pièces cliquables, vue qu'on tourne)
+  nom: Les deux SOL-R 2 en 3D sur l'écran Commandes (vrai modèle téléchargé chez son auteur sur un clic, repères par commande, vue qu'on tourne)
   cycle: experimental
   cree_pour: 5.0.0
   verifie_pour: 5.0.0
@@ -280,8 +280,8 @@
   depend_de:
     donnees: [patchs/5.0.0/commandes.json]
     fichiers_locaux: [controls/mappings, profil Joystick Gremlin]
-  tests: [app/tests/ecranCommandes.test.ts, packages/commandes/tests/commandes.test.ts]
-  notes: "Vérifié en images le 23/12 (deux sticks, un seul stick, pièce choisie, fils à l'échelle 1,2). Modèle refait le 23/12 (0.10.1) d'après les photos des sticks de Nate ; place du bouton 29 et du curseur de réglage supposée. Pas encore vu dans l'app installée."
+  tests: [app/tests/modeleStick.test.ts, app/tests/ecranCommandes.test.ts, packages/commandes/tests/commandes.test.ts]
+  notes: "ADR 0015. Vérifié le 23/12 par tests (repères, téléchargement refusé si le fichier n'est pas celui attendu) et en images avec le vrai modèle (deux sticks, un seul, commande choisie, gâchette vue de l'arrière, invitation sans modèle). Le téléchargement depuis l'app installée et le rendu sous Windows restent à voir chez Nate. Bouton 29 = appui du mini-stick et axes 7 et 8 = axes virtuels des deux molettes : supposé d'après la notice, pas vérifié sur ses sticks (Nate ne sait pas, 23/12)."
 - id: plans.apercu_3d
   nom: Hologramme de l'objet d'un plan, généré depuis le jeu sur un clic
   cycle: experimental

@@ -1,10 +1,11 @@
 <script lang="ts">
-  // Un stick : son modèle en volume au milieu, et de chaque côté les étiquettes de ses commandes avec
+  // Un stick : son modèle en volume au milieu (s'il est sur ce PC), et de chaque côté les étiquettes de ses commandes avec
   // l'action posée dessus dans la situation et la couche affichées. Un fil relie chaque étiquette à sa
   // commande et la suit quand on tourne le stick. Les commandes sans action restent hors de la liste
   // tant qu'on ne demande pas à les voir : l'écran ne montre que ce qui sert.
   import { NOMS_FACONS, contexteDe, nomAction, type Affectation, type Controle, type Cote, type Partie } from '@copilote/commandes';
   import { ecran, SOLR2 } from './etat.svelte';
+  import { modele } from './modele.svelte';
   import { colonneDe } from './modele3d';
   import { echelleActuelle } from '../lib/echelle';
   import Stick3D, { type Point } from './Stick3D.svelte';
@@ -120,7 +121,8 @@
   <div class="milieu">
     <h2>{cote === 'G' ? 'Stick gauche' : 'Stick droit'}</h2>
     <div class="dessin" bind:this={dessin}><Stick3D {cote} onprojeter={(p) => (points = p)} /></div>
-    <p class="aide">Glisse pour tourner · double clic pour revenir de face{#if libres && !ecran.libres} · {libres} commande{libres > 1 ? 's' : ''} libre{libres > 1 ? 's' : ''} ici{/if}</p>
+    <p class="aide">{#if modele.etat === 'pret'}Glisse pour tourner · double clic pour revenir de face{#if libres && !ecran.libres}{' · '}{/if}{/if}{#if libres && !ecran.libres}{libres} commande{libres > 1 ? 's' : ''} libre{libres > 1 ? 's' : ''} ici{/if}</p>
+    {#if modele.etat === 'pret'}<p class="aide origine">Modèle 3D : HOTAS Uplink, DeltaWerks</p>{/if}
   </div>
   {@render cartes('d')}
   <svg class="fils" aria-hidden="true">
@@ -128,7 +130,8 @@
       {const c = $derived(SOLR2.find((x) => x.id === f.id)!)}
       {const etat = $derived({ fort: actif(c, 'selection') || actif(c, 'survol'), trouve: ecran.trouve(cote, c), cache: f.cache })}
       {#if f.d}<path d={f.d} class={etat} />{/if}
-      {#if f.d || etat.fort}<circle cx={f.x} cy={f.y} r={etat.fort ? 5 : 2.5} class={etat} />{/if}
+      {#if etat.fort && !f.cache}<circle cx={f.x} cy={f.y} r="13" class="halo" />{/if}
+      {#if f.d || etat.fort}<circle cx={f.x} cy={f.y} r={etat.fort ? 6 : 3} class={etat} />{/if}
     {/each}
   </svg>
 </section>
@@ -144,12 +147,14 @@
   .fils circle.trouve { fill: var(--c-ok); }
   .fils path.fort { stroke: var(--c-accent); stroke-width: 1.6; opacity: 1; }
   .fils circle.fort { fill: none; stroke: var(--c-accent); stroke-width: 2; opacity: 1; }
+  .fils circle.halo { fill: var(--c-accent); stroke: none; opacity: 0.28; filter: blur(5px); }
 
   .milieu { display: flex; flex-direction: column; align-items: center; gap: var(--e-1); position: sticky; top: 0; min-width: 0; }
   h2 { margin: 0; font-size: var(--t-mini); font-weight: 600; letter-spacing: var(--capitales); text-transform: uppercase; color: var(--c-texte-doux); }
   .dessin { width: 100%; aspect-ratio: 5 / 6; max-height: calc(100 * var(--vh, 1vh) - 250px); min-height: 380px;
     background: radial-gradient(ellipse 60% 46% at 50% 56%, rgba(127, 208, 255, 0.1), transparent 70%); }
   .aide { margin: 0; font-size: var(--t-mini); color: var(--c-texte-discret); text-align: center; }
+  .aide.origine { opacity: 0.75; }
 
   .colonne { display: flex; flex-direction: column; gap: 6px; min-width: 0; position: relative; z-index: 1; }
   .carte { border-radius: var(--r-moyen); box-shadow: inset 0 0 0 1px var(--c-trait); background: var(--plaque); overflow: hidden; }

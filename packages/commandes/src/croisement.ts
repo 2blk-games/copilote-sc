@@ -13,6 +13,10 @@ export interface PaquetCommandes {
   actions: ActionJeu[];
   /** Actions sans libellé (non réglables dans le menu du jeu) : [carte, id]. */
   internes?: [string, string][];
+  /** Axes de joystick que le jeu inverse d'origine (`optiontree` joystick de defaultProfile.xml). */
+  inversions_origine?: { axes: string[] };
+  /** Cartes que le jeu efface d'actionmaps.xml quand on charge un profil (défaut du jeu). */
+  cartes_effacees?: { cartes: string[] };
 }
 
 /** Ce qu'une commande physique envoie au jeu. */

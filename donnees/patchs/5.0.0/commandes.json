@@ -9982,5 +9982,26 @@
    "server_renderer",
    "v_view_cycle_fwd"
   ]
- ]
+ ],
+ "inversions_origine": {
+  "source": "datacore-local",
+  "lu_le": "2026-12-23T11:28:00Z",
+  "version_jeu": "5.0.0",
+  "confiance": "haute",
+  "remarque": "optiontree joystick de defaultProfile.xml, lu dans la copie texte posée par Stelliverse sur le PC du joueur ; ses 1 096 actions et leurs touches d'origine sont identiques à ce paquet.",
+  "axes": [
+   "mgv_move",
+   "mining_throttle"
+  ]
+ },
+ "cartes_effacees": {
+  "source": "essai-en-jeu",
+  "lu_le": "2026-12-23T11:28:00Z",
+  "version_jeu": "5.0.0",
+  "confiance": "haute",
+  "remarque": "Profil chargé en jeu le 22/12/2026 : seule carte absente d'actionmaps.xml ensuite. Défaut décrit aussi par la page du preset Subliminal SOL-R 2 (SC vehicle_mfd wipe).",
+  "cartes": [
+   "vehicle_mfd"
+  ]
+ }
 }

@@ -113,6 +113,7 @@ export function reponses(racine, scene, options = {}) {
       lire_scan: null, regler_hud: null, ...assistantIa(options.ia ?? 'sans'),
       hologrammes_index: options.sansModele ? null : { version_jeu: '5.0.0', vaisseaux: { rsi_hermes: { nom: 'RSI Hermes', fichier: 'rsi_hermes.glb', genre: 'vaisseau' }, misc_prospector: { nom: 'MISC Prospector', fichier: 'misc_prospector.glb', genre: 'vaisseau' } } },
       generer_hologramme: null,
+      modele_stick_present: !!options.modeleStick, telecharger_modele_stick: null,
       etat_commandes: options.sansCommandes ? { fichier: null, erreur: 'Dossier du jeu non choisi', profil: { peripheriques: [], liaisons: [] }, materiel: { sticksThrustmaster: null, gremlin: null }, actuel: null, profils: [], gremlin: null } : commandes(racine),
       ecrire_profil_commandes: 'D:\\Jeux\\StarCitizen\\LIVE\\user\\client\\0\\controls\\mappings\\layout_essai.xml',
       actions_jeu: etat.actionsDisponibles ? actions : [],
@@ -142,6 +143,7 @@ export function poserFauxTauri({ commandes, binaires, etiquette, stockage = {}, 
     invoke: async (commande, args = {}) => {
       if (commande === 'plugin:event|listen') { ecoutes.set(++n, args); return n; }
       if (commande === 'plugin:event|unlisten') { ecoutes.delete(args.eventId); return null; }
+      if (commande === 'modele_stick') return (await fetch('/__modele-stick')).arrayBuffer();
       if (commande === 'hologramme') {
         const b = binaires[args.fichier];
         if (!b) throw 'fichier absent';

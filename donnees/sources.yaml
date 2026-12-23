@@ -51,6 +51,15 @@
   fiabilite: haute
   verifie_le: 2026-12-21
 
+- id: essai-en-jeu
+  nom: Constat fait en jeu ou sur les fichiers que le jeu écrit sur le PC de Nate
+  type: atelier-local
+  couvre: [cartes_de_commandes_effacees]
+  ne_couvre_pas: [valeurs_lisibles_dans_les_fichiers_du_jeu]
+  remarque: "vehicle_mfd effacée d'actionmaps.xml au chargement d'un profil ; défaut décrit aussi par le preset Subliminal (https://github.com/Subs-Curated-Bindings/docs/blob/main/docs/joysticks/tm-sol-r-2.md). À revérifier à chaque patch"
+  version_jeu: 5.0.0
+  fiabilite: haute
+  verifie_le: 2026-12-23
 - id: modele-communautaire-minage
   nom: Modèle de casse des roches des calculateurs communautaires (Regolith, PeaceFrog Rock Breaker)
   type: connaissance
