@@ -1,0 +1,12 @@
+{
+  "id": "/copilote-sc/telephone/",
+  "name": "Copilote SC, panneau",
+  "short_name": "Copilote",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#060a15",
+  "theme_color": "#060a15",
+  "icons": [{ "src": "icone.png", "sizes": "256x256", "type": "image/png", "purpose": "any maskable" }]
+}

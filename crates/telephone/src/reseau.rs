@@ -74,6 +74,19 @@ pub fn adresses() -> Vec<Adresse> {
     trier(l, principale())
 }
 
+/// Où un téléphone déjà relié peut retrouver ce PC : ses adresses du moment, puis son nom sur le
+/// réseau local (Windows et Android savent le résoudre), qui survit à un changement d'adresse.
+pub fn hotes() -> Vec<String> {
+    let mut l: Vec<String> = adresses().iter().map(|a| a.ip.to_string()).collect();
+    let nom = std::env::var("COMPUTERNAME")
+        .unwrap_or_default()
+        .to_lowercase();
+    if !nom.is_empty() && nom.chars().all(|c| c.is_ascii_alphanumeric() || c == '-') {
+        l.push(format!("{nom}.local"));
+    }
+    l
+}
+
 /// Un QR code prêt à dessiner : la taille du carré et le tracé SVG de ses cases noires.
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct Qr {

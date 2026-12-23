@@ -7,10 +7,9 @@ use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
-use sha2::{Digest, Sha256};
 use tokio::sync::watch;
 
-use crate::hasard;
+use crate::{empreinte, hasard};
 
 /// Un code d'appairage ne sert qu'une fois, et pendant ce temps seulement.
 pub const VIE_CODE: Duration = Duration::from_secs(10 * 60);
@@ -74,13 +73,6 @@ pub struct Registre {
     connectes: Mutex<HashMap<String, u32>>,
     /// Avance à chaque changement (réglage, appairage, retrait, connexion).
     revision: watch::Sender<u64>,
-}
-
-fn empreinte(jeton: &str) -> String {
-    Sha256::digest(jeton.as_bytes())
-        .iter()
-        .map(|b| format!("{b:02x}"))
-        .collect()
 }
 
 fn maintenant() -> i64 {

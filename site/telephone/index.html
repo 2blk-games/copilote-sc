@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!-- La page n'exécute que ses fichiers et l'interface reçue du PC, et n'envoie rien au site. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src data:; connect-src 'self' https:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#060a15" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="manifest" href="manifeste.json" />
+    <link rel="icon" href="icone.png" />
+    <link rel="apple-touch-icon" href="icone.png" />
+    <link rel="stylesheet" href="accueil.css" />
+    <title>Copilote SC</title>
+  </head>
+  <body>
+    <div id="app"></div>
+    <main id="accueil" aria-live="polite">
+      <img src="icone.png" alt="" width="72" height="72" />
+      <h1>Connexion au PC…</h1>
+      <p id="texte"></p>
+      <button id="bouton" type="button" hidden></button>
+      <p id="aide" class="petit"></p>
+      <a id="secours" class="petit" hidden>Ouvrir le panneau autrement</a>
+    </main>
+    <script type="module" src="accueil.js"></script>
+  </body>
+</html>
