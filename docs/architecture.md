@@ -274,6 +274,8 @@ Un écran pour ce qui entoure la partie, quel que soit le métier : `packages/se
 - **Objectif** d'épargne dans le bilan : montant saisi, reste à gagner et temps au rythme de la session.
 - **Avant de partir** : une liste à cocher que le joueur écrit.
 
+Le tableau de bord a un onglet « Session » avec les panneaux `minuteurs` et `tournee` (`app/src/panneaux/`), détachables comme les autres.
+
 Les saisies (minuteurs, contrats, équipage, dépôts, notes, objectif, liste) sont un carnet gardé dans le stockage local de la vue web (`copilote.session.v1`), comme les préférences d'affichage : ce ne sont pas des faits de jeu, elles n'entrent pas dans le journal d'événements. Écartés faute de valeurs vérifiées en 5.0 : le cycle des hangars exécutifs de Pyro (les valeurs communautaires datent de la 4.10.3) et le journal de combat (lignes du Game.log non revues en 5.0).
 
 ## Structure du dépôt GitHub

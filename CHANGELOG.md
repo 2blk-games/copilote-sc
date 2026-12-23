@@ -12,6 +12,7 @@ Validé pour le jeu : 5.0.0 par tests et en images avec un journal simulé. Aucu
 - Mes affaires : où tu as quitté chacun de tes vaisseaux pour la dernière fois (lu dans le journal du jeu), ce que tu as laissé où (noté par toi, rangé par lieu, avec recherche) et tes notes de bord.
 - Objectif : note le prix de ce pour quoi tu économises, le bilan dit ce qu'il manque et en combien d'heures au rythme de la session.
 - Avant de partir : une liste à cocher, que tu écris à ta façon.
+- Tableau de bord : nouvel onglet « Session » (aussi sur le 2e écran) avec deux panneaux détachables, Minuteurs et Tournée (prochain arrêt, quoi charger et livrer, « Arrêt fait »).
 
 ## À venir · plans, récompenses et Wikelo
 
