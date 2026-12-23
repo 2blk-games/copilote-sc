@@ -72,7 +72,9 @@ impl Outils {
     /// Ce qui manque pour générer un modèle, dit au joueur ; None si tout est là.
     pub fn manque(&self) -> Option<&'static str> {
         if !self.starbreaker.exists() {
-            Some("StarBreaker n'est pas installé dans le dossier des données (outils\\starbreaker).")
+            Some(
+                "StarBreaker n'est pas installé dans le dossier des données (outils\\starbreaker).",
+            )
         } else if !self.p4k.exists() {
             Some("Data.p4k introuvable dans le dossier du jeu réglé dans Paramètres.")
         } else {

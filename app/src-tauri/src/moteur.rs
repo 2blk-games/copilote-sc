@@ -257,7 +257,9 @@ pub async fn boucle(app: AppHandle, p: Arc<Partage>, mut rx: mpsc::UnboundedRece
                 .unwrap_or_default();
             if etat.mode == "live" && !classe.is_empty() && classe != derniere_classe {
                 let config = p.config.lock().unwrap().clone();
-                if let Some(outils) = crate::hologrammes::Outils::depuis(&config, &p.dossier_donnees()) {
+                if let Some(outils) =
+                    crate::hologrammes::Outils::depuis(&config, &p.dossier_donnees())
+                {
                     crate::hologrammes::assurer(
                         outils,
                         classe.clone(),
