@@ -1,5 +1,5 @@
 // Les lieux de la carte du patch, chargés à la demande : noms proposés à la saisie et distances.
-import { Atlas, trajet, trouverNom, titre, type PaquetCarte } from '@copilote/carte';
+import { Atlas, trajet, trouverLieu, trouverNom, titre, type PaquetCarte } from '@copilote/carte';
 
 let atlas = $state.raw<Atlas | null>(null);
 /** Ce que la carte dit d'un astre : son nom, son genre et, pour une lune, la planète autour de laquelle elle tourne. */
@@ -50,4 +50,30 @@ export function trajetLieux(de: string, vers: string): { km: number; vols: numbe
   if (a === b) return { km: 0, vols: 0 };
   const t = trajet(atlas, a, b);
   return t ? { km: t.km, vols: t.etapes.filter((e) => e.type === 'vol').length } : null;
+}
+
+/** Distance de vol en km depuis l'endroit que le jeu annonce ; null si la carte ne connaît pas l'un des deux. */
+export function distanceDepuis(chemin: string[], vers: string): number | null {
+  const a = atlas && trouverLieu(atlas, chemin), b = atlas && trouverNom(atlas, vers);
+  if (!atlas || !a || !b) return null;
+  return a === b ? 0 : trajet(atlas, a, b)?.km ?? null;
+}
+
+/** L'identifiant d'un lieu nommé, pour l'ouvrir sur la Carte. */
+export const idLieu = (nom: string): string | null => (atlas && trouverNom(atlas, nom)?.id) ?? null;
+
+/**
+ * Les lieux que désignent des repères du jeu (mètres). Seules les stations se retrouvent : leur repère
+ * est dans le système. Celui d'un lieu au sol est dans l'astre, bien plus près de zéro, et le jeu ne dit pas lequel.
+ */
+export function lieuxDesReperes(positions: [number, number, number][]): string[] {
+  if (!atlas) return [];
+  const noms = new Set<string>();
+  for (const p of positions) {
+    const km = p.map((x) => x / 1000);
+    if (Math.hypot(...km) < 1e6) continue;
+    const ici = [...atlas.objets.values()].filter((o) => !o.astre && Math.hypot(...o.pos.map((x, i) => x - km[i])) < 50);
+    if (ici.length === 1) noms.add(titre(ici[0]));
+  }
+  return [...noms];
 }

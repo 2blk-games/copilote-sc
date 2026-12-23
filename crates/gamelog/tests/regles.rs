@@ -6,6 +6,9 @@ use std::collections::BTreeSet;
 struct Fiche {
     id: String,
     exemple: String,
+    /// La même règle dans une autre langue du jeu ou une autre forme de la ligne.
+    #[serde(default)]
+    autres_exemples: Vec<String>,
     vu_en: Vec<serde_yaml::Value>,
     verifie_pour: serde_yaml::Value,
 }
@@ -54,5 +57,9 @@ fn regles_declarees() {
             f.id
         );
         assert!(lue.ts_ms > 0, "{} : horodatage non lu", f.id);
+        for autre in &f.autres_exemples {
+            let regle = gamelog::analyser_ligne(autre).map(|l| l.regle);
+            assert_eq!(regle, Some(f.id.as_str()), "{} : autre exemple", f.id);
+        }
     }
 }

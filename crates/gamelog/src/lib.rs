@@ -68,8 +68,10 @@ pub enum Evenement {
     },
     /// Le jeu a refusé la dernière transaction de marchandise.
     TransactionRefusee,
+    /// `objet` est l'identifiant de l'article dans les fichiers du jeu.
     AchatBoutique {
         boutique: String,
+        objet: String,
         article: String,
         prix: f64,
         quantite: u32,
@@ -95,6 +97,10 @@ pub enum Evenement {
         generateur: String,
         contrat: String,
         contrat_id: String,
+        /// L'objectif que le repère désigne, et sa position en mètres. Elle est dans le repère du système
+        /// pour une station, dans celui de l'astre pour un lieu au sol.
+        objectif_id: Option<String>,
+        position: Option<[f64; 3]>,
     },
     MissionTerminee {
         mission_id: String,
@@ -104,6 +110,13 @@ pub enum Evenement {
     ObjectifNouveau {
         mission_id: String,
         texte: String,
+        objectif_id: Option<String>,
+    },
+    /// Le serveur donne l'état d'un objectif : `inprogress`, `completed`, `failed`…
+    ObjectifEtat {
+        mission_id: String,
+        objectif_id: String,
+        etat: String,
     },
     ObjectifTermine {
         texte: String,
