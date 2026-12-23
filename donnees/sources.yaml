@@ -26,10 +26,10 @@
   nom: UEX Corp API 2.0
   url: https://api.uexcorp.uk/2.0
   type: api-http
-  couvre: [prix_marchandises, routes, historique_prix, vehicules, prix_vehicules, distances_terminaux]
-  remarque: lectures sans jeton, 120 req/min, cache 30 min ; jeton seulement pour les données perso
+  couvre: [prix_marchandises, routes, historique_prix, vehicules, prix_vehicules, locations_vehicules, prix_objets, terminaux, distances_terminaux]
+  remarque: lectures sans jeton, 120 req/min, cache 30 min (un jour pour les prix d'objets et de vaisseaux de l'encyclopédie) ; jeton seulement pour les données perso. `item_uuid` = identifiant de l'objet dans le DataCore (vérifié le 22/12/2026 sur deux objets). Conditions d'usage à relire avant une diffusion large.
   fiabilite: haute
-  verifie_le: 2026-12-05
+  verifie_le: 2026-12-22
 
 - id: wiki-api
   nom: Star Citizen Wiki API

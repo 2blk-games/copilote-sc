@@ -7,6 +7,12 @@
 - Assistant IA en option (ADR 0013) : avec ta clé API Claude, gardée dans le coffre de Windows, tu peux poser une question libre. Elle ne part que si tu cliques sur « Demander à l'IA », le coût estimé est affiché avant et le coût réel après. L'IA lit les données du Copilote et, si tu l'autorises, cherche sur trois sites vérifiés. Ta position et ta télémétrie ne sont jamais envoyées.
 - Réglages dans Paramètres : modèle (Haiku 5.5 par défaut, Sonnet 5.6 ou Opus 5.6), plafond par mois (5 $ par défaut), recherche web. Une réponse déjà payée est gardée : la reposer est gratuit.
 - Pas encore essayé avec une vraie clé ni en jeu : vérifié par tests et avec une API simulée.
+## À venir · encyclopédie du jeu
+
+- Nouvel écran « Encyclopédie » : une seule barre de recherche, en français ou en anglais, sans se soucier des accents ni d'une faute de frappe. Elle cherche parmi 11 000 fiches : objets, armes, armures, vaisseaux et véhicules, minerais et gemmes, lieux, contrats, plans.
+- Chaque fiche dit ce que c'est (fabricant, taille, caractéristiques et description du jeu) et où le trouver : boutiques qui le vendent ou le louent avec leur prix, caisses et adversaires qui peuvent le donner avec une chance estimée, astres et champs d'astéroïdes où le miner avec la part des gisements.
+- Les prix et les boutiques ne sont pas dans les fichiers du jeu : ils viennent de UEX, relevés par les joueurs, et sont affichés avec la date du relevé. Tout le reste vient des fichiers du jeu 5.0.0.
+- Depuis un minerai on ouvre la fiche de la lune, et depuis une lune celle de chaque minerai qu'on y récolte.
 
 ## À venir · plans, récompenses et Wikelo
 

@@ -15,6 +15,7 @@
     "@copilote/carte": "*",
     "@copilote/commandes": "*",
     "@copilote/domaine": "*",
+    "@copilote/encyclopedie": "*",
     "@copilote/minage": "*",
     "@copilote/missions": "*",
     "@copilote/trading": "*",

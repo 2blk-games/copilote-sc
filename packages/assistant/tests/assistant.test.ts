@@ -158,4 +158,22 @@ describe('consignes et coût', () => {
     expect(r.materiau).toBe('quantainium');
     expect(r.zones.length).toBeGreaterThan(0);
   });
+
+  it('objet de l\'encyclopédie : boutiques par prix, puis butin par chance', () => {
+    const fiche = { id: 'objet:x', genre: 'objet' as const, nom: 'Arrowhead Sniper Rifle', nom_fr: null, sous_titre: 'Arme' };
+    const encyclopedie = {
+      chercher: (t: string) => (/arrowhead/i.test(t) ? [{ fiche, note: 0.9 }] : []),
+      lire: (id: string) => (id === fiche.id ? { ...fiche, ou_trouver: [
+        { nom: 'Table A', genre: 'butin', chance_pct: 3.3 },
+        { nom: 'Boutique chère', genre: 'boutique', prix: 9000 },
+        { nom: 'Boutique pas chère', genre: 'boutique', prix: 7000, lu_le: '2026-12-22T10:00:00Z' },
+      ] } : null),
+    };
+    const c = { ...base, sources: [encyclopedie] };
+    const r = repondre('où acheter arrowhead', c, creerSources(c))!;
+    expect(r.forme).toBe('acheter');
+    expect(r.lignes.map((l) => l.texte)).toEqual(['Boutique pas chère', 'Boutique chère', 'Table A']);
+    expect(r.lignes[0].valeur).toContain('7');
+    expect(r.cible).toEqual({ module: 'encyclopedie', fiche: 'objet:x' });
+  });
 });

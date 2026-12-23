@@ -234,16 +234,28 @@ function repondreFiche(f: Fiche, intention: Intention | null, c: Contexte, sourc
     if (Array.isArray(d.services)) lignes.push({ texte: (d.services as string[]).join(', '), detail: 'Services' });
     return { forme: 'lieu', titre: o.nom, origine, cible: { module: 'carte', fiche: f.id }, lignes };
   }
-  // Objet ou vaisseau : ce que l'encyclopédie sait, mis en lignes.
+  // Objet ou vaisseau : ce que l'encyclopédie sait. Où l'avoir d'abord (boutiques par prix, puis butin par chance).
   const d = source.lire(f.id);
   if (!d) return null;
-  const lignes: Ligne[] = Object.entries(d)
-    .filter(([k, v]) => !['id', 'genre', 'nom', 'nom_fr', 'donnees'].includes(k) && v !== undefined && v !== null && (typeof v !== 'object' || Array.isArray(v)))
-    .slice(0, 8)
-    .map(([k, v]) => ({ texte: Array.isArray(v) ? v.map((x) => (typeof x === 'object' ? Object.values(x as object).filter((y) => typeof y !== 'object').join(' · ') : String(x))).slice(0, 4).join(' ; ') : String(v), detail: k.replace(/_/g, ' ') }));
+  const aUEC = (n: number) => `${Math.round(n).toLocaleString('fr-FR')} aUEC`;
+  const ou = (Array.isArray(d.ou_trouver) ? d.ou_trouver : []) as { nom: string; genre: string; chance_pct?: number; prix?: number; prix_location?: number; detail?: string; lu_le?: string }[];
+  const boutiques = ou.filter((t) => t.genre === 'boutique').sort((a, b) => (a.prix ?? a.prix_location ?? Infinity) - (b.prix ?? b.prix_location ?? Infinity));
+  const ailleurs = ou.filter((t) => t.genre !== 'boutique').sort((a, b) => (b.chance_pct ?? 0) - (a.chance_pct ?? 0));
+  const libelles: Record<string, string> = { boutique: 'Boutique', butin: 'Butin', gisement: 'Gisement' };
+  const lignes: Ligne[] = [...boutiques, ...ailleurs].slice(0, 8).map((t) => ({
+    texte: t.nom,
+    detail: [libelles[t.genre] ?? t.genre, t.detail, t.genre === 'boutique' && t.lu_le ? `relevé le ${new Date(t.lu_le).toLocaleDateString('fr-FR')}` : ''].filter(Boolean).join(' · '),
+    valeur: t.prix ? aUEC(t.prix) : t.prix_location ? `${aUEC(t.prix_location)} par jour` : t.chance_pct !== undefined ? `${t.chance_pct.toLocaleString('fr-FR')} %` : undefined,
+  }));
+  for (const [k, titre] of [['fabricant', 'Fabricant'], ['role', 'Rôle'], ['equipage', 'Équipage']] as const) {
+    if (lignes.length < 8 && (typeof d[k] === 'string' || typeof d[k] === 'number')) lignes.push({ texte: String(d[k]), detail: titre });
+  }
+  const notes: string[] = [];
+  if (!boutiques.length) notes.push('Aucun prix de boutique connu ici : les prix ne sont pas dans les fichiers du jeu, ils viennent des relevés UEX (écran Encyclopédie).');
+  if (ailleurs.some((t) => t.genre === 'butin')) notes.push('Le pourcentage de butin est une chance estimée par tirage de la table.');
   return {
-    forme: intention === 'acheter' ? 'acheter' : 'fiche', titre: nom, sous_titre: `${NOMS_GENRES[f.genre]} · ${f.sous_titre}`, origine,
-    cible: { module: 'encyclopedie', fiche: f.id }, lignes,
+    forme: intention === 'acheter' ? 'acheter' : 'fiche', titre: intention === 'acheter' ? `Où avoir : ${nom}` : nom, sous_titre: f.sous_titre, origine,
+    cible: { module: 'encyclopedie', fiche: f.id }, lignes, note: notes.join(' ') || undefined, incomplet: intention === 'acheter' && !boutiques.length,
   };
 }
 

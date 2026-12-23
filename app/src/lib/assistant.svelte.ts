@@ -7,14 +7,39 @@ import {
   type Contexte, type Modele, type Source,
 } from '@copilote/assistant';
 import { Atlas, trouverLieu, type PaquetCarte } from '@copilote/carte';
+import * as enc from '@copilote/encyclopedie';
 import type { Liaison } from '@copilote/commandes';
 import type { PaquetGisements } from '@copilote/minage';
 import { api, type ReponseIa, type VueIa } from './api';
 import { paquetCommandes } from './commandes';
 import { etat } from './etat.svelte';
+import { chargerEncyclopedie, chargerPrix } from './encyclopedie.svelte';
 import { chargerPlans, donnees, mesPlans } from './plans.svelte';
 
 export interface Pret { contexte: Contexte; source: Source }
+
+/**
+ * L'encyclopédie vue comme une source de l'assistant, pour ses objets et ses vaisseaux
+ * (lieux, matériaux et plans ont déjà leur source, avec les distances depuis le joueur).
+ */
+function sourceEncyclopedie(index: enc.Index): Source {
+  const SIENS: enc.GenreFiche[] = ['objet', 'vaisseau'];
+  return {
+    chercher(texte, options = {}) {
+      const genres = options.genres ? SIENS.filter((g) => options.genres!.includes(g)) : SIENS;
+      if (!genres.length) return [];
+      // Ses notes vont de 0 à 100 et plus ; celles de l'assistant de 0 à 1.
+      return enc.chercher(index, texte, { genres, max: options.max }).map((t) => ({ fiche: t.fiche, note: Math.min(0.99, t.note / 100) }));
+    },
+    lire(id) {
+      if (!SIENS.some((g) => id.startsWith(`${g}:`))) return null;
+      const d = enc.lireFiche(index, id);
+      if (!d) return null;
+      const { fichier: _fichier, source: _source, confiance: _confiance, ...reste } = d;
+      return { ...reste, donnees: `fichiers du jeu ${index.version_jeu} ; prix : relevés UEX` };
+    },
+  };
+}
 
 let pret: Promise<Pret> | null = null;
 let liaisons: Liaison[] = [];
@@ -24,8 +49,11 @@ export function preparer(): Promise<Pret> {
   pret ??= Promise.all([
     import('../../../donnees/patchs/5.0.0/carte.json'),
     import('../../../donnees/patchs/5.0.0/gisements.json'),
+    chargerEncyclopedie(),
     chargerPlans(),
-  ]).then(([carte, gisements]) => {
+  ]).then(([carte, gisements, index]) => {
+    // Les prix des boutiques viennent de UEX (gardés un jour sur le PC) ; sans eux la recherche marche quand même.
+    void chargerPrix().catch(() => {});
     const g = gisements.default as unknown as PaquetGisements;
     const contexte: Contexte = {
       versionJeu: g.version_jeu,
@@ -36,6 +64,7 @@ export function preparer(): Promise<Pret> {
       liaisons,
       mesRangs: mesPlans.rangs,
       ici: null,
+      sources: [sourceEncyclopedie(index)],
     };
     return { contexte, source: creerSources(contexte) };
   }).catch((e) => {

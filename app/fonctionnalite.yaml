@@ -248,3 +248,14 @@
     gamelog: [contrat_identifie, contrat_accepte, plan_recu, mission_terminee]
   tests: [app/tests/plans.test.ts, packages/missions/tests/missions.test.ts]
   notes: "Vu en image le 22/12 à 1600 × 900 et 1200 × 800 avec un état simulé ; à essayer en jeu. Les plans acquis viennent du journal (les noms de chargeurs y sont écrits sans leur capacité) et se corrigent à la main ; les rangs, la chasse et les cases restent sur le PC."
+- id: encyclopedie.ecran
+  nom: Écran Encyclopédie (recherche unique, fiche, où acheter ou louer avec les prix UEX, où ramasser, où miner)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-23
+  verifie_par: [tests]
+  depend_de:
+    donnees: [patchs/5.0.0/catalogue.json, patchs/5.0.0/butin.json, patchs/5.0.0/gisements.json, patchs/5.0.0/carte.json, patchs/5.0.0/missions.json]
+  tests: [packages/encyclopedie/tests/encyclopedie.test.ts, app/tests/uex.test.ts]
+  notes: "Vu en image le 23/12 à 1600 × 900 avec un état simulé et des réponses UEX inventées à la forme de l'API ; la vraie demande à UEX depuis l'app installée reste à voir chez Nate. Les prix sont demandés à UEX sans jeton à l'ouverture de l'écran et gardés un jour sur le PC ; rien du joueur n'est envoyé."

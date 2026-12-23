@@ -8,6 +8,7 @@
     type Cible, type Fiche, type Reponse, type Trouvee,
   } from '@copilote/assistant';
   import { annuler, chargerIa, dejaRepondu, demander, ia, preparer, rafraichir, type Gardee, type Pret } from '../lib/assistant.svelte';
+  import { ouvrirFiche as ouvrirDansEncyclopedie } from '../lib/encyclopedie.svelte';
   import { etat } from '../lib/etat.svelte';
 
   let { onaller }: { onaller: (module: string) => void } = $props();
@@ -84,13 +85,13 @@
     if (ouvert && pret) void rafraichir(pret).then(() => version++);
   });
 
-  const MODULE_DU_GENRE: Partial<Record<Fiche['genre'], string>> = { lieu: 'carte', plan: 'plans', contrat: 'plans', commande: 'commandes' };
+  const MODULE_DU_GENRE: Partial<Record<Fiche['genre'], string>> = { lieu: 'carte', plan: 'plans', contrat: 'plans', commande: 'commandes', materiau: 'encyclopedie', objet: 'encyclopedie', vaisseau: 'encyclopedie' };
   const NOMS_MODULES: Record<string, string> = { carte: 'la Carte', plans: 'Plans', commandes: 'Commandes', minage: 'Minage', encyclopedie: 'l\'encyclopédie' };
 
-  /** Ouvre l'écran qui montre la fiche ; l'écran visé reçoit son identifiant. */
+  /** Ouvre l'écran qui montre la fiche ; l'encyclopédie reçoit en plus la fiche à afficher. */
   function aller(cible: Cible | { module: string; fiche?: string }) {
-    if (cible.fiche) window.dispatchEvent(new CustomEvent('copilote:fiche', { detail: { id: cible.fiche } }));
-    if (cible.module !== 'encyclopedie') onaller(cible.module);
+    if (cible.module === 'encyclopedie' && cible.fiche) ouvrirDansEncyclopedie(cible.fiche);
+    onaller(cible.module);
     fermer();
   }
   function ouvrirFiche(f: Fiche) {
@@ -179,6 +180,12 @@
       const t = enTexte(x);
       if (!t) return '';
       if (i === 0 || typeof x === 'string' && !(k in LIBELLES)) return t;
+      if (k === 'options' || k === 'ou') return t;
+      if (k === 'scu') return `${t} SCU`;
+      if (k === 'quantite') return `× ${t}`;
+      if (k === 'parmi') return `parmi ${t}`;
+      if (k === 'prix') return `${t} aUEC`;
+      if (k === 'prix_location') return `${t} aUEC par jour`;
       if (k === 'distance_km') return `à ${nombre(x as number)} km`;
       if (k.endsWith('_pct')) return `${t} %`;
       return `${libelle(k).toLowerCase()} ${t}`;
@@ -271,7 +278,7 @@
             <section class="reponse">
               <header>
                 <h2>{reponse.titre}</h2>
-                {#if reponse.cible && reponse.cible.module !== 'encyclopedie'}<button type="button" class="lien" onclick={() => aller(reponse.cible!)}>Ouvrir dans {NOMS_MODULES[reponse.cible.module]}</button>{/if}
+                {#if reponse.cible}<button type="button" class="lien" onclick={() => aller(reponse.cible!)}>Ouvrir dans {NOMS_MODULES[reponse.cible.module]}</button>{/if}
               </header>
               {#if reponse.sous_titre}<p class="doux">{reponse.sous_titre}</p>{/if}
               <ul class="lignes">
