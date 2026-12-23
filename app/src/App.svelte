@@ -35,6 +35,8 @@
   import { choixFait } from './lib/outils';
   import Palette from './composants/Palette.svelte';
   import { aller, disponible, nav } from './lib/navigation.svelte';
+  import { resumer } from './lib/version';
+  import { chargerVersion, version } from './lib/version.svelte';
 
   const route = location.hash.replace(/^#\//, '');
   const panneau = route.startsWith('panneau-') ? PANNEAUX[route.slice(8)] : null;
@@ -71,6 +73,7 @@
   onMount(async () => {
     await suivreEtat();
     if (principale) {
+      void chargerVersion();
       ecouterAlertes();
       ecouterMinuteurs();
       partagerAvecTelephone();
@@ -93,6 +96,8 @@
     if (!assistant) void preparerAOuverture();
   }
 
+  /** Le numéro de version, toujours visible en bas du menu. */
+  const versionVue = $derived(resumer(version.numero, version.construction, version.etat));
   const tele = $derived(etat.connexions.telemetrie);
   const libelleTele = $derived(
     etat.mode === 'demo' ? 'Démo, partie simulée' :
@@ -113,10 +118,14 @@
   <div class="cadre">
     <BarreModules modules={menu} {actif} onchoisir={(id: string) => aller(id)} onrechercher={() => palette?.basculer()}>
       {#snippet pied()}
-        <EtatConnexion libelle={etat.connexions.gamelog === 'lecture' ? 'Journal du jeu lu' : 'Journal du jeu introuvable'}
+        <EtatConnexion libelle={etat.connexions.gamelog === 'lecture' ? 'Journal lu' : 'Journal introuvable'}
           etat={etat.connexions.gamelog === 'lecture' ? 'ok' : 'arret'} />
         <EtatConnexion libelle={libelleTele} etat={tele === 'connectee' ? 'ok' : tele === 'refusee' ? 'attention' : 'arret'} />
         {#if etat.versionJeu}<EtatConnexion libelle={'Jeu ' + etat.versionJeu} etat="ok" />{/if}
+        <button type="button" class="version" title="{versionVue.phrase} Clique pour le détail." onclick={() => aller('parametres', 'reglages')}>
+          <span>{versionVue.numero}</span>
+          {#if versionVue.mot}<span class={['mot', versionVue.ton]}>{versionVue.mot}</span>{/if}
+        </button>
       {/snippet}
     </BarreModules>
     <main class={{ bord: actif === 'tableau' }}>
@@ -140,6 +149,14 @@
 {/if}
 
 <style>
+  /* Le numéro de version, en bas du menu : discret, mais toujours là. */
+  .version { display: flex; flex-direction: column; align-items: center; gap: 1px; width: 100%; min-height: 0; padding: 6px 2px 0; border-radius: 0; border-top: 1px solid var(--c-trait); background: none; box-shadow: none; font-size: 0.75rem; font-weight: 500; line-height: 1.2; color: var(--c-texte-doux); font-variant-numeric: tabular-nums; }
+  .version:hover { background: var(--c-voile); box-shadow: none; color: var(--c-texte-fort); }
+  .version .mot { font-size: 0.6875rem; white-space: nowrap; }
+  .mot.ok { color: var(--c-ok); }
+  .mot.accent { color: var(--c-accent); }
+  .mot.attention { color: var(--c-attention); }
+  .mot.neutre { color: var(--c-texte-discret); }
   .cadre { display: grid; grid-template-columns: auto 1fr; height: calc(100 * var(--vh, 1vh)); }
   main { overflow: auto; padding: var(--page-haut) var(--page-cote) var(--page-bas); min-width: 0; }
   /* Dans une page, les tuiles respirent ; le tableau de bord et les panneaux gardent leur gabarit serré. */
