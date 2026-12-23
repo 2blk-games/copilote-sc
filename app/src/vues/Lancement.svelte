@@ -22,8 +22,10 @@
     const enCours = lisibles.find((x) => x.tourne);
     if (enCours) return `${enCours.e.nom}…`;
     if (deroule.bilan?.arret) return `Arrêté à l'étape ${deroule.bilan.arret} : règle-la à droite, puis relance.`;
-    if (deroule.bilan?.reste) return `Préparé. ${deroule.bilan.reste} étape${deroule.bilan.reste > 1 ? 's' : ''} à voir.`;
-    if (deroule.bilan) return 'Tout est prêt. Bon vol.';
+    if (deroule.bilan) {
+      const reste = restantes.filter((x) => x.e.id !== 'jeu' || lancement.reglages.lanceur);
+      return reste.length ? `Préparé. Reste à voir : ${reste.map((x) => x.e.nom).join(', ')}.` : 'Tout est prêt. Bon vol.';
+    }
     if (!comptees.length) return 'Lecture de ton installation…';
     if (!restantes.length) return 'Tout est prêt.';
     return `Reste à voir : ${restantes.map((x) => x.e.nom).join(', ')}.`;
@@ -33,7 +35,7 @@
   // Un arrêt montre l'étape en cause ; à la fin, l'essai des sticks s'affiche pour confirmer.
   $effect(() => {
     const b = deroule.bilan;
-    if (b) ouverte = b.arret ? (etapes().find((e) => e.nom === b.arret)?.id ?? null) : deroule.constats.essai?.statut === 'pret' ? 'essai' : null;
+    if (b) ouverte = b.arret ? (etapes().find((e) => e.nom === b.arret)?.id ?? null) : deroule.constats.essai && deroule.constats.essai.statut !== 'absent' ? 'essai' : null;
   });
 </script>
 

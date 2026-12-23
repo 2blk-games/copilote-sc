@@ -8,7 +8,7 @@ import { aller } from '../lib/navigation.svelte';
 import { utilise } from '../lib/outils';
 import { reglages } from '../lib/reglages.svelte';
 import { verifierVisage, type EtapeVisage } from '../lib/visage';
-import { constatCommandes, constatEssai, constatGremlin, constatHidHide, constatJeu, constatLien, constatSticks } from './constats';
+import { constatCommandes, constatEssai, constatGremlin, constatHidHide, constatJeu, constatLien, constatSticks, sticksManquants } from './constats';
 import { lancement as l } from './etat.svelte';
 import PanneauEssai from './PanneauEssai.svelte';
 import PanneauGremlin from './PanneauGremlin.svelte';
@@ -27,11 +27,19 @@ const sticks: Etape = {
   pourquoi: 'Tes sticks doivent être branchés avant le reste : Joystick Gremlin et le jeu les cherchent en démarrant.',
   async verifier() {
     const [h, g] = await Promise.all([l.lireHidHide(), l.lireGremlin()]);
-    const attendus = new Set(l.profil?.sticks ?? []).size;
-    const utilise = !!g.exe && attendus > 0;
-    if (h.installe && !h.erreur) return constatSticks(h.appareils.filter((a) => !a.vjoy).length, utilise ? attendus : 0);
-    await commandes();
-    return constatSticks(ecran.brut?.materiel.sticksThrustmaster ?? null, utilise ? attendus : 0);
+    const attendus = g.exe ? [...new Set(l.profil?.sticks ?? [])].filter((n) => !l.reglages.ignores.includes(n)) : [];
+    let branches: string[] | null;
+    if (h.installe && !h.erreur) branches = h.appareils.filter((a) => !a.vjoy).map((a) => a.nom);
+    else {
+      // Sans HidHide, l'app sait combien de sticks sont branchés, pas leurs noms.
+      await commandes();
+      const n = ecran.brut?.materiel.sticksThrustmaster ?? null;
+      branches = n === null ? null : Array<string>(n).fill('');
+    }
+    const c = constatSticks(branches, attendus);
+    const manquants = branches?.some(Boolean) ? sticksManquants(branches, attendus) : [];
+    if (c.statut !== 'attention' || !manquants.length || manquants.length === attendus.length) return c;
+    return { ...c, corrections: [{ nom: manquants.length > 1 ? 'Je ne m\'en sers pas' : `Je ne me sers pas de « ${manquants[0]} »`, faire: () => { l.reglages.ignores.push(...manquants); l.garderReglages(); } }] };
   },
 };
 
@@ -62,7 +70,8 @@ const essai: Etape = {
   pourquoi: 'Le Copilote n\'est pas autorisé dans HidHide : il voit les mêmes manettes que Star Citizen.',
   async verifier() {
     await commandes();
-    return constatEssai(await l.lireManettes(true), vjoysDuJeu(), l.bouges);
+    const g = await l.lireGremlin();
+    return constatEssai(await l.lireManettes(true), vjoysDuJeu(), l.bouges, !!g.exe && !g.lance);
   },
 };
 
