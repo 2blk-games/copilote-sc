@@ -1,17 +1,19 @@
 # Journal des versions
 
-## 0.10.2 · Le vrai SOL-R en 3D sur l'écran Commandes
+## 0.10.2 · Le vrai SOL-R en 3D, et des Contrôles sans fausses alertes
 
 Validée pour le jeu : 5.0.0 par tests et en images. Pas encore essayée dans l'app installée.
 
 - Commandes : les sticks dessinés par l'app laissent la place au vrai modèle 3D du SOL-R, celui de l'app gratuite HOTAS Uplink (DeltaWerks), avec ses textures et ses inscriptions.
 - Ce modèle n'est pas livré avec le Copilote, sa licence ne le permet pas : le bouton « Télécharger le modèle » le prend une fois chez son auteur (20 Mo) et le garde sur ton PC.
 - Chaque commande a son repère sur le modèle, relié à son étiquette. On tourne le stick à la souris, et il se tourne seul pour montrer les gâchettes.
+- Commandes, Contrôles : deux fausses alertes en moins. Quand une commande ou une inversion d'axe est déjà le réglage d'origine du jeu, le jeu ne l'écrit pas dans son fichier ; l'app la croyait perdue. Elle compare maintenant au réglage d'origine, dans les deux sens pour les inversions, et ne réclame plus les actions que le patch a retirées.
+- Commandes, Contrôles : les commandes des écrans de bord (MFD), que le jeu efface à chaque chargement de profil, ont leur propre message, avec quoi faire.
 
 ### Ce qu'il faut savoir
 
 - La 0.10.1 se trompait sur deux points : le socle n'est pas octogonal, et celui du stick gauche n'est pas tourné d'un demi-tour. Les deux socles sont identiques ; seule la poignée change de main.
-- D'après la notice, le bouton 29 est l'appui sur le mini-stick, et les axes 7 et 8 sont ceux des deux molettes : à confirmer sur tes sticks.
+- Supposé d'après la notice, pas vérifié sur un stick : le bouton 29 est l'appui sur le mini-stick, et les axes 7 et 8 sont ceux des deux molettes.
 - DeltaWerks n'a pas été consulté. S'il retire son fichier, le téléchargement échoue avec un message ; ceux qui ont déjà le modèle le gardent.
 - Sans le modèle, les étiquettes et le reste de l'écran marchent quand même.
 
