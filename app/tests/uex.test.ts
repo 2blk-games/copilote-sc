@@ -1,0 +1,39 @@
+// La mise en forme des réponses d'UEX : lignes inventées à la forme de l'API 2.0 (aucun vrai prix ici).
+import { describe, expect, it } from 'vitest';
+import { lieuTerminal, versReleves } from '../src/lib/uex';
+
+const terminaux = [
+  { id: 1, star_system_name: 'Stanton', planet_name: 'ArcCorp', city_name: 'Area 18' },
+  { id: 2, star_system_name: 'Stanton', planet_name: 'Hurston', space_station_name: 'Everus Harbor', city_name: null },
+];
+
+describe('relevés UEX', () => {
+  it('écrit le lieu d’un terminal sans répétition ni vide', () => {
+    expect(lieuTerminal(terminaux[0])).toBe('Stanton · ArcCorp · Area 18');
+    expect(lieuTerminal(terminaux[1])).toBe('Stanton · Hurston · Everus Harbor');
+    expect(lieuTerminal({})).toBe('');
+  });
+  it('garde les objets en vente, avec l’identifiant du jeu quand UEX le donne', () => {
+    const r = versReleves({
+      objets: [
+        { id_terminal: 1, item_uuid: 'abc', item_name: 'Canon', terminal_name: 'Centermass', price_buy: 4200, price_sell: 0, date_modified: 1797638400 },
+        { id_terminal: 2, item_uuid: '', item_name: 'Canon', terminal_name: 'Dumper', price_buy: 0, price_sell: 100 },
+        { id_terminal: 9, item_uuid: null, item_name: 'Casque', terminal_name: 'Ailleurs', price_buy: '300' },
+      ],
+      achats: [], locations: [], terminaux, vehicules: [],
+    });
+    expect(r).toEqual([
+      { uuid: 'abc', nom: 'Canon', terminal: 'Centermass', lieu: 'Stanton · ArcCorp · Area 18', prix_achat: 4200, lu_le: '2026-12-19T00:00:00.000Z', source: 'UEX' },
+      { uuid: null, nom: 'Casque', terminal: 'Ailleurs', lieu: undefined, prix_achat: 300, lu_le: undefined, source: 'UEX' },
+    ]);
+  });
+  it('sépare l’achat et la location d’un vaisseau', () => {
+    const r = versReleves({
+      objets: [], terminaux,
+      achats: [{ id_vehicle: 5, id_terminal: 1, vehicle_name: 'Cutlass Black', terminal_name: 'Astro Armada', price_buy: 1000 }],
+      locations: [{ id_vehicle: 5, id_terminal: 2, vehicle_name: 'Cutlass Black', terminal_name: 'Loueur', price_rent: 50 }],
+      vehicules: [{ id: 5, uuid: 'v-5' }],
+    });
+    expect(r.map((x) => [x.uuid, x.prix_achat, x.prix_location])).toEqual([['v-5', 1000, undefined], ['v-5', undefined, 50]]);
+  });
+});
