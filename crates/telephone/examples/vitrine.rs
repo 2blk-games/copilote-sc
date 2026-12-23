@@ -51,7 +51,11 @@ async fn main() {
         std::process::exit(2);
     };
     let lire = |f: &str| std::fs::read_to_string(f).unwrap_or_else(|_| "null".into());
-    let dossier = std::env::temp_dir().join(format!("copilote-vitrine-{}", std::process::id()));
+    // `VITRINE_DOSSIER` : garder téléphones et certificats d'un lancement à l'autre.
+    let dossier = std::env::var_os("VITRINE_DOSSIER").map_or_else(
+        || std::env::temp_dir().join(format!("copilote-vitrine-{}", std::process::id())),
+        PathBuf::from,
+    );
     let registre = Arc::new(Registre::ouvrir(dossier.join("telephone.json")));
     let diffusion = Arc::new(Diffusion::default());
     let moteur = Vitrine {
@@ -66,11 +70,12 @@ async fn main() {
     )
     .await
     .expect("serveur");
+    let code = registre.nouveau_code();
     println!(
-        "adresse https://127.0.0.1:{}/#{}",
-        serveur.port,
-        registre.nouveau_code()
+        "directe {}",
+        serveur.invitation(telephone::adresses()[0].ip, &code)
     );
+    println!("adresse https://127.0.0.1:{}/#{code}", serveur.port);
     loop {
         for (canal, f) in [(&diffusion.etat, scene), (&diffusion.carnet, carnet)] {
             let t = lire(f).trim().to_owned();

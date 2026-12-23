@@ -9,6 +9,7 @@
 //! Cette crate ne connaît ni Tauri ni le jeu : l'app lui donne un `Moteur`.
 
 pub mod certificat;
+pub mod direct;
 pub mod registre;
 pub mod reseau;
 pub mod serveur;
@@ -24,6 +25,10 @@ pub use serveur::{demarrer, Diffusion, Serveur};
 
 /// Port d'écoute préféré ; les suivants sont essayés s'il est pris.
 pub const PORT: u16 = 29420;
+
+/// La page publique du projet, au certificat ordinaire : elle ouvre la liaison directe sans
+/// avertissement. Statique (dossier `site/telephone`), elle ne reçoit rien du PC.
+pub const PAGE: &str = "https://2blk-games.github.io/copilote-sc/telephone/";
 
 /// Un fichier de l'interface.
 pub struct Fichier {
@@ -42,9 +47,19 @@ pub trait Moteur: Send + Sync + 'static {
     fn appeler(&self, commande: String, arguments: Value) -> Reponse;
 }
 
+/// SHA-256 en hexadécimal.
+pub(crate) fn empreinte(texte: &str) -> String {
+    use sha2::{Digest, Sha256};
+    hexa(&Sha256::digest(texte.as_bytes()))
+}
+
+pub(crate) fn hexa(octets: &[u8]) -> String {
+    octets.iter().map(|b| format!("{b:02x}")).collect()
+}
+
 /// `n` octets de hasard du système, en hexadécimal.
 pub(crate) fn hasard(n: usize) -> String {
     let mut o = vec![0u8; n];
     getrandom::fill(&mut o).expect("générateur de hasard du système");
-    o.iter().map(|b| format!("{b:02x}")).collect()
+    hexa(&o)
 }

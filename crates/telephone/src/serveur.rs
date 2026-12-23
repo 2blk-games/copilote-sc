@@ -4,7 +4,8 @@
 //! Des événements SSE plutôt qu'un WebSocket : rien de plus à embarquer, le navigateur se
 //! reconnecte seul, et tout marche avec un certificat accepté à la main.
 
-use std::net::{IpAddr, Ipv4Addr, SocketAddr};
+use std::convert::Infallible;
+use std::net::{IpAddr, Ipv4Addr, SocketAddr, UdpSocket};
 use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
@@ -24,16 +25,19 @@ use tokio::net::TcpListener;
 use tokio::sync::{mpsc, watch, Semaphore};
 use tokio::task::{AbortHandle, JoinSet};
 use tokio_rustls::TlsAcceptor;
+use tokio_stream::wrappers::ReceiverStream;
+use tokio_stream::StreamExt;
 
+use crate::certificat::{self, Certificats};
 use crate::registre::Registre;
-use crate::{certificat, reseau, Moteur, PORT};
+use crate::{direct, reseau, Moteur, PAGE, PORT};
 
 const COOKIE: &str = "copilote_tel";
 /// Un signe de vie, pour que le téléphone sache vite que le PC ne répond plus.
 const BATTEMENT: Duration = Duration::from_secs(4);
 /// Un téléphone qui ne lit plus rien pendant ce temps est tenu pour parti.
 const SOURD: Duration = Duration::from_secs(20);
-const CONNEXIONS_MAX: usize = 48;
+pub(crate) const CONNEXIONS_MAX: usize = 48;
 /// La page ne charge que ce que le PC lui sert, et ne parle qu'à lui.
 const CSP: &str = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 
@@ -53,10 +57,19 @@ impl Default for Diffusion {
     }
 }
 
-struct Contexte {
-    registre: Arc<Registre>,
-    diffusion: Arc<Diffusion>,
-    moteur: Arc<dyn Moteur>,
+pub(crate) struct Contexte {
+    pub registre: Arc<Registre>,
+    pub diffusion: Arc<Diffusion>,
+    pub moteur: Arc<dyn Moteur>,
+    pub certificats: Certificats,
+    pub port: u16,
+}
+
+impl Contexte {
+    /// Où joindre ce PC, et les empreintes de ses certificats pour l'année qui vient.
+    pub fn acces(&self) -> Value {
+        json!({ "hotes": reseau::hotes(), "port": self.port, "empreintes": self.certificats.empreintes() })
+    }
 }
 
 type Ctx = State<Arc<Contexte>>;
@@ -64,12 +77,28 @@ type Ctx = State<Arc<Contexte>>;
 /// Le serveur en marche. Le lâcher coupe tout, téléphones connectés compris.
 pub struct Serveur {
     pub port: u16,
-    tache: AbortHandle,
+    contexte: Arc<Contexte>,
+    taches: [AbortHandle; 2],
+}
+
+impl Serveur {
+    /// L'adresse du QR code pour la page publique : où joindre le PC, le code, et l'empreinte de
+    /// ses certificats du moment. Après le « # », donc jamais envoyée au site.
+    pub fn invitation(&self, ip: Ipv4Addr, code: &str) -> String {
+        let e = self.contexte.certificats.empreintes();
+        format!(
+            "{PAGE}#{ip}.{}.{code}.{}",
+            self.port,
+            e[..e.len().min(2)].join(".")
+        )
+    }
 }
 
 impl Drop for Serveur {
     fn drop(&mut self) {
-        self.tache.abort();
+        for t in &self.taches {
+            t.abort();
+        }
     }
 }
 
@@ -217,7 +246,10 @@ fn infos(r: &Registre) -> String {
     json!({ "actions": r.actions(), "version": env!("CARGO_PKG_VERSION") }).to_string()
 }
 
-async fn diffuser(c: Arc<Contexte>, id: String, tx: mpsc::Sender<Result<Bytes, std::io::Error>>) {
+/// Un événement pour un téléphone : son nom, et ses données en JSON sur une ligne.
+pub(crate) type Evenement = (&'static str, String);
+
+pub(crate) async fn diffuser(c: Arc<Contexte>, id: String, tx: mpsc::Sender<Evenement>) {
     let _presence = c.registre.presence(&id);
     let mut etat = c.diffusion.etat.subscribe();
     let mut carnet = c.diffusion.carnet.subscribe();
@@ -226,32 +258,32 @@ async fn diffuser(c: Arc<Contexte>, id: String, tx: mpsc::Sender<Result<Bytes, s
     let mut dernieres_infos = infos(&c.registre);
     etat.mark_changed();
     carnet.mark_changed();
-    let mut envoi = Some(evenement("infos", &dernieres_infos));
+    let mut envoi = Some(("infos", dernieres_infos.clone()));
     loop {
         if let Some(e) = envoi.take() {
-            if tx.send_timeout(Ok(e), SOURD).await.is_err() {
+            if tx.send_timeout(e, SOURD).await.is_err() {
                 return;
             }
         }
         tokio::select! {
             Ok(()) = etat.changed() => {
-                envoi = Some(evenement("etat-direct", &etat.borrow_and_update()));
+                envoi = Some(("etat-direct", etat.borrow_and_update().clone()));
             }
             Ok(()) = carnet.changed() => {
-                envoi = Some(evenement("carnet", &carnet.borrow_and_update()));
+                envoi = Some(("carnet", carnet.borrow_and_update().clone()));
             }
             Ok(()) = revision.changed() => {
                 if !c.registre.connait(&id) {
-                    let _ = tx.try_send(Ok(evenement("retire", "null")));
+                    let _ = tx.try_send(("retire", "null".into()));
                     return;
                 }
                 let i = infos(&c.registre);
                 if i != dernieres_infos {
-                    envoi = Some(evenement("infos", &i));
+                    envoi = Some(("infos", i.clone()));
                     dernieres_infos = i;
                 }
             }
-            _ = battement.tick() => envoi = Some(evenement("battement", "null")),
+            _ = battement.tick() => envoi = Some(("battement", "null".into())),
             () = tx.closed() => return,
         }
     }
@@ -265,7 +297,9 @@ async fn flux(State(c): Ctx, h: HeaderMap) -> Response {
     tokio::spawn(diffuser(c, id, tx));
     (
         [(header::CONTENT_TYPE, "text/event-stream")],
-        Body::from_stream(tokio_stream::wrappers::ReceiverStream::new(rx)),
+        Body::from_stream(
+            ReceiverStream::new(rx).map(|(nom, d)| Ok::<_, Infallible>(evenement(nom, &d))),
+        ),
     )
         .into_response()
 }
@@ -282,10 +316,12 @@ fn routes(c: Arc<Contexte>) -> Router {
         .with_state(c)
 }
 
-async fn ecouter() -> Result<TcpListener, String> {
+/// Le même numéro de port en TCP (page servie par le PC) et en UDP (liaison directe).
+async fn ecouter() -> Result<(TcpListener, UdpSocket), String> {
     let mut derniere = String::new();
     for port in PORT..PORT + 6 {
-        match TcpListener::bind(SocketAddr::from((Ipv4Addr::UNSPECIFIED, port))).await {
+        let tcp = TcpListener::bind(SocketAddr::from((Ipv4Addr::UNSPECIFIED, port))).await;
+        match tcp.and_then(|t| Ok((t, direct::prise(port)?))) {
             Ok(l) => return Ok(l),
             Err(e) => derniere = e.to_string(),
         }
@@ -308,15 +344,27 @@ pub async fn demarrer(
         .map(|a| a.ip.into())
         .collect();
     let tls = TlsAcceptor::from(certificat::charger(dossier, &ips)?);
-    let ecoute = ecouter().await?;
+    let certificats = Certificats::charger(dossier)?;
+    let (ecoute, prise) = ecouter().await?;
     let port = ecoute.local_addr().map_err(|e| e.to_string())?.port();
-    let app = routes(Arc::new(Contexte {
+    let ecoute_directe = direct::ouvrir(prise, &certificats)?;
+    let contexte = Arc::new(Contexte {
         registre,
         diffusion,
         moteur,
-    }));
-    let tache = tokio::spawn(accepter(ecoute, tls, app)).abort_handle();
-    Ok(Serveur { port, tache })
+        certificats,
+        port,
+    });
+    let app = routes(Arc::clone(&contexte));
+    let taches = [
+        tokio::spawn(accepter(ecoute, tls, app)).abort_handle(),
+        tokio::spawn(direct::accepter(ecoute_directe, Arc::clone(&contexte))).abort_handle(),
+    ];
+    Ok(Serveur {
+        port,
+        contexte,
+        taches,
+    })
 }
 
 async fn accepter(ecoute: TcpListener, tls: TlsAcceptor, app: Router) {

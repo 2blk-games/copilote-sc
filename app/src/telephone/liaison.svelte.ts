@@ -1,7 +1,8 @@
 // La liaison du téléphone avec le PC : appairage par le code du QR code, flux de l'état en direct
-// (événements SSE), commandes. Tout passe par l'adresse qui a servi la page, donc par le PC.
+// et commandes. Le chemin (liaison directe ou HTTPS) est l'affaire de canal.ts.
 import type { Minuteur } from '@copilote/session';
 import type { Pont } from '../lib/pont';
+import { canal, directe, joindre } from './canal';
 
 /** `ouverture` : on demande au PC ; `inconnu` : pas (ou plus) appairé ; `relie` ; `perdu` : le PC ne répond plus. */
 export type Phase = 'ouverture' | 'inconnu' | 'relie' | 'perdu';
@@ -30,19 +31,20 @@ const SILENCE_MS = 11_000;
 const REESSAI_MS = 3_000;
 
 const abonnes = new Map<string, Set<(donnees: never) => void>>();
-let flux: EventSource | null = null;
+/** Arrête le suivi en cours ; null quand rien ne suit le PC. */
+let arreter: (() => void) | null = null;
 let version: string | null = null;
 let essai = false;
 
-function recevoir(nom: string, texte: string) {
+function recevoir(nom: string, donnees: any) {
   liaison.vuLe = Date.now();
-  if (nom === 'battement') return;
-  const donnees = JSON.parse(texte);
-  if (donnees == null) return;
+  liaison.phase = 'relie';
+  if (nom === 'retire') return fermer('inconnu', 'Ce téléphone a été retiré sur le PC.');
+  if (nom === 'battement' || donnees == null) return;
   if (nom === 'infos') {
     liaison.actions = donnees.actions;
     // Le PC a été mis à jour : cette page est l'ancienne.
-    if (version && version !== donnees.version) location.reload();
+    if (version && version !== donnees.version) canal.relancer();
     version = donnees.version;
   } else if (nom === 'carnet') {
     carnet.minuteurs = donnees.minuteurs ?? [];
@@ -52,29 +54,18 @@ function recevoir(nom: string, texte: string) {
 }
 
 function fermer(phase: Phase, raison: string | null = null) {
-  flux?.close();
-  flux = null;
+  arreter?.();
+  arreter = null;
   liaison.phase = phase;
   liaison.raison = raison;
 }
 
-function ouvrirFlux() {
-  flux?.close();
-  const f = (flux = new EventSource('/api/flux'));
-  f.onopen = () => { liaison.phase = 'relie'; liaison.vuLe = Date.now(); };
-  f.onerror = () => { if (flux === f) fermer('perdu'); };
-  for (const nom of ['etat-direct', 'carnet', 'infos', 'battement']) f.addEventListener(nom, (e) => recevoir(nom, (e as MessageEvent<string>).data));
-  f.addEventListener('retire', () => { if (flux === f) fermer('inconnu', 'Ce téléphone a été retiré sur le PC.'); });
-}
-
-async function joindre(chemin: string, corps?: unknown): Promise<Response> {
-  return fetch(chemin, {
-    method: corps === undefined ? 'GET' : 'POST',
-    headers: corps === undefined ? {} : { 'content-type': 'application/json' },
-    body: corps === undefined ? undefined : JSON.stringify(corps),
-    signal: AbortSignal.timeout(6_000),
-    cache: 'no-store',
-  });
+function suivre() {
+  arreter?.();
+  liaison.vuLe = Date.now();
+  // Un suivi remplacé par un autre ne doit plus rien changer.
+  const moi = canal.suivre((nom, d) => { if (arreter === moi) recevoir(nom, d); }, () => { if (arreter === moi) fermer('perdu'); });
+  arreter = moi;
 }
 
 /** Le modèle du téléphone quand le navigateur le donne (Chrome sur Android), sinon un nom simple. */
@@ -89,11 +80,10 @@ async function nomAppareil(): Promise<string> {
 
 /** Reprend la liaison : le PC nous connaît-il toujours ? */
 async function rejoindre() {
-  if (essai || flux) return;
+  if (essai || arreter) return;
   essai = true;
   try {
-    const { jumele } = await (await joindre('/api/session')).json();
-    if (jumele) ouvrirFlux();
+    if (await canal.jumele()) suivre();
     else fermer('inconnu', liaison.raison);
   } catch {
     if (liaison.phase !== 'inconnu') liaison.phase = 'perdu';
@@ -105,7 +95,8 @@ async function rejoindre() {
 /** À appeler une fois : consomme le code du QR code s'il y en a un, puis suit le PC. */
 export async function relier() {
   const code = location.hash.slice(1);
-  if (/^[0-9a-f]{32}$/.test(code)) {
+  // Par la liaison directe, l'écran d'attente a déjà fait l'appairage.
+  if (!directe && /^[0-9a-f]{32}$/.test(code)) {
     // Le code ne reste ni dans l'adresse ni dans l'historique.
     history.replaceState(null, '', location.pathname);
     try {
@@ -117,29 +108,25 @@ export async function relier() {
   }
   await rejoindre();
   setInterval(() => {
-    if (flux && Date.now() - liaison.vuLe > SILENCE_MS) fermer('perdu');
-    if (!flux && liaison.phase === 'perdu') rejoindre();
+    if (arreter && Date.now() - liaison.vuLe > SILENCE_MS) fermer('perdu');
+    if (!arreter && liaison.phase === 'perdu') rejoindre();
   }, REESSAI_MS);
   // Au retour d'une veille, inutile d'attendre le prochain tour.
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) return;
-    if (flux && Date.now() - liaison.vuLe > SILENCE_MS) fermer('perdu');
-    if (!flux) rejoindre();
+    if (arreter && Date.now() - liaison.vuLe > SILENCE_MS) fermer('perdu');
+    if (!arreter) rejoindre();
   });
 }
 
 /** Le pont des bibliothèques partagées : mêmes commandes que l'app du PC, celles qu'un téléphone a le droit d'appeler. */
 export const pontTelephone: Pont = {
   async invoke(commande, args) {
-    let r: Response;
     try {
-      r = await joindre(`/api/commande/${encodeURIComponent(commande)}`, args ?? {});
-    } catch {
-      throw 'Le PC ne répond pas';
+      return (await canal.commande(commande, args ?? {})) as never;
+    } catch (e) {
+      throw (e as { refus?: string })?.refus ?? 'Le PC ne répond pas';
     }
-    const v = await r.json().catch(() => null);
-    if (!r.ok) throw v?.erreur ?? 'Refusé par le PC';
-    return v;
   },
   async ecouter(evenement, recu) {
     const s = abonnes.get(evenement) ?? new Set();
