@@ -1,0 +1,45 @@
+// HUD posé sur le jeu : quoi afficher. Fonctions pures ; le réglage de la fenêtre est dans hud-fenetre.ts.
+import type { EtatDirect } from '@copilote/domaine';
+import { etatMinuteur, trierMinuteurs, type Minuteur } from '@copilote/session';
+
+export interface LigneHud { cle: string; texte: string; valeur?: string }
+
+/** Le HUD ne se montre qu'en partie : pas au menu, pas pendant un chargement, pas jeu fermé. */
+export const hudVisible = (e: Pick<EtatDirect, 'contexte' | 'menuOuvert'>) => e.contexte !== null && !e.menuOuvert;
+
+const chrono = (s: number) => {
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+  return h > 0 ? `${h} h ${String(m).padStart(2, '0')}` : m > 0 ? `${m} min` : `${s} s`;
+};
+
+/** Les lignes en plus du HUD : le minuteur le plus proche de sa fin, puis le prochain arrêt de la tournée. */
+export function lignesHud(minuteurs: Minuteur[], prochainArret: string | null, maintenant: number): LigneHud[] {
+  const lignes: LigneHud[] = [];
+  const m = trierMinuteurs(minuteurs, maintenant).find((x) => x.fin > maintenant);
+  if (m) lignes.push({ cle: 'Minuteur', valeur: chrono(etatMinuteur(m, maintenant).restantS), texte: m.nom || m.lieu });
+  if (prochainArret) lignes.push({ cle: 'Arrêt', texte: prochainArret });
+  return lignes;
+}
+
+/** Durée d'affichage d'une alerte sur le HUD, à partir du moment où elle se déclenche. */
+export const DUREE_ALERTE_HUD_MS = 5000;
+
+/**
+ * Suit les alertes d'un état à l'autre : une alerte s'affiche quand sa condition devient vraie,
+ * pendant DUREE_ALERTE_HUD_MS, puis rend la place au reste (une coque basse dure des minutes).
+ */
+export function suiviAlertes<E>(alertes: { id: string; phrase: string; condition: (e: E) => boolean }[]) {
+  const actives = new Set<string>();
+  let courante: { phrase: string; jusqua: number } | null = null;
+  return (e: E, enJeu: boolean, maintenant: number): string | null => {
+    for (const a of alertes) {
+      const vrai = enJeu && a.condition(e);
+      if (vrai && !actives.has(a.id)) {
+        actives.add(a.id);
+        courante = { phrase: a.phrase, jusqua: maintenant + DUREE_ALERTE_HUD_MS };
+      } else if (!vrai) actives.delete(a.id);
+    }
+    if (courante && maintenant >= courante.jusqua) courante = null;
+    return courante?.phrase ?? null;
+  };
+}

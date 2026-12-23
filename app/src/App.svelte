@@ -25,10 +25,13 @@
   import MiseAJour from './composants/MiseAJour.svelte';
   import AnnoncesMinuteurs from './composants/AnnoncesMinuteurs.svelte';
   import { ecouterMinuteurs } from './lib/session.svelte';
+  import { appliquerHud } from './lib/hud-fenetre';
+  import VueHud from './vues/Hud.svelte';
 
   const route = location.hash.replace(/^#\//, '');
   const panneau = route.startsWith('panneau-') ? PANNEAUX[route.slice(8)] : null;
   const principale = !route;
+  const hud = route === 'hud';
 
   const modules = [
     { id: 'tableau', nom: 'Tableau de bord', icone: 'M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z' },
@@ -50,6 +53,7 @@
     if (principale) {
       ecouterAlertes();
       ecouterMinuteurs();
+      appliquerHud().catch(() => {});
       const { config } = await api.lireConfig();
       if (config.masquerCaptures) await getCurrentWindow().setContentProtected(true);
       if (!config.assistantFait) {
@@ -67,7 +71,9 @@
   );
 </script>
 
-{#if panneau}
+{#if hud}
+  <VueHud />
+{:else if panneau}
   <main class="seul panneau"><panneau.composant /></main>
 {:else if !principale}
   <main class="seul"><SecondEcran /></main>

@@ -6,6 +6,9 @@ import { mount } from 'svelte';
 import App from './App.svelte';
 import { suivreEchelle } from './lib/echelle';
 
+// Le HUD est une fenêtre transparente à taille fixe : ni fond, ni mise à l'échelle.
+const hud = location.hash === '#/hud';
+if (hud) document.documentElement.classList.add('fenetre-hud');
 // avant le montage : les dessins 3D lisent l'échelle dès leur première image
-suivreEchelle();
+else suivreEchelle();
 mount(App, { target: document.getElementById('app')! });

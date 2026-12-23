@@ -4,6 +4,7 @@ mod commandes;
 mod config;
 mod etat;
 mod hologrammes;
+mod hud;
 mod moteur;
 mod secret;
 mod traduction;
@@ -457,6 +458,7 @@ pub fn run() {
             lire_scan,
             hologrammes_index,
             hologramme,
+            hud::regler_hud,
         ])
         .run(tauri::generate_context!())
         .expect("erreur au démarrage de Copilote SC");

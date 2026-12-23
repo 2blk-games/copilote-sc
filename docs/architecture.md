@@ -262,6 +262,10 @@ Idées reprises de l'analyse de Spooner Systems (idées seulement, aucun code ni
 - **Écran** : `app/src/vues/Plans.svelte` et `app/src/plans/` (Plans, Wikelo, Ma chasse, Mes rangs), panneau « À gagner » dans Général. Les données (1,8 Mo) ne se chargent qu'à la première ouverture ou au premier contrat. Rangs, corrections, chasse et cases restent dans le stockage local. Les lieux de minage viennent de `carte.json` : le lien se fait dans l'app, les deux paquets ne se connaissent pas.
 - **Affichage des contrats** : deux conditions sur la même réputation sont fondues en une (le jeu les exige toutes), et les contrats que rien ne distingue à l'écran font une ligne avec leur nombre de variantes.
 
+### HUD sur le jeu (23 décembre 2026)
+
+Première version de la fenêtre HUD décrite plus haut : `app/src-tauri/src/hud.rs` (commande `regler_hud`), `app/src/vues/Hud.svelte`, réglages dans Paramètres (coin de l'écran, écart au bord, forme). Détail et limites dans l'ADR 0004. Pas encore essayée en jeu ; pas de raccourci clavier.
+
 ### Écran Session (23 décembre 2026)
 
 Un écran pour ce qui entoure la partie, quel que soit le métier : `packages/session` (calculs, TypeScript pur) et `app/src/vues/Session.svelte` avec ses six vues dans `app/src/session/`.

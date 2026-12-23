@@ -4,7 +4,8 @@
   "description": "Droits des fenêtres de l'app : événements, fenêtres, choix de dossier, ouverture de liens.",
   "windows": [
     "principale",
-    "f-*"
+    "f-*",
+    "hud"
   ],
   "permissions": [
     "core:default",

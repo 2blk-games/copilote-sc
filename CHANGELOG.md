@@ -1,5 +1,13 @@
 # Journal des versions
 
+## À venir · HUD sur le jeu
+
+Compilé et vérifié par tests ; le contenu est vu en image avec un état simulé. La fenêtre transparente elle-même n'a pas encore été essayée sur Windows ni en jeu.
+
+- Un petit cadre posé par-dessus le jeu (Paramètres › HUD sur le jeu), dans le coin de l'écran principal que tu choisis : temps restant du saut quantique, objectif de la mission, zone et armistice, minuteur le plus proche, prochain arrêt de ta tournée. Une alerte (missile, boucliers tombés, coque, oxygène, santé, carburant, minuteur terminé) prend toute la place cinq secondes.
+- Il laisse passer la souris, ne prend jamais le clavier, et ne dessine rien au menu ou hors partie. Deux formes : trois lignes ou une seule ligne.
+- Rien n'est injecté dans le jeu : c'est une fenêtre de Windows toujours devant (ADR 0004). Si elle ne se voit pas en « Plein écran », passe le jeu en « Fenêtré sans bordure ».
+
 ## À venir · écran Session
 
 Validé pour le jeu : 5.0.0 par tests et en images avec un journal simulé. Aucune valeur de jeu nouvelle : tout vient du journal de l'app ou de ce que tu saisis.
