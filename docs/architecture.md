@@ -313,6 +313,8 @@ Limites assumées et dites à l'écran : valeurs de base seulement (ni surchauff
 
 **Soins (23 décembre 2026, soir).** `atelier/encyclopedie/extraire_soins.py` écrit `donnees/patchs/<version>/soins.json` : les stylos CureLife (substance, taux de drogue ajouté, vie rendue, effets retirés sous leur nom de fichier) et les seuils du taux de drogue du joueur (`actorstatuscomponent/playerstatuspu`). `packages/equipement/src/soins.ts` met les effets en mots et compte les prises. Vue « Soins » du Hangar, comptée à la main : la télémétrie ne donne ni blessures ni taux de drogue.
 
+**Vivres (23 décembre 2026, soir).** `atelier/encyclopedie/extraire_vivres.py` écrit `donnees/patchs/<version>/vivres.json` : 146 produits à manger ou à boire (faim et soif rendues, effets, durée, alcool), calculés comme pour les stylos (effets par µSCU × volume). Les chiffres recoupent ceux que le jeu écrit dans la description des objets. `packages/equipement/src/vivres.ts` filtre et trie ; vue « Vivres » du Hangar. Ce que fait chaque effet n'est pas dans les fiches : l'écran ne l'explique pas.
+
 ### Assistant et recherche (23 décembre 2026)
 
 Décision : [ADR 0013](adr/0013-assistant-ia.md). Une palette (Ctrl+K) cherche dans les paquets du patch et répond aux questions courantes sans réseau (`packages/assistant`). Sur un clic seulement, une question libre part à l'API Claude avec la clé du joueur, gardée dans le coffre de Windows (`crates/ia`, `app/src-tauri/src/ia_app.rs`). Claude lit les données de l'app par des outils en lecture seule ; la recherche web est limitée aux sites de `donnees/sources-web.yaml`. Ni la position ni la télémétrie ne sont envoyées. Plafonds : 5 $ par mois et 0,50 $ par question par défaut.

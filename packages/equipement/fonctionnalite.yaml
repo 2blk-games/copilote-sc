@@ -91,3 +91,14 @@
     donnees: [patchs/5.0.0/soins.json]
   tests: [packages/equipement/tests/soins.test.ts]
   notes: "13 stylos CureLife lus dans les fiches du jeu 5.0.0 par atelier/encyclopedie/extraire_soins.py ; seuils du taux de drogue du joueur (premiers effets 50, surdose 100, baisse 1 par minute) lus dans playerstatuspu. Les symptômes sont une mise en mots des effets que la fiche retire. Compté à la main : la télémétrie ne donne ni blessures ni taux de drogue. À vérifier en jeu : le taux affiché par le casque après un MedPen (30 attendu) et le seuil de surdose."
+- id: equipement.vivres
+  nom: Vivres (nourriture et boissons, faim et soif rendues, effets et durée)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-23
+  verifie_par: [tests]
+  depend_de:
+    donnees: [patchs/5.0.0/vivres.json]
+  tests: [packages/equipement/tests/vivres.test.ts]
+  notes: "146 produits lus dans les fiches du jeu 5.0.0 par atelier/encyclopedie/extraire_vivres.py. Recoupé avec le texte du jeu : barre Cal-O-Meal « NDR 20, Hypertrophic », pitambu « NDR 25, HEI 10 ». Noms d'effets repris des descriptions françaises du jeu ; « Énergisant » est une traduction de l'app. Ce que fait chaque effet n'est pas décrit. À vérifier en jeu : la faim rendue par une ration de combat (80 attendu)."
