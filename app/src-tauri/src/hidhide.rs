@@ -214,6 +214,9 @@ pub fn trouver_cli() -> Option<PathBuf> {
 }
 
 fn executer(cli: &Path, ordres: &[String]) -> Result<String, String> {
+    // Le pilote n'accepte qu'un programme à la fois : deux étapes de l'écran ne l'appellent pas ensemble.
+    static UN_SEUL: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    let _garde = UN_SEUL.lock().unwrap_or_else(|e| e.into_inner());
     let mut c = std::process::Command::new(cli);
     c.args(ordres).stdin(std::process::Stdio::null());
     crate::lancement::sans_fenetre(&mut c);
@@ -230,7 +233,7 @@ fn latin1(octets: &[u8]) -> String {
 }
 
 fn expliquer(erreur: &str) -> String {
-    // Le pilote n'accepte qu'un programme à la fois : la fenêtre de HidHide ouverte le bloque.
+    // La fenêtre de HidHide, tant qu'elle est ouverte, garde le pilote pour elle.
     format!(
         "HidHide a refusé : {erreur}. Si sa fenêtre de réglage est ouverte, ferme-la et réessaie."
     )

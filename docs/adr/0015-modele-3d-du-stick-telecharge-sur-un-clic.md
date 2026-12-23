@@ -26,7 +26,7 @@ Remplace la partie « sticks modélisés par l'app » de l'ADR 0014.
 - Chaque joueur (Nate, ses amis) clique une fois ; ensuite le modèle reste sur son PC.
 - C'est notre lecture de la licence, pas un avis juridique : chaque joueur télécharge lui-même, pour son usage, un fichier que l'auteur publie. DeltaWerks n'a pas été consulté ; s'il s'y oppose, on retire le bouton. S'il donne son accord écrit, le modèle pourra être livré avec l'app.
 - Si l'auteur retire ou déplace le fichier, le téléchargement échoue avec un message clair ; ceux qui l'ont déjà le gardent.
-- Faits corrigés au passage : le bouton 29 est l'appui sur le mini-stick, et les axes 7 et 8 sont les axes virtuels de la molette crantée et de la molette SCROLL (notice et panneau Thrustmaster, lus par HOTAS Uplink). À confirmer sur les sticks de Nate.
+- Faits corrigés au passage : le bouton 29 est l'appui sur le mini-stick, et les axes 7 et 8 sont les axes virtuels de la molette crantée et de la molette SCROLL (notice et panneau Thrustmaster, lus par HOTAS Uplink). Supposé : Nate, interrogé le 23 décembre, ne sait pas pour le bouton 29, et rien n'a été essayé sur ses sticks.
 - Le modèle fait par l'app (formes three.js) est supprimé.
 - L'aperçu hors Windows ne contient pas le modèle non plus : `--modele-stick <fichier.glb>` lui indique où le lire.
 

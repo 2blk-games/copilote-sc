@@ -30,7 +30,8 @@ Pour modifier, trois chemins existent : écrire `actionmaps.xml` (le jeu le ré�
 ## Limites connues
 
 - L'en-tête d'un profil (`CustomisationUIHeader`) est repris d'un export existant du joueur quand il y en a un. Un profil écrit par l'app n'a pas encore été chargé en jeu : à confirmer au premier essai.
-- Le jeu ne retient pas toujours tout d'un profil (constaté le 22/12/2026 en 5.0 : lignes des écrans multifonctions, vue à la souris des véhicules au sol, une inversion d'axe). L'app le signale, elle ne peut pas le corriger.
-- La place des commandes sur le schéma du SOL-R 2 est approximative ; les numéros de boutons viennent du profil Joystick Gremlin du joueur. « Bouton 29 » n'a pas été identifié sur le manche.
+- Le jeu n'écrit pas dans `actionmaps.xml` ce qui est égal à son réglage d'origine (constaté le 23/12/2026 en 5.0 : souris des véhicules au sol, inversion `mgv_move`). Une ligne absente veut donc dire « réglage d'origine », et les contrôles comparent à ce réglage (`joystick`, `souris`, `clavier` et `inversions_origine` de `commandes.json`).
+- Le jeu efface toute la carte `vehicle_mfd` (écrans multifonctions) quand on charge un profil. L'app le signale à part (`cartes_effacees`) et ne propose pas de nouveau profil, qui serait effacé de même.
+- La place des commandes sur le schéma du SOL-R 2 est approximative ; les numéros de boutons viennent du profil Joystick Gremlin du joueur. « Bouton 29 » est supposé être l'appui sur le mini-stick (ADR 0015), sans vérification sur le manche.
 - Seul le SOL-R 2 est décrit. Un autre matériel demandera sa propre description.
 - La façon d'appuyer proposée à l'ajout se limite à « par défaut » ou « double appui ».

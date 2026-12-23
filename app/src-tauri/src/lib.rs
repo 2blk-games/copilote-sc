@@ -12,6 +12,7 @@ mod modele_stick;
 mod moteur;
 mod secret;
 mod traduction;
+mod visage;
 
 use std::path::PathBuf;
 use std::sync::atomic::Ordering;
@@ -453,8 +454,8 @@ async fn declencher_action(
 
 /// Quelle fenêtre peut appeler quelle commande de l'app. Les `capabilities` ne couvrent que les
 /// greffons : sans cette règle, toutes les fenêtres auraient toutes les commandes.
-/// Le HUD ne fait que lire l'état ; l'IA (payante), le réglage du HUD et le lancement (programmes
-/// ouverts, sticks cachés) sont à la principale.
+/// Le HUD ne fait que lire l'état ; l'IA (payante), le réglage du HUD, ceux du jeu et le lancement
+/// (programmes ouverts, sticks cachés) sont à la principale.
 fn commande_permise(fenetre: &str, commande: &str) -> bool {
     match fenetre {
         "principale" => true,
@@ -462,6 +463,7 @@ fn commande_permise(fenetre: &str, commande: &str) -> bool {
         _ => {
             !commande.starts_with("ia_")
                 && !commande.starts_with("lancement_")
+                && !commande.ends_with("_visage")
                 && commande != "regler_hud"
         }
     }
@@ -494,6 +496,9 @@ pub fn run() {
             traduction::installer_traduction,
             traduction::activer_traduction,
             traduction::desinstaller_traduction,
+            visage::lire_visage,
+            visage::enregistrer_visage,
+            visage::revenir_visage,
             etat_commandes,
             ecrire_profil_commandes,
             lire_scan,
@@ -604,6 +609,7 @@ mod tests {
         }
         assert!(!commande_permise("f-ecran", "ia_demander"));
         assert!(!commande_permise("f-ecran", "lancement_ouvrir_gremlin"));
+        assert!(!commande_permise("f-ecran", "enregistrer_visage"));
         assert!(commande_permise("f-ecran", "fenetre_focusable"));
         assert!(commande_permise("f-panneau-actions", "declencher_action"));
     }

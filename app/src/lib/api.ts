@@ -108,7 +108,21 @@ export interface ReponseIa {
   etat: VueIa;
 }
 
+/** Réglages FOIP et suivi de la tête du jeu (app/src-tauri/src/visage.rs). */
+export interface VueVisage {
+  /** Présents dans le fichier du jeu ; un absent vaut la valeur par défaut du jeu. */
+  valeurs: Record<string, number>;
+  cameraChoisie: boolean;
+  camera: { nom: string; largeur: number; hauteur: number; ips: number; format: string } | null;
+  jeuOuvert: boolean;
+  peutRevenir: boolean;
+}
+
 export const api = {
+  lireVisage: () => invoke<VueVisage>('lire_visage'),
+  /** Jeu fermé seulement. N'écrit que les réglages donnés. */
+  enregistrerVisage: (valeurs: Record<string, number>) => invoke<VueVisage>('enregistrer_visage', { valeurs }),
+  revenirVisage: () => invoke<VueVisage>('revenir_visage'),
   iaEtat: () => invoke<VueIa>('ia_etat'),
   /** Chaîne vide = effacer la clé. */
   iaEnregistrerCle: (cle: string) => invoke<VueIa>('ia_enregistrer_cle', { cle }),

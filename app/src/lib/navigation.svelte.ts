@@ -5,6 +5,7 @@ export const nav = $state<{ module: string; vues: Record<string, string> }>({ mo
 const RACCOURCIS: Record<string, [string, string]> = {
   journal: ['session', 'journal'],
   traduction: ['parametres', 'traduction'],
+  visage: ['parametres', 'visage'],
   livraisons: ['trading', 'livraisons'],
 };
 

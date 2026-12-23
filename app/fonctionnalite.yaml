@@ -281,7 +281,7 @@
     donnees: [patchs/5.0.0/commandes.json]
     fichiers_locaux: [controls/mappings, profil Joystick Gremlin]
   tests: [app/tests/modeleStick.test.ts, app/tests/ecranCommandes.test.ts, packages/commandes/tests/commandes.test.ts]
-  notes: "ADR 0015. Vérifié le 23/12 par tests (repères, téléchargement refusé si le fichier n'est pas celui attendu) et en images avec le vrai modèle (deux sticks, un seul, commande choisie, gâchette vue de l'arrière, invitation sans modèle). Le téléchargement depuis l'app installée et le rendu sous Windows restent à voir chez Nate. Bouton 29 = appui du mini-stick et axes 7 et 8 = axes virtuels des deux molettes : d'après la notice, à confirmer sur ses sticks."
+  notes: "ADR 0015. Vérifié le 23/12 par tests (repères, téléchargement refusé si le fichier n'est pas celui attendu) et en images avec le vrai modèle (deux sticks, un seul, commande choisie, gâchette vue de l'arrière, invitation sans modèle). Le téléchargement depuis l'app installée et le rendu sous Windows restent à voir chez Nate. Bouton 29 = appui du mini-stick et axes 7 et 8 = axes virtuels des deux molettes : supposé d'après la notice, pas vérifié sur ses sticks (Nate ne sait pas, 23/12)."
 - id: plans.apercu_3d
   nom: Hologramme de l'objet d'un plan, généré depuis le jeu sur un clic
   cycle: experimental

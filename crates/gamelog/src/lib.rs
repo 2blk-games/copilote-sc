@@ -46,6 +46,14 @@ pub enum Evenement {
     Lieu {
         code: String,
     },
+    /// Webcam ouverte par le jeu pour la FOIP (`[FACEWARE] Selected camera`).
+    CameraFoip {
+        largeur: u32,
+        hauteur: u32,
+        ips: f64,
+        format: String,
+        nom: String,
+    },
     AchatMarchandise {
         boutique: String,
         total: f64,
