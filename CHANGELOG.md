@@ -1,5 +1,15 @@
 # Journal des versions
 
+## À venir · écran Hangar
+
+Validé pour le jeu : 5.0.0 par tests et en images. Les chiffres viennent des fiches du jeu lues le 23 décembre ; ils n'ont pas encore été comparés à ce que le jeu affiche.
+
+- Nouvel écran « Hangar », en trois vues.
+- Équipement : cherche un vaisseau (ou ouvre l'écran assis dans le tien) pour voir ses armes emplacement par emplacement, ses boucliers, ses missiles et ses composants d'origine. Change une arme dans la liste de celles que l'emplacement accepte, ou pose la même partout : les dégâts par seconde du pilote et des tourelles se recalculent, avec l'écart par rapport à l'origine.
+- Armes : toutes les armes de vaisseau du patch dans un tableau, à filtrer par taille et par genre (énergie, munitions, type de dégâts) et à trier par dégâts par seconde, dégâts par tir, portée, vitesse du projectile ou cadence.
+- Ma flotte : la liste de tes vaisseaux, tenue par toi, avec un surnom, une note, l'équipement que tu as choisi pour chacun et le dernier endroit où le journal t'a vu le quitter. L'app propose d'ajouter les vaisseaux que tu as pilotés.
+- Ce sont des valeurs de base (dégâts d'un tir multipliés par la cadence) : la surchauffe, la réserve d'énergie, les réglages de puissance et la résistance de la cible ne sont pas comptés. Les prix restent dans l'Encyclopédie. L'app ne monte rien dans le jeu.
+
 ## À venir · HUD sur le jeu
 
 Compilé et vérifié par tests ; le contenu est vu en image avec un état simulé. La fenêtre transparente elle-même n'a pas encore été essayée sur Windows ni en jeu.

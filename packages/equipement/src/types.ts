@@ -1,0 +1,91 @@
+// Le paquet « equipement.json » du patch, tel que l'atelier l'écrit (atelier/equipement/extraire_equipement.py).
+
+/** Dégâts par genre : physique, energie, distorsion, thermique, biochimique, etourdissement. */
+export type Degats = Record<string, number>;
+
+interface Fiche {
+  id: string;
+  nom: string;
+  nom_fr?: string | null;
+  taille: number | null;
+  grade?: number | null;
+  fabricant?: string | null;
+  source: string;
+}
+
+export interface Arme extends Fiche {
+  /** coup : tir par tir ; rafale : mitrailleuse ; charge : il faut charger avant chaque tir ;
+   *  faisceau : dégâts continus ; salve : plusieurs tirs par pression (cadence non reconstituée). */
+  mode: 'coup' | 'rafale' | 'charge' | 'faisceau' | 'salve';
+  degats_tir?: Degats;
+  degats_s?: Degats;
+  plombs?: number;
+  cadence_tr_min?: number | null;
+  charge_s?: number;
+  repos_s?: number;
+  salve?: number;
+  vitesse_m_s?: number;
+  duree_vie_s?: number;
+  portee_pleine_m?: number;
+  portee_nulle_m?: number;
+  /** Présent sur les armes à munitions ; absent sur les armes à énergie. */
+  munitions?: number;
+  /** Arme dessinée pour un vaisseau ou une tourelle précise : on ne la propose pas ailleurs. */
+  propre?: boolean;
+}
+
+export interface Missile extends Fiche {
+  degats: Degats;
+  vitesse_m_s?: number;
+  duree_vie_s?: number;
+}
+
+export interface Bouclier extends Fiche {
+  points: number;
+  regen_s: number;
+  delai_touche_s?: number;
+  delai_tombe_s?: number;
+}
+
+export interface Composant extends Fiche {
+  genre: 'generateurs' | 'refroidisseurs' | 'quantum' | 'radars';
+}
+
+export interface Emplacement {
+  port: string;
+  arme: string;
+  poste: 'pilote' | 'tourelle';
+  taille_min?: number;
+  taille_max?: number;
+  monture?: string;
+}
+
+export interface Vaisseau {
+  id: string;
+  nom: string;
+  nom_fr?: string | null;
+  fabricant?: string | null;
+  equipage?: number | null;
+  role?: string | null;
+  source: string;
+  armes: Emplacement[];
+  missiles: Record<string, number>;
+  boucliers: string[];
+  generateurs: string[];
+  refroidisseurs: string[];
+  quantum: string[];
+  radars: string[];
+}
+
+export interface PaquetEquipement {
+  version_jeu: string;
+  lu_le: string;
+  source: string;
+  confiance: string;
+  note?: string;
+  armes: Arme[];
+  missiles: Missile[];
+  boucliers: Bouclier[];
+  composants: Composant[];
+  vaisseaux: Vaisseau[];
+}
