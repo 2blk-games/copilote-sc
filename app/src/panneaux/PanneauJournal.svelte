@@ -1,5 +1,6 @@
 <script lang="ts">
   // Les derniers événements du journal, en une ligne chacun : depuis quand, quoi, et le détail utile.
+  // Dans une tuile étroite, le détail passe sous le mot au lieu d'être coupé.
   // Autant de lignes que la tuile peut en loger. Relu toutes les 5 s (le journal complet est dans l'écran Journal).
   import { onMount } from 'svelte';
   import { Tuile } from '@copilote/ui';
@@ -12,11 +13,16 @@
   let evenements: EvenementJournal[] = $state([]);
   let erreur = $state(false);
 
-  // Une ligne fait 34 px, plus 4 px d'écart (voir le style). `lignes` est la hauteur voulue quand rien n'impose la taille.
+  // Une ligne fait 34 px, plus 4 px d'écart (voir le style) ; 44 px quand le détail passe dessous.
+  // `lignes` est la hauteur voulue quand rien n'impose la taille.
   const PAS = 38;
   const MAX = 20;
+  const ETROIT = 400;
   let hauteur = $state(0);
-  const place = $derived(hauteur ? Math.max(1, Math.min(MAX, Math.floor((hauteur + 4) / PAS))) : lignes);
+  let largeur = $state(0);
+  const etroit = $derived(largeur > 0 && largeur < ETROIT);
+  const pas = $derived(etroit ? PAS + 10 : PAS);
+  const place = $derived(hauteur ? Math.max(1, Math.min(MAX, Math.floor((hauteur + 4) / pas))) : lignes);
 
   async function charger() {
     try {
@@ -47,7 +53,7 @@
 
 <Tuile etiquette="Journal" icone="journal" note={visibles.length ? 'derniers événements' : null}>
   {#if visibles.length}
-    <ul bind:clientHeight={hauteur} style:flex-basis="{lignes * PAS - 4}px">
+    <ul class={{ etroit }} bind:clientHeight={hauteur} bind:clientWidth={largeur} style:flex-basis="{lignes * PAS - 4}px">
       {#each visibles as e (e.id)}
         {const g = $derived(genreJournal(e.genre))}
         {const detail = $derived(detailJournal(e))}
@@ -69,6 +75,9 @@
   li span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   b { font-weight: 600; color: var(--c-texte-fort); }
   em { margin-left: 7px; font-style: normal; color: var(--c-texte-doux); }
+  .etroit li { min-height: 44px; }
+  .etroit li span { display: flex; flex-direction: column; gap: 1px; line-height: 1.25; }
+  .etroit :is(b, em) { margin: 0; overflow: hidden; text-overflow: ellipsis; }
   .vide { margin: auto; padding: var(--e-3) 0; max-width: 42ch; text-align: center; }
   .ok { border-left-color: var(--c-ok); }
   .accent { border-left-color: var(--c-accent); }
