@@ -22,6 +22,7 @@ Validée pour le jeu : 5.0.0 par tests et en images. Pas encore essayée en jeu.
 - Minage : les parts de chaque gemme viennent maintenant des fichiers du jeu 5.0, plus d'un tableau recopié à la main. Pyro passe de quatre astres à onze.
 - L'ancienne page n'est plus dans l'app : tous les écrans parlent enfin le même langage.
 - Tableau de bord : dans une tuile étroite, le journal écrit le détail sous le mot au lieu de le couper. La tuile Vitesse ne mord plus sur sa marge.
+- Hangar, Minage, Plans, Encyclopédie : la source des données s'écrit partout pareil, « Fichiers du jeu 5.0.0, lus le 22 déc. ».
 
 ### Ce qu'il faut savoir
 

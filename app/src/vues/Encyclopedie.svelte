@@ -4,7 +4,7 @@
   // où l'acheter ou le louer (prix UEX), où le ramasser (tables de butin) ou le miner (gisements).
   // Lecture seule : rien n'est envoyé au jeu, et seule la demande de prix à UEX sort du PC.
   import { onMount } from 'svelte';
-  import { Icone, Onglets, Tuile } from '@copilote/ui';
+  import { Icone, Onglets, Tuile, formatJour } from '@copilote/ui';
   import { chercher, lireFiche, normaliser, ouTrouver, type Fiche, type GenreFiche, type Trouvaille } from '@copilote/encyclopedie';
   import { chargerEncyclopedie, chargerPrix, lIndex, prix, vue } from '../lib/encyclopedie.svelte';
 
@@ -60,7 +60,7 @@
 
   const aUEC = (n: number) => `${Math.round(n).toLocaleString('fr-FR')} aUEC`;
   const pct = (n: number | undefined) => (n == null ? '' : `${n.toLocaleString('fr-FR')} %`);
-  const jour = (iso: string | number | null | undefined) => (iso ? new Date(iso).toLocaleDateString('fr-FR') : '');
+  const jour = (iso: string | number | null | undefined) => (iso ? formatJour(iso) : '');
   const nomDe = (f: Fiche) => f.nom_fr ?? f.nom;
   /** Le nom anglais, quand il diffère du français affiché. */
   const autreNom = (f: Fiche) => (f.nom_fr && normaliser(f.nom_fr) !== normaliser(f.nom) ? `${f.nom} · ` : '');
