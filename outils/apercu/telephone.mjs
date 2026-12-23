@@ -1,10 +1,13 @@
 // Le panneau du téléphone vu dans un Chromium réglé comme un Pixel, servi par le vrai serveur Rust
 // (exemple `vitrine` de crates/telephone) : appairage par le code, flux, commandes, captures.
 //   npm run build -w app && cargo build -p telephone --example vitrine
-//   node outils/apercu/telephone.mjs --sortie /tmp/tel [--filtre vol] [--echelle 2]
+//   node outils/apercu/telephone.mjs --sortie /tmp/tel [--filtre vol] [--echelle 2] [--liaison directe|https]
+// `directe` (d'origine) : par la page publique, comme un vrai téléphone. Elle demande une adresse privée
+// sur la machine (ip addr add 192.168.77.10/32 dev lo). `https` : la page de secours servie par le PC.
 import { createRequire } from 'node:module';
 import { execSync, spawn } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -13,7 +16,7 @@ import { reponses } from './faux-jeu.mjs';
 import { SCENES, carnet } from './scenes.mjs';
 
 const RACINE = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-const { values: o } = parseArgs({ options: { sortie: { type: 'string', default: '/tmp/telephone' }, filtre: { type: 'string', default: '' }, echelle: { type: 'string', default: '2' } } });
+const { values: o } = parseArgs({ options: { sortie: { type: 'string', default: '/tmp/telephone' }, filtre: { type: 'string', default: '' }, echelle: { type: 'string', default: '2' }, liaison: { type: 'string', default: 'directe' }, site: { type: 'string', default: '' } } });
 const { chromium } = createRequire(join(execSync('npm root -g').toString().trim(), 'x.js'))('playwright');
 
 // Le résumé que l'app calcule (app/src/lib/minage-bilan.ts), figé pour les captures.
@@ -24,7 +27,8 @@ const fichiers = ['scene', 'carnet', 'actions'].map((n) => join(tmp, `${n}.json`
 // Écrit à côté puis renomme : le serveur ne lit jamais un fichier à moitié écrit.
 const poserScene = (nom) => { writeFileSync(`${fichiers[0]}.neuf`, JSON.stringify(SCENES[nom](Date.now(), 'x'))); renameSync(`${fichiers[0]}.neuf`, fichiers[0]); };
 const { commandes } = reponses(RACINE, 'croisiere', {});
-const actions = commandes.actions_jeu;
+// Ce que le jeu 5.0 ouvre vraiment aux applis (lu le 23/12/2026) : ni leurres, ni répartition d'énergie.
+const actions = commandes.actions_jeu.filter((a) => !/^v_(weapon_countermeasure|engineering)/.test(a.nom));
 poserScene('croisiere');
 writeFileSync(fichiers[1], JSON.stringify({ minuteurs: carnet(Date.now()).minuteurs, favoris: actions.slice(0, 9).map((a) => a.nom), roche: ROCHE }));
 writeFileSync(fichiers[2], JSON.stringify(actions));
@@ -34,15 +38,29 @@ let journal = '';
 serveur.stdout.on('data', (d) => (journal += d));
 serveur.stderr.pipe(process.stderr);
 process.on('exit', () => serveur.kill());
-while (!/adresse (\S+)\n/.test(journal)) await new Promise((ok) => setTimeout(ok, 50));
-const adresse = /adresse (\S+)\n/.exec(journal)[1];
+const DIRECTE = o.liaison === 'directe';
+const motif = DIRECTE ? /directe [^#\n]+(#\S+)\n/ : /adresse (\S+)\n/;
+while (!motif.test(journal)) await new Promise((ok) => setTimeout(ok, 50));
+let adresse = motif.exec(journal)[1];
+if (DIRECTE) {
+  // La page publique, avec son propre style : c'est elle qui accueille le panneau.
+  const dossier = o.site ? resolve(o.site) : join(RACINE, 'site/telephone');
+  const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', png: 'image/png' };
+  const site = createServer((q, rep) => {
+    const f = join(dossier, new URL(q.url, 'http://x').pathname.replace(/^\/telephone\//, '') || 'index.html');
+    if (!existsSync(f)) return rep.writeHead(404).end();
+    rep.writeHead(200, { 'content-type': TYPES[f.split('.').pop()] }).end(readFileSync(f));
+  });
+  await new Promise((ok) => site.listen(0, '127.0.0.1', ok));
+  adresse = `http://localhost:${site.address().port}/telephone/${adresse}`;
+}
 
-const navigateur = await chromium.launch();
-const TAILLES = { paysage: { width: 832, height: 384 }, portrait: { width: 412, height: 839 }, petit: { width: 640, height: 320 } };
+const navigateur = await chromium.launch(DIRECTE ? { channel: 'chromium' } : {});
+const TAILLES = { paysage: { width: 855, height: 384 }, portrait: { width: 384, height: 780 }, petit: { width: 640, height: 320 }, barre: { width: 780, height: 312 } };
 const contexte = await navigateur.newContext({ ignoreHTTPSErrors: true, viewport: TAILLES.paysage, deviceScaleFactor: Number(o.echelle), isMobile: true, hasTouch: true, locale: 'fr-FR', timezoneId: 'Europe/Paris',
   userAgent: 'Mozilla/5.0 (Linux; Android 16; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Mobile Safari/537.36' });
 // Sans écran, Chromium refuse la permission que Chrome donne d'office sur un téléphone.
-await contexte.grantPermissions(['screen-wake-lock']).catch((e) => console.log(e.message.split('\n')[0]));
+await contexte.grantPermissions(DIRECTE ? ['screen-wake-lock', 'local-network-access'] : ['screen-wake-lock']).catch((e) => console.log(e.message.split('\n')[0]));
 const page = await contexte.newPage();
 const erreurs = [];
 page.on('pageerror', (e) => erreurs.push(`exception : ${e.message}`));
@@ -61,8 +79,19 @@ const ouvrir = async (nom) => {
 };
 const affichee = () => nav.locator('button.actif span').innerText();
 
-/** Texte coupé ou bloc rogné. */
-const defauts = () => page.evaluate(() => [...document.querySelectorAll('.panneau *')].flatMap((e) => {
+/** Zones qui se recouvrent, texte coupé, bloc rogné, mot trop pâle sur son fond. */
+const defauts = () => page.evaluate(() => [...(() => {
+  const r = [], z = ['header', 'main', 'nav'].map((n) => [n, document.querySelector(`.panneau > ${n}`)?.getBoundingClientRect()]);
+  for (const [n, b] of z) if (!b || b.width < 40 || b.height < 20 || b.left < 0 || b.top < 0 || b.right > innerWidth + 1 || b.bottom > innerHeight + 1) r.push(`zone absente ou hors écran : ${n}`);
+  for (let i = 0; i < 3; i++) for (let j = i + 1; j < 3; j++) { const a = z[i][1], b = z[j][1];
+    if (a && b && Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1) r.push(`se recouvrent : ${z[i][0]} et ${z[j][0]}`); }
+  if (document.querySelectorAll('.panneau > nav button').length !== 5) r.push('onglets manquants');
+  // Aucune feuille de style étrangère au panneau.
+  if ([...document.styleSheets].some((f) => /accueil/.test(f.href ?? ''))) r.push('style de la page d\'attente encore actif');
+  // La police du panneau, partout.
+  for (const b of document.querySelectorAll('.panneau button')) if (!/Archivo/.test(getComputedStyle(b).fontFamily)) { r.push(`police étrangère : ${b.textContent.trim()}`); break; }
+  return r;
+})(), ...[...document.querySelectorAll('.panneau *')].flatMap((e) => {
   const s = getComputedStyle(e), dx = e.scrollWidth - e.clientWidth, dy = e.scrollHeight - e.clientHeight, t = e.textContent.trim().slice(0, 40);
   if (!e.clientWidth || e.closest('svg')) return [];
   const r = [];
@@ -71,7 +100,7 @@ const defauts = () => page.evaluate(() => [...document.querySelectorAll('.pannea
   if (/^(SECTION|LI|BUTTON|MAIN)$/.test(e.tagName) && s.overflowY === 'visible' && (dy > 2 || dx > 2)) r.push(`déborde (${dx},${dy}) : ${e.tagName} ${t}`);
   if (e.tagName === 'BUTTON' && e.offsetParent && Math.min(e.offsetWidth, e.offsetHeight) < 36) r.push(`cible petite ${e.offsetWidth}×${e.offsetHeight} : ${t || e.ariaLabel}`);
   return r;
-}).filter((x, i, l) => l.indexOf(x) === i));
+})].filter((x, i, l) => l.indexOf(x) === i));
 
 await page.goto(adresse);
 await page.getByRole('heading', { name: 'Relié à ton PC' }).waitFor();
@@ -118,6 +147,8 @@ for (const [t, taille] of Object.entries(TAILLES)) {
   }
 }
 
+poserScene('vide');
+await page.waitForTimeout(900);
 // Les pages suivent la situation, sauf sous le doigt ; un choix à la main tient jusqu'à la suivante.
 await page.setViewportSize(TAILLES.paysage);
 const attendrePage = async (nom, ms) => { const fin = Date.now() + ms; while (Date.now() < fin) { if (await affichee() === nom) return true; await page.waitForTimeout(100); } return false; };

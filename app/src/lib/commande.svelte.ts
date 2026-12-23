@@ -26,6 +26,8 @@ export const commande = $state({
   rappel: false,
   /** Les actions que le jeu accepte en ce moment. */
   actions: [] as ActionJeu[],
+  /** La liste du jeu est arrivée. Tant qu'elle manque, on ne dit pas « le jeu ne la propose pas ». */
+  recues: false,
   /** Dernier retour du jeu, par identifiant d'action. */
   retours: {} as Record<string, Retour>,
 });
@@ -36,8 +38,15 @@ let demande = 0;
 /** À appeler dans un `$effect` : recharge la liste quand le jeu (ou la démo) commence à accepter les actions. */
 export function suivreActions() {
   const n = ++demande;
-  if (!etat.actionsDisponibles) { commande.actions = []; return; }
-  api.actionsJeu().then((a) => { if (n === demande) commande.actions = a; }).catch(() => { if (n === demande) commande.actions = []; });
+  if (!etat.actionsDisponibles) { commande.actions = []; commande.recues = false; return; }
+  let essai: ReturnType<typeof setTimeout> | undefined;
+  // Une liste vide ou perdue en route se redemande : le jeu vient de dire qu'il en a une.
+  const demander = () => api.actionsJeu().catch(() => [] as ActionJeu[]).then((a) => {
+    if (n !== demande) return;
+    if (a.length) { commande.actions = a; commande.recues = true; } else essai = setTimeout(demander, 3_000);
+  });
+  demander();
+  return () => clearTimeout(essai);
 }
 
 /** Le jeu propose-t-il cette action en ce moment ? */

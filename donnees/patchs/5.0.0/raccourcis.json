@@ -37,7 +37,8 @@
   "vtol": "v_vtol_toggle",
   "couple": "v_ifcs_vector_decoupling_toggle",
   "portes": "v_toggle_all_doorlocks",
-  "pret": "v_flightready"
+  "pret": "v_flightready",
+  "mode": "v_master_mode_cycle"
  },
  "defense": {
   "leurre": "v_weapon_countermeasure_decoy_launch",

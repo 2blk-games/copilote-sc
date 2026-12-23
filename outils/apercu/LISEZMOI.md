@@ -39,7 +39,7 @@ Sur une machine chargée ou sans carte graphique, un écran en 3D (Commandes, Vo
     npm run build -w app
     node outils/apercu/telephone.mjs --sortie /tmp/tel --echelle 2
 
-Le vrai serveur Rust (`crates/telephone/examples/vitrine.rs`) sert le panneau à un téléphone simulé : jumelage, plein écran, verrou de veille, verrou des actions, coupure du PC. Le script signale les textes coupés et les cibles trop petites.
+Le vrai serveur Rust (`crates/telephone/examples/vitrine.rs`) sert le panneau à un téléphone simulé : jumelage, plein écran, verrou de veille, verrou des actions, coupure du PC. Le script signale les textes coupés, les cibles trop petites, les zones qui se recouvrent et les styles étrangers. Par défaut le téléphone passe par la page publique (`--liaison directe`, il faut une adresse privée sur la machine) ; `--liaison https` prend le secours. `--site <dossier>` essaie une autre version de la page. Les actions sont celles que le jeu ouvre vraiment : ni leurres, ni répartition d'énergie.
 
 Deux autres scripts, mêmes préparatifs :
 
