@@ -902,3 +902,4 @@ export function lireFiche(index: Index, id: string, options: OptionsFiche = {}):
 
 /** L'enregistrement d'origine d'une fiche, pour un écran qui veut tout montrer. */
 export const brut = (index: Index, id: string): unknown => index.parId.get(id)?.brut ?? null;
+export * from './livraisons';

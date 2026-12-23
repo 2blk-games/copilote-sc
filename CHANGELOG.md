@@ -33,6 +33,7 @@ Validé pour le jeu : 5.0.0 par tests et en images avec un journal simulé. Aucu
 - Nouvel écran « Encyclopédie » : une seule barre de recherche, en français ou en anglais, sans se soucier des accents ni d'une faute de frappe. Elle cherche parmi 11 000 fiches : objets, armes, armures, vaisseaux et véhicules, minerais et gemmes, lieux, contrats, plans.
 - Chaque fiche dit ce que c'est (fabricant, taille, caractéristiques et description du jeu) et où le trouver : boutiques qui le vendent ou le louent avec leur prix, caisses et adversaires qui peuvent le donner avec une chance estimée, astres et champs d'astéroïdes où le miner avec la part des gisements.
 - Les prix et les boutiques ne sont pas dans les fichiers du jeu : ils viennent de UEX, relevés par les joueurs, et sont affichés avec la date du relevé. Tout le reste vient des fichiers du jeu 5.0.0.
+- Vue « Livraisons » : choisis d'où tu pars ou bien où tu vas, l'app liste les contrats de transport de fret qui peuvent y passer, regroupés par lieux possibles à l'autre bout, pour accepter ensemble ceux qui font le même trajet. 630 contrats lus dans les fichiers du jeu. Le serveur tire le vrai trajet et fixe la paie : l'app montre ce qui est possible, pas ce qui est proposé à l'instant.
 - Depuis un minerai on ouvre la fiche de la lune, et depuis une lune celle de chaque minerai qu'on y récolte.
 
 ## À venir · plans, récompenses et Wikelo

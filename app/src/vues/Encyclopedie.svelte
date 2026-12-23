@@ -7,6 +7,7 @@
   import { Icone, Onglets, Tuile } from '@copilote/ui';
   import { chercher, lireFiche, normaliser, ouTrouver, type Fiche, type GenreFiche, type Trouvaille } from '@copilote/encyclopedie';
   import { chargerEncyclopedie, chargerPrix, lIndex, prix, vue } from '../lib/encyclopedie.svelte';
+  import VueLivraisons from '../encyclopedie/VueLivraisons.svelte';
 
   let message = $state('');
   let limite = $state(80);
@@ -80,7 +81,8 @@
 <div class="ecran">
   <header>
     <h1>Encyclopédie</h1>
-    <Onglets nom="Genre de fiche" choix={GENRES} actif={vue.genre} onchoisir={(id: string) => { vue.genre = id as GenreFiche | ''; vue.choisie = null; }} />
+    <Onglets nom="Vue" choix={[{ id: 'fiches', nom: 'Recherche' }, { id: 'livraisons', nom: 'Livraisons' }]} actif={vue.mode} onchoisir={(id: string) => (vue.mode = id as 'fiches' | 'livraisons')} />
+    {#if vue.mode === 'fiches'}<Onglets nom="Genre de fiche" choix={GENRES} actif={vue.genre} onchoisir={(id: string) => { vue.genre = id as GenreFiche | ''; vue.choisie = null; }} />{/if}
     <div class="droite">
       <span class="c-legende" role="status">
         {#if prix.etat === 'chargement'}Demande des prix à UEX…
@@ -91,7 +93,9 @@
     </div>
   </header>
 
-  {#if index}
+  {#if vue.mode === 'livraisons'}
+    <VueLivraisons />
+  {:else if index}
     <div class="deux">
       <section class="c-plaque gauche" aria-label="Recherche">
         <input type="search" bind:this={champ} placeholder="Un objet, un vaisseau, un minerai, un lieu…" aria-label="Chercher dans l'encyclopédie"
