@@ -170,7 +170,7 @@ export class Hologramme {
   private pivot = new THREE.Group();
   private materiau: THREE.ShaderMaterial;
   private profondeur: THREE.ShaderMaterial;
-  private horloge = new THREE.Clock();
+  private horloge = new THREE.Timer();
   private boucle = 0;
   private observateur: ResizeObserver;
   private animation: THREE.AnimationMixer | null = null;
@@ -226,8 +226,9 @@ export class Hologramme {
     const immobile = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const tourner = () => {
       this.boucle = requestAnimationFrame(tourner);
+      this.horloge.update();
       const dt = this.horloge.getDelta();
-      const t = this.horloge.elapsedTime;
+      const t = this.horloge.getElapsed();
       this.materiau.uniforms.uTemps.value = immobile ? 0 : t;
       // l'élan retombe en une seconde environ, la taille rejoint sa cible en douceur
       this.elanRestant *= Math.exp(-dt * 3.2);
@@ -404,7 +405,7 @@ export class Hologramme {
     const direction = n >= 4 ? [new THREE.Vector3(0, 0.25, -1), new THREE.Vector3(0, 0.25, 1), new THREE.Vector3(-1, 0.25, 0), new THREE.Vector3(1, 0.25, 0)][face]
       : n >= 2 ? [new THREE.Vector3(0, 0.3, -1), new THREE.Vector3(0, 0.3, 1)][face]
       : new THREE.Vector3(0.4, 0.5, -0.8);
-    if (direction) this.impacts.push({ direction: direction.normalize(), debut: this.horloge.elapsedTime });
+    if (direction) this.impacts.push({ direction: direction.normalize(), debut: this.horloge.getElapsed() });
   }
 
   /** Où tombent à l'écran les faces du bouclier (avant, arrière, gauche, droite), en pixels de la toile,

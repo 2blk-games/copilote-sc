@@ -41,34 +41,32 @@
       <p><strong>Version {maj.version} disponible</strong> <span>(tu as la {maj.currentVersion})</span></p>
       {#if maj.body}<p class="notes">{maj.body}</p>{/if}
       <div class="boutons">
-        <button class="ok" onclick={installer}>Mettre à jour</button>
-        <button onclick={() => (ferme = true)}>Plus tard</button>
+        <button type="button" class="principal" onclick={installer}>Mettre à jour</button>
+        <button type="button" onclick={() => (ferme = true)}>Plus tard</button>
       </div>
     {:else if etape === 'telecharge'}
       <p><strong>Téléchargement de la {maj.version}</strong> {total ? pct + ' %' : ''}</p>
-      <div class="barre"><i style:width={pct + '%'}></i></div>
+      <div class="c-barre" role="progressbar" aria-label="Téléchargement" aria-valuemin="0" aria-valuemax="100" aria-valuenow={pct} style:--p={pct}><i></i></div>
       <p class="notes">L'app se relance toute seule une fois installée.</p>
     {:else}
       <p><strong>La mise à jour a échoué.</strong> Réessaie plus tard.</p>
-      <div class="boutons"><button onclick={() => (ferme = true)}>Fermer</button></div>
+      <div class="boutons"><button type="button" onclick={() => (ferme = true)}>Fermer</button></div>
     {/if}
   </aside>
 {/if}
 
 <style>
+  /* Une vitre opaque posée au-dessus du pied : rien ne doit se lire au travers. */
   .maj {
-    position: fixed; right: 20px; bottom: 20px; z-index: 50; width: 340px;
-    padding: 16px 18px; border-radius: 18px;
-    background: var(--plaque, #16243e); color: var(--texte, #eaf2ff);
+    position: fixed; right: 16px; bottom: 52px; z-index: 50; width: 360px;
+    padding: 14px 16px; border: 1px solid var(--c-trait-fort); border-left: 3px solid var(--c-accent); border-radius: var(--r-grand);
+    background: var(--c-opaque); color: var(--c-texte);
     box-shadow: 0 12px 40px rgb(0 0 0 / 45%);
-    animation: entre 280ms ease-out;
   }
-  p { margin: 0 0 8px; }
-  span, .notes { color: var(--sourdine, #93a4bf); font-size: 0.9em; white-space: pre-line; }
-  .notes { max-height: 120px; overflow: auto; }
-  .boutons { display: flex; gap: 8px; margin-top: 10px; }
-  .barre { height: 6px; border-radius: 3px; background: rgb(255 255 255 / 10%); overflow: hidden; }
-  .barre i { display: block; height: 100%; background: var(--accent, #7fd0ff); transition: width 200ms; }
-  @keyframes entre { from { opacity: 0; transform: translateY(12px); } }
-  @media (prefers-reduced-motion: reduce) { .maj { animation: none; } }
+  p { margin: 0 0 var(--e-2); }
+  strong { font-weight: 600; color: var(--c-texte-fort); }
+  span, .notes { color: var(--c-texte-doux); font-size: var(--t-legende); }
+  .notes { max-height: 120px; overflow: auto; white-space: pre-line; }
+  .boutons { display: flex; gap: var(--e-2); margin-top: var(--e-3); }
+  .c-barre { margin-bottom: var(--e-3); }
 </style>

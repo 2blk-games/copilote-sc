@@ -19,7 +19,7 @@
     { id: 'vtol', nom: 'VTOL', icone: 'vtol', action: RACCOURCIS.commandes.vtol, allume: null, mot: 'État non transmis' },
     { id: 'couple', nom: 'Vol couplé', icone: 'couple', action: RACCOURCIS.commandes.couple, allume: vol ? !vol.decouple : null, mot: !vol ? 'État non transmis' : vol.decouple ? 'Découplé' : 'Couplé', alerte: !!vol?.decouple },
     { id: 'portes', nom: 'Portes', icone: 'portes', action: RACCOURCIS.commandes.portes, allume: v?.portes ? v.portes.verrouillees : null,
-      mot: v?.portes ? (v.portes.ouvertes ? 'Ouvertes' : v.portes.verrouillees ? 'Verrouillées' : 'Déverrouillées') : 'État non transmis', alerte: !!v?.portes?.ouvertes && !!vol && !vol.atterri },
+      mot: v?.portes ? (v.portes.ouvertes ? 'Ouvertes' : v.portes.verrouillees ? 'Verrouillées' : 'Sans verrou') : 'État non transmis', alerte: !!v?.portes?.ouvertes && !!vol && !vol.atterri },
     { id: 'pret', nom: 'Prêt au vol', icone: 'pret', action: RACCOURCIS.commandes.pret, allume: v?.energie ? v.energie.centrales && v.energie.moteurs : null,
       mot: v?.energie ? (v.energie.centrales && v.energie.moteurs ? 'Allumé' : 'En veille') : 'État non transmis' },
   ]);
@@ -42,7 +42,7 @@
 </Tuile>
 
 <style>
-  .grille { flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: var(--e-2); min-height: 0; }
+  .grille { flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: var(--e-2); min-height: 0; }
   .texte { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
   .texte b { font-size: var(--t-legende); font-weight: 600; white-space: nowrap; }
   .texte small { font-size: var(--t-mini); color: var(--c-texte-doux); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

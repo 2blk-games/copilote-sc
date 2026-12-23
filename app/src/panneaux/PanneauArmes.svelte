@@ -36,7 +36,7 @@
   {:else if a}
     <span class="c-vide">Ce vaisseau n'annonce aucune arme.</span>
   {:else}
-    <span class="c-vide">Les armes s'affichent ici quand tu es aux commandes.</span>
+    <span class="c-vide">{etat.vaisseau ? "Le jeu ne transmet pas les armes de ce vaisseau." : "Les armes s'affichent ici quand tu es aux commandes."}</span>
   {/if}
 </Tuile>
 

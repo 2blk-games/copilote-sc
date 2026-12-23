@@ -78,11 +78,11 @@ export const ECRANS: Ecran[] = [
   { id: 'general', nom: 'Général', haut: 'situation', centre: 'vaisseau', gauche: ['mission', 'gains', 'quantum'], droite: ['solde', 'journal'], hautColonnes: true },
   {
     id: 'vol', nom: 'Vol', plein: true, centre: 'hologramme', gauche: ['vol'], droite: ['coque', 'armes', 'defense'],
-    bas: ['energie', 'commandes', 'journal', 'mission'], basColonnes: '520fr 356fr 328fr 340fr',
+    bas: ['energie', 'commandes', 'journal', 'mission'], basColonnes: '500fr 392fr 324fr 328fr',
   },
   { id: 'pied', nom: 'À pied', centre: 'pied', bas: ['mission', 'lieu', 'solde'] },
-  { id: 'minage', nom: 'Minage', bas: ['minage'], gauche: ['vaisseau'], droite: ['lieu'] },
-  { id: 'trading', nom: 'Trading', centre: 'commerce', gauche: ['quantum', 'lieu'], droite: ['solde', 'mission'], hautColonnes: true },
+  { id: 'minage', nom: 'Minage', bas: ['minage'], gauche: ['coque'], droite: ['lieu'] },
+  { id: 'trading', nom: 'Trading', centre: 'journal', gauche: ['commerce', 'lieu', 'quantum'], droite: ['solde', 'gains', 'mission'], hautColonnes: true },
   { id: 'carte', nom: 'Carte', bas: ['carte'] },
   { id: 'actions', nom: 'Actions', bas: ['actions'] },
 ];

@@ -27,7 +27,7 @@
         {#if v.coque != null}
           <span class="c-n2 grand c-ton-{tonNiveau(v.coque) === 'ok' ? '' : tonNiveau(v.coque)}">{pc(v.coque)}<span class="c-unite">%</span></span>
           <div class={['c-barre', tonNiveau(v.coque) === 'ok' ? '' : tonNiveau(v.coque)]} role="meter" aria-label="Coque" aria-valuemin="0" aria-valuemax="100" aria-valuenow={pc(v.coque)} style:--p={pc(v.coque)}><i></i></div>
-          <span class="c-mot c-ton-{tonNiveau(v.coque)}">{motCoque(v.coque)}</span>
+          <span class="c-mot c-ton-{tonNiveau(v.coque) === 'ok' && v.coque < 0.995 ? 'neutre' : tonNiveau(v.coque)}">{motCoque(v.coque)}</span>
         {:else}
           <span class="c-vide">Non transmise.</span>
         {/if}

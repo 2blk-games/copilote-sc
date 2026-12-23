@@ -1,11 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { echellePour } from '../src/lib/echelle';
+import { ECHELLE_MIN, echellePour } from '../src/lib/echelle';
 
 describe("échelle de l'interface", () => {
-  it('reste à 1 sur la fenêtre de référence et en dessous', () => {
+  it('vaut 1 sur la fenêtre de référence', () => {
     expect(echellePour(1600, 900)).toBe(1);
-    expect(echellePour(1280, 720)).toBe(1);
-    expect(echellePour(420, 300)).toBe(1);
+  });
+  it('rétrécit dans une petite fenêtre, sans passer sous le plancher', () => {
+    expect(echellePour(1366, 768)).toBeCloseTo(0.853, 3);
+    expect(echellePour(1280, 720)).toBeCloseTo(0.8, 5);
+    expect(echellePour(420, 300)).toBe(ECHELLE_MIN);
+  });
+  it('garde un panneau détaché à sa taille', () => {
+    expect(echellePour(440, 340, 1)).toBe(1);
+    expect(echellePour(2560, 1440, 1)).toBeCloseTo(1.6, 5);
   });
   it('grandit avec un écran 1440p', () => {
     expect(echellePour(2560, 1440)).toBeCloseTo(1.6, 5);

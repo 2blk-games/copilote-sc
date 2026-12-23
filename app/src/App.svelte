@@ -99,7 +99,7 @@
   main.bord { padding: 0; overflow: hidden; }
   main.seul { height: calc(100 * var(--vh, 1vh)); padding: 0; overflow: hidden; }
   .plein { height: calc(100 * var(--vh, 1vh)); margin: -18px -22px -22px; }
-  .module { max-width: 1500px; }
-  main.panneau { padding: var(--e-3); display: grid; overflow: auto; }
-  main.panneau > :global(*) { min-height: 0; }
+  .module { height: 100%; }
+  /* Un panneau détaché remplit sa fenêtre ; s'il est plus haut qu'elle, la fenêtre défile au lieu de le rogner. */
+  main.panneau { padding: var(--e-3); display: grid; grid-template-rows: minmax(min-content, 1fr); overflow: auto; container-type: inline-size; }
 </style>

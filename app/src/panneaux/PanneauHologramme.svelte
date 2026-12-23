@@ -85,7 +85,7 @@
     const cx = taille.l / 2, cy = taille.h / 2;
     if (f.length === 1) {
       const haut = ancres.reduce((m, a) => (a.y < m.y ? a : m), ancres[0]);
-      return [{ nom: 'Bouclier', part: f[0], ax: haut.x, ay: haut.y, x: borne(haut.x + 60, 8, taille.l - LARGEUR - 8), y: borne(haut.y - 58, 4, taille.h - 48), gauche: false }];
+      return [{ nom: 'Bouclier', part: f[0], ax: haut.x, ay: haut.y, x: borne(haut.x + 60, 8, taille.l - LARGEUR - 8), y: borne(haut.y - 58, 4, taille.h - 48), bout: borne(haut.x + 60, 8, taille.l - LARGEUR - 8), by: borne(haut.y - 58, 4, taille.h - 48) + 22, gauche: false }];
     }
     return f.slice(0, 4).map((part, i) => {
       const a = ancres[i];
@@ -93,7 +93,10 @@
       const droite = a.x >= cx, haut = a.y < cy;
       const x = borne(a.x + (droite ? 40 : -40 - LARGEUR), 8, taille.l - LARGEUR - 8);
       const y = borne(a.y + (haut ? -64 : 30), 4, taille.h - 48);
-      return { nom: FACES[i].nom, part, ax: a.x, ay: a.y, x, y, gauche: !droite };
+      // Le trait rejoint le montant de l'étiquette ; si le bord l'a repoussée sur son ancre, il rejoint le coin le plus proche au lieu de barrer le texte.
+      const bout = droite ? x : x + LARGEUR;
+      const serre = droite ? bout < a.x + 12 : bout > a.x - 12;
+      return { nom: FACES[i].nom, part, ax: a.x, ay: a.y, x, y, bout, by: serre ? (haut ? y + 44 : y) : y + 22, gauche: !droite };
     }).filter((e) => e != null);
   });
 
@@ -137,7 +140,7 @@
     {#if etiquettes.length}
       <svg class="rappels" viewBox="0 0 {taille.l} {taille.h}" aria-hidden="true">
         {#each etiquettes as e (e.nom)}
-          <line class={tonFace(e.part)} x1={e.ax} y1={e.ay} x2={e.gauche ? e.x + LARGEUR : e.x} y2={e.y + 22} />
+          <line class={tonFace(e.part)} x1={e.ax} y1={e.ay} x2={e.bout} y2={e.by} />
           <circle class={tonFace(e.part)} cx={e.ax} cy={e.ay} r="3" />
         {/each}
       </svg>
@@ -204,6 +207,8 @@
 
 <style>
   .scene { position: relative; display: flex; flex-direction: column; gap: var(--e-2); height: 100%; min-height: 420px; min-width: 0; }
+  /* Détaché dans une petite fenêtre : tout tient sans défiler. */
+  :global(main.panneau) > .scene { min-height: 300px; }
   header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--e-3); padding: 2px 4px 0; min-height: 48px; }
   .identite { flex: none; display: flex; flex-direction: column; gap: 3px; max-width: 60%; white-space: nowrap; }
   .identite strong { font-size: 1.625rem; font-stretch: var(--etroit); font-weight: 600; line-height: 1.1; color: var(--c-texte-fort); overflow: hidden; text-overflow: ellipsis; }
@@ -220,8 +225,8 @@
   .rappels circle.attention { fill: var(--c-attention); }
   .rappels line.danger { stroke: rgba(255, 107, 132, 0.8); }
   .rappels circle.danger { fill: var(--c-danger); }
-  .face { position: absolute; width: 112px; display: flex; flex-direction: column; gap: 2px; padding-left: 9px; border-left: 2px solid rgba(127, 208, 255, 0.5); pointer-events: none; }
-  .face.gauche { padding: 0 9px 0 0; border-left: 0; border-right: 2px solid rgba(127, 208, 255, 0.5); text-align: right; align-items: flex-end; }
+  .face { position: absolute; width: 112px; display: flex; flex-direction: column; gap: 2px; padding-left: 9px; border-left: 2px solid rgba(127, 208, 255, 0.5); background: linear-gradient(90deg, rgba(6, 10, 21, 0.72), transparent); pointer-events: none; }
+  .face.gauche { padding: 0 9px 0 0; border-left: 0; border-right: 2px solid rgba(127, 208, 255, 0.5); background: linear-gradient(270deg, rgba(6, 10, 21, 0.72), transparent); text-align: right; align-items: flex-end; }
   .face.neutre { border-color: var(--c-trait-fort, rgba(140, 185, 255, 0.3)); }
   .rappels line.neutre { stroke: rgba(140, 185, 255, 0.25); }
   .rappels circle.neutre { fill: var(--c-texte-discret); }

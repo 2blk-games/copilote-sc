@@ -1,6 +1,6 @@
 <script lang="ts">
   // Coque, boucliers face par face, systèmes allumés, mode maître.
-  import { Tuile, Jauge, Pastille } from '@copilote/ui';
+  import { Tuile, Icone, Jauge, Pastille } from '@copilote/ui';
   import { etat } from '../lib/etat.svelte';
 
   // `court` : sur l'écran Vol, les boucliers sont déjà autour de l'hologramme.
@@ -50,19 +50,22 @@
       </ul>
     {/if}
   {:else}
-    <span class="doux">Aucun vaisseau pour l'instant.</span>
+    <div class="vide"><Icone nom="vaisseau" taille={34} /><b>Aucun vaisseau</b><span>Monte à bord : sa coque, ses boucliers et ses systèmes s'affichent ici.</span></div>
   {/if}
 </Tuile>
 
 <style>
   .tete { display: flex; align-items: center; justify-content: space-between; gap: var(--e-3); margin-bottom: var(--e-2); }
   .tete strong { font-stretch: var(--etroit); font-size: 1.625rem; font-weight: 600; line-height: 1.1; color: var(--c-texte-fort); }
-  .doux { color: var(--c-texte-discret); }
-  .jauges { display: grid; grid-template-columns: auto 1fr 3.2em; align-items: center; gap: 8px var(--e-3); font-size: var(--t-petit); color: var(--c-texte-doux); }
+  .vide { flex: 1; min-height: 180px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--e-2); text-align: center; font-size: var(--t-petit); color: var(--c-texte-doux); }
+  .vide :global(svg) { color: var(--c-accent); opacity: 0.8; }
+  .vide b { font-size: var(--t-fort); font-stretch: var(--etroit); font-weight: 600; color: var(--c-texte-fort); }
+  .vide span { max-width: 40ch; }
+  .jauges { flex: 1 1 auto; align-content: space-evenly; display: grid; grid-template-columns: auto 1fr 3.2em; align-items: center; gap: 8px var(--e-3); font-size: var(--t-petit); color: var(--c-texte-doux); }
   .jauges b { text-align: right; font-weight: 550; font-variant-numeric: tabular-nums; color: var(--c-texte); }
   h3 { margin: var(--e-3) 0 var(--e-2); padding-top: var(--e-3); border-top: 1px solid var(--c-trait); font: inherit; font-size: var(--t-legende); color: var(--c-texte-doux); }
   /* Le tableau électrique : une case par système, sa lampe allumée ou éteinte. */
-  .systemes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 6px; }
+  .systemes { flex: 1 1 auto; grid-auto-rows: minmax(min-content, 1fr); list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 6px; }
   .systemes li { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: var(--r-petit); background: var(--c-creux); font-size: var(--t-legende); line-height: 1.2; color: var(--c-texte-fort); min-width: 0; }
   .systemes i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--c-ok); }
   .systemes .etat { margin-left: auto; color: var(--c-texte-discret); font-size: 0.75rem; white-space: nowrap; }

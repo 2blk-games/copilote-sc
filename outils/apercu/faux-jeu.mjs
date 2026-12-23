@@ -1,0 +1,148 @@
+// Le faux moteur Tauri : une réponse plausible à chaque commande appelée par l'app (app/src/lib/api.ts),
+// aux événements et aux plugins. `reponses()` prépare les données côté Node, `poserFauxTauri()` tourne dans la page.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { SCENES, evenements } from './scenes.mjs';
+import { mannequin, vaisseau } from './modele.mjs';
+
+const lire = (racine, f) => readFileSync(join(racine, f), 'utf8');
+
+/** Deux SOL-R 2 bien remplis : chaque bouton envoie un bouton vJoy, une partie a une couche « Modifier ». */
+function commandes(racine) {
+  const paquet = JSON.parse(lire(racine, 'donnees/patchs/5.0.0/commandes.json'));
+  const cartes = ['spaceship_movement', 'spaceship_weapons', 'spaceship_missiles', 'spaceship_targeting', 'spaceship_defensive', 'spaceship_power', 'spaceship_mining', 'seat_general', 'lights_controller', 'vehicle_mfd', 'player'];
+  const file = [];
+  for (let i = 0; file.length < 150; i++) for (const c of cartes) { const a = paquet.actions.filter((x) => x.carte === c && (x.nom_fr || x.nom_en))[i]; if (a) file.push(a); }
+  const boutons = Array.from({ length: 44 }, (_, i) => i + 1);
+  const entrees = [], biblio = [], liaisons = new Map();
+  const lier = (a, entree) => { if (!liaisons.has(a.carte)) liaisons.set(a.carte, []); liaisons.get(a.carte).push(`<action name="${a.id}"><rebind input="${entree}"/></action>`); };
+  const poser = (dev, vjoy, mode, genre, n, sortie) => {
+    const id = `${dev}-${mode === 'Modifier' ? 'm' : 's'}-${genre}-${n}`;
+    entrees.push(`<input><device-id>${dev}</device-id><input-type>${genre}</input-type><mode>${mode}</mode><input-id>${n}</input-id><action-configuration><root-action>r-${id}</root-action><behavior>${genre}</behavior></action-configuration></input>`);
+    biblio.push(`<action id="r-${id}" type="root"><actions><action-id>v-${id}</action-id></actions></action><action id="v-${id}" type="map-to-vjoy"><property type="int"><name>vjoy-device-id</name><value>${vjoy}</value></property><property type="int"><name>vjoy-input-id</name><value>${sortie}</value></property><property type="input_type"><name>vjoy-input-type</name><value>${genre}</value></property></action>`);
+  };
+  let k = 0;
+  for (const [dev, vjoy] of [['aaaa', 1], ['bbbb', 2]]) {
+    for (const n of boutons) {
+      if (dev === 'aaaa' && n === 28) continue;
+      poser(dev, vjoy, 'SCM Mode', 'button', n, n);
+      if (n % 7 !== 0) lier(file[k++], `js${vjoy}_button${n}`);
+      if (n % 3 === 0) { poser(dev, vjoy, 'Modifier', 'button', n, n + 50); lier(file[k++], `js${vjoy}_button${n + 50}`); }
+    }
+    for (const n of [1, 2, 3, 4, 5, 6]) poser(dev, vjoy, 'SCM Mode', 'axis', n, n);
+  }
+  entrees.push('<input><device-id>aaaa</device-id><input-type>button</input-type><mode>SCM Mode</mode><input-id>28</input-id><action-configuration><root-action>r-mod</root-action><behavior>button</behavior></action-configuration></input>');
+  biblio.push('<action id="r-mod" type="root"><actions><action-id>c-mod</action-id></actions></action><action id="c-mod" type="change-mode"><property type="string"><name>change-type</name><value>Temporary</value></property><target-mode><property type="string"><name>name</name><value>Modifier</value></property></target-mode></action>');
+  for (const [id, axe] of [['v_pitch', 'js2_y'], ['v_yaw', 'js2_x'], ['v_roll', 'js2_rotz'], ['v_strafe_lateral', 'js1_x'], ['v_strafe_vertical', 'js1_y'], ['v_strafe_longitudinal', 'js1_z']]) lier({ carte: 'spaceship_movement', id }, axe);
+  lier({ carte: 'spaceship_movement', id: 'v_action_du_patch_d_avant' }, 'js1_button51');
+  const vjoys = [1, 2].map((i) => `<options type="joystick" instance="${i}" Product="vJoy Device  {BEAD1234-0000-0000-0000-504944564944}"/>`).join('');
+  const cartesXml = [...liaisons].map(([c, l]) => `<actionmap name="${c}">${l.join('')}</actionmap>`).join('');
+  return {
+    fichier: 'D:\\Jeux\\StarCitizen\\LIVE\\user\\client\\0\\Profiles\\default\\actionmaps.xml', erreur: null,
+    profil: { peripheriques: [1, 2].map((instance) => ({ genre: 'joystick', instance, produit: 'vJoy Device' })), liaisons: [] },
+    materiel: { sticksThrustmaster: 2, gremlin: true },
+    actuel: { nom: 'actionmaps.xml', chemin: 'actionmaps.xml', xml: `<ActionMaps><ActionProfiles version="1" optionsVersion="2" rebindVersion="2" profileName="default">${vjoys}<modifiers />${cartesXml}</ActionProfiles></ActionMaps>` },
+    profils: [{ nom: 'layout_REFERENCE_exported.xml', chemin: 'layout_REFERENCE_exported.xml', xml: lire(racine, 'packages/commandes/tests/fixtures/profil.xml') }],
+    gremlin: { nom: 'SOL-R.xml', chemin: 'SOL-R.xml', xml: `<?xml version="1.0" ?><profile version="14"><inputs>${entrees.join('')}</inputs><library>${biblio.join('')}</library><modes><mode>SCM Mode</mode><mode parent="SCM Mode">Modifier</mode></modes><settings><startup-mode>SCM Mode</startup-mode></settings><devices><device><device-id>aaaa</device-id><device-name>Sol-R [L] Flightstick</device-name></device><device><device-id>bbbb</device-id><device-name>Sol-R [R] Flightstick</device-name></device></devices></profile>` },
+  };
+}
+
+const qualite = (phrasesFrPct, textesVariablePerdue, accents) => ({ versionJeu: '5.0.0', luLe: '2026-12-21', phrasesFrPct, textesVariablePerdue, accents });
+const TRADUCTIONS = {
+  catalogue: [
+    { id: 'circuspes', nom: 'Circuspes', auteurs: 'la communauté francophone de traduction.circuspes.fr', page: 'https://traduction.circuspes.fr/fr/', licence: 'Aucune licence publiée (téléchargée depuis le site des auteurs, jamais redistribuée)', resume: 'Français naturel, relu par la communauté, et presque aucune information du jeu perdue.', pointsFaibles: ['Quelques textes provisoires de CIG restent en anglais.'], recommandee: true, qualite: qualite(98.7, 1, true) },
+    { id: 'scefra', nom: 'SCEFRA', auteurs: 'SPEED0U et la communauté SCEFRA', page: 'https://github.com/SPEED0U/Scefra', licence: 'CC BY-NC-ND 4.0 (fichier non modifié, crédit à SPEED0U)', resume: "La plus couvrante d'un cheveu. Base ChatGPT corrigée par la communauté.", pointsFaibles: ['Des phrases traduites mot à mot, quelques contresens.', '233 textes ont perdu une information variable (lieu, vaisseau, numéro).'], recommandee: false, qualite: qualite(98.9, 233, true) },
+    { id: '404trad', nom: '404Trad', auteurs: '[404]Raz0rLegend, avec le pack de MrKraken', page: 'https://github.com/Raz0rLegend/404-VerseTrad', licence: "Aucune licence publiée (téléchargée depuis la page de l'auteur, jamais redistribuée)", resume: 'Français naturel et infos en plus dans les contrats, mais écrite sans accents.', pointsFaibles: ['Aucun accent dans tout le jeu.', "21 fiches d'armes citent le mauvais fabricant."], recommandee: false, qualite: qualite(96.7, 3, false) },
+  ],
+  etat: { installee: { id: 'circuspes', version: '5.0.0 du 20/12', installeeLe: '2026-12-21' }, active: true, fichierChange: false, jeuMisAJour: false, langueEnCours: 'french_(france)' },
+  dossierJeu: 'D:\\Jeux\\Roberts Space Industries\\StarCitizen\\LIVE', versionJeu: '5.0.0', jeuOuvert: false,
+};
+
+/** Toutes les réponses pour une scène. `options` : maj (version proposée), assistant (premier lancement), sansModele. */
+export function reponses(racine, scene, options = {}) {
+  const maintenant = Date.now();
+  const missions = JSON.parse(lire(racine, 'donnees/patchs/5.0.0/missions.json'));
+  const contrat = missions.contrats.find((c) => c.plans?.length) ?? missions.contrats[0];
+  const etat = SCENES[scene](maintenant, contrat.ids[0]);
+  const journal = evenements(maintenant);
+  const parGenre = Object.entries(Object.groupBy(journal, (e) => e.genre)).map(([g, l]) => [g, l.length]);
+  const vide = scene === 'vide';
+  // Les actions de la démo, lues dans le Rust pour rester à jour avec elle.
+  const actions = [...lire(racine, 'crates/telemetrie/src/demo.rs').matchAll(/^\s+\("([a-z_]+)", "([^"]+)"\),$/gm)].map(([, nom, categorie]) => ({ nom, categorie, maintien: nom === 'v_invoke_ping' || nom.endsWith('_max') }));
+  return {
+    binaires: options.sansModele ? {} : { 'rsi_hermes.glb': vaisseau().toString('base64'), 'misc_prospector.glb': vaisseau().toString('base64'), 'pilote.glb': mannequin().toString('base64') },
+    commandes: {
+      etat_courant: etat,
+      lire_config: {
+        config: { dossierJeu: 'D:\\Jeux\\Roberts Space Industries\\StarCitizen\\LIVE', dossierDonnees: null, telemetrie: true, assistantFait: !options.assistant, demo: scene === 'demo', masquerCaptures: false, starbreaker: null, profilGremlin: null },
+        dossierDonnees: 'C:\\Users\\joueur\\AppData\\Local\\CopiloteSC', fichierConfig: 'C:\\Users\\joueur\\AppData\\Roaming\\CopiloteSC\\config.json',
+      },
+      enregistrer_config: null, enregistrer_mot_de_passe: null, activer_telemetrie_user_cfg: null, ouvrir_fenetre: null, fenetre_focusable: null,
+      detecter_jeu: ['D:\\Jeux\\Roberts Space Industries\\StarCitizen\\LIVE'],
+      inspecter_dossier_jeu: { valide: true, gameLog: true, version: '5.0.0', sauvegardes: 42, motDePasseTrouve: true, telemetrieUserCfg: true },
+      derniers_evenements: vide ? [] : journal,
+      stats_journal: vide ? { total: 0, parGenre: [], fichier: 'C:\\Users\\joueur\\AppData\\Local\\CopiloteSC\\journal.sqlite' } : { total: 18_432, parGenre, fichier: 'C:\\Users\\joueur\\AppData\\Local\\CopiloteSC\\journal.sqlite' },
+      importer_historique: { fichiers: 12, evenements: 3480 },
+      lire_scan: null,
+      hologrammes_index: options.sansModele ? null : { version_jeu: '5.0.0', vaisseaux: { rsi_hermes: { nom: 'RSI Hermes', fichier: 'rsi_hermes.glb', genre: 'vaisseau' }, misc_prospector: { nom: 'MISC Prospector', fichier: 'misc_prospector.glb', genre: 'vaisseau' } } },
+      etat_commandes: options.sansCommandes ? { fichier: null, erreur: 'Dossier du jeu non choisi', profil: { peripheriques: [], liaisons: [] }, materiel: { sticksThrustmaster: null, gremlin: null }, actuel: null, profils: [], gremlin: null } : commandes(racine),
+      ecrire_profil_commandes: 'D:\\Jeux\\StarCitizen\\LIVE\\user\\client\\0\\controls\\mappings\\layout_essai.xml',
+      actions_jeu: etat.actionsDisponibles ? actions : [],
+      declencher_action: 'ok',
+      lire_traductions: { ...TRADUCTIONS, jeuOuvert: !vide && scene !== 'gamelog' }, installer_traduction: TRADUCTIONS, activer_traduction: TRADUCTIONS, desinstaller_traduction: { ...TRADUCTIONS, etat: { ...TRADUCTIONS.etat, installee: null, active: false } },
+      'plugin:updater|check': options.maj ? { rid: 7, currentVersion: '0.8.0', version: options.maj, date: null, body: 'Nouvel écran Plans et récompenses.\nÉcran Commandes : tes deux sticks dessinés.\nCorrections de l’écran Vol.', rawJson: {} } : null,
+      'plugin:dialog|open': null, 'plugin:opener|open_url': null, 'plugin:process|restart': null,
+    },
+  };
+}
+
+/** Tourne dans la page, avant l'app. Autonome : rien d'extérieur n'y est visible. */
+export function poserFauxTauri({ commandes, binaires, etiquette }) {
+  const rappels = new Map(), ecoutes = new Map();
+  let n = 0;
+  const inconnues = (window.__apercuInconnues = []);
+  const envoyer = (evenement, payload) => { for (const [id, e] of ecoutes) if (e.event === evenement) rappels.get(e.handler)?.({ event: evenement, id, payload }); };
+  window.__apercuEnvoyer = envoyer;
+  window.__TAURI_INTERNALS__ = {
+    metadata: { currentWindow: { label: etiquette }, currentWebview: { label: etiquette, windowLabel: etiquette } },
+    transformCallback: (f) => { rappels.set(++n, f); return n; },
+    unregisterCallback: (id) => rappels.delete(id),
+    convertFileSrc: (f) => f,
+    invoke: async (commande, args = {}) => {
+      if (commande === 'plugin:event|listen') { ecoutes.set(++n, args); return n; }
+      if (commande === 'plugin:event|unlisten') { ecoutes.delete(args.eventId); return null; }
+      if (commande === 'hologramme') {
+        const b = binaires[args.fichier];
+        if (!b) throw 'fichier absent';
+        return Uint8Array.from(atob(b), (c) => c.charCodeAt(0)).buffer;
+      }
+      if (commande === 'derniers_evenements') return structuredClone(commandes[commande].filter((e) => !args.genre || e.genre === args.genre).slice(0, args.n));
+      if (commande === 'plugin:updater|download_and_install') {
+        const canal = (message, index) => rappels.get(args.onEvent.id)?.({ message, index });
+        canal({ event: 'Started', data: { contentLength: 100 } }, 0);
+        canal({ event: 'Progress', data: { chunkLength: 62 } }, 1);
+        return new Promise(() => {}); // reste à 62 %, le temps de la capture
+      }
+      if (commande in commandes) return structuredClone(commandes[commande]);
+      if (commande.startsWith('plugin:window|') || commande.startsWith('plugin:resources|')) return null;
+      inconnues.push(commande);
+      throw `Commande inconnue de l'aperçu : ${commande}`;
+    },
+  };
+  window.__TAURI_EVENT_PLUGIN_INTERNALS__ = { unregisterListener: (_, id) => ecoutes.delete(id) };
+}
+
+/** Quelques prix inventés, pour que la page Trading ait des routes sans contacter UEX. */
+export function uex(chemin) {
+  const lieux = [['Area18', 'ArcCorp'], ['Lorville', 'Hurston'], ['New Babbage', 'microTech'], ['Orison', 'Crusader'], ['Port Tressler', 'microTech'], ['Everus Harbor', 'Hurston'], ['Baijini Point', 'ArcCorp'], ['Seraphim', 'Crusader']];
+  const biens = ['Laranite', 'Agricium', 'Gold', 'Titanium', 'Medical Supplies', 'Quartz', 'Tungsten', 'Beryl'];
+  const terminaux = lieux.map(([nickname, orbit_name], i) => ({ id: i + 1, id_orbit: i, moon_name: null, nickname, orbit_name, star_system_name: 'Stanton', faction_name: 'United Empire of Earth', city_name: i < 4 ? nickname : null, space_station_name: i < 4 ? null : nickname, max_container_size: 32, is_auto_load: 1, is_available_live: 1 }));
+  if (chemin.startsWith('terminals')) return terminaux;
+  if (chemin.startsWith('commodities_prices_history')) return [];
+  if (chemin.startsWith('commodities_prices_all')) return biens.flatMap((commodity_name, c) => terminaux.map((t, i) => {
+    const achat = (i + c) % 3 === 0, prix = 900 + c * 420;
+    return { id_commodity: c + 1, id_terminal: t.id, price_buy: achat ? prix : 0, price_sell: achat ? 0 : Math.round(prix * (1.12 + ((i * 7 + c) % 5) / 40)), scu_buy: achat ? 900 : 0, scu_buy_avg: 800, scu_sell: achat ? 0 : 700, scu_sell_avg: 640, date_modified: Math.round(Date.now() / 1000) - 3600 * (1 + i), commodity_name, container_sizes: '1,2,4,8,16,24,32', status_sell: 3, price_buy_avg: prix, price_sell_avg: prix * 1.15 };
+  }));
+  if (chemin.startsWith('commodities_prices')) return [];
+  return biens.map((name, i) => ({ id: i + 1, name, is_illegal: 0, is_temporary: 0 }));
+}

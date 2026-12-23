@@ -2,7 +2,8 @@
   // Trading : la page v1 (copilote-sc.html), en attendant l'écran Svelte branché sur @copilote/trading.
   // L'app lui envoie le vaisseau piloté et le solde lus par la télémétrie (message dans la même origine).
   // La page v1 reste telle quelle sur le disque : à l'ouverture, l'app lui pose l'habit « Verrière »
-  // (couleurs, police, arrondis) par-dessus sa feuille de style, sans toucher à son code.
+  // (couleurs, police, arrondis) par-dessus sa feuille de style, sans toucher à son code
+  // (seul le lien vers Google Fonts a été retiré : l'app a sa police et n'appelle rien d'autre que UEX et le wiki).
   import { etat } from '../lib/etat.svelte';
 
   const page = '/trading-v1/index.html';
@@ -44,7 +45,16 @@
     .callout{border:0;border-radius:8px;background:linear-gradient(180deg,#13304a,#0e2238)}
     .tablebox{overflow:hidden} th{background:none}
     .pill{font-size:12.5px;padding:3px 10px}
-    .check input{accent-color:var(--accent)}
+    .app{height:100%;min-height:0;grid-template-columns:330px minmax(0,1fr)}
+    aside,main{min-height:0;overflow:auto} main{padding:0 6px 24px 0}
+    .field select,.bar select{appearance:none;padding-right:36px;background:#081020 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%237fd0ff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 7 7l5.5-5.5'/%3E%3C/svg%3E") no-repeat right 13px center}
+    option{background:#0b1424;color:#eaf2ff}
+    input[type=number]::-webkit-inner-spin-button{display:none}
+    .row2{align-items:start} .row2 .field:nth-child(3){grid-column:1/-1}
+    .check{align-items:center;gap:10px}
+    .check input{appearance:none;flex:none;position:relative;width:36px;height:20px;margin:0;border-radius:999px;background:rgba(140,185,255,.2);cursor:pointer}
+    .check input::before{content:'';position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#cfdbee}
+    .check input:checked{background:rgba(111,227,176,.4)} .check input:checked::before{transform:translateX(16px);background:var(--good)}
     :focus-visible{outline-color:var(--accent)}
     *{scrollbar-width:thin;scrollbar-color:rgba(140,185,255,.2) transparent}
   `;
@@ -62,11 +72,14 @@
     style.id = 'habit-verriere';
     style.textContent = polices + HABIT;
     doc.head.append(style);
+    // Dans l'app, la page s'appelle comme l'entrée du menu.
+    const titre = doc.querySelector('.brand')?.firstChild;
+    if (titre) titre.textContent = 'Trading';
   }
 </script>
 
 <iframe bind:this={cadre} src={page} title="Trading (v1)" onload={() => { habiller(); pret = false; setTimeout(() => (pret = true), 1500); }}></iframe>
 
 <style>
-  iframe { width: 100%; height: calc(calc(100 * var(--vh, 1vh)) - 50px); border: 0; background: transparent; color-scheme: dark; }
+  iframe { width: 100%; height: calc(100 * var(--vh, 1vh) - 42px); display: block; border: 0; background: transparent; color-scheme: dark; }
 </style>

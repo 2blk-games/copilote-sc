@@ -4,7 +4,7 @@ Application Tauri 2.
 
 - `src-tauri/` (Rust) : démarrage, fenêtres, commandes appelées par l'interface (`src/lib.rs`), moteur en fond (`src/moteur.rs`), fusion Game.log + télémétrie en `EtatDirect` (`src/etat.rs`), réglages (`src/config.rs`), coffre Windows pour le mot de passe saisi à la main (`src/secret.rs`).
 - `src/` (Svelte 5) : `App.svelte` (menu ou fenêtre `#/tableau` du 2e écran), un fichier par écran dans `vues/`, l'état en direct dans `lib/etat.svelte.ts`. L'habillage vient de `@copilote/ui`.
-- `public/trading-v1/` : la page v1 telle quelle, en attendant l'écran Trading de la phase 1.
+- `public/trading-v1/` : la page v1 telle quelle (moins son lien vers Google Fonts), en attendant l'écran Trading de la phase 1.
 
 ## Budget de performance
 
