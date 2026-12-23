@@ -4,7 +4,7 @@
   import { onMount } from 'svelte';
   import { Tuile, formatDuree, formatNombre } from '@copilote/ui';
   import {
-    autonomieQuantique, bilanTrajet, moteurDorigine, moteursCompatibles, nomAffiche,
+    autonomieQuantique, bilanTrajet, moteurDorigine, moteursCompatibles, nomAffiche, nomRole,
     type Arsenal, type MoteurQuantique, type Vaisseau,
   } from '@copilote/equipement';
   import { etat } from '../lib/etat.svelte';
@@ -63,8 +63,11 @@
   <div class="c-plaque vide"><p>{nomAffiche(v)} n'a pas de moteur quantique dans son équipement d'origine.</p></div>
 {:else}
   <div class="titre">
-    <h2>{nomAffiche(v)}</h2>
-    <label><span class="c-legende">Moteur quantique (taille {q.taille})</span>
+    <div>
+      <h2>{nomAffiche(v)}</h2>
+      <span class="c-legende">{nomRole(v.role) ?? 'Rôle non renseigné'} · moteur quantique de taille {q.taille}</span>
+    </div>
+    <label class="moteur"><span class="c-legende">Moteur monté</span>
       <select value={q.id} onchange={(e) => (choisi = e.currentTarget.value)}>
         {#each possibles as m (m.id)}<option value={m.id}>{nomAffiche(m)} · {n(m.vitesse_m_s / 1000)} km/s{m.id === origine?.id ? ' (origine)' : ''}</option>{/each}
       </select>
@@ -143,6 +146,7 @@
   .titre { display: flex; justify-content: space-between; align-items: end; gap: var(--e-4); margin-bottom: var(--e-4); flex-wrap: wrap; }
   h2 { margin: 0; font-size: var(--t-titre); color: var(--c-texte-fort); }
   label { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .titre .moteur { flex-direction: row; align-items: center; gap: var(--e-3); }
   .titre select { min-width: 320px; }
   .chiffres { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--e-4); margin-bottom: var(--e-4); }
   .chiffres .c-barre { margin: 6px 0; }
