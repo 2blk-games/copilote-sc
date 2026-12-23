@@ -40,3 +40,14 @@ export const lieuxPrets = () => atlas !== null;
 export const nomAstre = (code: string) => astres.get(code)?.nom;
 /** La fiche d'un astre d'après son code dans le jeu ; undefined tant que la carte n'est pas lue. */
 export const ficheAstre = (code: string) => astres.get(code);
+
+
+/** Trajet entre deux lieux nommés : distance en km et nombre de vols quantiques (un par système traversé). */
+export function trajetLieux(de: string, vers: string): { km: number; vols: number } | null {
+  if (!atlas) return null;
+  const a = trouverNom(atlas, de), b = trouverNom(atlas, vers);
+  if (!a || !b) return null;
+  if (a === b) return { km: 0, vols: 0 };
+  const t = trajet(atlas, a, b);
+  return t ? { km: t.km, vols: t.etapes.filter((e) => e.type === 'vol').length } : null;
+}

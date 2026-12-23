@@ -34,3 +34,37 @@
     telemetrie: [actor.state.location]
   tests: [packages/equipement/tests/equipement.test.ts]
   notes: "Le jeu ne donne pas la liste des vaisseaux possédés : la flotte est saisie et gardée sur le PC (stockage local copilote.hangar.v1). L'app propose d'ajouter les modèles pilotés d'après le journal."
+- id: equipement.quantique
+  nom: Voyage quantique (moteurs comparés, autonomie d'un plein, temps et carburant d'un trajet)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-23
+  verifie_par: [tests]
+  depend_de:
+    donnees: [patchs/5.0.0/equipement.json, patchs/5.0.0/carte.json]
+    telemetrie: [vehicle.class_name, actor.state.location]
+  tests: [packages/equipement/tests/quantum.test.ts, app/tests/quantique.test.ts]
+  notes: "Vitesse, accélérations, mise en route et réservoir lus dans les fiches du jeu 5.0.0. Durée = modèle simple (rampe régulière) ; carburant = quantumFuelRequirement lu comme millième de SCU par mégamètre (unité non écrite dans les fiches, confiance moyenne). Exemple calculé : Lorville vers New Babbage en Cutlass Black, 38 Gm, 3 min 16, 9 % du plein. À vérifier en jeu : chronométrer un saut et lire la jauge avant et après."
+- id: equipement.armes_pied
+  nom: Armes à pied comparées (dégâts, cadence, chargeur, dégâts selon la distance)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-23
+  verifie_par: [tests]
+  depend_de:
+    donnees: [patchs/5.0.0/armurerie.json]
+  tests: [packages/equipement/tests/pied.test.ts]
+  notes: "45 armes lues dans les fiches du jeu 5.0.0 (action de tir, chargeur d'origine, munition). Exemple lu : P4-AR, 12 dégâts, 810 tr/min, chargeur de 40. Pas de dégâts par seconde pour un tir à charge ni pour une arme à un coup par chargeur. Tir secondaire et accessoires non comptés. Vu en image ; pas encore comparé aux fiches des boutiques en jeu."
+- id: equipement.armures
+  nom: Armures (protection par classe, températures supportées, rangement, filtre par température extérieure)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-23
+  verifie_par: [tests]
+  depend_de:
+    donnees: [patchs/5.0.0/armurerie.json]
+  tests: [packages/equipement/tests/pied.test.ts]
+  notes: "480 pièces lues dans les fiches du jeu 5.0.0, regroupées en ensembles par leur nom de série. Protection = fiche de la classe (légère 20 %, moyenne 30 %, lourde 40 % de dégâts en moins). La plage d'un ensemble est la plus étroite de ses pièces ; la façon dont le jeu combine armure et sous-combinaison n'est pas dans les fiches. À vérifier en jeu : comparer la plage affichée par le casque avec celle de l'écran pour une armure que l'on porte."

@@ -253,6 +253,32 @@ EXCLUS_VAISSEAU = ('_pu_', '_ai_', '_ea_', '_display', '_unmanned', '_tutorial',
                    '_derelict', '_wreck', '_mission', '_template', '_npc', '_gamemaster', '_indestructible',
                    '_cinematic', '_static', '_teach', 'eaobjective', 'orbital_sentry', 'probe_', '_dunlevy')
 
+# --- Moteurs quantiques ---
+quantiques = {}
+dossier_q = os.path.join(SHIPS, 'quantumdrive')
+for f in sorted(os.listdir(dossier_q)) if os.path.isdir(dossier_q) else []:
+    chemin = os.path.join(dossier_q, f)
+    if not f.endswith('.json') or interdit(f):
+        continue
+    d = charger(chemin)
+    qp = composant(d, 'SCItemQuantumDriveParams')
+    if not qp or attachdef(d).get('Type') != 'QuantumDrive':
+        continue
+    p = qp.get('params') or {}
+    r = fiche_base(d, chemin)
+    r.update({'vitesse_m_s': p.get('driveSpeed'), 'acceleration_1_m_s2': p.get('stageOneAccelRate'),
+              'acceleration_2_m_s2': p.get('stageTwoAccelRate'), 'mise_en_route_s': p.get('spoolUpTime'),
+              'repos_s': p.get('cooldownTime'), 'carburant_scu_par_gm': qp.get('quantumFuelRequirement')})
+    # L'unité de « quantumFuelRequirement » n'est pas écrite dans la fiche : la lecture admise par les outils de la
+    # communauté est « millième de SCU par mégamètre », soit des SCU par gigamètre. À confirmer en jeu.
+    if r['nom'] and r['vitesse_m_s'] and r['carburant_scu_par_gm']:
+        quantiques[r['id'].lower()] = r
+
+def capacite_reservoir(d):
+    """Capacité d'un réservoir, en SCU (ResourceContainer.capacity)."""
+    c = (composant(d, 'ResourceContainer') or {}).get('capacity') or {}
+    return c.get('standardCargoUnits') or (c.get('centiSCU') or 0) / 100 or (c.get('microSCU') or 0) / 1e6
+
 AUTRES = {'PowerPlant': 'generateurs', 'Cooler': 'refroidisseurs', 'QuantumDrive': 'quantum', 'Radar': 'radars'}
 composants_vus = {}
 
@@ -293,6 +319,8 @@ def parcourir(chargement, v, parent=None, poste='pilote', port_racine=None):
             v['missiles'][missiles[cid]['id']] = v['missiles'].get(missiles[cid]['id'], 0) + 1
         elif t == 'Shield' and cid in boucliers:
             v['boucliers'].append(boucliers[cid]['id'])
+        elif t == 'QuantumFuelTank':
+            v['reservoir_quantique_scu'] = round(v.get('reservoir_quantique_scu', 0) + capacite_reservoir(d), 4)
         elif t in AUTRES and not interdit(os.path.basename(chemin)):
             fb = fiche_base(d, chemin)
             if fb['nom']:
@@ -338,10 +366,11 @@ sortie = {
     'armes': sorted(armes.values(), key=lambda a: (a['taille'] or 0, a['nom'])),
     'missiles': sorted(missiles.values(), key=lambda a: (a['taille'] or 0, a['nom'])),
     'boucliers': sorted(boucliers.values(), key=lambda a: (a['taille'] or 0, a['nom'])),
+    'quantiques': sorted(quantiques.values(), key=lambda a: (a['taille'] or 0, a['nom'])),
     'composants': sorted(composants_vus.values(), key=lambda a: (a['genre'], a['taille'] or 0, a['nom'])),
     'vaisseaux': vaisseaux,
 }
 with open(SORTIE, 'w', encoding='utf-8') as f:
     json.dump(sortie, f, ensure_ascii=False, separators=(',', ':'))
-print(len(armes), 'armes,', len(missiles), 'missiles,', len(boucliers), 'boucliers,',
+print(len(quantiques), 'moteurs quantiques,', len(armes), 'armes,', len(missiles), 'missiles,', len(boucliers), 'boucliers,',
       len(composants_vus), 'composants,', len(vaisseaux), 'vaisseaux')

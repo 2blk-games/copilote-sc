@@ -1,6 +1,6 @@
 # Journal des versions
 
-## À paraître · Trading et minage à pied refaits, Lancement, webcam et panneau sur téléphone
+## À paraître · Trading et minage à pied refaits, Hangar étendu, Lancement, webcam et panneau sur téléphone
 
 Validée pour le jeu : 5.0.0 par tests et en images. Pas encore essayée en jeu.
 
@@ -23,6 +23,10 @@ Validée pour le jeu : 5.0.0 par tests et en images. Pas encore essayée en jeu.
 - L'ancienne page n'est plus dans l'app : tous les écrans parlent enfin le même langage.
 - Tableau de bord : dans une tuile étroite, le journal écrit le détail sous le mot au lieu de le couper. La tuile Vitesse ne mord plus sur sa marge.
 - Hangar, Minage, Plans, Encyclopédie : la source des données s'écrit partout pareil, « Fichiers du jeu 5.0.0, lus le 22 déc. ».
+- Hangar, nouvelle vue « Quantique » : le moteur quantique de ton vaisseau, la distance qu'il franchit avec un plein, et pour un trajet (« Je pars de », « Je vais à ») le temps de saut, le carburant brûlé et la part du plein. L'app prévient quand un plein ne suffit pas.
+- Tableau des moteurs de la même taille (vitesse, mise en route, repos, carburant, autonomie) avec « Essayer » pour voir ce que chacun change sur ton trajet.
+- Hangar, nouvelle vue « Armes à pied » : les 45 armes de poing et d'épaule du jeu comparées (dégâts par tir et par seconde, cadence, chargeur, portée), avec un curseur « Distance de la cible » qui montre ce qu'il reste des dégâts de loin.
+- Hangar, nouvelle vue « Armures » : ce que chaque classe arrête, et les ensembles triés par froid ou chaleur supportés. Tape la température qu'il fait dehors pour ne garder que les armures qui tiennent.
 
 ### Ce qu'il faut savoir
 
