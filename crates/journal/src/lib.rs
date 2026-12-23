@@ -1,0 +1,251 @@
+//! Journal d'événements unique (ADR 0002), dans un fichier SQLite local.
+//!
+//! - Chaque source (Game.log, télémétrie…) écrit des [`NouvelEvenement`] datés.
+//! - Un événement déjà connu (même `cle`) est ignoré : relire un journal ou réimporter
+//!   `logbackups` ne crée pas de doublon.
+//! - Les trackers (livre de comptes, missions, sessions) sont des lectures de ce journal.
+
+use std::path::Path;
+
+use rusqlite::{params, Connection, OptionalExtension};
+use serde::Serialize;
+
+#[derive(Debug, thiserror::Error)]
+pub enum Erreur {
+    #[error("base SQLite : {0}")]
+    Sqlite(#[from] rusqlite::Error),
+    #[error("JSON : {0}")]
+    Json(#[from] serde_json::Error),
+}
+
+pub type Resultat<T> = Result<T, Erreur>;
+
+/// Un événement à écrire.
+#[derive(Clone, Debug, PartialEq)]
+pub struct NouvelEvenement {
+    pub ts_ms: i64,
+    /// `gamelog`, `telemetrie`, `app`…
+    pub source: String,
+    /// Type d'événement (pour le Game.log : l'id de la règle).
+    pub genre: String,
+    /// Version du jeu au moment de l'événement, si connue.
+    pub version_jeu: Option<String>,
+    /// Contenu, en JSON.
+    pub donnees: serde_json::Value,
+}
+
+impl NouvelEvenement {
+    /// Clé d'unicité : la même chose vue deux fois au même instant est le même événement.
+    fn cle(&self) -> String {
+        format!(
+            "{}|{}|{}|{}",
+            self.source, self.ts_ms, self.genre, self.donnees
+        )
+    }
+}
+
+/// Un événement lu dans le journal.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct Evenement {
+    pub id: i64,
+    pub ts_ms: i64,
+    pub source: String,
+    pub genre: String,
+    pub version_jeu: Option<String>,
+    pub donnees: serde_json::Value,
+}
+
+/// Migrations, dans l'ordre. `PRAGMA user_version` dit combien sont appliquées.
+const MIGRATIONS: &[&str] = &[r#"
+CREATE TABLE evenements (
+    id          INTEGER PRIMARY KEY,
+    ts_ms       INTEGER NOT NULL,
+    source      TEXT    NOT NULL,
+    genre       TEXT    NOT NULL,
+    version_jeu TEXT,
+    donnees     TEXT    NOT NULL,
+    cle         TEXT    NOT NULL UNIQUE
+);
+CREATE INDEX evenements_ts ON evenements (ts_ms);
+CREATE INDEX evenements_genre ON evenements (genre, ts_ms);
+CREATE TABLE meta (cle TEXT PRIMARY KEY, valeur TEXT NOT NULL);
+"#];
+
+pub struct Journal {
+    db: Connection,
+}
+
+impl Journal {
+    /// Ouvre (ou crée) le journal et applique les migrations manquantes.
+    pub fn ouvrir(chemin: &Path) -> Resultat<Self> {
+        Self::preparer(Connection::open(chemin)?)
+    }
+
+    /// Journal en mémoire, pour les tests.
+    pub fn en_memoire() -> Resultat<Self> {
+        Self::preparer(Connection::open_in_memory()?)
+    }
+
+    fn preparer(db: Connection) -> Resultat<Self> {
+        // WAL : les lectures de l'interface ne bloquent pas les écritures du moteur.
+        db.pragma_update(None, "journal_mode", "WAL")?;
+        db.pragma_update(None, "synchronous", "NORMAL")?;
+        db.pragma_update(None, "foreign_keys", "ON")?;
+        db.busy_timeout(std::time::Duration::from_secs(5))?;
+        let faites: usize = db.pragma_query_value(None, "user_version", |r| r.get(0))?;
+        for (i, sql) in MIGRATIONS.iter().enumerate().skip(faites) {
+            db.execute_batch(&format!(
+                "BEGIN; {sql} PRAGMA user_version = {}; COMMIT;",
+                i + 1
+            ))?;
+        }
+        Ok(Self { db })
+    }
+
+    /// Ajoute des événements en une transaction. Renvoie le nombre de nouveaux (les doublons sont ignorés).
+    pub fn ajouter(&mut self, evenements: &[NouvelEvenement]) -> Resultat<usize> {
+        if evenements.is_empty() {
+            return Ok(0);
+        }
+        let tx = self.db.transaction()?;
+        let mut ajoutes = 0;
+        {
+            let mut st = tx.prepare_cached(
+                "INSERT OR IGNORE INTO evenements (ts_ms, source, genre, version_jeu, donnees, cle)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+            )?;
+            for e in evenements {
+                ajoutes += st.execute(params![
+                    e.ts_ms,
+                    e.source,
+                    e.genre,
+                    e.version_jeu,
+                    e.donnees.to_string(),
+                    e.cle()
+                ])?;
+            }
+        }
+        tx.commit()?;
+        Ok(ajoutes)
+    }
+
+    /// Les `n` derniers événements, du plus récent au plus ancien, éventuellement d'un seul genre.
+    pub fn derniers(&self, n: usize, genre: Option<&str>) -> Resultat<Vec<Evenement>> {
+        let mut st = self.db.prepare_cached(
+            "SELECT id, ts_ms, source, genre, version_jeu, donnees FROM evenements
+             WHERE ?1 IS NULL OR genre = ?1 ORDER BY ts_ms DESC, id DESC LIMIT ?2",
+        )?;
+        let lignes = st.query_map(params![genre, n as i64], |r| {
+            Ok((
+                r.get(0)?,
+                r.get(1)?,
+                r.get(2)?,
+                r.get(3)?,
+                r.get(4)?,
+                r.get::<_, String>(5)?,
+            ))
+        })?;
+        let mut v = Vec::new();
+        for l in lignes {
+            let (id, ts_ms, source, genre, version_jeu, donnees) = l?;
+            v.push(Evenement {
+                id,
+                ts_ms,
+                source,
+                genre,
+                version_jeu,
+                donnees: serde_json::from_str(&donnees)?,
+            });
+        }
+        Ok(v)
+    }
+
+    /// Nombre d'événements par genre (pour l'écran Journal).
+    pub fn compter_par_genre(&self) -> Resultat<Vec<(String, i64)>> {
+        let mut st = self.db.prepare_cached(
+            "SELECT genre, COUNT(*) FROM evenements GROUP BY genre ORDER BY COUNT(*) DESC",
+        )?;
+        let v = st
+            .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?
+            .collect::<Result<_, _>>()?;
+        Ok(v)
+    }
+
+    pub fn total(&self) -> Resultat<i64> {
+        Ok(self
+            .db
+            .query_row("SELECT COUNT(*) FROM evenements", [], |r| r.get(0))?)
+    }
+
+    /// Petites valeurs persistantes (ex. fichiers de `logbackups` déjà importés).
+    pub fn meta(&self, cle: &str) -> Resultat<Option<String>> {
+        Ok(self
+            .db
+            .query_row("SELECT valeur FROM meta WHERE cle = ?1", [cle], |r| {
+                r.get(0)
+            })
+            .optional()?)
+    }
+
+    pub fn ecrire_meta(&self, cle: &str, valeur: &str) -> Resultat<()> {
+        self.db.execute(
+            "INSERT INTO meta (cle, valeur) VALUES (?1, ?2)
+             ON CONFLICT (cle) DO UPDATE SET valeur = excluded.valeur",
+            [cle, valeur],
+        )?;
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    fn ev(ts: i64, genre: &str, d: serde_json::Value) -> NouvelEvenement {
+        NouvelEvenement {
+            ts_ms: ts,
+            source: "gamelog".into(),
+            genre: genre.into(),
+            version_jeu: Some("5.0.0".into()),
+            donnees: d,
+        }
+    }
+
+    #[test]
+    fn ajoute_sans_doublon_et_relit_dans_l_ordre() {
+        let mut j = Journal::en_memoire().unwrap();
+        let lot = [
+            ev(1, "lieu_inventaire", json!({"code": "A"})),
+            ev(2, "juridiction", json!({"nom": "UEE"})),
+        ];
+        assert_eq!(j.ajouter(&lot).unwrap(), 2);
+        assert_eq!(j.ajouter(&lot).unwrap(), 0, "réimporter ne double rien");
+        let d = j.derniers(10, None).unwrap();
+        assert_eq!(d.iter().map(|e| e.ts_ms).collect::<Vec<_>>(), [2, 1]);
+        assert_eq!(d[0].donnees, json!({"nom": "UEE"}));
+        assert_eq!(j.derniers(10, Some("lieu_inventaire")).unwrap().len(), 1);
+        assert_eq!(j.total().unwrap(), 2);
+        assert_eq!(j.compter_par_genre().unwrap().len(), 2);
+    }
+
+    #[test]
+    fn migrations_et_meta_persistent() {
+        let chemin =
+            std::env::temp_dir().join(format!("journal-test-{}.sqlite", std::process::id()));
+        let _ = std::fs::remove_file(&chemin);
+        {
+            let mut j = Journal::ouvrir(&chemin).unwrap();
+            j.ajouter(&[ev(5, "plan_recu", json!({"nom": "x"}))])
+                .unwrap();
+            j.ecrire_meta("import:a.log", "1").unwrap();
+        }
+        let j = Journal::ouvrir(&chemin).unwrap();
+        assert_eq!(j.total().unwrap(), 1);
+        assert_eq!(j.meta("import:a.log").unwrap().as_deref(), Some("1"));
+        drop(j);
+        for suffixe in ["", "-wal", "-shm"] {
+            let _ = std::fs::remove_file(format!("{}{suffixe}", chemin.display()));
+        }
+    }
+}

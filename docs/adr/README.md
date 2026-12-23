@@ -1,0 +1,20 @@
+# Décisions d'architecture (ADR)
+
+Une décision par fichier, numérotée, jamais réécrite : une décision qui change en remplace une autre par un nouvel ADR qui la cite.
+
+Modèle : Contexte, Décision, Conséquences, Statut (proposée, acceptée, remplacée par NNNN).
+
+| N° | Décision | Statut |
+| --- | --- | --- |
+| [0001](0001-app-bureau-tauri.md) | App de bureau Tauri 2 | Proposée |
+| [0002](0002-journal-evenements.md) | Un journal d'événements SQLite unique | Proposée |
+| [0003](0003-donnees-par-patch.md) | Données de jeu en paquets versionnés par patch | Proposée |
+| [0004](0004-hud-fenetre-separee.md) | HUD en fenêtre transparente séparée, sans injection | Proposée |
+| [0005](0005-tracabilite-par-patch.md) | Traçabilité par patch, statut calculé par dépendances | Proposée |
+| [0007](0007-traduction-du-jeu.md) | Traduction du jeu installée depuis l'app | Proposée |
+| [0008](0008-identite-laiton.md) | Identité visuelle « Laiton » : plaques rondes, cadran central, une seule police | Remplacée par 0011 |
+| [0009](0009-hologramme-a-la-montee.md) | Hologramme d'un vaisseau généré par l'app à la montée à bord (StarBreaker, sur le PC) | Acceptée |
+| [0010](0010-mise-a-jour-automatique.md) | Mise à jour automatique signée, proposée au lancement depuis les versions GitHub du dépôt | Acceptée |
+| [0011](0011-identite-verriere.md) | Identité visuelle « Verrière » : verre bleu nuit, un seul accent, une mesure par tuile, écran Vol en scène autour du vaisseau | Acceptée |
+| [0012](0012-profils-de-commandes.md) | Commandes : lecture croisée Joystick Gremlin et jeu, l'app écrit un profil neuf à charger en jeu, jamais les commandes en place | Acceptée |
+| [0013](0013-assistant-ia.md) | Assistant : recherche et questions reconnues gratuites sur le PC, IA sur un clic avec la clé du joueur, plafonds, pas de contexte de jeu envoyé | Acceptée |

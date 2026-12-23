@@ -1,0 +1,22 @@
+- id: minage.calcul
+  nom: Calcul de casse d'une roche (puissance requise, résistance effective, gaz par laser, gadget conseillé)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-21
+  verifie_par: [tests]
+  depend_de:
+    donnees: [patchs/5.0.0/minage.json]
+  tests: [packages/minage/tests/calcul.test.ts]
+  notes: "Lasers, modules et gadgets lus dans le DataCore 5.0 ; formule de casse = modèle communautaire, confiance moyenne."
+- id: minage.gisements
+  nom: Où trouver un minerai, une gemme ou une plante (part par planète, lune et champ d'astéroïdes ; recherche en français ou en anglais)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-22
+  verifie_par: [tests]
+  depend_de:
+    donnees: [patchs/5.0.0/gisements.json]
+  tests: [packages/minage/tests/gisements.test.ts]
+  notes: "Parts lues dans le DataCore 5.0 (harvestable/providerpresets). Une part n'est ni une densité ni une position. Le rattachement des champs de Lagrange (types A à G) à un point précis n'est pas dans le DataCore. Pas encore d'écran."

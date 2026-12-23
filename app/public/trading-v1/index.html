@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Copilote SC</title>
+<style>
+/* Tableau de bord de second écran : thème sombre unique, lecture à distance,
+   bandeau de réglages à gauche, cartes de routes classées à droite. */
+:root{
+  color-scheme:dark;
+  --bg:#10161a; --surface:#182026; --raised:#1f2a31; --ink:#e7ecec; --muted:#93a1a8; --line:#2b373e;
+  --accent:#f0a742; --accent-soft:#3a2c14;
+  --good:#5fc594; --good-soft:#15301f; --warn:#e6b84f; --warn-soft:#35290d; --bad:#ef8076; --bad-soft:#3a1a17;
+  --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.app{display:grid;grid-template-columns:300px 1fr;min-height:100%}
+@media (max-width:900px){.app{grid-template-columns:1fr}}
+aside{background:var(--surface);border-right:1px solid var(--line);padding:18px 18px 28px;display:flex;flex-direction:column;gap:16px}
+.brand{font-family:var(--display);font-weight:700;font-size:30px;line-height:1;letter-spacing:.01em}
+.brand small{display:block;font-family:var(--mono);font-size:11px;font-weight:400;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-top:6px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label,.legend{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.field input,.field select{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:8px 10px;width:100%}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:14px}
+.check input{margin-top:3px;accent-color:var(--accent)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.seg button{background:var(--bg);border:0;border-right:1px solid var(--line);padding:8px 4px;cursor:pointer;font-size:13.5px}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#1a1206;font-weight:600}
+.hint{font-size:12.5px;color:var(--muted);margin:0}
+.status{margin-top:auto;font-family:var(--mono);font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:8px}
+.status .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--muted);margin-right:6px}
+.status .dot.ok{background:var(--good)} .status .dot.err{background:var(--bad)} .status .dot.wait{background:var(--warn)}
+.btn{background:var(--raised);border:1px solid var(--line);border-radius:4px;padding:8px 12px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+main{padding:18px 22px 40px;min-width:0}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px;flex-wrap:wrap}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:8px 14px;cursor:pointer;font-family:var(--display);font-size:21px;font-weight:600;color:var(--muted)}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.bar .grow{flex:1}
+.bar select{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:6px 8px}
+.summary{color:var(--muted);font-size:14px}
+.routes{display:flex;flex-direction:column;gap:10px}
+.route{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--muted);border-radius:4px;padding:14px 16px;display:grid;grid-template-columns:44px 1fr auto;gap:4px 14px}
+.route.c-hi{border-left-color:var(--good)} .route.c-mid{border-left-color:var(--warn)} .route.c-lo{border-left-color:var(--bad)}
+.rank{font-family:var(--display);font-size:34px;font-weight:700;color:var(--muted);line-height:1;grid-row:span 3}
+.rt-title{font-family:var(--display);font-size:24px;font-weight:600;line-height:1.1}
+.rt-path{font-size:15.5px}
+.rt-path b{font-weight:600}
+.arrow{color:var(--accent);margin:0 6px}
+.money{text-align:right;grid-row:span 2}
+.money .p{font-family:var(--display);font-size:32px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;color:var(--ink)}
+.money .s{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.facts{grid-column:2 / -1;display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:6px;align-items:center}
+.pill{font-family:var(--mono);font-size:11.5px;padding:2px 8px;border-radius:999px;white-space:nowrap;background:var(--raised);color:var(--ink)}
+.p-good{background:var(--good-soft);color:var(--good)} .p-warn{background:var(--warn-soft);color:var(--warn)} .p-bad{background:var(--bad-soft);color:var(--bad)}
+.sub{grid-column:2 / -1;font-size:13.5px;color:var(--muted);margin-top:4px}
+.sub b{color:var(--ink);font-weight:500}
+@media (max-width:640px){.route{grid-template-columns:1fr}.rank{display:none}.money{text-align:left;grid-row:auto}.facts,.sub{grid-column:1}}
+.live{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:4px;padding:12px 16px;margin-bottom:16px}
+.livehead{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.livetitle{font-family:var(--display);font-size:20px;font-weight:600}
+.live .sub{margin-top:8px;font-size:14px}
+.grow{flex:1}
+.empty{background:var(--surface);border:1px dashed var(--line);border-radius:4px;padding:26px;color:var(--muted);text-align:center}
+.tablebox{overflow-x:auto;border:1px solid var(--line);border-radius:4px;background:var(--surface);margin:10px 0 22px}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:640px}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500;background:var(--bg)}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+h2{font-family:var(--display);font-size:24px;font-weight:600;margin:22px 0 4px}
+.lead{max-width:70ch;color:var(--muted);margin:0 0 10px}
+.lead b{color:var(--ink)}
+.callout{background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:4px;padding:12px 14px;max-width:80ch;margin:0 0 16px}
+.doc{max-width:70ch}
+.doc li{margin-bottom:6px}
+code{font-family:var(--mono);font-size:.9em;background:var(--raised);padding:1px 5px;border-radius:3px}
+[hidden]{display:none!important}
+.liverow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0 16px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 14px}
+.tile{border:1px solid var(--line,#2a3340);border-radius:8px;padding:12px 14px;background:rgba(255,255,255,.02)}
+.tile .tv{font:600 26px/1.1 "Barlow Condensed",sans-serif;letter-spacing:.01em}
+.tile .tl{font-size:12px;opacity:.7;margin-top:4px}
+.diag{margin:0 0 18px;padding-left:18px;line-height:1.55}
+.diag li{margin:3px 0}
+#bilan .tablebox{margin-bottom:22px}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <div class="brand">Copilote SC<small>Routes sûres · données UEX</small></div>
+
+  <div class="field"><label for="ship">Vaisseau</label><select id="ship"><option value="">Autre (réglage manuel)</option></select>
+    <p class="hint" id="shiphint"></p></div>
+
+  <div class="row2">
+    <div class="field"><label for="cap">Soute (SCU)</label><input id="cap" type="number" min="1" step="1" value="288"></div>
+    <div class="field"><label for="wallet">Solde en jeu (aUEC)</label><input id="wallet" type="number" min="0" step="10000" value="0"><span class="hint">Saisi une fois, puis suivi tout seul à chaque achat et vente détectés.</span></div>
+    <div class="field"><label for="budget">Mise maximale par run (0 = tout le solde)</label><input id="budget" type="number" min="0" step="10000" value="1000000"></div>
+  </div>
+
+  <div class="field"><label for="maxbox">Plus grande caisse acceptée par ton vaisseau (SCU)</label><select id="maxbox"><option>32</option><option>24</option><option>16</option><option>8</option><option>4</option><option>2</option><option>1</option></select></div>
+
+  <div class="field"><label for="pos">Je suis à</label><select id="pos"><option value="">Peu importe</option></select></div>
+
+  <div class="field">
+    <span class="legend" id="zl">Zones autorisées</span>
+    <div class="seg" role="group" aria-labelledby="zl">
+      <button type="button" data-zone="0" aria-pressed="true">Stanton</button>
+      <button type="button" data-zone="1" aria-pressed="false">+ Nyx</button>
+      <button type="button" data-zone="2" aria-pressed="false">+ Pyro</button>
+    </div>
+    <p class="hint" id="zonehint">Stanton uniquement, terminaux hors-la-loi exclus.</p>
+  </div>
+
+  <div class="field" id="riskcapbox" hidden>
+    <label for="riskcap">Mise maximale hors Stanton (aUEC)</label>
+    <input id="riskcap" type="number" min="0" step="10000" value="100000">
+    <p class="hint">Une route qui passe par Nyx ou Pyro n'est proposée que si elle engage au plus cette somme.</p>
+  </div>
+
+  <label class="check"><input type="checkbox" id="auto"> <span>Chargement automatique uniquement (plus rapide)</span></label>
+  <label class="check"><input type="checkbox" id="gate" checked> <span>Éviter les stations de portail de saut</span></label>
+  <label class="check"><input type="checkbox" id="hidelow" checked> <span>Masquer les routes au stock incertain</span></label>
+
+  <div class="status">
+    <div><span class="dot wait" id="dot"></span><span id="stat">Chargement des données UEX…</span></div>
+    <button class="btn" type="button" id="refresh">Actualiser maintenant</button>
+    <div>Actualisation automatique toutes les 30 min.</div>
+  </div>
+</aside>
+
+<main>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="t-routes" aria-selected="true" aria-controls="v-routes">Routes cargo</button>
+    <button role="tab" id="t-plans" aria-selected="false" aria-controls="v-plans">Enchaînements</button>
+    <button role="tab" id="t-mine" aria-selected="false" aria-controls="v-mine">Minage</button>
+    <button role="tab" id="t-journal" aria-selected="false" aria-controls="v-journal">Journal</button>
+    <button role="tab" id="t-doc" aria-selected="false" aria-controls="v-doc">Méthode</button>
+  </div>
+
+  <section id="v-routes" role="tabpanel" aria-labelledby="t-routes">
+    <div class="live">
+      <div class="livehead"><span class="livetitle">Suivi en direct</span><span class="hint grow" id="livestat" role="status"></span>
+        <button class="btn" type="button" id="liveconnect">Connecter le dossier du jeu</button>
+        <button class="btn" type="button" id="liveclear" hidden>Vider la cargaison</button></div>
+      <div id="livebody"></div>
+    </div>
+    <div class="bar">
+      <div class="summary grow" id="rsum"></div>
+      <label for="sort" class="legend">Classer par</label>
+      <select id="sort">
+        <option value="eph">Profit attendu par heure</option>
+        <option value="exp">Profit attendu par run</option>
+        <option value="profit">Profit prudent si stock complet</option>
+        <option value="roi">Rendement sur la mise</option>
+        <option value="conf">Chance d'avoir le stock</option>
+      </select>
+    </div>
+    <div class="summary" id="hstat" role="status" style="margin-bottom:10px;color:var(--accent)"></div>
+    <div class="routes" id="routes"><div class="empty">Chargement…</div></div>
+  </section>
+
+  <section id="v-plans" role="tabpanel" aria-labelledby="t-plans" hidden>
+    <p class="lead">Les meilleurs enchaînements de deux ou trois trajets depuis ta position, classés par profit attendu par heure, trajets à vide compris. Un même stock n'est jamais compté deux fois.</p>
+    <div class="routes" id="plans"><div class="empty">Chargement…</div></div>
+  </section>
+
+  <section id="v-mine" role="tabpanel" aria-labelledby="t-mine" hidden>
+    <div class="seg mseg" role="group" aria-label="Type de minage" style="max-width:520px;margin-bottom:14px">
+      <button type="button" data-mm="roc">ROC</button><button type="button" data-mm="pied">À pied</button><button type="button" data-mm="vaisseau">Vaisseau</button>
+    </div>
+    <div id="mine-ok">
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:8px">
+        <label for="minebody"><b>Je suis sur</b></label> <select id="minebody"></select>
+      </div>
+      <div class="callout" id="minehere"></div>
+      <h2 id="minetitle">Quoi miner</h2>
+      <p class="lead" id="minelead"></p>
+      <div class="tablebox"><table><thead id="minehead"></thead><tbody id="minerank"></tbody></table></div>
+      <div class="callout" id="mineignore"></div>
+      <h2>Où aller</h2>
+      <p class="lead" id="minewherelead"></p>
+      <div class="tablebox"><table><thead><tr><th>Lieu</th><th>Conditions et équipement</th><th>Ce qu'on y trouve</th><th class="num">aUEC / SCU en moyenne</th></tr></thead><tbody id="minebodies"></tbody></table></div>
+      <p class="hint">Répartition des gisements : SCMINER, patch 4.10.3 (à revoir à la 5.0). Températures et air : starcitizen.tools. Vérifie la plage de température de ton armure dans l'inventaire avant de partir. Les prix sont ceux d'UEX, actualisés automatiquement.</p>
+    </div>
+    <div class="callout" id="mine-ship" hidden><b>Minage en vaisseau</b> (Prospector, MOLE…) : pas encore couvert. Ces minerais (quantanium, laranite, agricium, titane, aluminium…) doivent passer par une raffinerie, ce qui change tout le calcul. Prévu après la 5.0.</div>
+  </section>
+
+  <section id="v-journal" role="tabpanel" aria-labelledby="t-journal" hidden>
+    <p class="lead" id="journalsum"></p>
+    <div class="liverow"><span class="hint" id="carnetstat"></span></div>
+    <div id="bilan"></div>
+    <p class="lead">Chaque vente détectée dans Game.log, avec ce que la page prévoyait. La durée va du clic d'achat au clic de vente. Le profit prévu est le profit prudent calculé avec les prix UEX au moment de la vente.</p>
+    <div class="tablebox"><table><thead><tr><th>Quand</th><th>Produit</th><th>Trajet</th><th class="num">SCU</th><th class="num">Profit réel</th><th class="num">Profit prévu</th><th class="num">Durée réelle</th><th class="num">Durée prévue</th></tr></thead><tbody id="journal"></tbody></table></div>
+  </section>
+
+  <section id="v-doc" role="tabpanel" aria-labelledby="t-doc" hidden>
+    <div class="doc">
+      <h2>Comment lire une route</h2>
+      <ul>
+        <li><b>Stock suffisant</b> : la chance de trouver de quoi charger la quantité visée. Pour les meilleures routes, la page relit tous les relevés de stock de ce terminal depuis le dernier patch et compte combien de fois il y en avait assez. Un relevé tout récent et très fourni pèse davantage, un relevé ancien presque plus.</li>
+        <li><b>Chargement attendu</b> : la quantité moyenne que tu peux espérer charger, d'après ce même historique.</li>
+        <li><b>Profit attendu</b> : le chargement attendu multiplié par la marge, plus la moitié de la marge du produit de repli sur la place restante.</li>
+        <li><b>Fiabilité estimée</b> : affichée tant que l'historique n'est pas analysé. Elle repose seulement sur l'âge du dernier relevé.</li>
+        <li><b>Durée</b> : kiosque, chargement, décollage, quantum, arrivée, déchargement. Le chargement manuel dépend du nombre de caisses : la page ne retient que les tailles acceptées à la fois par le vendeur, par l'acheteur et par ton vaisseau, puis compte environ 12 secondes par caisse plus 0,6 seconde par SCU. Une ville coûte plus de temps qu'une station, qui coûte un peu plus qu'un avant-poste.</li>
+        <li><b>Revente possible</b> : la chance que l'acheteur puisse absorber ta cargaison. Elle vient de l'historique de son niveau de remplissage : un acheteur souvent plein est pénalisé, même si son prix est le meilleur.</li>
+        <li><b>Vaisseau</b> : la soute et la plus grande caisse viennent de UEX, la vitesse quantum du propulseur d'origine vient du Star Citizen Wiki. Si tu as changé de propulseur, le calibrage corrige l'écart.</li>
+        <li><b>Détection du vaisseau et des sauts</b> : avec le suivi en direct, la page reconnaît le vaisseau que tu pilotes et chronomètre chaque saut quantum entre le choix de la cible et l'arrivée. Elle en tire ta vitesse réelle, propulseur compris, et s'en sert à la place de la valeur d'origine.</li>
+        <li><b>Calibrage</b> : avec le suivi en direct, chaque vente compare la durée réelle entre l'achat et la vente à la durée prévue, et corrige peu à peu toutes les estimations à ton rythme.</li>
+        <li><b>Enchaînements</b> : la page assemble les trajets deux par deux puis trois par trois, en comptant les trajets à vide, et garde ceux qui rapportent le plus par heure.</li>
+        <li><b>Risque</b> : faible à Stanton sur les terminaux de l'UEE, moyen aux stations de portail, élevé à Nyx et à Pyro.</li>
+      </ul>
+      <h2>Pourquoi le stock manque si souvent</h2>
+      <p>Les stocks bougent énormément : un même terminal peut passer de 1 700 SCU à zéro puis remonter dans la même journée, parce que d'autres joueurs achètent la même chose que toi. Les outils classiques affichent le dernier relevé ou une moyenne, ce qui cache cette instabilité. Les terminaux à préférer sont ceux où presque tous les relevés dépassent ta soute.</p>
+      <h2>Le suivi en direct</h2>
+      <ul>
+        <li>Le jeu écrit chaque achat et chaque vente de marchandise dans son fichier <code>Game.log</code>. Une fois le fichier connecté, la page le relit toutes les 3 secondes. Elle ne touche ni au jeu ni à sa mémoire.</li>
+        <li>Après un achat, elle affiche ce que tu as en soute, où le vendre au mieux, et de quoi compléter la soute sans grand détour s'il reste de la place.</li>
+        <li>Après une vente, elle calcule ton profit réel et le cumule.</li>
+        <li>Ta position est mise à jour quand le jeu enregistre une arrivée à un terminal reconnu.</li>
+        <li>La page retient le fichier choisi. Aux ouvertures suivantes, un clic sur « Reconnecter » suffit, ou aucun si tu as accepté « Autoriser à chaque visite » dans Chrome.</li>
+      </ul>
+      <h2>D'où viennent les données</h2>
+      <ul>
+        <li>Prix, stocks et terminaux : API publique de UEX (uexcorp.space), relevés par des joueurs. Aucune donnée ne vient directement des serveurs du jeu.</li>
+        <li>La page interroge UEX à l'ouverture puis toutes les 30 minutes. UEX recalcule ses données une fois par heure.</li>
+        <li>La dernière réponse est gardée dans le navigateur, donc la page s'ouvre même si UEX est momentanément injoignable.</li>
+      </ul>
+      <h2>Le bon réflexe</h2>
+      <p>Choisis d'abord une route dont le stock est suffisant dans plus de 70 % des relevés. Et quand tu arrives à un terminal, un relevé envoyé à UEX avec un datarunner améliore la prévision pour ton prochain passage.</p>
+    </div>
+  </section>
+</main>
+</div>
+
+<script>
+"use strict";
+const API="https://api.uexcorp.uk/2.0/";
+const UEE="United Empire of Earth";
+/* Distances entre orbites en gigamètres, relevées sur UEX (terminals_distances) le 5 déc. 2026. Clé "idPetit-idGrand". */
+const DIST={"4-59":42,"4-116":23,"4-190":59,"4-325":108,"4-326":3,"4-327":3,"4-328":57,"4-329":29,"4-330":29,"4-331":41,"4-332":26,"4-333":48,"4-334":23,"4-335":23,"4-336":38,"4-337":35,"4-338":16,"4-339":56,"4-340":63,"4-341":44,"4-342":72,"4-343":33,"4-360":17,"4-361":37,"4-394":95,"4-396":120,"4-397":95,"4-401":129,"4-402":120,"4-403":167,"4-404":149,"59-116":32,"59-190":57,"59-325":67,"59-326":40,"59-327":45,"59-328":18,"59-329":48,"59-330":26,"59-331":2,"59-332":19,"59-333":19,"59-334":31,"59-335":33,"59-336":7,"59-337":29,"59-338":27,"59-339":53,"59-340":62,"59-341":35,"59-342":41,"59-343":62,"59-360":34,"59-361":70,"59-394":54,"59-396":99,"59-397":54,"59-401":88,"59-402":80,"59-403":126,"59-404":109,"116-190":38,"116-325":94,"116-326":20,"116-327":26,"116-328":41,"116-329":16,"116-330":35,"116-331":30,"116-332":27,"116-333":29,"116-334":1,"116-335":1,"116-336":26,"116-337":13,"116-338":13,"116-339":34,"116-340":43,"116-341":51,"116-342":51,"116-343":31,"116-360":30,"116-361":39,"116-394":81,"116-396":125,"116-397":81,"116-401":115,"116-402":106,"116-403":153,"116-404":135,"190-325":101,"190-326":57,"190-327":62,"190-328":53,"190-329":33,"190-330":72,"190-331":56,"190-332":62,"190-333":41,"190-334":39,"190-335":38,"190-336":51,"190-337":31,"190-338":51,"190-339":4,"190-340":4,"190-341":87,"190-342":43,"190-343":43,"190-360":68,"190-361":51,"190-394":88,"190-396":132,"190-397":88,"190-401":122,"190-402":113,"190-403":160,"190-404":142,"325-326":105,"325-327":110,"325-328":56,"325-329":107,"325-330":88,"325-331":68,"325-332":84,"325-333":68,"325-334":93,"325-335":95,"325-336":71,"325-337":85,"325-338":92,"325-339":98,"325-340":103,"325-341":88,"325-342":61,"325-343":123,"325-360":99,"325-361":132,"325-394":13,"325-396":32,"325-397":13,"325-401":36,"325-402":36,"325-403":62,"325-404":52,"326-327":6,"326-328":54,"326-329":28,"326-330":28,"326-331":38,"326-332":24,"326-333":45,"326-334":21,"326-335":20,"326-336":36,"326-337":33,"326-338":14,"326-339":54,"326-340":61,"326-341":43,"326-342":69,"326-343":33,"326-360":16,"326-361":38,"326-394":92,"326-396":136,"326-397":92,"326-402":118,"327-328":60,"327-329":30,"327-330":30,"327-331":43,"327-332":28,"327-333":51,"327-334":26,"327-335":25,"327-336":41,"327-337":38,"327-338":19,"327-339":58,"327-340":65,"327-341":45,"327-342":75,"327-343":33,"327-360":18,"327-361":36,"327-394":98,"327-396":121,"327-397":98,"327-401":131,"327-402":123,"327-403":170,"327-404":152,"328-329":54,"328-330":44,"328-331":19,"328-332":37,"328-333":13,"328-334":39,"328-335":42,"328-336":19,"328-337":32,"328-338":41,"328-339":49,"328-340":56,"328-341":52,"328-342":24,"328-343":70,"328-360":51,"328-361":79,"328-394":43,"328-396":87,"328-397":43,"328-402":69,"329-330":50,"329-331":46,"329-332":42,"329-333":42,"329-334":18,"329-335":15,"329-336":42,"329-337":23,"329-338":27,"329-339":30,"329-340":36,"329-341":66,"329-342":59,"329-343":16,"329-360":42,"329-361":25,"329-394":95,"329-396":139,"329-397":95,"329-402":120,"329-404":149,"330-331":26,"330-332":10,"330-333":42,"330-334":35,"330-335":36,"330-336":27,"330-337":42,"330-338":23,"330-339":68,"330-340":76,"330-341":16,"330-342":66,"330-343":59,"330-360":13,"330-361":65,"330-394":76,"330-396":117,"330-397":76,"330-402":101,"331-332":18,"331-333":18,"331-334":29,"331-335":31,"331-336":5,"331-337":27,"331-338":25,"331-339":52,"331-340":60,"331-341":35,"331-342":41,"331-343":61,"331-360":33,"331-361":68,"331-394":56,"331-396":100,"331-397":56,"331-402":81,"332-333":33,"332-334":26,"332-335":28,"332-336":19,"332-337":32,"332-338":15,"332-339":58,"332-340":67,"332-341":25,"332-342":57,"332-343":53,"332-360":15,"332-361":60,"332-394":72,"332-396":116,"332-397":72,"332-402":97,"332-403":144,"332-404":126,"333-334":28,"333-335":30,"333-336":15,"333-337":19,"333-338":32,"333-339":37,"333-340":45,"333-341":53,"333-342":25,"333-343":57,"333-360":46,"333-361":66,"333-394":55,"333-396":99,"333-397":55,"333-402":80,"333-403":127,"334-335":3,"334-336":24,"334-337":12,"334-338":12,"334-339":35,"334-340":43,"334-341":50,"334-342":50,"334-343":32,"334-360":29,"334-361":40,"334-394":80,"334-396":124,"334-397":80,"334-401":114,"334-402":105,"334-403":152,"334-404":134,"335-336":27,"335-337":14,"335-338":14,"335-339":34,"335-340":42,"335-341":52,"335-342":52,"335-343":29,"335-360":30,"335-361":38,"335-394":82,"335-396":127,"335-397":82,"335-402":108,"336-337":22,"336-338":22,"336-339":47,"336-340":56,"336-341":38,"336-342":39,"336-343":56,"336-360":32,"336-361":64,"336-394":58,"336-396":103,"336-397":58,"336-402":84,"336-404":112,"337-338":22,"337-339":26,"337-340":35,"337-341":56,"337-342":38,"337-343":39,"337-360":39,"337-361":48,"337-394":73,"337-396":117,"337-397":73,"337-402":98,"338-339":47,"338-340":55,"338-341":39,"338-342":56,"338-343":38,"338-360":17,"338-361":45,"338-394":80,"338-396":121,"338-397":80,"338-402":105,"338-404":134,"339-340":9,"339-341":83,"339-342":41,"339-343":41,"339-360":64,"339-361":50,"339-394":86,"339-396":130,"339-397":86,"339-401":119,"339-402":111,"339-403":157,"339-404":140,"340-341":91,"340-342":46,"340-343":46,"340-360":72,"340-361":53,"340-394":91,"340-396":135,"340-397":91,"340-401":125,"340-402":116,"340-403":163,"340-404":145,"341-342":75,"341-343":75,"341-360":27,"341-361":80,"341-394":75,"341-396":120,"341-397":75,"341-401":109,"341-402":101,"341-403":147,"341-404":129,"342-343":75,"342-360":70,"342-361":84,"342-394":48,"342-396":92,"342-397":48,"342-401":82,"342-402":73,"342-403":120,"342-404":102,"343-360":49,"343-361":10,"343-394":110,"343-396":152,"343-397":110,"343-401":144,"343-402":136,"343-403":182,"343-404":164,"360-361":53,"360-394":86,"360-397":86,"360-401":120,"360-402":112,"360-403":158,"360-404":140,"361-394":119,"361-396":156,"361-397":120,"361-401":153,"361-402":145,"361-403":191,"361-404":174,"394-396":44,"394-397":0,"394-401":34,"394-402":25,"394-403":72,"394-404":54,"396-397":44,"396-401":49,"396-402":69,"396-403":55,"396-404":70,"397-401":34,"397-402":25,"397-403":72,"397-404":54,"401-402":52,"401-403":96,"401-404":87,"402-403":84,"402-404":52,"403-404":47};
+/* Répartition des gisements, SCMINER patch 4.10.3. [lieu, système, {gemmes à pied}, {gemmes ROC}] */
+const A={Aphorite:59,Dolivine:35,Hadanite:6}, B={Aphorite:61,Dolivine:37,Janalite:2};
+const BODIES=[
+ ["Aberdeen (lune de Hurston)","Stanton",A,{Feynmaline:64,Glacosite:32,Beradom:4}],
+ ["Arial (lune de Hurston)","Stanton",A,{Feynmaline:52,Glacosite:32,Beradom:16}],
+ ["Daymar (lune de Crusader)","Stanton",A,{Beradom:48,Feynmaline:40,Glacosite:12}],
+ ["Magda (lune de Hurston)","Stanton",A,{Glacosite:59,Feynmaline:37,Beradom:4}],
+ ["Ita (lune de Hurston)","Stanton",A,{Glacosite:69,Feynmaline:27,Beradom:4}],
+ ["Cellin (lune de Crusader)","Stanton",A,{Beradom:56,Glacosite:32,Feynmaline:12}],
+ ["Yela (lune de Crusader)","Stanton",A,{Glacosite:68,Beradom:24,Feynmaline:8}],
+ ["Hurston (planète)","Stanton",A,{Beradom:64,Glacosite:32,Feynmaline:4}],
+ ["Clio (lune de microTech)","Stanton",B,{Glacosite:68,Beradom:20,Feynmaline:12}],
+ ["Wala (lune d'ArcCorp)","Stanton",B,{Beradom:56,Glacosite:40,Feynmaline:4}],
+ ["Lyria (lune d'ArcCorp)","Stanton",B,{Beradom:48,Glacosite:48,Feynmaline:4}],
+ ["Calliope (lune de microTech)","Stanton",B,{Glacosite:84,Beradom:12,Feynmaline:4}],
+ ["microTech (planète)","Stanton",B,{Glacosite:68,Beradom:28,Feynmaline:4}],
+ ["Euterpe (lune de microTech)","Stanton",B,{Glacosite:88,Beradom:12}],
+ ["Pyro IV","Pyro",A,{Feynmaline:100}],
+ ["Ignis (Pyro V-a)","Pyro",A,{Feynmaline:100}],
+ ["Fuego (Pyro V-e)","Pyro",B,{Feynmaline:100}],
+ ["Terminus (Pyro VI)","Pyro",B,{Feynmaline:100}]
+];
+/* Conditions de surface, starcitizen.tools (relevé le 12 déc. 2026). [min °C, max °C, air, dangers] */
+const ENV={aberdeen:[170,237,"toxique","chaleur extrême, brume"],arial:[78,171,"toxique","chaleur extrême, brume"],magda:[-80,5,"toxique",""],ita:[-22,-10,"irrespirable",""],
+ daymar:[-40,78,"toxique","tempêtes de poussière"],cellin:[-41,0,"toxique","geysers thermiques, nuages corrosifs"],yela:[-43,0,"respirable selon le wiki (garde le casque)","hors-la-loi autour de GrimHEX"],
+ hurston:[0,34,"respirable mais pollué",""],clio:[-77,-32,"irrespirable","grand froid"],wala:[-19,-2,"irrespirable",""],lyria:[-20,-4,"irrespirable",""],
+ calliope:[-124,-72,"irrespirable","froid extrême, vent, brouillard"],microtech:[-84,10,"respirable","blizzards, hypothermie"],euterpe:[-118,-84,"irrespirable","froid extrême"]};
+function envOf(name){const e=ENV[name.split(" ")[0].toLowerCase()]; if(!e) return null;
+  const [lo,hi]=e; let gear,cls,lvl;
+  if(hi>120){gear="Combinaison chaleur obligatoire (type Pembroke)";cls="p-bad";lvl="Brûlant";}
+  else if(lo<-90){gear="Armure grand froid obligatoire (type Novikov)";cls="p-bad";lvl="Glacial";}
+  else if(hi>60){gear="Combinaison chaleur conseillée (pics de chaleur)";cls="p-warn";lvl="Chaud par moments";}
+  else if(lo<-40){gear="Armure froid conseillée (type Novikov)";cls="p-warn";lvl="Froid";}
+  else {gear="Armure normale + casque";cls="p-good";lvl="Facile";}
+  return {lo,hi,air:e[2],risk:e[3],gear,cls,lvl};}
+const envTxt=e=>e?`<span class="pill ${e.cls}">${e.lvl}</span> ${e.lo} à ${e.hi} °C<br><span class="hint">${esc(e.gear)} · air ${esc(e.air)}${e.risk?" · "+esc(e.risk):""}</span>`:'<span class="hint">non renseigné</span>';
+const HAND=["Hadanite","Janalite","Dolivine","Aphorite"], ROC=["Feynmaline","Beradom","Glacosite"];
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=n=>Math.round(n).toLocaleString("fr-FR");
+const kfmt=n=>n>=1e6?(n/1e6).toLocaleString("fr-FR",{maximumFractionDigits:2})+" M":n>=1e3?Math.round(n/1e3).toLocaleString("fr-FR")+" k":fmt(n);
+const ageTxt=h=>h<1?"moins d'1 h":h<48?Math.round(h)+" h":Math.round(h/24)+" j";
+
+let DATA=null;           // {prices, terms(Map), comms(Map), at}
+const S={maxbox:32,ktime:1,kn:0,cap:288,budget:1000000,pos:"",zone:0,riskcap:100000,auto:false,gate:true,hidelow:true,sort:"eph",tab:"routes"};
+try{Object.assign(S,JSON.parse(localStorage.getItem("copilote.settings")||"{}"))}catch(e){}
+const saveS=()=>{try{localStorage.setItem("copilote.settings",JSON.stringify(S))}catch(e){}};
+
+/* ---------- Calcul ---------- */
+function fresh(h){return h<=6?1:Math.max(0.05,Math.exp(-(h-6)/60));}
+function sane(v){return (v>0&&v<200000)?v:0;}                 // écarte les saisies aberrantes
+function estimate(last,avg,h){                                // stock ou demande estimés prudemment
+  last=sane(last);avg=sane(avg);
+  const f=fresh(h);
+  if(last>0) return f*last+(1-f)*(avg>0?Math.min(last,avg):last*0.5);
+  return (1-f)*avg*0.5;
+}
+function isGate(t){return /gateway/i.test(t.orbit_name||"")||/gateway/i.test(t.nickname||"");}
+function riskOf(t){                                           // 0 faible, 1 moyen, 2 élevé
+  if(t.star_system_name!=="Stanton") return 2;
+  if(t.faction_name!==UEE) return 2;
+  return isGate(t)?1:0;
+}
+function dist(a,b){                                           // entre deux terminaux, en Gm
+  if(a.id_orbit===b.id_orbit) return {gm:0,known:true};
+  const k=Math.min(a.id_orbit,b.id_orbit)+"-"+Math.max(a.id_orbit,b.id_orbit);
+  if(k in DIST) return {gm:DIST[k],known:true};
+  return {gm:a.star_system_name===b.star_system_name?45:120,known:false};
+}
+/* ---------- Modèle de temps (déterministe, en minutes) ----------
+   run = kiosque + chargement + départ + quantum + arrivée + déchargement + kiosque
+   Constantes calées sur un run réel du journal (Quartz, Shubin SAL-2 -> Pyro Gateway, 12 caisses de 24 : 26 min),
+   puis corrigées par S.ktime, recalculé à chaque vente détectée. */
+const QSPEED=12;                                               // Gm par minute en quantum
+const ARRIVE={city:8,station:5,surface:4}, DEPART={city:6,station:3,surface:4};
+function kind(t){return t.city_name?"city":(t.space_station_name||/(-L[1-5]|Gateway.*|Harbor|Point|Tressler|Seraphim|GrimHEX)$/.test(t.nickname||""))?"station":"surface";}
+function travelMin(a,b){
+  if(a.id===b.id) return {min:0,known:true,gm:0};
+  if((a.city_name&&a.city_name===b.city_name)||(a.space_station_name&&a.space_station_name===b.space_station_name)) return {min:3,known:true,gm:0};
+  const d=dist(a,b), qt=a.id_orbit===b.id_orbit?3:S.qn?0.5+d.gm/S.qeff:1+(S.spool||7)/60+d.gm/(S.qspeed||QSPEED);
+  return {min:DEPART[kind(a)]+qt+ARRIVE[kind(b)]+(a.star_system_name!==b.star_system_name?6:0),known:d.known,gm:d.gm};
+}
+const legMin=travelMin;
+function handleMin(t){return t.is_auto_load?4.5:7;}           // estimation simple pour le suivi en direct
+function sizesOf(str){const a=String(str||"").split(",").map(Number).filter(x=>x>0);return a.length?a:[1,2,4,8,16,24,32];}
+function boxPlan(qty,buyRow,sellRow,tb,tv,s){                 // caisses utilisables à l'achat ET à la vente ET par le vaisseau
+  const lim=Math.min(s.maxbox||32,tb.max_container_size||32,tv.max_container_size||32), sv=new Set(sizesOf(sellRow.container_sizes));
+  const sizes=sizesOf(buyRow.container_sizes).filter(x=>x<=lim&&sv.has(x)).sort((a,b)=>b-a);
+  if(!sizes.length) return null;
+  let left=Math.floor(qty), n=0, secs=0; const parts=[];
+  for(const z of sizes){const k=Math.floor(left/z); if(k>0){n+=k;secs+=k*(12+0.6*z);left-=k*z;parts.push(k+" × "+z);}}
+  return {n,secs,parts,loaded:Math.floor(qty)-left,big:sizes[0]};
+}
+function loadMin(t,plan,selling){return 1+(t.is_auto_load?3.5:1.5+plan.secs/60*(selling?0.85:1));}
+
+function effBudget(s){return s.wallet>0?(s.budget>0?Math.min(s.budget,s.wallet):s.wallet):s.budget;}
+function priceStats(tid,cid,row,side){                          // moyenne et pire prix connus (historique UEX si chargé)
+  const h=(typeof HIST!=="undefined")&&HIST[tid+"|"+cid], a=h&&(side==="sell"?h.ps:h.pbs);
+  if(a&&a.length>=3){const av=a.reduce((x,y)=>x+y,0)/a.length;return {av,ext:side==="sell"?Math.min(...a):Math.max(...a),known:true};}
+  const last=side==="sell"?row.price_sell:row.price_buy, avg=side==="sell"?row.price_sell_avg:row.price_buy_avg, av=avg>0?avg:last;
+  return {av,ext:side==="sell"?Math.min(last,av)*0.94:Math.max(last,av)*1.03,known:false};
+}
+function prudSell(v,cid,s){const st=priceStats(v.id_terminal,cid,v,"sell"),k=s.kpos==null?0.5:s.kpos;return {p:Math.min(v.price_sell,st.ext+k*(st.av-st.ext)),min:Math.min(st.ext,v.price_sell),av:st.av,known:st.known};}
+function prudBuy(b,cid,s){const st=priceStats(b.id_terminal,cid,b,"buy"),k=s.kpos==null?0.5:s.kpos;return {p:Math.max(b.price_buy,st.ext-k*(st.ext-st.av)),max:Math.max(st.ext,b.price_buy),known:st.known};}
+function allowed(t,s){
+  if(!t||!t.is_available_live) return false;
+  const sys=t.star_system_name;
+  if(sys==="Pyro"&&s.zone<2) return false;
+  if(sys==="Nyx"&&s.zone<1) return false;
+  if(sys!=="Stanton"&&sys!=="Nyx"&&sys!=="Pyro") return false;
+  if(sys==="Stanton"&&t.faction_name!==UEE&&s.zone<2) return false;
+  if(s.gate&&isGate(t)) return false;
+  if(s.auto&&!t.is_auto_load) return false;
+  return true;
+}
+function computeRoutes(data,s,nowSec){
+  const {prices,terms,comms}=data;
+  const posT=s.pos?terms.get(Number(s.pos)):null;
+  const byC=new Map();
+  for(const p of prices){
+    const t=terms.get(p.id_terminal), c=comms.get(p.id_commodity);
+    if(!c||c.is_illegal||c.is_temporary||!allowed(t,s)) continue;
+    let e=byC.get(p.id_commodity); if(!e){e={buy:[],sell:[]};byC.set(p.id_commodity,e);}
+    if(p.price_buy>0) e.buy.push(p);
+    if(p.price_sell>0) e.sell.push(p);
+  }
+  const all=[];
+  for(const [cid,e] of byC){
+    for(const b of e.buy){
+      const tb=terms.get(b.id_terminal), hb=Math.max(0,(nowSec-b.date_modified)/3600);
+      const lastStock=sane(b.scu_buy), stock=estimate(b.scu_buy,b.scu_buy_avg,hb);
+      const H=histFor(b.id_terminal,cid);
+      if(stock<1&&!(H&&H.length)) continue;
+      for(const v of e.sell){
+        if(v.id_terminal===b.id_terminal||v.price_sell<=b.price_buy) continue;
+        const tv=terms.get(v.id_terminal), hv=Math.max(0,(nowSec-v.date_modified)/3600);
+        // demande à l'arrivée : niveau de remplissage de l'acheteur (1 vide ... 7 plein) appliqué à sa capacité estimée
+        const HV=sellHistFor(v.id_terminal,cid);
+        const capEst=Math.max(sane(v.scu_sell),sane(v.scu_sell_avg),HV&&HV.length?Math.max(...HV.map(x=>x[0])):0);
+        const demOf=st=>st>0?(capEst>0?capEst*(1-(st-0.5)/7):(st<=4?Infinity:0)):null;
+        const demNow=demOf(v.status_sell||0), demKnown=demNow!=null;
+        const dem=demKnown&&hv<=24?demNow:Infinity;
+        // need : ce que tu voudrais charger si le stock était là
+        const bud=effBudget(s), need=Math.floor(Math.min(s.cap,dem,bud>0?bud/b.price_buy:Infinity));
+        if(need<1) continue;
+        const PS=prudSell(v,cid,s), PB=prudBuy(b,cid,s), unit=PS.p-PB.p;
+        if(unit<=0) continue;
+        const invest=need*b.price_buy, profit=need*unit, best=need*(v.price_sell-b.price_buy), worst=need*(PS.min-PB.max);
+        const risk=Math.max(riskOf(tb),riskOf(tv));
+        if(risk===2&&invest>s.riskcap) continue;
+        let cs=Math.pow(fresh(hv),0.4)*(demKnown?1:0.85), pSell=null, sN=0, sK=0;   // confiance côté vente
+        if(HV&&HV.length){
+          const ds=HV.map(x=>demOf(x[1])).filter(x=>x!=null); sN=ds.length;
+          if(sN){sK=ds.filter(x=>x>=need).length; const rate=(sK+1)/(sN+2), w=demKnown?Math.exp(-hv/6):0; pSell=demKnown&&demNow>=need?w+(1-w)*rate:(1-w)*rate; cs=pSell;}
+        }
+        let pFull=null,qE,conf,hN=0,hK=0;
+        if(H&&H.length){                                              // historique réel des relevés
+          hN=H.length; hK=H.filter(x=>x>=need).length;
+          const rate=(hK+1)/(hN+2);
+          const hs=H.map(x=>Math.min(need,x)).sort((a,z)=>a-z), lo=hs.slice(0,Math.max(1,Math.ceil(hs.length/2))), fill=lo.reduce((a,x)=>a+x,0)/lo.length;   // prudent : moyenne de la moitié basse des relevés
+          const ok=lastStock>=need;
+          const w=Math.exp(-hb/6)*(ok?0.5+0.5*Math.min(1,lastStock/(3*need)):1);
+          pFull=ok?w+(1-w)*rate:(1-w)*rate;
+          qE=w*Math.min(need,lastStock)+(1-w)*fill;
+          conf=pFull*cs;
+        }else{                                                        // estimation sans historique
+          qE=Math.min(need,stock)*Math.max(0.25,Math.pow(fresh(hb),0.5));   // sans historique, un vieux relevé ne vaut pas grand-chose
+          const margin=0.6+0.4*Math.min(1,lastStock/(2*need));
+          conf=Math.pow(fresh(hb),0.6)*margin*cs*(qE/need);
+        }
+        if(qE<1) continue;
+        const plan=boxPlan(need,b,v,tb,tv,s);
+        if(!plan||plan.loaded<1) continue;                            // aucune taille de caisse commune : route impossible
+        const K=s.ktime||1, leg=travelMin(tb,tv), app=posT?travelMin(posT,tb):{min:0,known:true};
+        const tLoad=loadMin(tb,plan,false)*K, tLeg=leg.min*K, tUnload=loadMin(tv,plan,true)*K, tApp=app.min*K;
+        const core=tLoad+tLeg+tUnload, minutes=tApp+core;
+        all.push({plan,core,tLoad,tLeg,tUnload,tApp,pSell,sN,sK,cid,name:b.commodity_name,tb,tv,qty:need,qE,unit,invest,profit,risk,conf,cs,pFull,hN,hK,hb,hv,stockSeen:lastStock,demKnown,
+                  minutes,distKnown:leg.known&&app.known,fill:need/s.cap,pb:b.price_buy,pv:v.price_sell,best,worst,pvE:PS.p,pvMin:PS.min,pKnown:PS.known,bud,base:cs*qE*unit});
+      }
+    }
+  }
+  // plan B : meilleur autre produit au même terminal d'achat
+  const bestAt=new Map();
+  for(const r of all){
+    const k=r.tb.id; let l=bestAt.get(k); if(!l){l=[];bestAt.set(k,l);}
+    const i=l.findIndex(x=>x.cid===r.cid);
+    if(i<0) l.push(r); else if(r.base>l[i].base) l[i]=r;
+  }
+  for(const l of bestAt.values()) l.sort((x,y)=>y.base-x.base);
+  // meilleur acheteur par couple (produit, terminal d'achat) ; les suivants deviennent des alternatives
+  const groups=new Map();
+  for(const r of all){
+    const k=r.cid+"|"+r.tb.id; let g=groups.get(k); if(!g){g=[];groups.set(k,g);} g.push(r);
+  }
+  const out=[];
+  for(const g of groups.values()){
+    g.sort((x,y)=>(y.base/y.minutes)-(x.base/x.minutes));
+    const r=g[0];
+    r.alts=g.slice(1,3);
+    r.planB=(bestAt.get(r.tb.id)||[]).find(x=>x.cid!==r.cid)||null;
+    out.push(r);
+  }
+  const byPair=new Map();                                             // soute mixte : autres produits du même vendeur repris par le même acheteur
+  for(const r of all){const k=r.tb.id+"|"+r.tv.id;let g=byPair.get(k);if(!g){g=[];byPair.set(k,g);}g.push(r);}
+  for(const g of byPair.values()) g.sort((x,y)=>y.unit*y.cs-x.unit*x.cs);
+  for(const r of all){                                                // profit attendu de chaque trajet, soute mixte ou plan B compris
+    const pB=(bestAt.get(r.tb.id)||[]).find(x=>x.cid!==r.cid)||null;
+    if(!r.planB) r.planB=pB;
+    let free=s.cap-r.qE, bud=(r.bud>0?r.bud:Infinity)-r.qE*r.pb, gain=0; const mix=[];
+    if(free>=8) for(const o of byPair.get(r.tb.id+"|"+r.tv.id)){
+      if(o.cid===r.cid) continue;
+      const q=Math.floor(Math.min(free,o.qE,bud/o.pb)); if(q<8) continue;
+      free-=q; bud-=q*o.pb; gain+=q*o.unit*o.cs; mix.push({name:o.name,q,pb:o.pb,cid:o.cid});
+      if(mix.length>=2||free<8) break;
+    }
+    if(mix.length){
+      r.mix=mix; r.exp=r.base+gain; r.minutes+=2*mix.length*(s.ktime||1); r.fillE=(s.cap-free)/s.cap;
+      r.investTot=r.qE*r.pb+mix.reduce((a,m)=>a+m.q*m.pb,0);
+      r.conf=Math.max(r.conf,Math.min(0.95,r.fillE*r.cs*0.9*Math.pow(fresh(r.hb),0.25)));   // un relevé d'achat ancien pèse sur la confiance
+    }else r.exp=r.base+(1-r.qE/r.qty)*0.5*(pB?pB.base:0);
+    r.eph=r.exp/(r.minutes/60); r.roi=r.invest>0?r.exp/(r.investTot||r.invest):0;
+  }
+  out.all=all;
+  return out;
+}
+
+/* ---------- Historique des stocks (chargé à la demande pour les meilleures routes) ---------- */
+let HIST={};
+try{HIST=JSON.parse(localStorage.getItem("copilote.hist")||"{}")||{}}catch(e){HIST={}}
+const HFRESH=3*3600*1000, HMAX=24*3600*1000;
+function histFor(t,c){const h=HIST[t+"|"+c];return h&&Date.now()-h.at<HMAX?h.s:null;}
+function sellHistFor(t,c){const h=HIST[t+"|"+c];return h&&h.v&&Date.now()-h.at<HMAX?h.v:null;}
+let histBusy=false, histCooldown=0;
+async function ensureHist(cands){
+  if(histBusy||Date.now()<histCooldown||typeof fetch==="undefined") return;
+  const seen=new Set(), todo=[];
+  for(const r of cands) for(const cid of [r.cid,...(r.mix||[]).map(m=>m.cid)]) for(const [t,needSell] of [[r.tb.id,false],[r.tv.id,true]]){
+    const k=t+"|"+cid; if(seen.has(k)) continue; seen.add(k);
+    const h=HIST[k]; if(!h||Date.now()-h.at>HFRESH||(needSell&&!h.v)||!h.ps) todo.push([t,cid,k]);
+  }
+  todo.splice(60);
+  if(!todo.length) return;
+  histBusy=true; let got=0;
+  for(const [t,c,k] of todo){
+    $("hstat").textContent=`Analyse de l'historique des stocks et des reventes : ${got+1} sur ${todo.length}…`;
+    try{
+      const res=await fetch(API+`commodities_prices_history?id_terminal=${t}&id_commodity=${c}`,{cache:"no-store"});
+      if(!res.ok) throw new Error("http");
+      const j=await res.json(), d=Array.isArray(j.data)?j.data:[];
+      HIST[k]={at:Date.now(),ps:d.filter(x=>x.price_sell>0).map(x=>x.price_sell),pbs:d.filter(x=>x.price_buy>0).map(x=>x.price_buy),s:d.filter(x=>x.price_buy>0).map(x=>sane(x.scu_buy)),v:d.filter(x=>x.price_sell>0).map(x=>[sane(x.scu_sell),x.status_sell||0])};
+      got++;
+    }catch(e){histCooldown=Date.now()+5*60*1000;break;}
+    await new Promise(z=>setTimeout(z,300));
+  }
+  for(const k of Object.keys(HIST)) if(Date.now()-HIST[k].at>HMAX) delete HIST[k];
+  try{localStorage.setItem("copilote.hist",JSON.stringify(HIST))}catch(e){}
+  histBusy=false; $("hstat").textContent="";
+  if(got) render();
+}
+
+/* ---------- Vaisseaux : soute et caisses (UEX), vitesse quantum (Star Citizen Wiki API) ---------- */
+let SHIPS=[];
+try{SHIPS=JSON.parse(localStorage.getItem("copilote.ships")||"[]")||[]}catch(e){SHIPS=[]}
+function fillShips(){
+  const sel=$("ship"); if(!sel) return;
+  sel.innerHTML=`<option value="">Autre (réglage manuel)</option>`+SHIPS.map(x=>`<option value="${x.id}">${esc(x.name)} · ${fmt(x.scu)} SCU</option>`).join("");
+  sel.value=String(S.ship||"");
+}
+async function loadShips(){
+  try{
+    const v=await getJ("vehicles");
+    SHIPS=v.filter(x=>x.scu>0&&x.is_spaceship).map(x=>({id:x.id,name:x.name_full||x.name,q:x.name,scu:x.scu,sizes:x.container_sizes||""})).sort((a,b)=>a.name.localeCompare(b.name));
+    try{localStorage.setItem("copilote.ships",JSON.stringify(SHIPS))}catch(e){}
+    fillShips();
+    if(S.ship===undefined){const h=SHIPS.find(x=>/hermes/i.test(x.name)); if(h) pickShip(h.id);}
+  }catch(e){}
+}
+async function pickShip(id){
+  const sh=SHIPS.find(x=>x.id===Number(id));
+  S.ship=sh?sh.id:""; 
+  if(!sh){done();return;}
+  S.cap=sh.scu; const m=Math.max(...sizesOf(sh.sizes)); S.maxbox=[32,24,16,8,4,2,1].find(x=>x<=m)||32;
+  S.shipName=sh.name; S.qspeed=0; S.spool=0; S.qeff=0; S.qn=0; done();
+  try{
+    const r=await fetch("https://api.star-citizen.wiki/api/vehicles/"+encodeURIComponent(sh.q));
+    if(r.ok){const j=await r.json(), q=(j.data||j).quantum; if(q&&q.quantum_speed>0&&S.ship===sh.id){S.qspeed=q.quantum_speed/1e9*60;S.spool=q.quantum_spool_time||7;done();}}
+  }catch(e){}
+}
+
+/* ---------- Affichage ---------- */
+/* ---------- Plans à plusieurs trajets (recherche en faisceau, profit attendu par heure) ---------- */
+function computePlans(rs,s){
+  const all=rs.all||[]; if(!all.length) return [];
+  const K=s.ktime||1, posT=s.pos&&DATA?DATA.terms.get(Number(s.pos)):null;
+  const E=all.filter(r=>!s.hidelow||r.conf>=0.5).sort((a,b)=>b.exp/b.core-a.exp/a.core).slice(0,160);
+  const start=e=>({legs:[e],gaps:[posT?travelMin(posT,e.tb).min*K:0],t:(posT?travelMin(posT,e.tb).min*K:0)+e.core,p:e.exp});
+  const rate=c=>c.p/c.t, top=(l,n)=>l.sort((a,b)=>rate(b)-rate(a)).slice(0,n);
+  let beam=top(E.map(start),40); const found=[];
+  for(let depth=2;depth<=3;depth++){
+    const next=[];
+    for(const c of beam){
+      const last=c.legs[c.legs.length-1];
+      for(const e of E){
+        if(c.legs.some(l=>l.cid===e.cid&&(l.tb.id===e.tb.id||l.tv.id===e.tv.id))) continue;   // stock ou demande déjà consommés
+        const gap=last.tv.id===e.tb.id?0:travelMin(last.tv,e.tb).min*K;
+        next.push({legs:c.legs.concat(e),gaps:c.gaps.concat(gap),t:c.t+gap+e.core,p:c.p+e.exp});
+      }
+    }
+    beam=top(next,40); found.push(...beam.slice(0,12));
+  }
+  const out=[], seen=new Set();
+  for(const c of top(found,found.length)){
+    const k=c.legs[0].cid+"|"+c.legs[0].tb.id+"|"+c.legs.length;
+    if(seen.has(k)) continue; seen.add(k); out.push(c); if(out.length>=5) break;
+  }
+  return out;
+}
+const durTxt=m=>m>=60?Math.floor(m/60)+" h "+String(Math.round(m%60)).padStart(2,"0"):Math.round(m)+" min";
+function renderPlans(rs){
+  const box=$("plans"); if(!box||!DATA) return;
+  const ps=computePlans(rs,S);
+  ensureHist(ps.flatMap(p=>p.legs));
+  if(!ps.length){box.innerHTML=`<div class="empty">Pas assez de routes fiables pour construire un enchaînement avec tes réglages.</div>`;return;}
+  box.innerHTML=ps.map((p,i)=>{
+    const worst=Math.min(...p.legs.map(l=>l.conf)), cc=confClass(worst);
+    const mise=Math.max(...p.legs.map(l=>l.invest));
+    return `<article class="route c-${cc}">
+      <div class="rank">${i+1}</div>
+      <div><div class="rt-title">${p.legs.length} trajets · ${durTxt(p.t)}</div>
+        <div class="rt-path">${p.legs.flatMap(l=>[l.tb.nickname,l.tv.nickname]).filter((x,k,a)=>k===0||x!==a[k-1]).map(esc).join(`<span class="arrow">→</span>`)}</div></div>
+      <div class="money"><div class="p">${kfmt(p.p)}</div><div class="s">aUEC attendus · ${kfmt(p.p/(p.t/60))}/h</div></div>
+      <div class="facts"><span class="pill ${cc==="hi"?"p-good":cc==="mid"?"p-warn":"p-bad"}">Maillon le moins sûr : ${Math.round(worst*100)} %</span><span class="pill">Mise maximale ${kfmt(mise)}</span></div>
+      ${p.legs.map((l,j)=>`<div class="sub">${p.gaps[j]>0.5?`${j?"Trajet à vide":"Rejoindre le départ"} : ${Math.round(p.gaps[j])} min. `:""}<b>${j+1}. ${esc(l.name)}</b> : ${fmt(l.qty)} SCU de ${esc(l.tb.nickname)} vers ${esc(l.tv.nickname)}, ${l.plan.n} caisses, ${Math.round(l.core)} min, <b>+${kfmt(l.exp)}</b>. ${l.pFull!=null?`Stock suffisant ${Math.round(l.pFull*100)} %.`:`Fiabilité estimée ${Math.round(l.conf*100)}.`}</div>`).join("")}
+    </article>`;
+  }).join("");
+}
+
+function confClass(c){return c>=0.7?"hi":c>=0.4?"mid":"lo";}
+function renderRoutes(){
+  const box=$("routes");
+  if(!DATA){return;}
+  const now=Date.now()/1000;
+  let rs=computeRoutes(DATA,S,now);
+  const total=rs.length, key=S.sort;
+  rs.sort((a,b)=>key==="conf"?(b.conf-a.conf)||(b.exp-a.exp):b[key]-a[key]);
+  renderPlans(rs);
+  ensureHist(rs.slice(0,30));
+  if(S.hidelow) rs=rs.filter(r=>r.conf>=0.5);
+  const nextFrom=new Map();
+  for(const r of rs){const k=r.tb.id_orbit,c=nextFrom.get(k);if(r.conf>=0.5&&(!c||r.exp>c.exp))nextFrom.set(k,r);}
+  {const seenMix=new Set();rs=rs.filter(r=>{const k=r.tb.id+"|"+r.tv.id+"|"+[r.name,...(r.mix||[]).map(m=>m.name)].sort().join("+");if(seenMix.has(k))return false;seenMix.add(k);return true;});}
+  rs=rs.slice(0,15);
+  $("rsum").textContent=total?`${total} routes possibles avec tes réglages, les ${rs.length} meilleures ci-dessous.`:"";
+  if(!rs.length){
+    box.innerHTML=`<div class="empty">Aucune route ne passe tes filtres pour l'instant.<br>Essaie de décocher « Masquer les routes au stock incertain » ou « Chargement automatique uniquement », ou augmente le budget.</div>`;
+    return;
+  }
+  const riskLab=["Risque faible","Risque moyen","Risque élevé"], riskCls=["p-good","p-warn","p-bad"];
+  box.innerHTML=rs.map((r,i)=>{
+    const cc=confClass(r.conf), cp=cc==="hi"?"p-good":cc==="mid"?"p-warn":"p-bad";
+    const fillTxt=r.fill>=0.995?"soute pleine":`${Math.round(r.fill*100)} % de la soute`;
+    const mixTxt=r.mix?`<div class="sub"><b>Soute mixte conseillée :</b> prends tout le ${esc(r.name)} disponible (environ ${fmt(r.qE)} SCU attendus), puis complète avec ${r.mix.map(m=>`<b>${fmt(m.q)} SCU de ${esc(m.name)}</b>`).join(" et ")}. Tout se revend à ${esc(r.tv.nickname)}. Ces quantités sont des estimations prudentes tirées des relevés, le stock réel peut différer.</div>`:"";
+    const main=r.mix?`Remplissage attendu : ${Math.round(r.fillE*100)} %`:r.pFull!=null?`Stock suffisant : ${Math.round(r.pFull*100)} %`:`Fiabilité estimée ${Math.round(r.conf*100)}`;
+    const hist=r.pFull!=null
+      ?`Historique : <b>${r.hK} relevés sur ${r.hN}</b> avaient au moins ${fmt(r.qty)} SCU. Chargement attendu : <b>${fmt(r.qE)} SCU</b>.`
+      :`Historique des stocks pas encore analysé pour cette route.`;
+    const pb=r.planB?`Si le stock manque, complète avec <b>${esc(r.planB.name)}</b> vers ${esc(r.planB.tv.nickname)} (${kfmt(r.planB.unit)} aUEC de marge par SCU).`:"Pas de produit de repli rentable à ce terminal.";
+    const alts=r.alts.length?` Autres acheteurs : ${r.alts.map(a=>`${esc(a.tv.nickname)} (${kfmt(a.profit)})`).join(", ")}.`:"";
+    return `<article class="route c-${cc}">
+      <div class="rank">${i+1}</div>
+      <div><div class="rt-title">${esc(r.name)}${r.mix?" + "+r.mix.map(m=>esc(m.name)).join(" + "):""}</div>
+        <div class="rt-path"><b>${esc(r.tb.nickname)}</b> <span class="hint">${esc(r.tb.orbit_name)}</span><span class="arrow">→</span><b>${esc(r.tv.nickname)}</b> <span class="hint">${esc(r.tv.orbit_name)}</span></div></div>
+      <div class="money"><div class="p">${kfmt(r.exp)}</div><div class="s">aUEC attendus · ${kfmt(r.eph)}/h</div><div class="s">mise <b>${kfmt(r.investTot||r.invest)}</b> · rendement ${Math.round(r.roi*100)} %</div></div>
+      <div class="facts">
+        <span class="pill ${cp}">${main}</span>
+        ${r.pSell!=null?`<span class="pill ${r.pSell>=0.7?"p-good":r.pSell>=0.5?"p-warn":"p-bad"}">Revente possible : ${Math.round(r.pSell*100)} %</span>`:""}
+        <span class="pill ${riskCls[r.risk]}">${riskLab[r.risk]}</span>
+        <span class="pill">${fmt(r.qty)} SCU visés · ${fillTxt}</span>
+        <span class="pill">Mise ${kfmt(r.invest)}${r.bud>0?` · ${Math.round(100*r.invest/r.bud)} % du budget`:""}</span>
+        <span class="pill">Profit soute pleine : ${kfmt(r.profit)} prudent, de ${kfmt(r.worst)} à ${kfmt(r.best)}</span>
+        <span class="pill">${r.distKnown?"":"~ "}${Math.round(r.minutes)} min</span>
+        <span class="pill ${r.plan.n>30?"p-warn":""}">${r.plan.n} caisses (${r.plan.parts.join(", ")})</span>
+      </div>
+      ${mixTxt}
+      <div class="sub">Temps : ${r.tApp>0.5?`${Math.round(r.tApp)} min pour rejoindre le départ, `:""}${Math.round(r.tLoad)} min de chargement${r.tb.is_auto_load?" automatique":""}, ${Math.round(r.tLeg)} min de trajet, ${Math.round(r.tUnload)} min de déchargement${r.tv.is_auto_load?" automatique":""}.</div>
+      <div class="sub">${hist}${r.pSell!=null?` À l'arrivée, <b>${r.sK} relevés sur ${r.sN}</b> montraient un acheteur capable d'absorber ta cargaison.`:""}</div>
+      <div class="sub">Achat à ${fmt(r.pb)}, dernier relevé il y a <b>${ageTxt(r.hb)}</b> : ${fmt(r.stockSeen)} SCU. Vente à ${fmt(r.pv)} au dernier relevé, il y a <b>${ageTxt(r.hv)}</b>, mais je compte <b>${fmt(r.pvE)}</b> (plus bas ${r.pKnown?"relevé":"estimé"} : ${fmt(r.pvMin)})${r.demKnown?"":", demande inconnue"}.</div>
+      <div class="sub">${pb}${alts}</div>
+      ${pastOf(r)}
+      ${(()=>{const n=nextFrom.get(r.tv.id_orbit);return n&&!(n.cid===r.cid&&n.tv.id===r.tb.id)?`<div class="sub">Ensuite, sans repartir à vide : <b>${esc(n.name)}</b> de ${esc(n.tb.nickname)} vers ${esc(n.tv.nickname)}, ${kfmt(n.exp)} aUEC attendus.</div>`:"";})()}
+    </article>`;
+  }).join("");
+}
+function bestSell(name){
+  const now=Date.now()/1000, mineS=Object.assign({},S,{auto:false});
+  const c=[...DATA.comms.values()].find(x=>x.name===name); if(!c) return [];
+  return DATA.prices.filter(p=>p.id_commodity===c.id&&p.price_sell>0&&allowed(DATA.terms.get(p.id_terminal),mineS))
+    .map(p=>({t:DATA.terms.get(p.id_terminal),price:p.price_sell,h:Math.max(0,(now-p.date_modified)/3600)}))
+    .sort((a,b)=>(b.price-a.price)||(a.h-b.h));
+}
+function renderMine(){
+  if(!DATA) return;
+  const mm=S.minemode||"roc";
+  document.querySelectorAll(".mseg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mm===mm)));
+  $("mine-ok").hidden=mm==="vaisseau"; $("mine-ship").hidden=mm!=="vaisseau";
+  if(mm==="vaisseau") return;
+  const isRoc=mm==="roc", GEMS=isRoc?ROC:HAND, col=isRoc?3:2;
+  const price={}, sells={};
+  for(const g of GEMS){sells[g]=bestSell(g); const top=sells[g].slice(0,5).map(x=>x.price).sort((a,b)=>a-b); price[g]=top.length?top[Math.floor(top.length/2)]:0;}
+  const mbSel=$("minebody");
+  if(!mbSel.options.length){mbSel.innerHTML=BODIES.map((b,i)=>`<option value="${i}">${esc(b[0])}</option>`).join("");mbSel.addEventListener("change",()=>{S.minebody=Number(mbSel.value);saveS();renderMine();});}
+  const bi=Number.isInteger(S.minebody)?S.minebody:0; mbSel.value=String(bi);
+  const body=BODIES[bi], moon=body[0].split(" ")[0].toLowerCase(), isPl=/planète/.test(body[0]);
+  const here=t=>{const m=(t.moon_name||"").toLowerCase();return isPl?(!m&&(t.orbit_name||"").toLowerCase()===moon):m===moon;};
+  const where=t=>t.moon_name?`${t.moon_name}, ${t.orbit_name}`:t.orbit_name;
+  const val=mix=>Object.entries(mix).reduce((s,[g,pc])=>s+pc/100*(price[g]||0),0);
+  const mixTxt=mix=>Object.entries(mix).sort((a,b)=>b[1]-a[1]).map(([g,pc])=>`${esc(g)} ${pc} %`).join(", ");
+  const verdict=p=>isRoc?(p>=300000?["Garde tout","p-good"]:p>=140000?["Correct","p-warn"]:["Seulement si rien d'autre","p-bad"])
+                       :(p>=1000000?["Jackpot","p-good"]:p>=400000?["Très bon","p-good"]:p>=140000?["Correct","p-warn"]:["Bof","p-bad"]);
+  const list=GEMS.slice().sort((a,b)=>(price[b]||0)-(price[a]||0));
+  $("minetitle").textContent=isRoc?"Gemmes du ROC":"Gemmes à pied";
+  $("minelead").innerHTML=isRoc?"Le ROC ne casse que les petits groupes de <b>Feynmaline, Beradom et Glacosite</b>. Soute du ROC : 1,2 SCU.":"Multi-outil avec module OreBit, dans le sac à dos. Gemmes : <b>Janalite, Hadanite, Dolivine, Aphorite</b>.";
+  $("minehead").innerHTML=`<tr><th>#</th><th>Gemme</th><th>Verdict</th><th class="num">Prix / SCU</th>${isRoc?'<th class="num">ROC plein</th>':""}<th class="num">Ici</th><th>Où vendre</th></tr>`;
+  $("minerank").innerHTML=list.map((g,i)=>{
+    const p=price[g]||0, [v,vc]=verdict(p), on=body[col][g]||0;
+    const s=sells[g].slice().sort((a,b)=>(b.price-a.price)||((here(b.t)?1:0)-(here(a.t)?1:0))||(a.h-b.h)).slice(0,4);
+    return `<tr><td>${i+1}</td><td><b>${esc(g)}</b></td><td><span class="pill ${vc}">${v}</span></td><td class="num"><b>${p?fmt(p):"?"}</b></td>${isRoc?`<td class="num">${p?kfmt(p*1.2):"—"}</td>`:""}<td class="num">${on?on+" %":"absente"}</td><td>${s.length?s.map(x=>`${here(x.t)?'<b>':''}${esc(x.t.nickname)}${here(x.t)?' (sur place)</b>':''} ${fmt(x.price)} <span class="hint">(${esc(where(x.t))}, ${ageTxt(x.h)})</span>`).join("<br>"):"Aucun acheteur relevé dans tes zones."}</td></tr>`;
+  }).join("");
+  const mix=body[col], v=val(mix), top=Object.keys(mix).sort((a,b)=>(price[b]||0)-(price[a]||0))[0];
+  const bh=list.flatMap(g=>sells[g].filter(x=>here(x.t)).slice(0,1).map(x=>({g,...x})));
+  const ev=envOf(body[0]);
+  $("minehere").innerHTML=(ev?`<div style="margin-bottom:6px"><b>Conditions</b> : ${envTxt(ev)}</div>`:"")+(top?`Sur <b>${esc(body[0])}</b> ${isRoc?"au ROC":"à pied"} : ${mixTxt(mix)}. ${isRoc?`Un ROC plein vaut environ <b>${kfmt(v*1.2)} aUEC</b>`:`Un SCU vaut environ <b>${kfmt(v)} aUEC</b>`} en moyenne ; vise la <b>${esc(top)}</b>. `:`Rien à miner ${isRoc?"au ROC":"à pied"} ici. `)+
+    (bh.length?`Vendre sur place : ${bh.map(x=>`${esc(x.g)} à ${esc(x.t.nickname)} (${fmt(x.price)})`).join(", ")}.`:`Pas d'acheteur relevé sur cette lune : voir « Où vendre ».`);
+  $("mineignore").innerHTML=isRoc?`<b>À ignorer</b> : les gros rochers d'<b>aluminium, titane, quartz, cuivre, fer, corindon, tungstène, laranite, agricium, quantanium</b>… sont des minerais de vaisseau : le ROC ne peut pas les casser. Si tu croises de l'Hadanite au sol, regarde l'onglet « À pied ».<br><b>Vendre</b> : la vente depuis le ROC lui-même échoue souvent ; décharge par l'ascenseur de fret ou vends depuis le sac à dos. Les gemmes ne se raffinent pas.`
+    :`<b>Vendre</b> : directement depuis le sac à dos au terminal. Les gemmes ne se raffinent pas.`;
+  $("minewherelead").textContent=isRoc?"Lunes classées par valeur moyenne d'un SCU au ROC.":"Lieux classés par valeur moyenne d'un SCU à pied.";
+  const rows=BODIES.filter(b=>b[1]==="Stanton"||(b[1]==="Pyro"&&S.zone>=2)).map(b=>({n:b[0],sys:b[1],mix:b[col],v:val(b[col])})).sort((a,b)=>b.v-a.v);
+  $("minebodies").innerHTML=rows.map(r=>`<tr><td><b>${esc(r.n)}</b>${r.sys==="Pyro"?` <span class="pill p-bad">Pyro</span>`:""}</td><td>${envTxt(envOf(r.n))}</td><td>${mixTxt(r.mix)}</td><td class="num">${fmt(r.v)}</td></tr>`).join("");
+}
+document.querySelectorAll(".mseg button").forEach(b=>b.addEventListener("click",()=>{S.minemode=b.dataset.mm;saveS();renderMine();}));
+function render(){renderRoutes();renderMine();renderLive();renderJournal();}
+
+/* ---------- Suivi en direct : lecture du Game.log (aucun accès au jeu lui-même) ---------- */
+const LIVE={handle:null,offset:0,carry:"",cargo:[],journal:[],log:[],seen:[],loc:null,locCode:"",timer:null,busy:false,ok:false,lastEv:null};
+try{const j=JSON.parse(localStorage.getItem("copilote.live")||"{}");LIVE.cargo=j.cargo||[];LIVE.journal=j.journal||[];LIVE.seen=j.seen||[];LIVE.log=j.log||[];}catch(e){}
+const saveLive=()=>{try{localStorage.setItem("copilote.live",JSON.stringify({cargo:LIVE.cargo,journal:LIVE.journal.slice(-1500),log:LIVE.log.slice(-3000),seen:LIVE.seen.slice(-6000)}))}catch(e){}queueCarnet();};
+let GUID={at:0,m:{}};
+try{const g=JSON.parse(localStorage.getItem("copilote.guid")||"null");if(g&&g.m)GUID=g;}catch(e){}
+async function loadGuids(){                                   // identifiants de marchandises -> noms (Star Citizen Wiki API)
+  if(GUID.at&&Date.now()-GUID.at<7*864e5||typeof fetch==="undefined") return;
+  try{
+    const m={};
+    for(let page=1;page<=8;page++){
+      const r=await fetch(`https://api.star-citizen.wiki/api/commodities?page[size]=100&page[number]=${page}`);
+      if(!r.ok) break;
+      const j=await r.json();
+      for(const c of j.data||[]) if(c.uuid&&c.name) m[String(c.uuid).toLowerCase()]=c.name;
+      if(!j.meta||page>=j.meta.last_page) break;
+    }
+    if(Object.keys(m).length>20){GUID={at:Date.now(),m};try{localStorage.setItem("copilote.guid",JSON.stringify(GUID))}catch(e){} renderLive();}
+  }catch(e){}
+}
+const norm=s=>String(s||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+const LOCMAP={RR_ARC_LEO:"Baijini Point",RR_HUR_LEO:"Everus Harbor",RR_CRU_LEO:"Seraphim",RR_MIC_LEO:"Port Tressler",
+  RR_JP_StantonPyro:"Pyro Gateway (Stanton)",RR_JP_StantonNyx:"Nyx Gateway (Stanton)",RR_JP_StantonTerra:"Terra Gateway (Stanton)",
+  Stanton1_Lorville:"CBD Lorville",Stanton2_Orison:"TDD Orison",Stanton3_Area18:"TDD Area 18",Stanton4_NewBabbage:"TDD New Babbage"};
+function terminalFromCode(code){
+  if(!DATA||!code) return null;
+  const ts=[...DATA.terms.values()];
+  if(LOCMAP[code]){const t=ts.find(x=>x.nickname===LOCMAP[code]);if(t) return t;}
+  const n=norm(code.replace(/^RR_/,"").replace(/^Stanton\d+[a-z]?_/i,""));
+  if(n.length<4) return null;
+  const n2=n.replace(/area(\d)/,"$1");                         // "ArcCorp_Area056" -> "ArcCorp 056"
+  return ts.find(x=>norm(x.nickname)===n)||ts.find(x=>norm(x.nickname)===n2)||ts.find(x=>norm(x.nickname).length>=4&&(norm(x.nickname).includes(n)||n.includes(norm(x.nickname))))||null;
+}
+function commodityFromGuid(guid,unit,term){
+  if(!DATA) return null;
+  const name=GUID.m[String(guid).toLowerCase()];
+  if(name){const c=[...DATA.comms.values()].find(x=>norm(x.name)===norm(name));if(c) return c;}
+  if(term&&unit>0){                                           // secours : reconnaître le produit à son prix au terminal
+    const p=DATA.prices.find(x=>x.id_terminal===term.id&&x.price_buy>0&&Math.abs(x.price_buy-unit)/unit<0.02);
+    if(p) return DATA.comms.get(p.id_commodity);
+  }
+  return null;
+}
+const RE_TS=/^<([^>]+)>/, RE_LOC=/<RequestLocationInventory>.*Location\[([^\]]+)\]/, RE_ERR=/CommodityTransactionResponse.*Error/i;
+const RE_BUY=/SendCommodityBuyRequest.*shopName\[([^\]]*)\].*price\[([\d.]+)\].*shopPricePerCentiSCU\[([\d.]+)\].*resourceGUID\[([0-9a-fA-F-]+)\].*quantity\[([\d.]+) cSCU\]/;
+const RE_SELL=/SendCommoditySellRequest.*shopName\[([^\]]*)\].*amount\[([\d.]+)\].*resourceGUID\[([0-9a-fA-F-]+)\].*quantity\[([\d.]+)/;
+const RE_NAV=/\| ([A-Z]{2,5}_[A-Za-z0-9_]+?)_\d{6,}\[\d+\]\|CSCItemNavigation::(\w+)\|(.*?) \[Team/;
+function orbitFromName(name){                                  // "Pyro Gateway", "Hurston", "Microtech" -> orbite UEX
+  if(!DATA||!name) return null; const n=norm(name); if(n.length<4) return null;
+  const ts=[...DATA.terms.values()].sort((a,b)=>(b.star_system_name==="Stanton")-(a.star_system_name==="Stanton"));
+  const t=ts.find(x=>norm(x.orbit_name)===n)||ts.find(x=>norm(x.orbit_name).startsWith(n))||ts.find(x=>norm(x.city_name)===n);
+  return t?t.id_orbit:null;
+}
+function orbitFromCode(code){
+  let m; if((m=/^OOC_[A-Za-z]+_\d+[a-z]?_(.+)$/.exec(code))) return orbitFromName(m[1]);
+  if((m=/^(.+)_LOC$/.exec(code))) return orbitFromName(m[1]);
+  const t=terminalFromCode(code); return t?t.id_orbit:null;
+}
+function detectShip(cls){                                      // "RSI_Hermes" -> vaisseau de la liste
+  const n=norm(cls), short=norm(cls.replace(/^[A-Z]{2,5}_/,""));
+  const sh=SHIPS.find(x=>norm(x.name)===n)||SHIPS.find(x=>norm(x.q)===short)||SHIPS.find(x=>norm(x.name).endsWith(short)&&short.length>=4);
+  if(sh&&S.ship!==sh.id) pickShip(sh.id);
+}
+function calibrateQT(q,tArr){                                  // vitesse quantum réelle, mesurée entre le choix de la cible et l'arrivée
+  const a=orbitFromName(q.a), b=orbitFromCode(q.b), min=(tArr-q.t)/60000;
+  const gm=a!=null&&b!=null&&a!==b?DIST[Math.min(a,b)+"-"+Math.max(a,b)]:null;
+  if(min>0&&min<30) LIVE.log.push({k:"qt",id:"Q"+tArr,t:tArr,a:q.a,b:q.b,min:+min.toFixed(2),gm:gm||null,ship:LIVE.shipCls||null});
+  if(!gm&&q.o!=null) LIVE.qtPend={t1:tArr,min,o:q.o};          // destination non reconnue : on attend le prochain lieu détecté
+  if(LIVE.importing||!(gm>=10)||min<0.7||min>15) return;
+  const eff=Math.max(4,Math.min(30,gm/Math.max(0.3,min-0.5)));
+  S.qeff=S.qn?0.7*S.qeff+0.3*eff:eff; S.qn=(S.qn||0)+1;
+}
+function ingest(text){                                        // renvoie true si quelque chose a changé
+  let changed=false;
+  for(const line of text.split(/\r?\n/)){
+    if(line.length<40) continue;
+    const ts=(RE_TS.exec(line)||[])[1]||"", t=Date.parse(ts)||0;
+    let m;
+    if((m=RE_NAV.exec(line))){
+      if(m[1]!==LIVE.shipCls){LIVE.shipCls=m[1];detectShip(m[1]);changed=true;}
+      const r=/^Projected Start Location is (.+) for route to destination (\S+)/.exec(m[3]);
+      if(m[2]==="CalculateRoute"&&r) LIVE.qt={t,a:r[1],b:r[2],o:LIVE.loc?LIVE.loc.id_orbit:null};
+      else if(m[2]==="OnQuantumDriveArrived"&&LIVE.qt){
+        const id="Q"+ts; if(!LIVE.seen.includes(id)){LIVE.seen.push(id);calibrateQT(LIVE.qt,t);changed=true;}
+        LIVE.qt=null;
+      }
+    }else if((m=RE_LOC.exec(line))){
+      if(m[1]!==LIVE.locCode){LIVE.locCode=m[1];const term=terminalFromCode(m[1]);LIVE.loc=term;if(term){S.pos=String(term.id);}changed=true;
+        const qp=LIVE.qtPend; if(qp&&term&&t-qp.t1<20*60000&&t>=qp.t1){
+          LIVE.qtPend=null; const g2=term.id_orbit!==qp.o?DIST[Math.min(qp.o,term.id_orbit)+"-"+Math.max(qp.o,term.id_orbit)]:null;
+          if(!LIVE.importing&&g2>=10&&qp.min>=0.7&&qp.min<=15){const eff=Math.max(4,Math.min(30,g2/Math.max(0.3,qp.min-0.5)));S.qeff=S.qn?0.7*S.qeff+0.3*eff:eff;S.qn=(S.qn||0)+1;}
+        }}
+    }else if((m=RE_BUY.exec(line))){
+      const id="B"+ts+m[4]; if(LIVE.seen.includes(id)) continue; LIVE.seen.push(id);
+      const qty=Number(m[5])/100, total=Number(m[2]), unit=qty>0?total/qty:0, term=LIVE.loc;
+      const c=commodityFromGuid(m[4],unit,term);
+      const lot={id,t,guid:m[4].toLowerCase(),cid:c?c.id:null,name:c?c.name:"Marchandise inconnue",qty,unit,total,tid:term?term.id:null,tname:term?term.nickname:(LIVE.locCode||m[1])};
+      const used0=LIVE.cargo.reduce((a,l)=>a+l.qty,0), lp=!LIVE.importing&&DATA&&term&&c?DATA.prices.find(p=>p.id_terminal===term.id&&p.id_commodity===c.id&&p.price_buy>0):null;
+      LIVE.log.push({k:"buy",id,t,name:lot.name,cid:lot.cid,qty,unit:+unit.toFixed(2),total,tid:lot.tid,where:lot.tname,free:Math.max(0,S.cap-used0),cap:S.cap,
+        listed:lp?{price:lp.price_buy,scu:lp.scu_buy,ageH:+Math.max(0,(Date.now()/1000-lp.date_modified)/3600).toFixed(1)}:null});
+      if(!LIVE.importing&&S.wallet>0) S.wallet=Math.max(0,S.wallet-total);
+      LIVE.cargo.push(lot); LIVE.lastEv={kind:"buy",t,lot}; changed=true;
+    }else if((m=RE_SELL.exec(line))){
+      const id="S"+ts+m[3]; if(LIVE.seen.includes(id)) continue; LIVE.seen.push(id);
+      let qty=Number(m[4]), left=qty, cost=0, name="Marchandise inconnue"; const amount=Number(m[2]), guid=m[3].toLowerCase(), before=JSON.stringify(LIVE.cargo);
+      for(const lot of LIVE.cargo){ if(lot.guid!==guid||left<=0) continue; const q=Math.min(lot.qty,left); cost+=q*lot.unit; lot.qty-=q; left-=q; name=lot.name; }
+      LIVE.cargo=LIVE.cargo.filter(l=>l.qty>0.01);
+      if(name==="Marchandise inconnue"){const c=commodityFromGuid(guid,0,null);if(c)name=c.name;}
+      const known=left<qty;
+      const j={id,t,name,qty,amount,cost:known?cost:null,profit:known&&left<=0.01?amount-cost:null,where:LIVE.loc?LIVE.loc.nickname:LIVE.locCode};
+      LIVE.journal.push(j); LIVE.lastEv={kind:"sell",t,before,j}; changed=true;
+      const src=JSON.parse(before).find(l=>l.guid===guid), st=runStats(src,t,qty);
+      if(src) j.from=src.tname;
+      j.cap=S.cap; j.ship=LIVE.shipCls||S.shipName||null; j.sellUnit=qty>0?Math.round(amount/qty):null;
+      if(!LIVE.importing){ if(S.wallet>0) S.wallet+=amount; if(LIVE.loc&&src&&src.cid!=null) learnPrice(LIVE.loc.id,src.cid,amount/qty,j); }
+      if(src) j.tBuy=src.t;
+      if(st){j.realMin=st.real;j.predMin=st.pred;calibrate(st);if(!LIVE.importing){j.pProfit=st.pProfit;j.pBest=st.pBest;}}
+    }else if(RE_ERR.test(line)&&LIVE.lastEv&&t&&Math.abs(t-LIVE.lastEv.t)<8000){   // le jeu a refusé la transaction : on annule
+      LIVE.log.push({k:"refus",id:"E"+ts,t,what:LIVE.lastEv.kind==="buy"?"achat":"vente",name:LIVE.lastEv.kind==="buy"?LIVE.lastEv.lot.name:LIVE.lastEv.j.name,where:LIVE.loc?LIVE.loc.nickname:LIVE.locCode});
+      if(!LIVE.importing&&S.wallet>0) S.wallet+=LIVE.lastEv.kind==="buy"?LIVE.lastEv.lot.total:-LIVE.lastEv.j.amount;
+      if(LIVE.lastEv.kind==="buy"){LIVE.cargo=LIVE.cargo.filter(l=>l.id!==LIVE.lastEv.lot.id);LIVE.log=LIVE.log.filter(x=>x.id!==LIVE.lastEv.lot.id);}
+      else{LIVE.cargo=JSON.parse(LIVE.lastEv.before);LIVE.journal=LIVE.journal.filter(x=>x.id!==LIVE.lastEv.j.id);}
+      LIVE.lastEv=null; changed=true;
+    }
+  }
+  if(changed){saveLive();saveS();}
+  return changed;
+}
+async function learnPrice(tid,cid,unit,j){                       // où tombent tes vrais prix de vente entre le plus bas et la moyenne relevés
+  try{
+    let h=HIST[tid+"|"+cid];
+    if(!h||!h.ps){const d=((await (await fetch(API+`commodities_prices_history?id_terminal=${tid}&id_commodity=${cid}`)).json()).data)||[];h={ps:d.filter(x=>x.price_sell>0).map(x=>x.price_sell)};}
+    const a=h.ps; if(!a||a.length<3) return;
+    const mn=Math.min(...a,unit), av=a.reduce((x,y)=>x+y,0)/a.length; if(av-mn<1) return;
+    const pos=Math.max(0,Math.min(1.5,(unit-mn)/(av-mn)));
+    S.kposSum=(S.kposSum||0)+pos; S.kposN=(S.kposN||0)+1; S.kpos=Math.max(0.1,Math.min(1,(1+S.kposSum)/(2+S.kposN)));
+    j.sellMin=mn; j.sellAvg=Math.round(av);
+    saveS();saveLive();render();
+  }catch(e){}
+}
+function runStats(lot,tSell,qty){                              // prévu contre réel pour un lot vendu
+  if(!lot||!lot.tid||!LIVE.loc||!DATA||!lot.t||!tSell) return null;
+  const tb=DATA.terms.get(lot.tid), tv=LIVE.loc; if(!tb||tb.id===tv.id) return null;
+  const row={container_sizes:""}, plan=boxPlan(qty,row,row,tb,tv,S); if(!plan) return null;
+  const K=S.ktime||1, pred=(loadMin(tb,plan,false)+travelMin(tb,tv).min+loadMin(tv,plan,true)-2)*K;
+  const pb=DATA.prices.find(p=>p.id_terminal===tb.id&&p.id_commodity===lot.cid&&p.price_buy>0), pv=DATA.prices.find(p=>p.id_terminal===tv.id&&p.id_commodity===lot.cid&&p.price_sell>0);
+  return {real:(tSell-lot.t)/60000,pred,raw:pred/K,pProfit:pb&&pv?qty*(prudSell(pv,lot.cid,S).p-prudBuy(pb,lot.cid,S).p):null,pBest:pb&&pv?qty*(pv.price_sell-pb.price_buy):null};
+}
+function calibrate(st){                                         // corrige les durées à ton rythme
+  if(!st||st.real<4||st.real>90) return;                        // on ignore les pauses et les ventes différées
+  const ratio=Math.max(0.5,Math.min(2.5,st.real/st.raw));
+  S.ktime=S.kn?0.7*S.ktime+0.3*ratio:ratio; S.kn=(S.kn||0)+1;
+}
+function sellOptions(lot,s,nowSec){                           // où vendre un lot déjà en soute
+  const from=s.pos?DATA.terms.get(Number(s.pos)):null, out=[];
+  for(const v of DATA.prices){
+    if(v.id_commodity!==lot.cid||!(v.price_sell>0)) continue;
+    const tv=DATA.terms.get(v.id_terminal); if(!allowed(tv,s)) continue;
+    const hv=Math.max(0,(nowSec-v.date_modified)/3600), demKnown=sane(v.scu_sell)>0||sane(v.scu_sell_avg)>0;
+    const dem=demKnown?estimate(v.scu_sell,v.scu_sell_avg,hv):Infinity, q=Math.min(lot.qty,dem);
+    if(q<1) continue;
+    const min=(from?legMin(from,tv).min:0)+handleMin(tv);
+    const pe=Math.round(prudSell(v,lot.cid,s).p);
+    out.push({tv,price:pe,q,revenue:q*pe,profit:q*(pe-lot.unit),hv,demKnown,min});
+  }
+  return out.sort((a,b)=>b.profit-a.profit);
+}
+function topUps(free,dest,s,nowSec){                          // de quoi finir de remplir la soute sans grand détour
+  const from=s.pos?DATA.terms.get(Number(s.pos)):null; if(!from||!dest||free<8) return [];
+  const sellAt=new Map();                                     // meilleur prix de vente par produit à l'arrivée (même orbite)
+  for(const v of DATA.prices){
+    if(!(v.price_sell>0)) continue; const tv=DATA.terms.get(v.id_terminal);
+    if(!allowed(tv,s)||tv.id_orbit!==dest.id_orbit) continue;
+    const cur=sellAt.get(v.id_commodity); if(!cur||(tv.id===dest.id&&cur.tv.id!==dest.id)||(v.price_sell>cur.v.price_sell&&(cur.tv.id!==dest.id||tv.id===dest.id))) sellAt.set(v.id_commodity,{v,tv});
+  }
+  const out=[];
+  for(const b of DATA.prices){
+    if(!(b.price_buy>0)) continue; const tb=DATA.terms.get(b.id_terminal), c=DATA.comms.get(b.id_commodity);
+    if(!c||c.is_illegal||c.is_temporary||!allowed(tb,s)||tb.id_orbit!==from.id_orbit) continue;
+    const sv=sellAt.get(b.id_commodity); if(!sv||sv.v.price_sell<=b.price_buy) continue;
+    const hb=Math.max(0,(nowSec-b.date_modified)/3600), stock=estimate(b.scu_buy,b.scu_buy_avg,hb), q=Math.floor(Math.min(free,stock));
+    if(q<8) continue;
+    const extra=(tb.id===from.id?3:legMin(from,tb).min+handleMin(tb))+(sv.tv.id===dest.id?0:legMin(dest,sv.tv).min+handleMin(sv.tv));
+    out.push({name:b.commodity_name,tb,tv:sv.tv,q,gain:q*(sv.v.price_sell-b.price_buy)*fresh(hb),extra,hb,here:tb.id===from.id});
+  }
+  return out.filter(x=>x.extra<=20).sort((a,b)=>(b.gain/(b.extra+5))-(a.gain/(a.extra+5))).slice(0,3);
+}
+/* ---------- Carnet de bord : tout l'historique, gardé dans le navigateur et recopié dans un fichier ---------- */
+const CARNET={handle:null,saved:null,timer:null,ok:false,at:0};
+function carnetData(){
+  return {version:1,maj:new Date().toISOString(),vaisseau:S.shipName||null,soute:S.cap,facteurDuree:S.ktime||1,runsMesures:S.kn||0,quantumGmMin:S.qeff||null,
+    ventes:LIVE.journal,evenements:LIVE.log};
+}
+function mergeById(a,b){const m=new Map();for(const x of [...(b||[]),...(a||[])]) if(x&&x.id) m.set(x.id,x);return [...m.values()].sort((x,y)=>(x.t||0)-(y.t||0));}
+function queueCarnet(){ if(!CARNET.handle||CARNET.timer) return; CARNET.timer=setTimeout(()=>{CARNET.timer=null;writeCarnet();},2500); }
+async function writeCarnet(){
+  if(!CARNET.handle) return;
+  try{const w=await CARNET.handle.createWritable();await w.write(JSON.stringify(carnetData(),null,1));await w.close();CARNET.ok=true;CARNET.at=Date.now();}
+  catch(e){CARNET.ok=false;}
+  renderCarnetStat();
+}
+async function startCarnet(h){                                  // relit le fichier (il fait foi), fusionne, puis le tient à jour
+  try{
+    const txt=await (await h.getFile()).text();
+    if(txt.trim()){const j=JSON.parse(txt);LIVE.journal=mergeById(j.ventes,LIVE.journal);LIVE.log=mergeById(j.evenements,LIVE.log);
+      for(const x of [...LIVE.journal,...LIVE.log]) if(!LIVE.seen.includes(x.id)) LIVE.seen.push(x.id);}
+  }catch(e){}
+  CARNET.handle=h; saveLive(); await writeCarnet(); render();
+}
+async function attachCarnet(dir){                               // carnet tenu tout seul dans LIVE\\CopiloteSC
+  try{const d=await dir.getDirectoryHandle("CopiloteSC",{create:true});await startCarnet(await d.getFileHandle("carnet-copilote.json",{create:true}));}
+  catch(e){CARNET.ok=false;CARNET.err=true;renderCarnetStat();}
+}
+function renderCarnetStat(){
+  const el=$("carnetstat"); if(!el) return;
+  el.textContent=CARNET.handle?(CARNET.ok?`Carnet tenu à jour tout seul dans LIVE\\CopiloteSC\\carnet-copilote.json (dernière écriture à ${new Date(CARNET.at).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}).${LIVE.nImp?` ${LIVE.nImp} anciens journaux repris.`:""}`:"Écriture du carnet impossible pour l'instant.")
+    :CARNET.err?"Je n'ai pas pu créer le carnet dans le dossier du jeu. L'historique reste gardé dans ce navigateur."
+    :"Le carnet s'écrira tout seul sur ton disque dès que le dossier du jeu sera connecté.";
+}
+async function importBackups(dir){                              // anciens journaux du dossier logbackups, une seule fois chacun
+  let lb; try{lb=await dir.getDirectoryHandle("logbackups");}catch(e){return;}
+  const done=new Set(S.imported||[]), files=[];
+  for await(const [name,h] of lb.entries()){ if(h.kind!=="file"||!/\.log$/i.test(name)||done.has(name)) continue; try{files.push(await h.getFile());}catch(e){} }
+  if(!files.length) return;
+  await importFiles(files); LIVE.nImp=(LIVE.nImp||0)+files.length;
+  S.imported=[...done,...files.map(f=>f.name)].slice(-500); saveS();
+}
+async function importFiles(files){
+  files.sort((a,b)=>a.lastModified-b.lastModified);
+  const keep={cargo:LIVE.cargo,loc:LIVE.loc,locCode:LIVE.locCode,qt:LIVE.qt,lastEv:LIVE.lastEv,shipCls:LIVE.shipCls,pos:S.pos,ship:S.ship,shipName:S.shipName,qspeed:S.qspeed,spool:S.spool,cap:S.cap,maxbox:S.maxbox};
+  LIVE.importing=true;
+  for(const f of files){
+    LIVE.cargo=[];LIVE.loc=null;LIVE.locCode="";LIVE.qt=null;LIVE.lastEv=null;
+    try{ingest(await f.text());}catch(e){}
+  }
+  LIVE.importing=false;
+  LIVE.cargo=keep.cargo;LIVE.loc=keep.loc;LIVE.locCode=keep.locCode;LIVE.qt=keep.qt;LIVE.lastEv=keep.lastEv;LIVE.shipCls=keep.shipCls;
+  for(const k of ["pos","ship","shipName","qspeed","spool","cap","maxbox"]) S[k]=keep[k];
+  LIVE.journal.sort((a,b)=>a.t-b.t); LIVE.log.sort((a,b)=>a.t-b.t);
+  saveLive();saveS();
+}
+function tripsOf(js){                                           // regroupe les ventes d'un même déchargement
+  const out=[];
+  for(const j of js){
+    const l=out[out.length-1];
+    if(l&&l.where===j.where&&j.t-l.t1<15*60000){l.t1=j.t;l.qty+=j.qty;l.amount+=j.amount;if(j.profit==null)l.known=false;else{l.profit+=j.profit;l.cost+=j.cost||0;}
+      if(j.pProfit!=null)l.pProfit=(l.pProfit||0)+j.pProfit;if(j.tBuy)l.t0=Math.min(l.t0||j.tBuy,j.tBuy);if(!l.names.includes(j.name))l.names.push(j.name);l.js.push(j);}
+    else out.push({t0:j.tBuy||null,t1:j.t,where:j.where,from:j.from,qty:j.qty,amount:j.amount,known:j.profit!=null,profit:j.profit||0,cost:j.cost||0,pProfit:j.pProfit,cap:j.cap||S.cap,names:[j.name],js:[j],realMin:j.realMin,predMin:j.predMin});
+  }
+  return out;
+}
+function bilan(){                                               // chiffres et diagnostics tirés du carnet
+  const js=LIVE.journal, tr=tripsOf(js).filter(x=>x.known); if(!tr.length) return null;
+  const sum=(a,f)=>a.reduce((s,x)=>s+(f(x)||0),0);
+  const profit=sum(tr,x=>x.profit), cost=sum(tr,x=>x.cost);
+  const ev=[...LIVE.log.filter(e=>e.k==="buy"),...js].sort((a,b)=>a.t-b.t);     // séances : coupure après 45 min sans transaction
+  let ses=0,last=0,start=0,n=0; for(const e of ev){ if(!last||e.t-last>45*60000){ if(n>1) ses+=last-start; start=e.t;n=0; } last=e.t;n++; } if(n>1) ses+=last-start;
+  const hours=ses/3600000, loaded=sum(tr,x=>x.realMin&&x.realMin<120?x.realMin:0)/60;
+  const wp=tr.filter(x=>x.pProfit!=null&&x.pProfit>0), wd=tr.filter(x=>x.realMin!=null&&x.predMin>0&&x.realMin<120);
+  const buys=LIVE.log.filter(e=>e.k==="buy"&&e.listed), short=LIVE.log.filter(e=>e.k==="buy"&&e.free>0&&e.qty<e.free-1);
+  return {n:tr.length,profit,cost,roi:cost>0?profit/cost:null,hours,perH:hours>0.2?profit/hours:null,loadedShare:hours>0.2?Math.min(1,loaded/hours):null,
+    fill:sum(tr,x=>Math.min(1,x.qty/(x.cap||S.cap)))/tr.length,
+    pRatio:wp.length?sum(wp,x=>x.profit)/sum(wp,x=>x.pProfit):null,nP:wp.length,
+    dRatio:wd.length?sum(wd,x=>x.realMin)/sum(wd,x=>x.predMin):null,nD:wd.length,
+    priceGap:buys.length?sum(buys,e=>e.unit/e.listed.price-1)/buys.length:null,nB:buys.length,
+    short:short.length,nBuy:LIVE.log.filter(e=>e.k==="buy").length,refus:LIVE.log.filter(e=>e.k==="refus").length,loss:tr.filter(x=>x.profit<0).length,trips:tr};
+}
+function renderBilan(){
+  const box=$("bilan"); if(!box) return; const b=bilan();
+  if(!b){box.innerHTML="";return;}
+  const pc=x=>Math.round(x*100)+" %", tile=(v,l)=>`<div class="tile"><div class="tv">${v}</div><div class="tl">${l}</div></div>`;
+  let h=`<div class="tiles">${tile(kfmt(b.profit),"profit réel cumulé")}${b.roi!=null?tile(pc(b.roi),"rendement sur la mise"):""}${b.perH!=null?tile(kfmt(b.perH),"aUEC par heure de séance"):""}${tile(pc(b.fill),"remplissage moyen de la soute")}${b.loadedShare!=null?tile(pc(b.loadedShare),"du temps passé chargé"):""}</div>`;
+  const d=[];
+  if(b.fill<0.8) d.push(`Ta soute part remplie à ${pc(b.fill)} en moyenne. Chaque SCU vide est du profit perdu : suis la ligne « Pour compléter » après un achat partiel.`);
+  if(b.short>0) d.push(`${b.short} achat${b.short>1?"s":""} sur ${b.nBuy} n'${b.short>1?"ont":"a"} pas rempli la place libre, signe probable d'un stock insuffisant sur place.`);
+  if(b.pRatio!=null&&b.nP>=2&&b.pRatio<0.85) d.push(`Tes profits réels atteignent ${pc(b.pRatio)} de ce que la page annonçait sur ${b.nP} trajets. Les prix UEX étaient trop optimistes sur ces routes.`);
+  if(b.pRatio!=null&&b.nP>=2&&b.pRatio>=0.85) d.push(`Les profits annoncés se vérifient : tu as touché ${pc(b.pRatio)} du prévu sur ${b.nP} trajets.`);
+  if(b.dRatio!=null&&b.nD>=2) d.push(`Tes trajets durent ${pc(b.dRatio)} de la durée annoncée sur ${b.nD} mesures${Math.abs(b.dRatio-1)>0.15?". La page se recale à chaque vente":""}.`);
+  if(b.priceGap!=null&&Math.abs(b.priceGap)>0.03) d.push(`Tu paies en moyenne ${b.priceGap>0?"+":""}${pc(b.priceGap)} par rapport au prix d'achat relevé par UEX.`);
+  if(b.loadedShare!=null&&b.loadedShare<0.5&&b.n>=3) d.push(`Tu ne voyages chargé que ${pc(b.loadedShare)} du temps de séance. L'onglet Enchaînements évite les retours à vide.`);
+  if(b.roi!=null&&b.roi<0.08&&b.n>=2) d.push(`Le rendement sur la mise est faible (${pc(b.roi)}) : beaucoup d'argent immobilisé pour peu de gain. Trie les routes par profit par heure et regarde la mise.`);
+  if(b.loss>0) d.push(`${b.loss} trajet${b.loss>1?"s":""} vendu${b.loss>1?"s":""} à perte.`);
+  if(b.refus>0) d.push(`${b.refus} transaction${b.refus>1?"s":""} refusée${b.refus>1?"s":""} par le jeu.`);
+  if(b.n<3) d.push("Trop peu de trajets pour conclure. Le bilan devient parlant après une dizaine de runs.");
+  h+=`<ul class="diag">${d.map(x=>`<li>${x}</li>`).join("")}</ul>`;
+  const by=new Map();                                           // par route
+  for(const x of b.trips){const k=x.names.join(" + ")+"|"+(x.from||"?")+"|"+(x.where||"?"),r=by.get(k)||{n:0,profit:0,min:0,nm:0,qty:0,cap:0,pp:0,pr:0};
+    r.n++;r.profit+=x.profit;r.qty+=x.qty;r.cap+=x.cap||S.cap;if(x.realMin&&x.realMin<120){r.min+=x.realMin;r.nm++;}if(x.pProfit>0){r.pp+=x.pProfit;r.pr+=x.profit;}by.set(k,r);}
+  const rows=[...by.entries()].sort((a,b)=>b[1].profit-a[1].profit).slice(0,12);
+  h+=`<div class="tablebox"><table><thead><tr><th>Route déjà faite</th><th class="num">Fois</th><th class="num">Profit moyen</th><th class="num">Durée moyenne</th><th class="num">Par heure chargée</th><th class="num">Remplissage</th><th class="num">Réel / prévu</th></tr></thead><tbody>${rows.map(([k,r])=>{const [n,f,w]=k.split("|");
+    return `<tr><td><b>${esc(n)}</b><br><span class="hint">${esc(f)} → ${esc(w)}</span></td><td class="num">${r.n}</td><td class="num">${kfmt(r.profit/r.n)}</td><td class="num">${r.nm?Math.round(r.min/r.nm)+" min":""}</td><td class="num">${r.nm&&r.min>0?kfmt(r.profit/r.n/(r.min/r.nm/60)):""}</td><td class="num">${pc(Math.min(1,r.qty/r.cap))}</td><td class="num">${r.pp>0?pc(r.pr/r.pp):""}</td></tr>`;}).join("")}</tbody></table></div>`;
+  box.innerHTML=h;
+}
+function pastOf(r){                                             // ce que cette route t'a déjà rapporté
+  const js=LIVE.journal.filter(j=>j.profit!=null&&j.name===r.name&&j.from===r.tb.nickname&&j.where===r.tv.nickname); if(!js.length) return "";
+  const p=js.reduce((a,j)=>a+j.profit,0)/js.length, m=js.filter(j=>j.realMin&&j.realMin<120), mm=m.length?m.reduce((a,j)=>a+j.realMin,0)/m.length:0;
+  return `<div class="sub">Déjà faite ${js.length} fois : <b>${p>=0?"+":""}${kfmt(p)} aUEC</b> réels en moyenne${mm?`, en ${Math.round(mm)} min`:""}.</div>`;
+}
+function renderJournal(){
+  renderBilan();renderCarnetStat();
+  const box=$("journal"); if(!box) return;
+  const js=LIVE.journal.slice(-200).reverse();
+  if(!js.length){box.innerHTML=`<tr><td colspan="8">Aucune vente enregistrée pour l'instant. Connecte le dossier du jeu et fais un run : il apparaîtra ici tout seul.</td></tr>`;$("journalsum").textContent="";return;}
+  const d=t=>t?new Date(t).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"";
+  const gap=(real,pred)=>real==null||pred==null||!pred?"":` <span class="hint">(${real>=pred?"+":""}${Math.round((real/pred-1)*100)} %)</span>`;
+  box.innerHTML=js.map(j=>`<tr><td>${d(j.t)}</td><td><b>${esc(j.name)}</b></td><td>${esc(j.from||"?")} → ${esc(j.where||"?")}</td><td class="num">${fmt(j.qty)}</td>
+    <td class="num">${j.profit!=null?kfmt(j.profit):"?"}</td><td class="num">${j.pProfit!=null?kfmt(j.pProfit)+gap(j.profit,j.pProfit):""}</td>
+    <td class="num">${j.realMin!=null?Math.round(j.realMin)+" min":""}</td><td class="num">${j.predMin!=null?Math.round(j.predMin)+" min"+gap(j.realMin,j.predMin):""}</td></tr>`).join("");
+  const done=LIVE.journal.filter(j=>j.profit!=null), tot=done.reduce((a,j)=>a+j.profit,0), mins=done.reduce((a,j)=>a+(j.realMin||0),0);
+  $("journalsum").textContent=`${done.length} ${done.length>1?"ventes suivies":"vente suivie"}, ${kfmt(tot)} aUEC de profit${mins>0?`, soit ${kfmt(tot/(mins/60))} aUEC par heure de trajet chargé`:""}. Durées corrigées par un facteur de ${(S.ktime||1).toFixed(2)} d'après ${S.kn||0} run${(S.kn||0)>1?"s":""}.`;
+}
+function renderLive(){
+  const body=$("livebody"); if(!body) return;
+  const api=typeof window!=="undefined"&&!!window.showDirectoryPicker;
+  $("livestat").textContent=LIVE.handle?(LIVE.ok?`Connecté au dossier du jeu.${LIVE.loc?" Position détectée : "+LIVE.loc.nickname+".":LIVE.locCode?" Position : "+LIVE.locCode+".":""}`:"Game.log introuvable pour l'instant, nouvel essai dans 3 s.")
+    :!api?"Lecture en direct indisponible dans ce navigateur. Ouvre la page dans Chrome ou Edge."
+    :LIVE.bad?"Ce dossier ne contient pas Game.log. Choisis le dossier LIVE de Star Citizen."
+    :LIVE.saved?"Dossier du jeu mémorisé. Un clic sur le bouton suffit, et si Chrome propose « Autoriser à chaque visite », accepte pour ne plus jamais avoir à cliquer."
+    :"Non connecté. Clique sur le bouton, choisis le dossier LIVE de Star Citizen et autorise la modification : la page y lit Game.log et les anciens journaux, et y écrit son carnet.";
+  $("liveconnect").hidden=!!LIVE.handle||!api;
+  $("liveconnect").textContent=LIVE.saved?"Reconnecter le dossier du jeu":"Connecter le dossier du jeu";
+  $("liveclear").hidden=!LIVE.cargo.length;
+  if(!DATA){body.innerHTML="";return;}
+  const now=Date.now()/1000, used=LIVE.cargo.reduce((a,l)=>a+l.qty,0), free=Math.max(0,S.cap-used);
+  let h="";
+  if(LIVE.cargo.length){
+    h+=`<div class="sub"><b>En soute : ${fmt(used)} SCU sur ${fmt(S.cap)}.</b> ${LIVE.cargo.map(l=>`${fmt(l.qty)} SCU de ${esc(l.name)} payés ${fmt(l.unit)} l'unité à ${esc(l.tname)}`).join(" · ")}</div>`;
+    let dest=null;
+    for(const l of LIVE.cargo){
+      if(l.cid==null){h+=`<div class="sub">Je n'ai pas reconnu cette marchandise, je ne peux pas proposer d'acheteur.</div>`;continue;}
+      const o=sellOptions(l,S,now).slice(0,3);
+      if(!dest&&o.length) dest=o[0].tv;
+      h+=`<div class="sub"><b>Où vendre ${esc(l.name)} :</b> ${o.length?o.map(x=>`${esc(x.tv.nickname)} à ${fmt(x.price)} (${x.profit>=0?"+":""}${kfmt(x.profit)}, ${Math.round(x.min)} min, relevé ${ageTxt(x.hv)}${x.q<l.qty-0.5?", n'en prend que "+fmt(x.q):""})`).join(" · "):"aucun acheteur relevé dans tes zones."}</div>`;
+    }
+    if(free>=8){
+      const t=topUps(free,dest,S,now);
+      h+=`<div class="sub"><b>Il reste ${fmt(free)} SCU de place.</b> ${t.length?"Pour compléter : "+t.map(x=>`${fmt(x.q)} SCU de ${esc(x.name)} ${x.here?"ici même":"à "+esc(x.tb.nickname)}, à revendre à ${esc(x.tv.nickname)} (+${kfmt(x.gain)}, ${Math.round(x.extra)} min de plus)`).join(" · "):"Rien de rentable à proximité pour compléter, pars comme ça."}</div>`;
+    }
+  }
+  const done=LIVE.journal.filter(j=>j.profit!=null), tot=done.reduce((a,j)=>a+j.profit,0);
+  if(LIVE.journal.length){
+    const last=LIVE.journal[LIVE.journal.length-1];
+    h+=`<div class="sub">Dernière vente : ${fmt(last.qty)} SCU de ${esc(last.name)} pour ${kfmt(last.amount)} aUEC${last.profit!=null?`, soit <b>${last.profit>=0?"+":""}${kfmt(last.profit)}</b> de profit`:""}. ${done.length} ${done.length>1?"ventes suivies":"vente suivie"}, profit cumulé <b>${kfmt(tot)} aUEC</b>.</div>`;
+  }
+  body.innerHTML=h;
+}
+async function pollLog(){
+  if(!LIVE.handle||LIVE.busy) return; LIVE.busy=true;
+  let changed=false;
+  try{
+    const f=await (await LIVE.handle.getFileHandle("Game.log")).getFile();
+    if(f.size<LIVE.offset){LIVE.offset=0;LIVE.carry="";}
+    if(f.size>LIVE.offset){
+      const txt=await f.slice(LIVE.offset).text(); LIVE.offset=f.size;
+      const all=LIVE.carry+txt, i=all.lastIndexOf("\n"); LIVE.carry=all.slice(i+1);
+      changed=ingest(all.slice(0,i+1));
+    }
+    if(!LIVE.ok) changed=true; LIVE.ok=true;
+  }catch(e){ if(LIVE.ok) changed=true; LIVE.ok=false; }
+  LIVE.busy=false;
+  if(changed){syncUI();render();} 
+}
+function idb(mode,fn){                                         // petit stockage local pour retenir le fichier choisi
+  return new Promise((res,rej)=>{
+    const o=indexedDB.open("copilote",1);
+    o.onupgradeneeded=()=>o.result.createObjectStore("kv");
+    o.onerror=()=>rej(o.error);
+    o.onsuccess=()=>{const tx=o.result.transaction("kv",mode),rq=fn(tx.objectStore("kv"));tx.oncomplete=()=>res(rq&&rq.result);tx.onerror=()=>rej(tx.error);};
+  });
+}
+async function waitReady(){for(let i=0;i<60&&(!DATA||Object.keys(GUID.m).length<20);i++) await new Promise(r=>setTimeout(r,300));}
+async function startLog(h){
+  LIVE.handle=h; LIVE.offset=0; LIVE.carry=""; LIVE.ok=true; renderLive();
+  await waitReady();
+  if(!S.rebuilt){LIVE.journal=[];LIVE.log=[];LIVE.seen=[];LIVE.cargo=[];S.imported=[];S.ktime=1;S.kn=0;S.rebuilt=1;}   // première fois : tout reconstruire depuis les journaux
+  try{await importBackups(h);}catch(e){}
+  await pollLog();
+  await attachCarnet(h);
+  syncUI();render();
+  if(!LIVE.timer) LIVE.timer=setInterval(pollLog,3000);
+}
+async function connectLog(){
+  if(!window.showDirectoryPicker) return;
+  try{
+    let h=LIVE.saved||null;
+    if(h){try{if(await h.requestPermission({mode:"readwrite"})!=="granted") h=null;}catch(e){h=null;}}
+    if(!h){
+      h=await window.showDirectoryPicker({id:"sclive",mode:"readwrite"});
+      try{await h.getFileHandle("Game.log");}
+      catch(e){try{h=await h.getDirectoryHandle("LIVE");await h.getFileHandle("Game.log");}catch(e2){LIVE.bad=true;renderLive();return;}}
+      LIVE.bad=false; LIVE.saved=h; try{await idb("readwrite",s=>s.put(h,"dir"));}catch(e){}
+    }
+    await startLog(h);
+  }catch(e){}
+}
+async function restoreLog(){                                    // au chargement : reprend le dossier déjà autorisé
+  if(typeof window==="undefined"||!window.showDirectoryPicker||!window.indexedDB) return;
+  try{
+    const h=await idb("readonly",s=>s.get("dir")); if(!h) return;
+    LIVE.saved=h;
+    if(await h.queryPermission({mode:"readwrite"})==="granted") await startLog(h); else renderLive();
+  }catch(e){}
+}
+
+/* ---------- Données ---------- */
+function setStat(kind,txt){$("dot").className="dot "+kind;$("stat").textContent=txt;}
+function statFromData(){
+  if(!DATA) return;
+  const m=Math.round((Date.now()-DATA.at)/60000);
+  setStat(m>90?"wait":"ok",`Données UEX récupérées il y a ${m<1?"moins d'1":m} min`);
+}
+const PF=["id_commodity","id_terminal","price_buy","price_sell","scu_buy","scu_buy_avg","scu_sell","scu_sell_avg","date_modified","commodity_name","container_sizes","status_sell","price_buy_avg","price_sell_avg"];
+const TF=["id","id_orbit","moon_name","nickname","orbit_name","star_system_name","faction_name","city_name","space_station_name","max_container_size","is_auto_load","is_available_live"];
+const CF=["id","name","is_illegal","is_temporary"];
+const pick=(o,f)=>{const r={};for(const k of f)r[k]=o[k];return r;};
+function hydrate(raw){
+  DATA={prices:raw.p,terms:new Map(raw.t.map(t=>[t.id,t])),comms:new Map(raw.c.map(c=>[c.id,c])),at:raw.at};
+  fillPos();statFromData();syncUI();render();
+}
+async function getJ(path){
+  const r=await fetch(API+path,{cache:"no-store"});
+  if(!r.ok) throw new Error("UEX a répondu "+r.status);
+  const j=await r.json();
+  if(j.status!=="ok"||!Array.isArray(j.data)) throw new Error("réponse UEX inattendue ("+j.status+")");
+  return j.data;
+}
+let loading=false;
+async function load(){
+  if(loading) return; loading=true;
+  setStat("wait","Récupération des données UEX…");
+  try{
+    const [p,t,c,...gp]=await Promise.all([getJ("commodities_prices_all"),getJ("terminals"),getJ("commodities"),...HAND.concat(ROC).map(g=>getJ("commodities_prices?commodity_name="+encodeURIComponent(g)).catch(()=>[]))]);
+    const seen=new Set(p.map(x=>x.id_commodity+"-"+x.id_terminal));
+    for(const rows of gp) for(const x of (rows||[])){ if(!seen.has(x.id_commodity+"-"+x.id_terminal)){p.push(x);seen.add(x.id_commodity+"-"+x.id_terminal);} if(x.id_commodity&&!c.some(k=>k.id===x.id_commodity)) c.push({id:x.id_commodity,name:x.commodity_name,is_illegal:0,is_temporary:0}); }
+    const used=new Set(p.map(x=>x.id_terminal));
+    const raw={p:p.map(x=>pick(x,PF)),t:t.filter(x=>used.has(x.id)).map(x=>pick(x,TF)),c:c.map(x=>pick(x,CF)),at:Date.now()};
+    try{localStorage.setItem("copilote.data",JSON.stringify(raw))}catch(e){}
+    hydrate(raw);
+  }catch(e){
+    setStat("err",DATA?"UEX injoignable, données précédentes conservées.":"UEX injoignable. Vérifie ta connexion puis clique sur Actualiser.");
+    if(!DATA) $("routes").innerHTML=`<div class="empty">Impossible de joindre UEX pour le moment (${esc(e.message)}).</div>`;
+  }finally{loading=false;}
+}
+function fillPos(){
+  const sel=$("pos"), cur=S.pos;
+  const ts=[...DATA.terms.values()].filter(t=>t.is_available_live&&t.star_system_name==="Stanton").sort((a,b)=>(a.orbit_name||"").localeCompare(b.orbit_name||"")||(a.nickname||"").localeCompare(b.nickname||""));
+  sel.innerHTML=`<option value="">Peu importe</option>`+ts.map(t=>`<option value="${t.id}">${esc(t.nickname)} (${esc(t.orbit_name)})</option>`).join("");
+  sel.value=cur; if(sel.value!==String(cur)){S.pos="";sel.value="";}
+}
+
+/* ---------- Réglages ---------- */
+function syncUI(){
+  $("cap").value=S.cap;$("budget").value=S.budget;$("wallet").value=Math.round(S.wallet||0);$("pos").value=S.pos;$("maxbox").value=String(S.maxbox);$("ship").value=String(S.ship||"");
+  $("shiphint").textContent=S.qn?`Vitesse quantum mesurée sur ${S.qn} de tes sauts : ${fmt(S.qeff/60*1e6)} km/s en moyenne.`:S.ship?(S.qspeed?`Quantum à ${fmt(S.qspeed/60*1e6)} km/s, lancement en ${Math.round(S.spool)} s (propulseur d'origine).`:"Vitesse quantum inconnue, valeur moyenne utilisée."):"Renseigne la soute et la plus grande caisse à la main.";$("riskcap").value=S.riskcap;
+  $("auto").checked=S.auto;$("gate").checked=S.gate;$("hidelow").checked=S.hidelow;$("sort").value=S.sort;
+  document.querySelectorAll(".seg:not(.mseg) button").forEach(b=>b.setAttribute("aria-pressed",String(Number(b.dataset.zone)===S.zone)));
+  $("riskcapbox").hidden=S.zone===0;
+  $("zonehint").textContent=["Stanton uniquement, terminaux hors-la-loi exclus.","Stanton et Nyx. Les routes par Nyx sont plafonnées en mise.","Tout, y compris Pyro et les terminaux hors-la-loi, avec mise plafonnée."][S.zone];
+  for(const k of ["routes","plans","mine","journal","doc"]){$("v-"+k).hidden=S.tab!==k;$("t-"+k).setAttribute("aria-selected",String(S.tab===k));}
+}
+function num(id,min){const v=Number($(id).value);return isFinite(v)&&v>=min?v:min;}
+function bind(){
+  $("cap").addEventListener("change",()=>{S.cap=Math.max(1,num("cap",1));done();});
+  $("budget").addEventListener("change",()=>{S.budget=num("budget",0);done();});
+  $("wallet").addEventListener("change",()=>{S.wallet=num("wallet",0);done();});
+  $("riskcap").addEventListener("change",()=>{S.riskcap=num("riskcap",0);done();});
+  $("pos").addEventListener("change",()=>{S.pos=$("pos").value;done();});
+  $("ship").addEventListener("change",()=>pickShip($("ship").value));
+  $("maxbox").addEventListener("change",()=>{S.maxbox=Number($("maxbox").value)||32;done();});
+  for(const k of ["auto","gate","hidelow"]) $(k).addEventListener("change",()=>{S[k]=$(k).checked;done();});
+  $("sort").addEventListener("change",()=>{S.sort=$("sort").value;done();});
+  document.querySelectorAll(".seg:not(.mseg) button").forEach(b=>b.addEventListener("click",()=>{S.zone=Number(b.dataset.zone);done();}));
+  for(const k of ["routes","plans","mine","journal","doc"]) $("t-"+k).addEventListener("click",()=>{S.tab=k;saveS();syncUI();});
+  $("refresh").addEventListener("click",load);
+  $("liveconnect").addEventListener("click",connectLog);
+  $("liveclear").addEventListener("click",()=>{LIVE.cargo=[];saveLive();render();});
+}
+function done(){saveS();syncUI();render();}
+
+
+/* ---------- Pont avec le Copilote ----------
+   Dans l'app, la fenêtre parente envoie l'état du jeu (télémétrie) : vaisseau piloté et solde.
+   La page s'en sert à la place de la saisie, sans rien envoyer en retour. */
+window.addEventListener("message",e=>{
+  if(e.origin!==location.origin) return;
+  const m=e.data; if(!m||m.type!=="copilote-etat") return;
+  let change=false;
+  if(m.vaisseau&&SHIPS.length){const avant=S.ship; detectShip(String(m.vaisseau).trim().replace(/\s+/g,"_")); change=S.ship!==avant;}
+  if(typeof m.solde==="number"&&m.solde>=0&&Math.round(m.solde)!==Math.round(S.wallet||0)){S.wallet=m.solde; change=true;}
+  if(change) done();
+});
+
+if(typeof document!=="undefined"&&document.getElementById("routes")){
+  bind();syncUI();
+  try{const raw=JSON.parse(localStorage.getItem("copilote.data")||"null");if(raw&&raw.p&&raw.t&&raw.c)hydrate(raw);}catch(e){}
+  fillShips();load();loadGuids();loadShips();restoreLog();
+  setInterval(load,30*60*1000);
+  setInterval(statFromData,60*1000);
+}
+</script>
+</body>
+</html>

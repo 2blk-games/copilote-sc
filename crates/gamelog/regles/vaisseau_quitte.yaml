@@ -1,0 +1,7 @@
+id: vaisseau_quitte
+nom: "Le joueur quitte les commandes d'un vaisseau"
+cree_pour: 5.0.0
+vu_en: [5.0.0]
+verifie_pour: 5.0.0
+verifie_le: 2026-12-21
+exemple: "<2026-12-20T19:41:57.448Z> [Notice] <Vehicle Control Flow> CVehicleMovementBase::ClearDriver: Local client node [100000000001] releasing control token for 'DRAK_Clipper_2000000000001' [2000000000001] [Team_CGP4][Vehicle]"

@@ -1,0 +1,585 @@
+//! Copilote SC : démarrage de l'app, fenêtres et commandes appelées par l'interface.
+
+mod commandes;
+mod config;
+mod etat;
+mod hologrammes;
+mod hud;
+mod ia_app;
+mod moteur;
+mod secret;
+mod traduction;
+
+use std::path::PathBuf;
+use std::sync::atomic::Ordering;
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
+
+use serde::Serialize;
+use tauri::{Manager, State, WebviewUrl, WebviewWindowBuilder, WindowEvent};
+use tokio::sync::mpsc;
+
+use config::{Config, InfoDossierJeu};
+use etat::{EtatDirect, Fusion};
+use moteur::{Commande, Partage};
+
+type Etat<'a> = State<'a, Arc<Partage>>;
+
+#[tauri::command]
+fn etat_courant(p: Etat) -> EtatDirect {
+    p.etat.lock().unwrap().clone()
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct VueConfig {
+    config: Config,
+    dossier_donnees: PathBuf,
+    fichier_config: PathBuf,
+}
+
+#[tauri::command]
+fn lire_config(p: Etat) -> VueConfig {
+    vue_config(&p)
+}
+
+/// Attention : le verrou de `config` doit être relâché avant `dossier_donnees()`, qui le reprend.
+/// L'écrire dans une seule expression gardait le verrou et bloquait la fenêtre (v0.1 et v0.2).
+fn vue_config(p: &Partage) -> VueConfig {
+    let config = p.config.lock().unwrap().clone();
+    VueConfig {
+        config,
+        dossier_donnees: p.dossier_donnees(),
+        fichier_config: p.fichier_config.clone(),
+    }
+}
+
+#[tauri::command]
+fn enregistrer_config(app: tauri::AppHandle, p: Etat, config: Config) -> Result<(), String> {
+    let masquer_captures = config.masquer_captures;
+    config
+        .ecrire(&p.fichier_config)
+        .map_err(|e| e.to_string())?;
+    *p.config.lock().unwrap() = config;
+    let _ = p.commandes.send(Commande::Reconfigurer);
+    // Le HUD reste ouvert toute la partie : il suit le réglage sans attendre d'être rouvert.
+    if let Some(hud) = app.get_webview_window(hud::ETIQUETTE) {
+        let _ = hud.set_content_protected(masquer_captures);
+    }
+    Ok(())
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct EtatCommandes {
+    fichier: Option<PathBuf>,
+    erreur: Option<String>,
+    profil: commandes::Profil,
+    materiel: commandes::Materiel,
+    /// actionmaps.xml tel quel, pour l'interface.
+    actuel: Option<commandes::FichierTexte>,
+    /// Profils exportés du dossier controls/mappings, du plus récent au plus ancien.
+    profils: Vec<commandes::FichierTexte>,
+    /// Profil Joystick Gremlin (réglages, sinon le dernier ouvert dans Joystick Gremlin).
+    gremlin: Option<commandes::FichierTexte>,
+}
+
+/// Commandes du joueur et matériel branché. Asynchrone : la question à Windows prend ~1 s.
+#[tauri::command]
+async fn etat_commandes(p: Etat<'_>) -> Result<EtatCommandes, String> {
+    let (dossier, profil_gremlin) = {
+        let c = p.config.lock().unwrap();
+        (c.dossier_jeu.clone(), c.profil_gremlin.clone())
+    };
+    let fichier = dossier.as_deref().map(commandes::chemin_actionmaps);
+    tauri::async_runtime::spawn_blocking(move || {
+        let actuel = fichier.as_deref().and_then(commandes::lire_texte);
+        let profils = dossier
+            .as_deref()
+            .map(commandes::lire_profils)
+            .unwrap_or_default();
+        let gremlin = commandes::trouver_gremlin(profil_gremlin.as_deref())
+            .as_deref()
+            .and_then(commandes::lire_texte);
+        let (profil, erreur) = match &fichier {
+            None => (
+                Default::default(),
+                Some("Dossier du jeu non choisi".to_string()),
+            ),
+            Some(f) => match std::fs::read_to_string(f) {
+                Err(e) => (
+                    Default::default(),
+                    Some(format!("actionmaps.xml illisible : {e}")),
+                ),
+                Ok(xml) => match commandes::lire_profil(&xml) {
+                    Ok(pr) => (pr, None),
+                    Err(e) => (
+                        Default::default(),
+                        Some(format!("actionmaps.xml mal formé : {e}")),
+                    ),
+                },
+            },
+        };
+        EtatCommandes {
+            fichier,
+            erreur,
+            profil,
+            materiel: commandes::materiel(),
+            actuel,
+            profils,
+            gremlin,
+        }
+    })
+    .await
+    .map_err(|e| e.to_string())
+}
+
+/// Écrit un nouveau profil de commandes à charger en jeu. Ne touche ni à actionmaps.xml ni aux
+/// profils existants ; rend le chemin du fichier créé.
+#[tauri::command]
+fn ecrire_profil_commandes(p: Etat, nom: String, contenu: String) -> Result<PathBuf, String> {
+    let dossier = p
+        .config
+        .lock()
+        .unwrap()
+        .dossier_jeu
+        .clone()
+        .ok_or("Dossier du jeu non choisi")?;
+    commandes::ecrire_profil(&dossier, &nom, &contenu)
+}
+
+/// Lit le panneau de scan de minage sur l'écran (OCR de Windows, sur le PC). Appelée par
+/// l'écran Minage seulement quand le joueur a activé la lecture auto.
+#[tauri::command]
+async fn lire_scan() -> Result<Option<scanner::Scan>, String> {
+    tauri::async_runtime::spawn_blocking(|| scanner::lire_ecran().map(|l| scanner::analyser(&l)))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+/// Index des hologrammes générés sur le PC (atelier/hologrammes, hors de l'app). None s'il n'y en a pas.
+#[tauri::command]
+fn hologrammes_index(p: Etat) -> Option<serde_json::Value> {
+    let f = p.dossier_donnees().join("hologrammes").join("index.json");
+    serde_json::from_str(&std::fs::read_to_string(f).ok()?).ok()
+}
+
+/// Un modèle .glb du dossier des hologrammes, en binaire. Nom de fichier simple seulement.
+#[tauri::command]
+async fn hologramme(p: Etat<'_>, fichier: String) -> Result<tauri::ipc::Response, String> {
+    let sur = fichier.ends_with(".glb")
+        && fichier
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-' || c == '.')
+        && !fichier.contains("..");
+    if !sur {
+        return Err("nom de fichier refusé".into());
+    }
+    let chemin = p.dossier_donnees().join("hologrammes").join(fichier);
+    tauri::async_runtime::spawn_blocking(move || std::fs::read(chemin))
+        .await
+        .map_err(|e| e.to_string())?
+        .map(tauri::ipc::Response::new)
+        .map_err(|e| e.to_string())
+}
+
+/// Asynchrone : un lecteur en veille ou absent peut faire attendre Windows plusieurs secondes.
+#[tauri::command]
+async fn detecter_jeu() -> Result<Vec<PathBuf>, String> {
+    tauri::async_runtime::spawn_blocking(config::detecter_dossiers_jeu)
+        .await
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+async fn inspecter_dossier_jeu(chemin: PathBuf) -> Result<InfoDossierJeu, String> {
+    tauri::async_runtime::spawn_blocking(move || config::inspecter(&chemin))
+        .await
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn activer_telemetrie_user_cfg(chemin: PathBuf) -> Result<(), String> {
+    config::activer_telemetrie_user_cfg(&chemin).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn enregistrer_mot_de_passe(p: Etat, mot_de_passe: String) -> Result<(), String> {
+    let mdp = mot_de_passe.trim();
+    if !mdp.is_empty() {
+        telemetrie::verifier_passphrase(mdp).map_err(|e| e.to_string())?;
+    }
+    secret::ecrire(mdp)?;
+    let _ = p.commandes.send(Commande::Reconfigurer);
+    Ok(())
+}
+
+#[tauri::command]
+async fn derniers_evenements(
+    p: Etat<'_>,
+    n: usize,
+    genre: Option<String>,
+) -> Result<Vec<journal::Evenement>, String> {
+    let p = Arc::clone(&p);
+    tauri::async_runtime::spawn_blocking(move || {
+        let j = p.journal.lock().unwrap();
+        let j = j.as_ref().ok_or("journal indisponible")?;
+        j.derniers(n.min(2000), genre.as_deref())
+            .map_err(|e| e.to_string())
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct StatsJournal {
+    total: i64,
+    par_genre: Vec<(String, i64)>,
+    fichier: PathBuf,
+}
+
+#[tauri::command]
+async fn stats_journal(p: Etat<'_>) -> Result<StatsJournal, String> {
+    let p = Arc::clone(&p);
+    tauri::async_runtime::spawn_blocking(move || {
+        let fichier = p.dossier_donnees().join("journal.sqlite");
+        let j = p.journal.lock().unwrap();
+        let j = j.as_ref().ok_or("journal indisponible")?;
+        Ok(StatsJournal {
+            total: j.total().map_err(|e| e.to_string())?,
+            par_genre: j.compter_par_genre().map_err(|e| e.to_string())?,
+            fichier,
+        })
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+#[derive(Serialize)]
+struct BilanImport {
+    fichiers: usize,
+    evenements: usize,
+}
+
+/// Importe les anciens journaux (`logbackups`) pas encore lus. Sans doublon : relancer ne fait rien.
+#[tauri::command]
+async fn importer_historique(p: Etat<'_>) -> Result<BilanImport, String> {
+    let p = Arc::clone(&p);
+    tauri::async_runtime::spawn_blocking(move || {
+        let dossier = p
+            .config
+            .lock()
+            .unwrap()
+            .dossier_jeu
+            .clone()
+            .ok_or("dossier du jeu non réglé")?;
+        let mut fichiers: Vec<_> = std::fs::read_dir(dossier.join("logbackups"))
+            .map_err(|e| e.to_string())?
+            .flatten()
+            .map(|e| e.path())
+            .filter(|f| f.extension().is_some_and(|x| x == "log"))
+            .collect();
+        fichiers.sort();
+        let mut bilan = BilanImport {
+            fichiers: 0,
+            evenements: 0,
+        };
+        for f in fichiers {
+            let cle = format!(
+                "import:{}",
+                f.file_name().unwrap_or_default().to_string_lossy()
+            );
+            let deja = p
+                .journal
+                .lock()
+                .unwrap()
+                .as_ref()
+                .and_then(|j| j.meta(&cle).ok().flatten())
+                .is_some();
+            if deja {
+                continue;
+            }
+            let lignes = gamelog::lire_fichier_entier(&f).map_err(|e| e.to_string())?;
+            let mut fusion = Fusion::default();
+            let lot: Vec<_> = lignes
+                .iter()
+                .filter_map(|l| {
+                    if fusion.deja_connu(l) {
+                        return None;
+                    }
+                    fusion.appliquer_ligne(l);
+                    Some(moteur::evenement_journal(l, fusion.version()))
+                })
+                .collect();
+            let mut j = p.journal.lock().unwrap();
+            let j = j.as_mut().ok_or("journal indisponible")?;
+            bilan.evenements += j.ajouter(&lot).map_err(|e| e.to_string())?;
+            j.ecrire_meta(&cle, &chrono::Utc::now().to_rfc3339())
+                .map_err(|e| e.to_string())?;
+            bilan.fichiers += 1;
+        }
+        Ok(bilan)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+/// Ouvre (ou ramène devant) une fenêtre détachée : `ecran` (tableau de bord complet du 2e écran)
+/// ou `panneau-<id>` (un seul panneau). Ces fenêtres ne prennent pas le focus par défaut :
+/// un clic dessus ne fait pas sortir du jeu.
+/// Asynchrone : sous Windows, créer une fenêtre dans une commande synchrone bloque l'app.
+#[tauri::command]
+async fn ouvrir_fenetre(app: tauri::AppHandle, p: Etat<'_>, vue: String) -> Result<(), String> {
+    /// Une ouverture à la fois : sur un double clic, le second appel doit retrouver la fenêtre
+    /// du premier. Pris seulement ici, jamais par le fil principal.
+    static OUVERTURE: Mutex<()> = Mutex::new(());
+
+    if vue.is_empty() || !vue.chars().all(|c| c.is_ascii_alphanumeric() || c == '-') {
+        return Err("vue inconnue".into());
+    }
+    // Verrou de `config` relâché avant de construire la fenêtre.
+    let masquer_captures = p.config.lock().unwrap().masquer_captures;
+    let _ouverture = OUVERTURE.lock().unwrap();
+    let label = format!("f-{vue}");
+    if let Some(f) = app.get_webview_window(&label) {
+        return f.show().map_err(|e| e.to_string());
+    }
+    let (largeur, hauteur) = if vue == "ecran" {
+        (1280.0, 720.0)
+    } else {
+        (440.0, 340.0)
+    };
+    let titre = match vue.strip_prefix("panneau-") {
+        Some(id) => format!("Copilote SC · {id}"),
+        None => "Copilote SC · 2e écran".to_owned(),
+    };
+    WebviewWindowBuilder::new(
+        &app,
+        &label,
+        WebviewUrl::App(format!("index.html#/{vue}").into()),
+    )
+    .title(titre)
+    .inner_size(largeur, hauteur)
+    .focusable(false)
+    .focused(false)
+    .content_protected(masquer_captures)
+    .build()
+    .map(|_| ())
+    .map_err(|e| e.to_string())
+}
+
+/// Autorise ou non une fenêtre détachée à prendre le focus (pour taper du texte dedans).
+#[tauri::command]
+fn fenetre_focusable(fenetre: tauri::WebviewWindow, focusable: bool) -> Result<(), String> {
+    fenetre.set_focusable(focusable).map_err(|e| e.to_string())
+}
+
+/// Les actions que le jeu accepte (liste blanche du jeu), ou celles de la démo.
+#[tauri::command]
+fn actions_jeu(p: Etat) -> Vec<telemetrie::ActionJeu> {
+    if p.demo.load(Ordering::Relaxed) {
+        return telemetrie::demo::actions();
+    }
+    p.tele
+        .lock()
+        .unwrap()
+        .as_ref()
+        .and_then(telemetrie::actions_disponibles)
+        .unwrap_or_default()
+}
+
+/// Envoie UNE action au jeu, sur un appui du joueur (bouton). Jamais appelée par un minuteur ni
+/// par un changement d'état (licence du SDK). Une même action au plus toutes les 200 ms.
+#[tauri::command]
+async fn declencher_action(
+    p: Etat<'_>,
+    nom: String,
+    maintien_ms: Option<u32>,
+) -> Result<&'static str, String> {
+    {
+        let mut dernieres = p.derniere_action.lock().unwrap();
+        let maintenant = Instant::now();
+        if dernieres
+            .get(&nom)
+            .is_some_and(|t| maintenant.duration_since(*t) < Duration::from_millis(200))
+        {
+            return Ok("trop_rapide");
+        }
+        dernieres.insert(nom.clone(), maintenant);
+    }
+    if p.demo.load(Ordering::Relaxed) {
+        return Ok("ok");
+    }
+    let rx = p
+        .tele
+        .lock()
+        .unwrap()
+        .clone()
+        .ok_or("télémétrie non connectée")?;
+    let statut = telemetrie::declencher_action(&rx, &nom, maintien_ms).await?;
+    if let Some(j) = p.journal.lock().unwrap().as_mut() {
+        let _ = j.ajouter(&[journal::NouvelEvenement {
+            ts_ms: chrono::Utc::now().timestamp_millis(),
+            source: "app".into(),
+            genre: "action_envoyee".into(),
+            version_jeu: None,
+            donnees: serde_json::json!({ "action": nom, "statut": statut }),
+        }]);
+    }
+    Ok(statut)
+}
+
+/// Quelle fenêtre peut appeler quelle commande de l'app. Les `capabilities` ne couvrent que les
+/// greffons : sans cette règle, toutes les fenêtres auraient toutes les commandes.
+/// Le HUD ne fait que lire l'état ; l'IA (payante) et le réglage du HUD sont à la principale.
+fn commande_permise(fenetre: &str, commande: &str) -> bool {
+    match fenetre {
+        "principale" => true,
+        hud::ETIQUETTE => commande == "etat_courant",
+        _ => !commande.starts_with("ia_") && commande != "regler_hud",
+    }
+}
+
+pub fn run() {
+    let commandes: Box<dyn Fn(tauri::ipc::Invoke) -> bool + Send + Sync> =
+        Box::new(tauri::generate_handler![
+            etat_courant,
+            lire_config,
+            enregistrer_config,
+            detecter_jeu,
+            inspecter_dossier_jeu,
+            activer_telemetrie_user_cfg,
+            enregistrer_mot_de_passe,
+            derniers_evenements,
+            stats_journal,
+            importer_historique,
+            ouvrir_fenetre,
+            fenetre_focusable,
+            actions_jeu,
+            declencher_action,
+            ia_app::ia_etat,
+            ia_app::ia_enregistrer_cle,
+            ia_app::ia_enregistrer_reglages,
+            ia_app::ia_demander,
+            ia_app::ia_resultat_outil,
+            ia_app::ia_annuler,
+            traduction::lire_traductions,
+            traduction::installer_traduction,
+            traduction::activer_traduction,
+            traduction::desinstaller_traduction,
+            etat_commandes,
+            ecrire_profil_commandes,
+            lire_scan,
+            hologrammes_index,
+            hologramme,
+            hud::regler_hud,
+        ]);
+    tauri::Builder::default()
+        .plugin(tauri_plugin_single_instance::init(|app, _, _| {
+            if let Some(f) = app.get_webview_window("principale") {
+                let _ = f.unminimize();
+                let _ = f.set_focus();
+            }
+        }))
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_process::init())
+        // Fermer la fenêtre principale quitte l'app, même si une fenêtre détachée est ouverte :
+        // sinon le processus survit et single_instance empêche de rouvrir l'app.
+        .on_window_event(|fenetre, evenement| {
+            if fenetre.label() == "principale" && matches!(evenement, WindowEvent::Destroyed) {
+                fenetre.app_handle().exit(0);
+            }
+        })
+        .setup(|app| {
+            let dossier_conf = app.path().app_config_dir()?;
+            let dossier_app = app.path().app_data_dir()?;
+            let fichier_config = dossier_conf.join("config.json");
+            let config = Config::lire(&fichier_config);
+            let (tx, rx) = mpsc::unbounded_channel();
+            let partage = Arc::new(Partage {
+                config: Mutex::new(config),
+                fichier_config,
+                dossier_app,
+                journal: Mutex::new(None),
+                etat: Mutex::new(Fusion::default().etat()),
+                tele: Mutex::new(None),
+                demo: Default::default(),
+                derniere_action: Mutex::new(std::collections::HashMap::new()),
+                commandes: tx,
+            });
+            app.manage(Arc::clone(&partage));
+            app.manage(Arc::new(ia_app::EtatIa::default()));
+            tauri::async_runtime::spawn(moteur::boucle(app.handle().clone(), partage, rx));
+            Ok(())
+        })
+        .invoke_handler(move |appel| {
+            let fenetre = appel.message.webview_ref().label();
+            if !commande_permise(fenetre, appel.message.command()) {
+                appel
+                    .resolver
+                    .reject("commande réservée à une autre fenêtre");
+                return true;
+            }
+            commandes(appel)
+        })
+        .run(tauri::generate_context!())
+        .expect("erreur au démarrage de Copilote SC");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn partage() -> Partage {
+        let (tx, _rx) = mpsc::unbounded_channel();
+        Partage {
+            config: Mutex::new(Config::default()),
+            fichier_config: PathBuf::from("config.json"),
+            dossier_app: PathBuf::from("donnees"),
+            journal: Mutex::new(None),
+            etat: Mutex::new(Fusion::default().etat()),
+            tele: Mutex::new(None),
+            demo: Default::default(),
+            derniere_action: Mutex::new(std::collections::HashMap::new()),
+            commandes: tx,
+        }
+    }
+
+    #[test]
+    fn le_hud_ne_fait_que_lire_et_l_ia_est_a_la_principale() {
+        assert!(commande_permise(hud::ETIQUETTE, "etat_courant"));
+        for c in [
+            "ia_demander",
+            "ia_enregistrer_cle",
+            "enregistrer_config",
+            "ecrire_profil_commandes",
+            "declencher_action",
+            "regler_hud",
+        ] {
+            assert!(!commande_permise(hud::ETIQUETTE, c), "{c}");
+            assert!(commande_permise("principale", c), "{c}");
+        }
+        assert!(!commande_permise("f-ecran", "ia_demander"));
+        assert!(commande_permise("f-ecran", "fenetre_focusable"));
+        assert!(commande_permise("f-panneau-actions", "declencher_action"));
+    }
+
+    /// Régression : lire la config ne doit pas se bloquer sur son propre verrou.
+    #[test]
+    fn lire_la_config_ne_se_bloque_pas() {
+        let p = std::sync::Arc::new(partage());
+        let (fin_tx, fin_rx) = std::sync::mpsc::channel();
+        let p2 = Arc::clone(&p);
+        std::thread::spawn(move || {
+            let _ = vue_config(&p2);
+            let _ = fin_tx.send(());
+        });
+        assert!(
+            fin_rx.recv_timeout(Duration::from_secs(2)).is_ok(),
+            "vue_config s'est bloquée"
+        );
+    }
+}

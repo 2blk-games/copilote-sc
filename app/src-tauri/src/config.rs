@@ -1,0 +1,303 @@
+//! Réglages de l'app, dans `%APPDATA%\fr.nathan2blk.copilote-sc\config.json`.
+//! Le mot de passe de télémétrie saisi à la main va dans le coffre de Windows, jamais ici.
+
+use std::io::Read;
+use std::path::{Path, PathBuf};
+
+use serde::{Deserialize, Serialize};
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct Config {
+    /// Dossier du canal du jeu, par exemple `D:\Jeux\Roberts Space Industries\StarCitizen\LIVE`.
+    pub dossier_jeu: Option<PathBuf>,
+    /// Dossier des données de l'app (journal SQLite, exports). Défaut : `D:\Jeux\Copilote SC` s'il
+    /// y a un dossier `D:\Jeux`, sinon le dossier de données de l'app.
+    pub dossier_donnees: Option<PathBuf>,
+    /// Se connecter à la télémétrie officielle (si elle est activée dans le jeu).
+    pub telemetrie: bool,
+    /// L'assistant du premier lancement a été terminé.
+    pub assistant_fait: bool,
+    /// Mode démo : une partie simulée remplace la télémétrie (rien n'est écrit dans le journal).
+    pub demo: bool,
+    /// Cacher les fenêtres de l'app des captures d'écran et des streams (elles montrent où l'on est).
+    pub masquer_captures: bool,
+    /// StarBreaker, pour générer l'hologramme d'un vaisseau à la montée à bord.
+    /// Défaut : `<dossier des données>\outils\starbreaker\starbreaker.exe`.
+    pub starbreaker: Option<PathBuf>,
+    /// Profil Joystick Gremlin à lire pour l'écran Commandes. Défaut : le dernier ouvert dans
+    /// Joystick Gremlin.
+    pub profil_gremlin: Option<PathBuf>,
+}
+
+impl Config {
+    pub fn lire(fichier: &Path) -> Self {
+        std::fs::read_to_string(fichier)
+            .ok()
+            .and_then(|t| serde_json::from_str(&t).ok())
+            .unwrap_or_else(|| Self {
+                telemetrie: true,
+                ..Self::default()
+            })
+    }
+
+    pub fn ecrire(&self, fichier: &Path) -> std::io::Result<()> {
+        if let Some(d) = fichier.parent() {
+            std::fs::create_dir_all(d)?;
+        }
+        // Écriture atomique : un fichier temporaire puis un renommage.
+        let tmp = fichier.with_extension("json.tmp");
+        std::fs::write(
+            &tmp,
+            serde_json::to_vec_pretty(self).expect("config sérialisable"),
+        )?;
+        std::fs::rename(tmp, fichier)
+    }
+
+    pub fn game_log(&self) -> Option<PathBuf> {
+        self.dossier_jeu.as_ref().map(|d| d.join("Game.log"))
+    }
+}
+
+/// Dossier de données par défaut.
+pub fn dossier_donnees_defaut(repli: &Path) -> PathBuf {
+    let jeux = Path::new(r"D:\Jeux");
+    if cfg!(windows) && jeux.is_dir() {
+        jeux.join("Copilote SC")
+    } else {
+        repli.to_path_buf()
+    }
+}
+
+/// Emplacements habituels du canal LIVE, essayés dans l'ordre. Un dossier est retenu s'il
+/// contient `Game.log` ou `Bin64`.
+pub fn detecter_dossiers_jeu() -> Vec<PathBuf> {
+    let mut candidats = Vec::new();
+    for lecteur in ['C', 'D', 'E', 'F', 'G', 'H'] {
+        for base in [
+            r"Program Files\Roberts Space Industries",
+            r"Roberts Space Industries",
+            r"Jeux\Roberts Space Industries",
+            r"Games\Roberts Space Industries",
+        ] {
+            for canal in ["LIVE", "PTU", "EPTU"] {
+                candidats.push(PathBuf::from(format!(
+                    r"{lecteur}:\{base}\StarCitizen\{canal}"
+                )));
+            }
+        }
+    }
+    candidats
+        .into_iter()
+        .filter(|d| est_dossier_jeu(d))
+        .collect()
+}
+
+pub fn est_dossier_jeu(d: &Path) -> bool {
+    d.join("Game.log").is_file() || d.join("Bin64").is_dir()
+}
+
+/// Ce que l'assistant affiche pour un dossier de jeu.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct InfoDossierJeu {
+    pub valide: bool,
+    pub game_log: bool,
+    pub version: Option<String>,
+    pub sauvegardes: usize,
+    /// Le jeu a enregistré un mot de passe de télémétrie dans le profil.
+    pub mot_de_passe_trouve: bool,
+    /// `user.cfg` contient `server.game.telemetry.enabled = 1`.
+    pub telemetrie_user_cfg: bool,
+}
+
+/// Les `max` premiers octets d'un fichier (tout le fichier s'il est plus court).
+fn lire_debut(f: &Path, max: u64) -> std::io::Result<Vec<u8>> {
+    let mut debut = Vec::new();
+    std::fs::File::open(f)?.take(max).read_to_end(&mut debut)?;
+    Ok(debut)
+}
+
+pub fn inspecter(d: &Path) -> InfoDossierJeu {
+    let log = d.join("Game.log");
+    // La version est dans les premières lignes : inutile de lire tout le journal.
+    let version = lire_debut(&log, 64 * 1024).ok().and_then(|o| {
+        String::from_utf8_lossy(&o)
+            .lines()
+            .filter_map(gamelog::analyser_ligne)
+            .find_map(|l| match l.evenement {
+                gamelog::Evenement::BrancheJeu { patch: Some(p), .. } => Some(p),
+                _ => None,
+            })
+    });
+    let sauvegardes = std::fs::read_dir(d.join("logbackups"))
+        .map(|r| {
+            r.flatten()
+                .filter(|e| e.path().extension().is_some_and(|x| x == "log"))
+                .count()
+        })
+        .unwrap_or(0);
+    InfoDossierJeu {
+        valide: est_dossier_jeu(d),
+        game_log: log.is_file(),
+        version,
+        sauvegardes,
+        mot_de_passe_trouve: telemetrie::passphrase_du_profil(d).is_some(),
+        telemetrie_user_cfg: user_cfg_active(d),
+    }
+}
+
+const LIGNE_TELEMETRIE: &str = "server.game.telemetry.enabled = 1";
+
+fn user_cfg_active(d: &Path) -> bool {
+    std::fs::read(d.join("user.cfg")).is_ok_and(|o| ligne_telemetrie_presente(&o))
+}
+
+/// Recherche sur les octets : `user.cfg` n'est pas toujours en UTF-8 (Bloc-notes, Windows-1252).
+fn ligne_telemetrie_presente(octets: &[u8]) -> bool {
+    octets.split(|o| matches!(o, b'\n' | b'\r')).any(|l| {
+        let l: Vec<u8> = l
+            .iter()
+            .copied()
+            .filter(|o| !o.is_ascii_whitespace())
+            .collect();
+        l.eq_ignore_ascii_case(b"server.game.telemetry.enabled=1")
+    })
+}
+
+/// Ajoute la ligne qui active la télémétrie à `user.cfg`, après une copie de sauvegarde.
+/// Seulement sur demande explicite du joueur (bouton de l'assistant), jeu fermé de préférence.
+/// Le contenu du joueur est gardé octet pour octet, quel que soit son encodage. Un fichier
+/// présent mais illisible (droits, verrou) remonte en erreur, sans rien écrire.
+pub fn activer_telemetrie_user_cfg(d: &Path) -> std::io::Result<()> {
+    let cfg = d.join("user.cfg");
+    let mut contenu = match std::fs::read(&cfg) {
+        Ok(octets) => {
+            if ligne_telemetrie_presente(&octets) {
+                return Ok(());
+            }
+            let horodatage = chrono::Local::now().format("%Y%m%d-%H%M%S");
+            std::fs::copy(&cfg, d.join(format!("user.cfg.copilote-{horodatage}.bak")))?;
+            octets
+        }
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Vec::new(),
+        Err(e) => return Err(e),
+    };
+    if !contenu.is_empty() && !contenu.ends_with(b"\n") {
+        contenu.extend_from_slice(b"\r\n");
+    }
+    contenu.extend_from_slice(LIGNE_TELEMETRIE.as_bytes());
+    contenu.extend_from_slice(b"\r\n");
+    std::fs::write(cfg, contenu)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn user_cfg_sauvegarde_puis_ajoute_une_seule_fois() {
+        let d = std::env::temp_dir().join(format!("copilote-cfg-{}", std::process::id()));
+        std::fs::create_dir_all(&d).unwrap();
+        std::fs::write(d.join("user.cfg"), "r_displayinfo = 0").unwrap();
+        assert!(!inspecter(&d).telemetrie_user_cfg);
+        activer_telemetrie_user_cfg(&d).unwrap();
+        activer_telemetrie_user_cfg(&d).unwrap();
+        let t = std::fs::read_to_string(d.join("user.cfg")).unwrap();
+        assert_eq!(
+            t,
+            "r_displayinfo = 0\r\nserver.game.telemetry.enabled = 1\r\n"
+        );
+        assert!(inspecter(&d).telemetrie_user_cfg);
+        let sauvegardes = std::fs::read_dir(&d)
+            .unwrap()
+            .flatten()
+            .filter(|e| e.file_name().to_string_lossy().ends_with(".bak"))
+            .count();
+        assert_eq!(sauvegardes, 1);
+        std::fs::remove_dir_all(&d).ok();
+    }
+
+    /// Dossier temporaire neuf, propre à un test.
+    fn dossier_test(nom: &str) -> PathBuf {
+        let d = std::env::temp_dir().join(format!("copilote-{nom}-{}", std::process::id()));
+        std::fs::remove_dir_all(&d).ok();
+        std::fs::create_dir_all(&d).unwrap();
+        d
+    }
+
+    fn sauvegardes(d: &Path) -> Vec<PathBuf> {
+        std::fs::read_dir(d)
+            .unwrap()
+            .flatten()
+            .map(|e| e.path())
+            .filter(|f| f.extension().is_some_and(|x| x == "bak"))
+            .collect()
+    }
+
+    #[test]
+    fn user_cfg_absent_est_cree() {
+        let d = dossier_test("cfg-absent");
+        activer_telemetrie_user_cfg(&d).unwrap();
+        assert_eq!(
+            std::fs::read(d.join("user.cfg")).unwrap(),
+            b"server.game.telemetry.enabled = 1\r\n"
+        );
+        assert!(sauvegardes(&d).is_empty());
+        std::fs::remove_dir_all(&d).ok();
+    }
+
+    #[test]
+    fn user_cfg_deja_active_n_est_pas_touche() {
+        let d = dossier_test("cfg-deja");
+        let avant = "; réglages\r\n Server.Game.Telemetry.Enabled=1 \r\nr_vsync = 0";
+        std::fs::write(d.join("user.cfg"), avant).unwrap();
+        activer_telemetrie_user_cfg(&d).unwrap();
+        assert_eq!(std::fs::read(d.join("user.cfg")).unwrap(), avant.as_bytes());
+        assert!(sauvegardes(&d).is_empty());
+        std::fs::remove_dir_all(&d).ok();
+    }
+
+    /// Régression : un fichier hors UTF-8 était pris pour un fichier vide, puis écrasé.
+    #[test]
+    fn user_cfg_windows_1252_garde_octet_pour_octet() {
+        let d = dossier_test("cfg-1252");
+        let avant = b"; r\xE9glages du joueur\r\nr_vsync = 0";
+        std::fs::write(d.join("user.cfg"), avant).unwrap();
+        activer_telemetrie_user_cfg(&d).unwrap();
+        activer_telemetrie_user_cfg(&d).unwrap();
+        let mut attendu = avant.to_vec();
+        attendu.extend_from_slice(b"\r\nserver.game.telemetry.enabled = 1\r\n");
+        assert_eq!(std::fs::read(d.join("user.cfg")).unwrap(), attendu);
+        assert!(inspecter(&d).telemetrie_user_cfg);
+        let baks = sauvegardes(&d);
+        assert_eq!(baks.len(), 1);
+        assert_eq!(std::fs::read(&baks[0]).unwrap(), avant);
+        std::fs::remove_dir_all(&d).ok();
+    }
+
+    /// Une erreur de lecture autre que « absent » remonte, sans rien écrire.
+    #[test]
+    fn user_cfg_illisible_remonte_l_erreur() {
+        let d = dossier_test("cfg-illisible");
+        std::fs::create_dir(d.join("user.cfg")).unwrap();
+        assert!(activer_telemetrie_user_cfg(&d).is_err());
+        assert!(d.join("user.cfg").is_dir());
+        assert!(sauvegardes(&d).is_empty());
+        std::fs::remove_dir_all(&d).ok();
+    }
+
+    #[test]
+    fn config_relue_a_l_identique() {
+        let f =
+            std::env::temp_dir().join(format!("copilote-conf-{}/config.json", std::process::id()));
+        let c = Config {
+            dossier_jeu: Some("X:/LIVE".into()),
+            telemetrie: true,
+            ..Default::default()
+        };
+        c.ecrire(&f).unwrap();
+        assert_eq!(Config::lire(&f), c);
+        std::fs::remove_dir_all(f.parent().unwrap()).ok();
+    }
+}

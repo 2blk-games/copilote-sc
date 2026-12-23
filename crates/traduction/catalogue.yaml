@@ -1,0 +1,59 @@
+# Traductions proposées par le Copilote. À relire à chaque patch (docs/routine-patch.md) :
+# relancer outils/traductions/mesurer.py, mettre `qualite` à jour, choisir `recommandee`.
+- id: circuspes
+  nom: Circuspes
+  auteurs: la communauté francophone de traduction.circuspes.fr
+  page: https://traduction.circuspes.fr/fr/
+  telechargement: https://traduction.circuspes.fr/download/global.ini
+  licence: Aucune licence publiée (téléchargée depuis le site des auteurs, jamais redistribuée)
+  langue: french_(france)
+  resume: Français naturel, relu par la communauté, et presque aucune information du jeu perdue.
+  points_faibles:
+    - Quelques textes provisoires de CIG restent en anglais.
+  recommandee: true
+  qualite:
+    version_jeu: 5.0.0
+    lu_le: 2026-12-21
+    source: outils/traductions/mesurer.py
+    confiance: haute
+    phrases_fr_pct: 98.7
+    textes_variable_perdue: 1
+    accents: true
+- id: scefra
+  nom: SCEFRA
+  auteurs: SPEED0U et la communauté SCEFRA
+  page: https://github.com/SPEED0U/Scefra
+  telechargement: https://raw.githubusercontent.com/SPEED0U/Scefra/main/french_(france)/global.ini
+  licence: CC BY-NC-ND 4.0 (fichier non modifié, crédit à SPEED0U)
+  langue: french_(france)
+  resume: La plus couvrante d'un cheveu. Base ChatGPT corrigée par la communauté.
+  points_faibles:
+    - Des phrases traduites mot à mot, quelques contresens.
+    - 233 textes ont perdu une information variable (lieu, vaisseau, numéro).
+  qualite:
+    version_jeu: 5.0.0
+    lu_le: 2026-12-21
+    source: outils/traductions/mesurer.py
+    confiance: haute
+    phrases_fr_pct: 98.9
+    textes_variable_perdue: 233
+    accents: true
+- id: 404trad
+  nom: 404Trad
+  auteurs: "[404]Raz0rLegend, avec le pack de MrKraken"
+  page: https://github.com/Raz0rLegend/404-VerseTrad
+  telechargement: https://raw.githubusercontent.com/Raz0rLegend/404-VerseTrad/main/Trad-France/data/Localization/french_(france)/global.ini
+  licence: Aucune licence publiée (téléchargée depuis la page de l'auteur, jamais redistribuée)
+  langue: french_(france)
+  resume: Français naturel et infos en plus dans les contrats, mais écrite sans accents.
+  points_faibles:
+    - Aucun accent dans tout le jeu.
+    - 21 fiches d'armes citent le mauvais fabricant.
+  qualite:
+    version_jeu: 5.0.0
+    lu_le: 2026-12-21
+    source: outils/traductions/mesurer.py
+    confiance: haute
+    phrases_fr_pct: 96.7
+    textes_variable_perdue: 3
+    accents: false

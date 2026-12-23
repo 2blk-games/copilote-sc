@@ -1,0 +1,7 @@
+id: objectif_termine
+nom: "Objectif terminé"
+cree_pour: 5.0.0
+vu_en: [5.0.0]
+verifie_pour: 5.0.0
+verifie_le: 2026-12-21
+exemple: "<2026-12-20T19:58:08.591Z> [Notice] <SHUDEvent_OnNotification> Added notification \"Objective Complete: Go to Deathrite Lab"

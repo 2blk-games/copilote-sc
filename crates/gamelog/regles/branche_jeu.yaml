@@ -1,0 +1,7 @@
+id: branche_jeu
+nom: "Branche du client (version du patch)"
+cree_pour: 5.0.0
+vu_en: [5.0.0]
+verifie_pour: 5.0.0
+verifie_le: 2026-12-21
+exemple: "<2026-12-20T19:28:14.734Z> Branch: sc-alpha-5.0.0"

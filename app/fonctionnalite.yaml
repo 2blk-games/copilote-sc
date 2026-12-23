@@ -1,0 +1,272 @@
+- id: tableau.etat_direct
+  nom: Tableau de bord en direct (lieu, mission suivie, quantum, solde)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-21
+  verifie_par: [tests]
+  depend_de:
+    telemetrie: [actor.state.uec_balance, actor.state.location, actor.state.crime_stat, actor.state.tracked_contract, vehicle.state.quantum_travel, vehicle.state.name, game.state]
+    gamelog: [branche_jeu, entree_univers, lieu_inventaire, juridiction, armistice, quantum_route, quantum_arrivee, contrat_accepte, contrat_identifie, objectif_nouveau, mission_terminee, vaisseau_quitte]
+  tests: [app/src-tauri/src/etat.rs, crates/telemetrie/tests/mock.rs]
+  notes: "Télémétrie testée contre le faux jeu du SDK seulement ; à vérifier en jeu."
+- id: journal.evenements
+  nom: Journal d'événements SQLite et import des anciens Game.log
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-21
+  verifie_par: [tests]
+  depend_de:
+    gamelog: [version_jeu, branche_jeu, entree_univers, lieu_inventaire, achat_marchandise, vente_marchandise, transaction_refusee, achat_boutique, quantum_route, quantum_arrivee, contrat_accepte, contrat_identifie, mission_terminee, objectif_nouveau, objectif_termine, plan_recu, juridiction, armistice, espace_surveille, vaisseau_quitte]
+    telemetrie: [actor.state.uec_balance, actor.state.location, actor.state.tracked_contract]
+  tests: [crates/journal/src/lib.rs, crates/gamelog/tests/evenements.rs]
+- id: config.assistant
+  nom: Assistant de configuration (dossier du jeu, télémétrie, données)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-21
+  verifie_par: [tests]
+  depend_de:
+    telemetrie: [profil.attributes.GameTelemetryPassphrase, user_cfg.server.game.telemetry.enabled]
+    gamelog: [branche_jeu]
+  tests: [app/src-tauri/src/config.rs, crates/telemetrie/src/lib.rs]
+- id: tableau.ecrans
+  nom: Écrans en onglets (Général, Vol, À pied, Minage, Trading, Carte, Actions), onglet qui suit la situation (combat, minage, cargaison achetée), panneaux masquables et détachables, phrase d'état et voyants au pied
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-22
+  verifie_par: [tests]
+  depend_de:
+    telemetrie: [actor.state.locomotion, actor.state.crew_role, actor.state.operator_mode, actor.vitals, actor.environment, vehicle.state.flight, vehicle.state.shields, vehicle.state.health, vehicle.state.power, vehicle.state.annunciators, vehicle.state.master_mode, game.state]
+  tests: [crates/telemetrie/src/demo.rs, packages/domaine/tests/declencheurs.test.ts, packages/domaine/tests/synthese.test.ts]
+  notes: "Refait le 22/12 dans l'identité Verrière (ADR 0011). Revérifié par tests (phrase d'état, conseil du copilote, boucliers coupés) et en images avec un état simulé (croisière, combat, saut, posé, à pied, sans jeu) ; à vérifier en jeu. La cargaison vient des règles Game.log de commerce, pas encore revues en 5.0."
+- id: vol.commandes_rapides
+  nom: Commandes rapides de l'écran Vol (feux, train, VTOL, vol couplé, portes, prêt au vol, leurres) et énergie par système avec priorité des moteurs, boucliers et armes
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-22
+  verifie_par: [tests]
+  depend_de:
+    telemetrie: [ListTriggerableActions, TriggerGameAction, vehicle.state.power, vehicle.state.flight, vehicle.state.doors, vehicle.state.lights_enabled, weapons.countermeasures]
+    donnees: [raccourcis.json, commandes.json]
+  tests: [app/tests/raccourcis.test.ts]
+  notes: "Voir ADR 0011 et 0006. Vérifié par tests : chaque identifiant du paquet existe dans commandes.json (fichiers du jeu 5.0.0). Pas encore essayé en jeu : un bouton reste grisé tant que le jeu n'annonce pas son action. Le jeu ne donne de priorité que pour trois groupes et ne renvoie pas le niveau réglé."
+- id: actions.jeu
+  nom: Actions officielles envoyées au jeu sur appui du joueur (verrou 1 s)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-22
+  verifie_par: [tests]
+  depend_de:
+    telemetrie: [ListTriggerableActions, TriggerGameAction]
+    donnees: [commandes.json]
+  tests: [crates/telemetrie/src/lib.rs, app/tests/actions.test.ts]
+  notes: "Voir ADR 0006. Menu par familles revérifié le 22/12 par tests (rangement, noms, recherche) et en image avec 70 actions réelles du paquet 5.0.0 ; l'envoi au jeu reste à essayer avec « Game Telemetry Actions ». Le champ `category` est supposé être l'identifiant de la carte d'actions (test du SDK : lights_controller) ; sinon l'app retrouve la carte par l'identifiant de l'action."
+- id: demo.partie_simulee
+  nom: Mode démo (partie simulée de 2 minutes, sans écriture dans le journal)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-21
+  verifie_par: [tests]
+  depend_de:
+    telemetrie: [sc.game.telemetry.v1]
+  tests: [crates/telemetrie/src/demo.rs]
+- id: alertes.vocales
+  nom: Alarmes du vaisseau, alerte missile sobre et alertes vocales en français
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-21
+  verifie_par: [tests]
+  depend_de:
+    telemetrie: [vehicle.state.annunciators, vehicle.state.shields, vehicle.state.health, actor.vitals, vehicle.state.flight.instruments.hydrogen_fuel]
+  tests: [crates/telemetrie/src/demo.rs]
+  notes: "Voix de Windows (fr-FR) à vérifier sur le PC."
+- id: minage.casse
+  nom: Écran Minage et panneau « Casse de roche » (vaisseau reconnu, équipement par vaisseau, verdict et gaz)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-21
+  verifie_par: [tests]
+  depend_de:
+    telemetrie: [vehicle.state.name]
+    donnees: [patchs/5.0.0/minage.json]
+  tests: [packages/minage/tests/calcul.test.ts]
+  notes: "Modèle de casse communautaire (confiance moyenne) : à confirmer en jeu sur quelques roches."
+- id: commandes.installation
+  nom: Écran Commandes (les deux SOL-R 2 dessinés, action de chaque bouton par situation et par couche, recherche, modifications, état des sticks, de Joystick Gremlin et des vJoy)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-22
+  verifie_par: [tests]
+  depend_de:
+    fichiers_jeu: [user/client/0/Profiles/default/actionmaps.xml, user/client/0/controls/mappings]
+    donnees: [patchs/5.0.0/commandes.json]
+  tests: [app/src-tauri/src/commandes.rs, app/tests/commandes.test.ts, packages/commandes/tests/commandes.test.ts]
+  notes: "ADR 0012 : l'app écrit un nouveau profil, jamais actionmaps.xml ni le profil Joystick Gremlin. Écran vu avec les vrais fichiers de Nate dans une app simulée (22/12), pas encore dans l'app installée. Détection des sticks testée sur son PC le 21/12."
+- id: minage.lecture_scan
+  nom: Lecture auto du panneau de scan de minage à l'écran (OCR de Windows, option du joueur)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-21
+  verifie_par: [tests]
+  depend_de:
+    ecran_jeu: [panneau SCAN RESULTS : masse, résistance, instabilité]
+  tests: [crates/scanner/src/lib.rs]
+  notes: "Lecture testée sur des lignes d'exemple seulement : à régler sur une vraie capture de scan 5.0."
+- id: vol.hologramme
+  nom: Hologramme du vaisseau piloté (modèles générés sur le PC depuis le jeu)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-22
+  verifie_par: [tests]
+  depend_de:
+    telemetrie: [vehicle.state.name, vehicle.state.health]
+    fichiers_locaux: [hologrammes/index.json]
+  tests: [app/tests/hologramme.test.ts]
+  notes: "Rendu (surface pleine, arêtes vives) vérifié en image le 22/12 avec le Cutlass Black extrait du jeu de Nate. Le modèle se cherche par `vaisseau.classe` puis par le nom ; états « génération en cours » et « échec » vus en image avec un index simulé."
+- id: pied.silhouette
+  nom: Écran À pied (silhouette en armure générée sur le PC depuis le jeu, constantes et environnement en relevés)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-22
+  verifie_par: [tests]
+  depend_de:
+    telemetrie: [actor.vitals, actor.environment]
+    fichiers_locaux: [hologrammes/pilote.glb, hologrammes/pilote_marine_heavy_pose.glb, hologrammes/pilote_marine_heavy.glb]
+  tests: [crates/telemetrie/src/demo.rs]
+  notes: "Rendu vérifié en image le 22/12 avec l'armure lourde extraite du jeu de Nate (pose et articulation). La télémétrie ne dit pas quelle armure est portée : la silhouette est la même pour tous. Pouls en courbe de 2 minutes (1 relevé par seconde). Pas de blessures par membre : ActorVitals 5.0.4 ne les donne pas."
+- id: minage.cadran
+  nom: Cadran de puissance du minage (échelle de gaz, aiguille, roche en hologramme dont la taille suit la masse)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-22
+  verifie_par: [tests]
+  depend_de:
+    donnees: [patchs/5.0.0/minage.json]
+  tests: [app/tests/roche.test.ts, packages/minage/tests/calcul.test.ts]
+  notes: "La roche est fabriquée par l'app (aucun modèle du jeu) : le jeu ne donne ni la forme ni la composition de la roche visée."
+- id: trading.pont_jeu
+  nom: La page Trading reçoit vaisseau et solde de la télémétrie
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-21
+  verifie_par: [tests]
+  depend_de:
+    telemetrie: [vehicle.state.name, actor.state.uec_balance]
+  tests: []
+  notes: "À vérifier en jeu."
+
+- id: carte.ecran
+  nom: Écran Carte (globes, recherche de services et de ressources, fiche, trajet depuis la position du joueur, ouverture de la carte du jeu)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-21
+  verifie_par: [tests]
+  depend_de:
+    telemetrie: [actor.state.location, actor.state.tracked_contract, vehicle.state.quantum_travel, ListTriggerableActions, TriggerGameAction]
+    donnees: [patchs/5.0.0/carte.json, patchs/5.0.0/ceintures.json]
+  tests: [app/tests/carte.test.ts, app/tests/globes.test.ts, packages/carte/tests/carte.test.ts]
+  notes: "Vérifié en images avec un état simulé. À essayer en jeu : reconnaissance de la position, action v_starmap, collage du nom dans la recherche de la carte, terminaux des garages."
+- id: vol.hologramme_auto
+  nom: Hologramme généré depuis le jeu à la montée dans un vaisseau inconnu
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-22
+  verifie_par: [tests]
+  depend_de:
+    telemetrie: [vehicle.state.class_name, vehicle.state.name]
+    fichiers_jeu: [Data.p4k]
+  tests: [app/src-tauri/src/hologrammes.rs]
+  notes: "StarBreaker non lancé dans les tests (Linux) : à vérifier en jeu, au premier vaisseau inconnu."
+- id: vol.armes_leurres
+  nom: Armes, leurres, portes et lancement du quantum dans l'état en direct
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-22
+  verifie_par: [tests]
+  depend_de:
+    telemetrie: [weapons.weapons, weapons.countermeasures, weapons.preset_name, vehicle.state.doors, vehicle.state.quantum_travel.spool_ratio, vehicle.state.quantum_travel.calibration_ratio]
+  tests: [crates/telemetrie/src/demo.rs]
+  notes: "Champs lus d'après les protos sc-5.0.4, vus en démo seulement."
+- id: vol.instruments
+  nom: Écran Vol (ruban de cap, vitesse, réservoirs, voyants, systèmes, armes et leurres, préparation du saut)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-22
+  verifie_par: [tests]
+  depend_de:
+    telemetrie: [vehicle.state.flight, vehicle.state.power, vehicle.state.doors, vehicle.state.quantum_travel, weapons.weapons, weapons.countermeasures, weapons.preset_name]
+  tests: [crates/telemetrie/src/demo.rs]
+  notes: "Vu en image le 22/12 à 1600 × 900 et 2560 × 1380 avec un état simulé ; à essayer en jeu. Un bouclier à une seule face (bulle) donne un seul arc."
+- id: tableau.echelle
+  nom: Mise à l'échelle de toute l'app selon la taille de la fenêtre (dessin de référence 1600 × 900)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-22
+  verifie_par: [tests]
+  depend_de: {}
+  tests: [app/tests/echelle.test.ts]
+  notes: "Indépendant du jeu. Vu en image à 1600 × 900 (échelle 1) et 2560 × 1380 (échelle 1,53), carte comprise (le clic tombe juste) ; à confirmer sur l'écran de Nate."
+- id: app.mise_a_jour
+  nom: Mise à jour automatique proposée au lancement (versions GitHub signées)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-22
+  verifie_par: [tests]
+  depend_de: {}
+  tests: []
+  notes: "Indépendant du jeu. Compilé et vérifié par svelte-check ; le premier vrai passage d'une version à la suivante reste à voir sur le PC de Nate."
+- id: plans.ecran
+  nom: Écran Plans et récompenses (plans, Wikelo, liste de chasse, rangs) et panneau « À gagner »
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-22
+  verifie_par: [tests]
+  depend_de:
+    donnees: [patchs/5.0.0/missions.json, patchs/5.0.0/carte.json]
+    gamelog: [contrat_identifie, contrat_accepte, plan_recu, mission_terminee]
+  tests: [app/tests/plans.test.ts, packages/missions/tests/missions.test.ts]
+  notes: "Vu en image le 22/12 à 1600 × 900 et 1200 × 800 avec un état simulé ; à essayer en jeu. Les plans acquis viennent du journal (les noms de chargeurs y sont écrits sans leur capacité) et se corrigent à la main ; les rangs, la chasse et les cases restent sur le PC."
+- id: hud.fenetre
+  nom: HUD sur le jeu (fenêtre transparente toujours devant, sans focus, traversée par la souris, posée dans un coin de l'écran principal)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-23
+  verifie_par: [tests]
+  depend_de:
+    telemetrie: [vehicle.state.quantum_travel, actor.state.tracked_contract, actor.state.location, vehicle.state.annunciators, vehicle.state.shields, vehicle.state.health, actor.vitals, game.state]
+  tests: [app/src-tauri/src/hud.rs, app/tests/hud.test.ts]
+  notes: "Voir ADR 0004. Vérifié par tests (position par ancre, lignes, durée d'une alerte) et en image pour le contenu. Pas encore lancé sous Windows : à vérifier sur le PC que la fenêtre est bien transparente, passe au-dessus du jeu en Plein écran, laisse passer la souris, et ce qu'elle coûte en images par seconde."
+- id: encyclopedie.ecran
+  nom: Écran Encyclopédie (recherche unique, fiche, où acheter ou louer avec les prix UEX, où ramasser, où miner, vue Livraisons)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-23
+  verifie_par: [tests]
+  depend_de:
+    donnees: [patchs/5.0.0/catalogue.json, patchs/5.0.0/butin.json, patchs/5.0.0/gisements.json, patchs/5.0.0/carte.json, patchs/5.0.0/missions.json, patchs/5.0.0/livraisons.json]
+  tests: [packages/encyclopedie/tests/encyclopedie.test.ts, packages/encyclopedie/tests/livraisons.test.ts, app/tests/uex.test.ts]
+  notes: "Vu en image le 23/12 à 1600 × 900 avec un état simulé et des réponses UEX inventées à la forme de l'API ; la vraie demande à UEX depuis l'app installée reste à voir chez Nate. Les prix sont demandés à UEX sans jeton à l'ouverture de l'écran et gardés un jour sur le PC ; rien du joueur n'est envoyé."

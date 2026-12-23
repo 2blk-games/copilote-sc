@@ -1,0 +1,106 @@
+<?xml version="1.0" ?>
+<!-- Profil Joystick Gremlin réduit, écrit pour les tests : deux sticks, deux couches. -->
+<profile version="14">
+    <inputs>
+        <input>
+            <device-id>aaaa</device-id><input-type>button</input-type><mode>SCM Mode</mode><input-id>1</input-id>
+            <action-configuration><root-action>r-g1</root-action><behavior>button</behavior></action-configuration>
+        </input>
+        <input>
+            <device-id>aaaa</device-id><input-type>button</input-type><mode>Modifier</mode><input-id>1</input-id>
+            <action-configuration><root-action>r-g1m</root-action><behavior>button</behavior></action-configuration>
+        </input>
+        <input>
+            <device-id>aaaa</device-id><input-type>button</input-type><mode>SCM Mode</mode><input-id>19</input-id>
+            <action-configuration><root-action>r-g19</root-action><behavior>button</behavior></action-configuration>
+        </input>
+        <input>
+            <device-id>aaaa</device-id><input-type>button</input-type><mode>SCM Mode</mode><input-id>28</input-id>
+            <action-configuration><root-action>r-g28</root-action><behavior>button</behavior></action-configuration>
+        </input>
+        <input>
+            <device-id>aaaa</device-id><input-type>axis</input-type><mode>Modifier</mode><input-id>4</input-id>
+            <action-configuration>
+                <root-action>r-g-a4-bas</root-action><behavior>button</behavior>
+                <virtual-button><lower-limit>-1.0</lower-limit><upper-limit>-0.95</upper-limit><axis-button-direction>anywhere</axis-button-direction></virtual-button>
+            </action-configuration>
+        </input>
+        <input>
+            <device-id>bbbb</device-id><input-type>axis</input-type><mode>SCM Mode</mode><input-id>1</input-id>
+            <action-configuration><root-action>r-d-x</root-action><behavior>axis</behavior></action-configuration>
+        </input>
+        <input>
+            <device-id>bbbb</device-id><input-type>axis</input-type><mode>SCM Mode</mode><input-id>4</input-id>
+            <action-configuration><root-action>r-d-souris</root-action><behavior>axis</behavior></action-configuration>
+        </input>
+    </inputs>
+    <library>
+        <action id="r-g1" type="root"><actions><action-id>v-g1</action-id></actions></action>
+        <action id="v-g1" type="map-to-vjoy">
+            <property type="int"><name>vjoy-device-id</name><value>1</value></property>
+            <property type="int"><name>vjoy-input-id</name><value>1</value></property>
+            <property type="input_type"><name>vjoy-input-type</name><value>button</value></property>
+        </action>
+        <action id="r-g1m" type="root"><actions><action-id>v-g1m</action-id></actions></action>
+        <action id="v-g1m" type="map-to-vjoy">
+            <property type="int"><name>vjoy-device-id</name><value>1</value></property>
+            <property type="int"><name>vjoy-input-id</name><value>51</value></property>
+            <property type="input_type"><name>vjoy-input-type</name><value>button</value></property>
+        </action>
+        <action id="r-g19" type="root"><actions><action-id>d-g19</action-id><action-id>t-g19</action-id></actions></action>
+        <action id="d-g19" type="description">
+            <property type="string"><name>description</name><value>Tap for lights &amp; hold for night vision.</value></property>
+        </action>
+        <action id="t-g19" type="tempo">
+            <short-actions><action-id>v-g19</action-id></short-actions>
+            <long-actions><action-id>m-g19</action-id></long-actions>
+        </action>
+        <action id="v-g19" type="map-to-vjoy">
+            <property type="int"><name>vjoy-device-id</name><value>1</value></property>
+            <property type="int"><name>vjoy-input-id</name><value>19</value></property>
+            <property type="input_type"><name>vjoy-input-type</name><value>button</value></property>
+        </action>
+        <action id="m-g19" type="macro">
+            <macro-action type="vjoy">
+                <property type="int"><name>vjoy-id</name><value>1</value></property>
+                <property type="input_type"><name>input-type</name><value>button</value></property>
+                <property type="int"><name>input-id</name><value>95</value></property>
+                <property type="bool"><name>value</name><value>True</value></property>
+            </macro-action>
+            <macro-action type="vjoy">
+                <property type="int"><name>vjoy-id</name><value>1</value></property>
+                <property type="input_type"><name>input-type</name><value>button</value></property>
+                <property type="int"><name>input-id</name><value>95</value></property>
+                <property type="bool"><name>value</name><value>False</value></property>
+            </macro-action>
+        </action>
+        <action id="r-g28" type="root"><actions><action-id>c-g28</action-id></actions></action>
+        <action id="c-g28" type="change-mode">
+            <property type="string"><name>change-type</name><value>Temporary</value></property>
+            <target-mode><property type="string"><name>name</name><value>Modifier</value></property></target-mode>
+        </action>
+        <action id="r-g-a4-bas" type="root"><actions><action-id>v-g-a4-bas</action-id></actions></action>
+        <action id="v-g-a4-bas" type="map-to-vjoy">
+            <property type="int"><name>vjoy-device-id</name><value>1</value></property>
+            <property type="int"><name>vjoy-input-id</name><value>45</value></property>
+            <property type="input_type"><name>vjoy-input-type</name><value>button</value></property>
+        </action>
+        <action id="r-d-x" type="root"><actions><action-id>v-d-x</action-id></actions></action>
+        <action id="v-d-x" type="map-to-vjoy">
+            <property type="int"><name>vjoy-device-id</name><value>2</value></property>
+            <property type="int"><name>vjoy-input-id</name><value>1</value></property>
+            <property type="input_type"><name>vjoy-input-type</name><value>axis</value></property>
+        </action>
+        <action id="r-d-souris" type="root"><actions><action-id>s-d</action-id></actions></action>
+        <action id="s-d" type="map-to-mouse"><property type="string"><name>mode</name><value>Motion</value></property></action>
+    </library>
+    <modes>
+        <mode>SCM Mode</mode>
+        <mode parent="SCM Mode">Modifier</mode>
+    </modes>
+    <settings><startup-mode>SCM Mode</startup-mode></settings>
+    <devices>
+        <device><device-id>aaaa</device-id><device-name>Sol-R [L] Flightstick</device-name></device>
+        <device><device-id>bbbb</device-id><device-name>Sol-R [R] Flightstick</device-name></device>
+    </devices>
+</profile>

@@ -1,0 +1,7 @@
+id: achat_boutique
+nom: "Achat en boutique (objets)"
+cree_pour: 5.0.0
+vu_en: [5.0.0]
+verifie_pour: 5.0.0
+verifie_le: 2026-12-21
+exemple: "<2026-12-20T21:26:54.963Z> [Notice] <CEntityComponentShopUIProvider::SendShopBuyRequest> Sending SShopBuyRequest - playerId[100000000001] shopId[991533211003] shopName[SCShop_Novelty_Kiosk_NewBabbage] kioskId[991533210970] client_price[40.000000] itemClassGUID[3d4210ba-aaa9-4154-b3a9-2b917d832257] itemName[Drink_bottle_vestal_01_a] quantity[10]  [Team_CoreGameplayFeatures][Shops][UI]"

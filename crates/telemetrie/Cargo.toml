@@ -1,0 +1,18 @@
+[package]
+name = "telemetrie"
+description = "Connecteur de télémétrie officielle (SDK CIG) : connexion, mot de passe, aperçu des trames"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+sc-telemetry-client.workspace = true
+sc-telemetry-proto.workspace = true
+serde.workspace = true
+tokio.workspace = true
+quick-xml = "0.38"
+
+[dev-dependencies]
+sc-telemetry-mock.workspace = true
+tokio = { workspace = true, features = ["full", "test-util"] }

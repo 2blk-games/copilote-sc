@@ -1,0 +1,36 @@
+- id: equipement.armes
+  nom: Comparateur d'armes de vaisseau (dégâts par seconde, par tir, portée, vitesse, munitions)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-23
+  verifie_par: [tests]
+  depend_de:
+    donnees: [patchs/5.0.0/equipement.json]
+  tests: [packages/equipement/tests/equipement.test.ts]
+  notes: "Valeurs de base lues dans les fiches du jeu 5.0.0 (DataCore) le 23/12 : dégâts d'un tir × cadence. Surchauffe, réserve d'énergie, puissance et résistances non comptées. Pas encore comparé à ce que le jeu affiche en boutique ni à un essai de tir : à faire en jeu sur deux ou trois armes. Les armes à distorsion ont des dégâts à zéro dans les fiches lues : affichées « — », pas comptées. Les armes « propres à un vaisseau » sont repérées par le nom du fichier et les étiquettes de la fiche, faute de champ officiel."
+- id: equipement.loadout
+  nom: Équipement d'un vaisseau (armes par emplacement, armes possibles par taille, bilan pilote et tourelles, boucliers, missiles)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-23
+  verifie_par: [tests]
+  depend_de:
+    donnees: [patchs/5.0.0/equipement.json]
+    telemetrie: [vehicle.class_name]
+  tests: [packages/equipement/tests/equipement.test.ts]
+  notes: "Équipement par défaut et tailles acceptées lus dans la fiche du vaisseau et de sa monture d'origine. Qui tire (pilote ou tourelle) est déduit du nom de l'emplacement et de l'équipage, car le paquet range des canons de pilote parmi les tourelles : à confirmer en jeu. Changer de monture (fixe au lieu d'orientable, pour gagner une taille) n'est pas géré. L'app ne monte rien dans le jeu. Vu en image avec le Cutlass Black ; pas encore comparé au gestionnaire d'équipement du jeu."
+- id: equipement.flotte
+  nom: Ma flotte (vaisseaux saisis par le joueur, surnom, note, équipement gardé, dernier lieu vu dans le journal)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-23
+  verifie_par: [tests]
+  depend_de:
+    donnees: [patchs/5.0.0/equipement.json]
+    gamelog: [vaisseau_quitte]
+    telemetrie: [actor.state.location]
+  tests: [packages/equipement/tests/equipement.test.ts]
+  notes: "Le jeu ne donne pas la liste des vaisseaux possédés : la flotte est saisie et gardée sur le PC (stockage local copilote.hangar.v1). L'app propose d'ajouter les modèles pilotés d'après le journal."

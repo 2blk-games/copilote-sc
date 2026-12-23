@@ -1,0 +1,182 @@
+// Aperçu de l'app hors de Windows : sert app/dist, simule le moteur Tauri et prend des captures.
+//   node outils/apercu/vue.mjs --scene combat --route '#/tableau/vol' --taille 1600x900 --sortie vol.png
+//   node outils/apercu/vue.mjs --tout /tmp/captures --taille 2560x1440
+// Options et liste des routes : LISEZMOI.md, ou `--aide`.
+import { createRequire } from 'node:module';
+import { createServer } from 'node:http';
+import { execSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
+import { dirname, extname, join, normalize, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
+import { poserFauxTauri, reponses, uex } from './faux-jeu.mjs';
+import { SCENES } from './scenes.mjs';
+
+const RACINE = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+
+// Une route = ce que le joueur ouvre. Les fenêtres à part (#/ecran, #/panneau-…) ont une vraie adresse dans l'app ;
+// les autres sont des clics dans la fenêtre principale : bouton du menu, puis onglet.
+const ONGLETS = { general: 'Général', vol: 'Vol', pied: 'À pied', minage: 'Minage', trading: 'Trading', carte: 'Carte', actions: 'Actions', session: 'Session' };
+const MODULES = { tableau: 'Tableau de bord', session: 'Session', encyclopedie: 'Encyclopédie', hangar: 'Hangar', journal: 'Journal', trading: 'Trading', carte: 'Carte', plans: 'Plans', traduction: 'Traduction', minage: 'Minage', commandes: 'Commandes', parametres: 'Paramètres' };
+const VUES_PLANS = { plans: 'Plans', wikelo: 'Wikelo', chasse: 'Ma chasse', rangs: 'Mes rangs' };
+const VUES_HANGAR = { equipement: 'Équipement', armes: 'Armes', flotte: 'Ma flotte' };
+const VUES_ENCYCLOPEDIE = { livraisons: 'Livraisons' };
+const VUES_SESSION = { bilan: 'Bilan', partage: 'Partage', minuteurs: 'Minuteurs', tournee: 'Tournée', affaires: 'Mes affaires', depart: 'Avant de partir' };
+
+// Ce que `--tout` parcourt : chaque écran, dans les scènes où il a quelque chose à montrer.
+const TOURNEE = [
+  ...['vide', 'croisiere', 'combat', 'gamelog'].map((s) => ['#/tableau/general', s]),
+  ...['vide', 'croisiere', 'combat', 'missile', 'quantum', 'pose', 'demo'].map((s) => ['#/tableau/vol', s]),
+  ...['vide', 'pied', 'combat'].map((s) => ['#/tableau/pied', s]),
+  ...['vide', 'minage'].map((s) => ['#/tableau/minage', s]),
+  ...['vide', 'cargaison'].map((s) => ['#/tableau/trading', s]),
+  ['#/tableau/carte', 'quantum'], ['#/tableau/actions', 'vide'], ['#/tableau/actions', 'croisiere'],
+  ...['trading', 'carte', 'minage', 'journal', 'traduction', 'commandes'].flatMap((m) => [[`#/${m}`, 'vide'], [`#/${m}`, m === 'minage' ? 'minage' : 'croisiere']]),
+  ...Object.keys(VUES_PLANS).map((v) => [`#/plans/${v}`, 'croisiere']), ['#/plans/plans', 'vide'], ['#/parametres', 'croisiere'],
+  ['#/ecran', 'combat'], ['#/ecran', 'vide'],
+  ...Object.keys(VUES_SESSION).flatMap((v) => [[`#/session/${v}`, 'croisiere', { session: true }], [`#/session/${v}`, 'vide']]),
+  ['#/tableau/session', 'croisiere', { session: true }], ['#/tableau/session', 'vide'],
+  ['#/encyclopedie', 'croisiere'], ...['casque', 'P4-AR', 'cutlass black', 'ouratite', 'Daymar', 'zzzz'].map((texte) => ['#/encyclopedie', 'croisiere', { texte }]),
+  ['#/encyclopedie', 'croisiere', { texte: 'cutlass black', 'sans-uex': true }],
+  ['#/hangar/equipement', 'vide'], ['#/hangar/equipement', 'croisiere'], ...['Mustang Alpha', 'Hammerhead', 'Freelancer DUR'].map((texte) => ['#/hangar/equipement', 'vide', { texte, clic: ['css=.champ li button'] }]),
+  ['#/hangar/armes', 'vide'], ['#/hangar/armes', 'vide', { texte: 'sledge' }], ['#/hangar/armes', 'vide', { texte: 'zzzz' }],
+  ['#/hangar/flotte', 'vide'], ['#/hangar/flotte', 'croisiere', { flotte: true }],
+  ['#/encyclopedie/livraisons', 'croisiere'], ['#/encyclopedie/livraisons', 'croisiere', { texte: 'everus' }], ['#/encyclopedie/livraisons', 'croisiere', { texte: 'zzzz' }],
+  ['#/palette', 'croisiere'], ['#/palette', 'croisiere', { texte: 'daymar' }], ['#/palette', 'croisiere', { texte: 'où miner de la laranite' }],
+  ...['sans', 'avec', 'erreur', 'plafond', 'lent'].map((ia) => ['#/palette', 'croisiere', { ia, texte: 'par où commencer le minage en solo ?', clic: ia === 'sans' || ia === 'plafond' ? [] : ["Demander à l'IA"] }]),
+  ['#/parametres', 'croisiere', { ia: 'avec', hud: 'complet' }],
+];
+const HUDS = [['croisiere', {}], ['croisiere', { session: true }], ['quantum', { session: true }], ['combat', {}], ['missile', {}], ['pied', {}], ['vide', { session: true }], ['menu', { session: true }]];
+const PANNEAUX = ['situation', 'lieu', 'mission', 'gains', 'minuteurs', 'tournee', 'quantum', 'solde', 'vaisseau', 'coque', 'armes', 'defense', 'energie', 'commandes', 'journal', 'vol', 'pied', 'actions', 'minage', 'hologramme', 'carte', 'commerce'];
+
+const { values: o } = parseArgs({ options: {
+  scene: { type: 'string', default: 'croisiere' }, route: { type: 'string', default: '#/' }, taille: { type: 'string', default: '1600x900' },
+  sortie: { type: 'string', default: 'apercu.png' }, tout: { type: 'string' }, filtre: { type: 'string' }, dist: { type: 'string', default: join(RACINE, 'app/dist') },
+  clic: { type: 'string', multiple: true, default: [] }, texte: { type: 'string' }, attente: { type: 'string', default: '900' }, maj: { type: 'string' },
+  assistant: { type: 'boolean', default: false }, 'sans-modele': { type: 'boolean', default: false }, 'sans-commandes': { type: 'boolean', default: false }, aide: { type: 'boolean', default: false },
+  ia: { type: 'string', default: 'sans' }, session: { type: 'boolean', default: false }, flotte: { type: 'boolean', default: false }, 'sans-uex': { type: 'boolean', default: false }, hud: { type: 'string' }, fond: { type: 'string', default: 'sombre' },
+} });
+if (o.aide || !SCENES[o.scene]) {
+  console.log(readFileSync(join(RACINE, 'outils/apercu/LISEZMOI.md'), 'utf8'));
+  if (!o.aide) console.error(`Scène inconnue : ${o.scene}. Scènes : ${Object.keys(SCENES).join(', ')}`);
+  process.exit(o.aide ? 0 : 1);
+}
+if (!existsSync(join(o.dist, 'index.html'))) { console.error(`Rien dans ${o.dist} : lance d'abord « npm run build -w app ».`); process.exit(1); }
+
+function chargerPlaywright() {
+  const ici = createRequire(import.meta.url);
+  try { return ici('playwright'); } catch { return createRequire(join(execSync('npm root -g').toString().trim(), 'x.js'))('playwright'); }
+}
+
+// L'app est servie avec la même politique de sécurité que dans la vraie fenêtre : ce qu'elle bloque se voit ici.
+const CSP = JSON.parse(readFileSync(join(RACINE, 'app/src-tauri/tauri.conf.json'), 'utf8')).app.security.csp.replace("default-src 'self'", "default-src 'self'; script-src 'self' 'unsafe-inline'");
+// Ce qu'il y a derrière le HUD : l'espace, ou le sol clair d'une planète en plein jour (le pire cas).
+const fond = (css) => `body::after { content: ''; position: fixed; inset: 0; z-index: -1; background: ${css}; }`;
+const FONDS = { sombre: fond('radial-gradient(circle at 30% 40%, #1b2440, #04060c)'), clair: fond('linear-gradient(170deg, #dfe9f5 0 45%, #f4ead2 45% 70%, #cdb98f)') };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json' };
+const dist = resolve(o.dist);
+const serveur = createServer((q, r) => {
+  const chemin = decodeURIComponent(new URL(q.url, 'http://x').pathname);
+  const f = normalize(join(dist, chemin === '/' ? 'index.html' : chemin));
+  if (!f.startsWith(dist + sep) || !existsSync(f) || !statSync(f).isFile()) { r.writeHead(404); return r.end(); }
+  r.writeHead(200, { 'content-type': TYPES[extname(f)] ?? 'application/octet-stream', 'content-security-policy': CSP });
+  r.end(readFileSync(f));
+});
+await new Promise((ok) => serveur.listen(0, '127.0.0.1', ok));
+const adresse = `http://127.0.0.1:${serveur.address().port}/`;
+const navigateur = await chargerPlaywright().chromium.launch();
+
+/** Ce qui se voit mal : débordements hors de la fenêtre, défilements, textes « undefined », « NaN »… */
+function controler() {
+  const defauts = [];
+  const nom = (e) => `${e.tagName.toLowerCase()}${typeof e.className === 'string' && e.className ? '.' + e.className.replace(/svelte-\w+/g, '').trim().split(/\s+/).join('.') : ''}`;
+  const texte = document.body.innerText;
+  for (const mot of texte.match(/\b(undefined|NaN|\[object Object\]|Infinity)\b/g) ?? []) defauts.push(`texte « ${mot} »`);
+  if (texte.trim().length < 15) defauts.push('écran vide');
+  for (const e of document.querySelectorAll('body *')) {
+    const s = getComputedStyle(e);
+    if (s.visibility === 'hidden' || s.display === 'none') continue;
+    const dy = e.scrollHeight - e.clientHeight, dx = e.scrollWidth - e.clientWidth;
+    if (e.clientHeight > 0 && /auto|scroll/.test(s.overflowY) && dy > 1) defauts.push(`défile en hauteur : ${nom(e)} (+${dy})`);
+    if (e.clientWidth > 0 && /auto|scroll/.test(s.overflowX) && dx > 1) defauts.push(`défile en largeur : ${nom(e)} (+${dx})`);
+    if (e.clientHeight > 0 && s.overflowY === 'hidden' && dy > 3 && e.children.length && !e.closest('svg')) defauts.push(`rogné en hauteur : ${nom(e)} (${dy})`);
+    if (e.clientWidth > 0 && s.overflowX === 'hidden' && s.textOverflow === 'ellipsis' && dx > 1) defauts.push(`texte coupé : ${nom(e)} « ${e.textContent.trim().slice(0, 50)} »`);
+  }
+  return [...new Set(defauts)];
+}
+
+async function capturer({ route, scene, taille, sortie, ...plus }) {
+  const p = { ...o, ...plus }, { clic: clics, texte } = p;
+  const [width, height] = taille.split('x').map(Number);
+  const [module = '', sous] = route.replace(/^#?\/?/, '').split('/');
+  const aPart = module === 'ecran' || module === 'hud' || module.startsWith('panneau-');
+  const page = await navigateur.newPage({ viewport: { width, height }, deviceScaleFactor: 1, locale: 'fr-FR', timezoneId: 'Europe/Paris', reducedMotion: 'reduce' });
+  const erreurs = [];
+  page.on('pageerror', (e) => erreurs.push(`exception : ${e.message}`));
+  // Chromium sans carte graphique se plaint de la lenteur de WebGL : ce n'est pas un défaut de l'app.
+  page.on('console', (m) => { if (/error|warning/.test(m.type()) && !/GPU stall|GL Driver|WebGL/i.test(m.text())) erreurs.push(`console ${m.type()} : ${m.text()}`); });
+  // Aucun appel ne sort : UEX reçoit des prix inventés, le reste est coupé.
+  await page.route((u) => u.origin !== new URL(adresse).origin && !/^(data|blob):/.test(u.protocol), (r) => {
+    const u = new URL(r.request().url());
+    const entetes = { 'access-control-allow-origin': '*' };
+    if (u.hostname === 'api.uexcorp.uk' && !p['sans-uex']) return r.fulfill({ json: { status: 'ok', data: uex(u.pathname.replace(/^\/2\.0\//, ''), RACINE) }, headers: entetes });
+    if (u.hostname === 'api.star-citizen.wiki') return r.fulfill({ json: { data: [], meta: { last_page: 1 } }, headers: entetes });
+    return r.abort();
+  });
+  await page.addInitScript(poserFauxTauri, { ...reponses(RACINE, scene, { maj: p.maj, assistant: p.assistant, sansModele: p['sans-modele'], sansCommandes: p['sans-commandes'], ia: p.ia, session: p.session, hud: p.hud }), etiquette: module === 'hud' ? 'hud' : aPart ? `f-${module}` : 'principale' });
+  if (scene === 'minage') await page.addInitScript(() => localStorage.setItem('copilote.minage.v1', JSON.stringify({ masse: 6200, resistance: 24, instabilite: 0.3 })));
+  if (module === 'plans' && sous && sous !== 'plans') await page.addInitScript((l) => localStorage.setItem('copilote.plans.v1', l), chasse());
+  if (p.flotte) await page.addInitScript((l) => localStorage.getItem('copilote.hangar.v1') ?? localStorage.setItem('copilote.hangar.v1', l), flotte());
+  await page.goto(adresse + (aPart ? `#/${module}` : ''));
+  await page.waitForTimeout(400);
+  if (module === 'hud') await page.addStyleTag({ content: FONDS[p.fond] ?? FONDS.sombre }).catch(() => {});
+  if (module === 'palette') { await page.keyboard.press('Control+k'); await page.locator('.palette .exemples').waitFor({ timeout: 15000 }).catch(() => erreurs.push('palette : données jamais prêtes')); }
+  const clic = async (cible) => { await cible.first().click({ timeout: 4000 }).catch((e) => erreurs.push(`introuvable : ${e.message.split('\n')[0]}`)); await page.waitForTimeout(250); };
+  if (!aPart && MODULES[module] && module !== 'tableau') await clic(page.getByRole('navigation', { name: 'Modules' }).getByRole('button', { name: MODULES[module], exact: true }));
+  const vue = (module === 'plans' ? VUES_PLANS : module === 'session' ? VUES_SESSION : module === 'hangar' ? VUES_HANGAR : module === 'encyclopedie' ? VUES_ENCYCLOPEDIE : null)?.[sous];
+  if (sous) await clic(page.getByRole('group', { name: module === 'encyclopedie' ? 'Vue' : vue ? 'Vues' : 'Écrans', exact: true }).getByRole('button', { name: vue ? new RegExp(`^${vue}`) : ONGLETS[sous], exact: true }));
+  if (module === 'encyclopedie') await page.locator('.ecran .deux').waitFor({ timeout: 15000 }).catch(() => erreurs.push('encyclopédie : données jamais prêtes'));
+  if (module === 'hangar') await page.locator('.corps input, .corps .tuile').first().waitFor({ timeout: 15000 }).catch(() => erreurs.push('hangar : données jamais prêtes'));
+  if (texte) { await page.locator(module === 'hangar' ? 'main input[type=search]' : 'main input[type=search], .palette input, main input[type=text]')
+    .last().fill(texte, { timeout: 4000 }).catch(() => erreurs.push('aucun champ de recherche ici')); await page.waitForTimeout(300); }
+  for (const c of clics) await clic(c.startsWith('css=') ? page.locator(c.slice(4)) : page.getByRole('button', { name: c }));
+  await page.waitForTimeout(Number(o.attente) + (o.maj ? 4200 : 0) + (module === 'trading' ? 1500 : 0) + (/ency|palette/.test(module) ? 500 : 0));
+  await page.screenshot({ path: sortie });
+  const inconnues = await page.evaluate(() => window.__apercuInconnues);
+  const defauts = await page.evaluate(controler);
+  await page.close();
+  return { erreurs: [...new Set([...erreurs, ...inconnues.map((c) => `commande sans réponse : ${c}`)])], defauts };
+}
+
+/** Une liste de chasse et des rangs, pour que ces vues ne soient pas vides. */
+function chasse() {
+  const m = JSON.parse(readFileSync(join(RACINE, 'donnees/patchs/5.0.0/missions.json'), 'utf8'));
+  const gagnables = m.plans.filter((p) => !p.depart && p.recette?.length).filter((_, i) => i % 97 === 0).slice(0, 5).map((p) => `plan:${p.id}`);
+  return JSON.stringify({ rangs: {}, manuels: {}, chasse: gagnables, coches: {} });
+}
+
+/** Une flotte de quatre vaisseaux : un surnommé et modifié, deux du même modèle, un modèle disparu du patch. */
+function flotte() {
+  const v = (cle, id, plus = {}) => ({ cle, id, surnom: '', note: '', choix: {}, ajouteLe: 1, ...plus });
+  return JSON.stringify({ flotte: [v('a', 'DRAK_Cutlass_Black', { surnom: 'Le Corbeau', note: 'Assurance à vie, rangé à Area18', choix: { 2: 'KLWE_LaserRepeater_S3', 3: 'KLWE_LaserRepeater_S3' } }),
+    v('b', 'RSI_Hermes'), v('c', 'RSI_Hermes', { surnom: 'Fret du groupe' }), v('d', 'ANCIEN_Modele_Disparu')] });
+}
+
+const dire = (titre, { erreurs, defauts }) => { console.log(`${erreurs.length ? '✗' : '✓'} ${titre}`); for (const e of erreurs) console.log(`    ${e}`); for (const d of defauts) console.log(`    · ${d}`); return erreurs.length; };
+let rate = 0;
+if (o.tout) {
+  mkdirSync(o.tout, { recursive: true });
+  const liste = [...TOURNEE.map(([route, scene, plus = {}]) => ({ route, scene, taille: o.taille, ...plus })),
+    ...HUDS.flatMap(([scene, plus]) => ['complet', 'bande'].flatMap((hud) => ['sombre', 'clair'].map((fond) => ({ route: '#/hud', scene, taille: hud === 'bande' ? '900x46' : '400x240', hud, fond, ...plus })))), ...PANNEAUX.map((p) => ({ route: `#/panneau-${p}`, scene: p === 'pied' ? 'pied' : p === 'minage' ? 'minage' : 'combat', taille: '440x340', session: /minuteurs|tournee/.test(p) }))];
+  for (const c of liste) {
+    const nom = `${c.route.replace(/^#\//, '').replaceAll('/', '-')}_${c.scene}${['texte', 'ia', 'hud', 'fond'].map((k) => c[k] && `_${c[k]}`).filter(Boolean).join('').normalize('NFD').replace(/[^\w-]+/g, '-')}${c.session ? '_carnet' : ''}${c.flotte ? '_flotte' : ''}${c['sans-uex'] ? '_sans-uex' : ''}_${c.taille}`;
+    if (o.filtre && !new RegExp(o.filtre).test(nom)) continue;
+    rate += dire(nom, await capturer({ ...c, sortie: join(o.tout, `${nom}.png`) }));
+  }
+} else {
+  mkdirSync(dirname(resolve(o.sortie)), { recursive: true });
+  rate += dire(`${o.route} (${o.scene}, ${o.taille}) → ${o.sortie}`, await capturer({ route: o.route, scene: o.scene, taille: o.taille, sortie: o.sortie }));
+}
+await navigateur.close();
+serveur.close();
+process.exitCode = rate ? 1 : 0;

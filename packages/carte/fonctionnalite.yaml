@@ -1,0 +1,11 @@
+- id: carte.calcul
+  nom: Atlas des trois systèmes, recherche par besoin, par ressource ou par nom, trajet par les portails de saut
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-21
+  verifie_par: [tests]
+  depend_de:
+    donnees: [patchs/5.0.0/carte.json]
+  tests: [packages/carte/tests/carte.test.ts]
+  notes: "Positions et services lus dans les fichiers du jeu 5.0. Distances en ligne droite à l'échelle du système : la rotation des planètes n'est pas connue."

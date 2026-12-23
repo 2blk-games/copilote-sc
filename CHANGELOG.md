@@ -1,0 +1,191 @@
+# Journal des versions
+
+## 0.9.0 · la nuit du 23 décembre : six nouveaux écrans et une grande relecture
+
+Validée pour le jeu : 5.0.0 par tests, par relecture du code et en images (tous les écrans photographiés à quatre tailles avec un jeu simulé). Rien de cette version n'a encore été essayé dans l'app installée ni en jeu : la liste de ce qu'il reste à voir en jeu est dans le bilan de la nuit.
+
+- Nouveaux écrans : Plans et Wikelo, Encyclopédie avec les Livraisons, Session, Hangar, et l'écran Commandes refait avec tes deux sticks.
+- Recherche partout avec Ctrl+K (ou « Rechercher » en haut du menu), et assistant IA en option avec ta clé.
+- HUD sur le jeu, éteint par défaut (Paramètres › HUD sur le jeu).
+- L'app s'ouvre en grand et tous les écrans tiennent de 900 × 600 à 2560 × 1440 : plus rien de rogné sur Minage et Vol, plus de vide sur Général, Trading et Paramètres.
+- Corrigé : ouvrir le 2e écran ou détacher un panneau pouvait figer l'app ; « Activer la télémétrie » pouvait vider un user.cfg qui n'était pas en UTF-8 ; l'écran Commandes restait vide avec un profil Joystick Gremlin réglé sur « Use Heuristic » ; l'app ne se rouvrait pas si le 2e écran était resté ouvert ; le lien « Page de l'auteur » de Traduction ne faisait rien.
+- Corrigé aussi : pouls « de 78 à 78 », « 0 bpm » quand le jeu ne dit rien, voix « Boucliers tombés » boucliers éteints, journal en noms techniques, « Ma chasse » pour les plans à emplacements au choix.
+- 152 commandes et 12 groupes que le jeu ne nomme pas en français ont maintenant un libellé du Copilote (l'anglais reste affiché dessous et cherchable).
+- Assistant IA : ni ta position, ni ton vaisseau, ni ton solde, ni tes touches, ni tes rangs ne partent ; la dépense est réservée avant chaque envoi et les plafonds sont tenus par l'app, pas par l'écran.
+
+### Écran Hangar
+
+Validé pour le jeu : 5.0.0 par tests et en images. Les chiffres viennent des fiches du jeu lues le 23 décembre ; ils n'ont pas encore été comparés à ce que le jeu affiche.
+
+- Nouvel écran « Hangar », en trois vues.
+- Équipement : cherche un vaisseau (ou ouvre l'écran assis dans le tien) pour voir ses armes emplacement par emplacement, ses boucliers, ses missiles et ses composants d'origine. Change une arme dans la liste de celles que l'emplacement accepte, ou pose la même partout : les dégâts par seconde du pilote et des tourelles se recalculent, avec l'écart par rapport à l'origine.
+- Armes : toutes les armes de vaisseau du patch dans un tableau, à filtrer par taille et par genre (énergie, munitions, type de dégâts) et à trier par dégâts par seconde, dégâts par tir, portée, vitesse du projectile ou cadence.
+- Ma flotte : la liste de tes vaisseaux, tenue par toi, avec un surnom, une note, l'équipement que tu as choisi pour chacun et le dernier endroit où le journal t'a vu le quitter. L'app propose d'ajouter les vaisseaux que tu as pilotés.
+- Ce sont des valeurs de base (dégâts d'un tir multipliés par la cadence) : la surchauffe, la réserve d'énergie, les réglages de puissance et la résistance de la cible ne sont pas comptés. Les prix restent dans l'Encyclopédie. L'app ne monte rien dans le jeu.
+
+### HUD sur le jeu
+
+Compilé et vérifié par tests ; le contenu est vu en image avec un état simulé. La fenêtre transparente elle-même n'a pas encore été essayée sur Windows ni en jeu.
+
+- Un petit cadre posé par-dessus le jeu (Paramètres › HUD sur le jeu), dans le coin de l'écran principal que tu choisis : temps restant du saut quantique, objectif de la mission, zone et armistice, minuteur le plus proche, prochain arrêt de ta tournée. Une alerte (missile, boucliers tombés, coque, oxygène, santé, carburant, minuteur terminé) prend toute la place cinq secondes.
+- Il laisse passer la souris, ne prend jamais le clavier, et ne dessine rien au menu ou hors partie. Deux formes : trois lignes ou une seule ligne.
+- Rien n'est injecté dans le jeu : c'est une fenêtre de Windows toujours devant (ADR 0004). Si elle ne se voit pas en « Plein écran », passe le jeu en « Fenêtré sans bordure ».
+
+### Écran Session
+
+Validé pour le jeu : 5.0.0 par tests et en images avec un journal simulé. Aucune valeur de jeu nouvelle : tout vient du journal de l'app ou de ce que tu saisis.
+
+- Nouvel écran « Session », en six vues.
+- Bilan : ce que la partie a rapporté, le gain par heure, le temps de jeu, les missions réussies et le livre de comptes (chaque changement de ton solde, avec son motif quand le journal du jeu le laisse deviner : mission, vente, achat). Les sessions d'avant se relisent, et un bouton copie un résumé en texte.
+- Partage : gains de la sortie, frais remboursés d'abord, parts par équipier (une part et demie pour le pilote, par exemple), qui tient la caisse et combien virer à chacun. L'app ne fait aucun virement et n'envoie rien.
+- Minuteurs : raffinage, vaisseau réclamé, rendez-vous. Tu recopies la durée affichée par le jeu (« 1h30 », « 45 », « 2j 4h »), l'app compte même fermée et annonce la fin par une bulle, et à voix haute si la voix est active.
+- Tournée : recopie les lots de tes contrats de livraison, l'app les fusionne en une suite d'arrêts (quoi charger, quoi livrer, SCU à bord), dans la limite de ta soute, du plus proche au plus loin d'après la carte. « Arrêt fait » coche tout d'un coup.
+- Mes affaires : où tu as quitté chacun de tes vaisseaux pour la dernière fois (lu dans le journal du jeu), ce que tu as laissé où (noté par toi, rangé par lieu, avec recherche) et tes notes de bord.
+- Objectif : note le prix de ce pour quoi tu économises, le bilan dit ce qu'il manque et en combien d'heures au rythme de la session.
+- Avant de partir : une liste à cocher, que tu écris à ta façon.
+- Tableau de bord : nouvel onglet « Session » (aussi sur le 2e écran) avec deux panneaux détachables, Minuteurs et Tournée (prochain arrêt, quoi charger et livrer, « Arrêt fait »).
+
+### Recherche Ctrl+K et assistant IA
+
+- Recherche partout dans l'app avec Ctrl+K (ou « Rechercher » en haut du menu) : lieux, minerais et plantes, plans, échanges Wikelo, commandes, en français ou en anglais, fautes de frappe tolérées. La fiche s'affiche à côté et Entrée ouvre le bon écran.
+- Réponses toutes faites, calculées sur ton PC et gratuites : « où trouver de l'ouratite », « hadanite à la main », « quelle touche pour le train d'atterrissage », « plan arrowhead », « raffinerie la plus proche », « où réparer ». Les lieux sont triés depuis l'endroit où tu es, calcul fait sur ton PC.
+- Assistant IA en option (ADR 0013) : avec ta clé API Claude, gardée dans le coffre de Windows, tu peux poser une question libre. Elle ne part que si tu cliques sur « Demander à l'IA », le coût estimé est affiché avant et le coût réel après. L'IA lit les données du Copilote et, si tu l'autorises, cherche sur trois sites vérifiés. Ta position, ton vaisseau, ton solde, tes touches et tes rangs ne sont jamais envoyés : pour « le plus proche », c'est la recherche gratuite qui répond.
+- Réglages dans Paramètres : modèle (Haiku 5.5 par défaut, Sonnet 5.6 ou Opus 5.6), plafond par mois (5 $ par défaut), recherche web. Une réponse déjà payée est gardée : la reposer est gratuit.
+- Pas encore essayé avec une vraie clé ni en jeu : vérifié par tests et avec une API simulée.
+
+### Encyclopédie du jeu
+
+- Nouvel écran « Encyclopédie » : une seule barre de recherche, en français ou en anglais, sans se soucier des accents ni d'une faute de frappe. Elle cherche parmi 11 000 fiches : objets, armes, armures, vaisseaux et véhicules, minerais et gemmes, lieux, contrats, plans.
+- Chaque fiche dit ce que c'est (fabricant, taille, caractéristiques et description du jeu) et où le trouver : boutiques qui le vendent ou le louent avec leur prix, caisses et adversaires qui peuvent le donner avec une chance estimée, astres et champs d'astéroïdes où le miner avec la part des gisements.
+- Les prix et les boutiques ne sont pas dans les fichiers du jeu : ils viennent de UEX, relevés par les joueurs, et sont affichés avec la date du relevé. Tout le reste vient des fichiers du jeu 5.0.0.
+- Vue « Livraisons » : choisis d'où tu pars ou bien où tu vas, l'app liste les contrats de transport de fret qui peuvent y passer, regroupés par lieux possibles à l'autre bout, pour accepter ensemble ceux qui font le même trajet. 630 contrats lus dans les fichiers du jeu. Le serveur tire le vrai trajet et fixe la paie : l'app montre ce qui est possible, pas ce qui est proposé à l'instant.
+- Depuis un minerai on ouvre la fiche de la lune, et depuis une lune celle de chaque minerai qu'on y récolte.
+
+### Plans, récompenses et Wikelo
+
+- Données 5.0.0 des plans de fabrication, des contrats qui les donnent et des échanges Wikelo, avec recherche, conditions de rang et liste de chasse.
+- Nouvel écran « Plans » : quatre vues, Plans (recette, contrats qui donnent le plan, chance, rang demandé, effet de la qualité), Wikelo (ce qu'il demande, à cocher), Ma chasse (total de ce qu'il reste à réunir et où le miner), Mes rangs (à recopier du mobiGlas). Les plans reçus en jeu se cochent seuls.
+- Panneau « À gagner » dans Général : ce que tes contrats en cours peuvent rapporter.
+- L'app reconnaît le type de chaque contrat accepté (Game.log), donc ses récompenses possibles.
+
+## 0.8.0 (préversion, reprise dans la 0.9.0) · tes deux sticks à l'écran, et de quoi changer tes commandes
+
+Validée pour le jeu : 5.0.0 par tests et sur les vrais fichiers de commandes de Nate (profil Joystick Gremlin pour deux SOL-R 2, commandes du jeu 5.0). Pas encore d'essai dans l'app installée ; aucun profil écrit par l'app n'a encore été chargé en jeu.
+
+- Écran Commandes refait (ADR 0012) : tes deux SOL-R 2 dessinés côte à côte, manche et socle, et à côté de chaque bouton, chapeau, gâchette ou interrupteur, l'action qu'il déclenche. On ne montre qu'une situation à la fois (Vol, Combat, Minage, Récupération, Tourelle, Véhicule au sol, À pied, Social et caméra) et qu'une couche à la fois (normale, Modificateur quand tu tiens le levier du petit doigt, Nav, Auxiliaire). Un bouton libre se voit tout de suite.
+- L'app lit ton profil Joystick Gremlin : elle sait quel bouton physique envoie quelle entrée au jeu, y compris les appuis courts et longs. Sans Joystick Gremlin, elle lit les sticks en direct.
+- Recherche : tape « train d'atterrissage », « landing gear » ou « missile », la liste dit où est l'action et un clic allume le bouton sur le dessin, dans la bonne situation et la bonne couche. Touche « / » pour y aller.
+- Clique un bouton : tout ce qu'il fait, couche par couche, avec la façon d'appuyer (appui, appui bref, maintien, double appui). De là tu peux déplacer une action sur un autre bouton, en ajouter une ou en retirer une.
+- Les modifications s'accumulent, puis « Écrire le profil » crée un nouveau profil à charger en jeu. L'app ne touche ni au fichier que le jeu applique ni à Joystick Gremlin, et garde une copie de tes commandes d'avant.
+- Contrôles automatiques : commandes qui n'existent plus dans ce patch, commandes posées sur une entrée qu'aucun bouton n'envoie, actions qui partent ensemble sur le même bouton, et ce que le jeu n'a pas gardé du profil que tu avais chargé.
+
+## 0.7.0 (préversion, reprise dans la 0.9.0) · nouvelle identité « Verrière », écran Vol en scène
+
+Validée pour le jeu : 5.0.0 par tests et état simulé (croisière, combat, saut quantique, vaisseau posé, à pied, sans jeu). Pas encore d'essai en jeu de cette version.
+
+- Toute l'app change d'habit (ADR 0011, qui remplace « Laiton ») : fond bleu nuit, tuiles en verre sombre, un seul accent bleu glacier, vert, ambre et rouge réservés aux états, police Archivo, un picto par titre. Une tuile porte une mesure : grand chiffre, unité, barre fine, mot d'état.
+- Écran Vol refait autour du vaisseau : l'hologramme est posé de trois quarts sur un plateau gradué, dans la bulle alvéolée de son bouclier. Chaque face prend la couleur de son niveau et porte son étiquette ; une face qui encaisse s'illumine. Bandeau pendant un saut quantique ou une alerte missile.
+- Le copilote parle : sous le vaisseau, un conseil (une seule chose, la plus pressante) ; au pied de la fenêtre, une phrase d'état, les dix voyants du vaisseau, la liaison avec le jeu, le solde et l'heure. Tes vitaux (pouls, soif, faim) restent en haut à droite.
+- Instruments à gauche en tuiles : vitesse et boost, altitude, vitesse verticale, ruban de cap, charge en G, hydrogène, carburant quantique. À droite : coque et boucliers, armes (les armes identiques se regroupent), leurres et brouilleurs.
+- Énergie : une ligne par système, avec sa bascule. Moteurs, boucliers et armes ont en plus − / + / Max, qui envoient les réglages de priorité du jeu. Le jeu ne propose aucun réglage pour le refroidissement, les capteurs, le support de vie et la gravité, et il ne renvoie pas le niveau réglé : l'app ne l'affiche donc pas.
+- Commandes rapides : feux, train, VTOL, vol couplé, portes, prêt au vol, largage de leurres et de brouilleurs. Comme pour le menu Actions, rien ne part sans ton appui, verrou ouvert ; un bouton reste grisé tant que le jeu n'annonce pas son action.
+- Les onglets passent dans une barre en haut. Général ouvre sur un bandeau « Tu es ici » (lieu, ta place, mission, gain de la session) ; les grands cadrans ronds de Général et de Trading sont retirés. À pied range les constantes et l'environnement en tuiles. La carte et le menu Actions prennent les nouvelles couleurs.
+- Boucliers éteints (vaisseau posé, émetteurs coupés) : l'app dit « coupés » au lieu de crier « bouclier à 0 % ».
+
+## 0.6.0 · mise à jour automatique
+
+Validée pour le jeu : 5.0.0 (aucun changement lié au jeu).
+
+- L'app se met à jour toute seule : au lancement, si une version plus récente est publiée, une bulle propose « Mettre à jour ». Un clic télécharge, installe et relance l'app. Rien ne s'installe sans ce clic. ADR 0010.
+- C'est la dernière fois qu'il faut lancer un installeur à la main.
+
+## 0.5.3 · l'interface après le premier essai en jeu
+
+Validée pour le jeu : 5.0.0 par tests et état simulé, avec les modèles générés sur le PC de Nate (pas encore d'essai en jeu de cette version).
+
+- Toute l'app se met à l'échelle de la fenêtre : dessinée pour 1600 × 900, elle grossit d'un bloc sur un écran plus grand (2560 × 1440 : tout est 1,6 fois plus grand) au lieu de rester petite avec du vide autour.
+- Écran Vol refait : ruban de cap gradué qui défile, vitesse, montée ou descente, altitude et charge en G, trois réservoirs en mini-cadrans (hydrogène, quantum, boost), voyants d'état. À droite, les systèmes sous tension en grille de voyants avec les portes et les phares, puis les armes (prête, en charge, coupée) et le stock de leurres et de brouilleurs. La plaque Quantum montre le lancement et le calibrage.
+- Hologramme : le modèle se trouve par la classe du vaisseau donnée par le jeu. S'il manque, l'écran dit « Génération de l'hologramme… » puis l'affiche dès qu'il est prêt, sans redémarrer ; si la génération rate, il dit pourquoi.
+- Écran À pied : le pouls est une courbe des deux dernières minutes, qui avance d'un point par seconde. Le faux électrocardiogramme et son trait bleu qui courait sont retirés.
+- Écran Actions refait en menu : familles à gauche avec un picto et le nombre d'actions (Vol, Énergie et lumières, Armes et défense, Ciblage et scan, Minage et recyclage, Sièges et écrans, À pied et EVA, Véhicule au sol…), actions rangées par rubrique du jeu à droite, recherche, favoris gardés d'une fois sur l'autre. Les noms viennent des textes français du jeu ; quand le jeu n'en a pas, c'est le nom anglais.
+- Ce que le jeu ne donne pas : les blessures par membre ne sont pas dans la télémétrie 5.0.4 (santé globale seulement), donc pas de combinaison qui s'allume en rouge. Un vaisseau à bouclier « bulle » (le Clipper par exemple) n'envoie qu'une face : une seule ligne de bouclier est alors normale.
+
+## 0.5.2 · hologramme à la montée à bord, armes et leurres
+
+Validée pour le jeu : 5.0.0 par tests et mode démo.
+
+- Quand tu montes dans un vaisseau qui n'a pas encore d'hologramme, l'app le génère depuis ton jeu (une dizaine de secondes, une seule fois). ADR 0009.
+- Nouvelles données de la télémétrie : classe du vaisseau, portes (ouvertes, verrouillées), armes (alimentées, prêtes, groupe actif), leurres et brouilleurs restants, lancement et calibrage du quantum.
+
+## 0.5.1 · correctif de la carte
+
+Validée pour le jeu : 5.0.0 par tests et mesure sur le PC de Nate (pas encore d'essai en jeu).
+
+- L'onglet Carte figeait l'app une quarantaine de secondes : Direct3D compilait le dessin des globes en un seul bloc et déroulait toutes ses boucles. Un programme par type d'astre, des boucles non déroulables et une compilation en arrière-plan ramènent le plus long gel de 41,5 s à 0,1 s. Mesure avec `outils/diagnostic/mesurer-gels.mjs`.
+- Si la carte graphique lâche l'affichage 3D, la carte passe en disques simples puis retrouve ses globes.
+
+## 0.5.0 · identité Laiton, carte interactive
+
+- Nouvelle identité visuelle « Laiton » sur toute l'app (ADR 0008).
+- Écran À pied refait : la silhouette en armure au centre (générée sur le PC depuis le jeu, comme les vaisseaux), santé, oxygène, faim, soif et pouls en relevés à gauche, l'air, la température, la gravité et les radiations à droite.
+- Minage : cadran de puissance gradué de 0 à 100 % avec son aiguille, roche en hologramme au centre (sa taille suit la masse), anneaux qui s'emballent quand le verdict change.
+- Hologramme du vaisseau : surface pleine avec arêtes vives au lieu d'un modèle transparent, cadrage plus serré.
+
+Validée pour le jeu : 5.0.0 par tests et état simulé (pas encore d'essai en jeu).
+
+- Écran Carte, aussi en onglet du 2e écran et en fenêtre détachée : Stanton, Pyro et Nyx à leur vraie échelle, 875 lieux lus dans les fichiers du jeu 5.0.
+- Recherche directe, du plus proche au plus loin : plein et réparation, soins, raffinerie, commerce, armes, pièces, achat et location, repas, sortie d'un vaisseau par taille, garages pour véhicules au sol, ressources.
+- Trajet depuis ta position annoncée par le jeu, portails de saut compris. Il se raccourcit quand tu avances.
+- Bouton « Ouvrir la carte du jeu » (appui d'1 s) qui copie le nom de la destination, puis confirmation quand le vaisseau vise le bon point. Le jeu ne permet pas de poser la destination depuis l'app.
+
+## 0.4.0 · scan de minage, trading relié au jeu, hologramme
+
+Validée pour le jeu : 5.0.0 par tests et mode démo.
+
+- Minage : lecture auto du panneau de scan à l'écran (reconnaissance de texte de Windows, en option, rien ne sort du PC), saisie au clavier (Entrée passe au champ suivant, Échap efface), instabilité.
+- Trading : la page reçoit le vaisseau piloté et le solde lus par la télémétrie.
+- Hologramme du vaisseau piloté dans l'écran Vol, à partir des modèles générés sur le PC depuis le jeu (`atelier/hologrammes`), couleur selon l'état de la coque.
+
+## 0.3.0 · minage, onglets automatiques, commandes
+
+Validée pour le jeu : 5.0.0 par tests et mode démo.
+
+- Écran Minage et panneau « Casse de roche » : tape la masse et la résistance lues au scanner, l'app dit si ton vaisseau la casse, à quel gaz, avec quel laser, et quel gadget aiderait. Données lues dans les fichiers du jeu 5.0.
+- Nouveaux onglets Minage et Trading ; l'onglet change tout seul en combat, en mode minage et après un achat de marchandise.
+- Panneau Cargaison (SCU achetés moins vendus pendant la session).
+- Écran Commandes : sticks branchés, Joystick Gremlin lancé, vJoy vus par le jeu, changements depuis une référence, recherche d'une commande en français.
+- Démo : passe aussi par le combat, le minage et un achat de marchandise.
+- Traduction française du jeu : installer, couper ou désinstaller une traduction communautaire (PR 4).
+- À côté des onglets, la raison d'un changement automatique (« Ouvert tout seul : mode minage activé »).
+
+## 0.2.1 · correctif
+
+- La fenêtre principale restait en « Ne répond pas » au lancement : la lecture de la config reprenait un verrou qu'elle tenait déjà. Corrigé, avec un test.
+
+## 0.2.0 · idées de Spooner (non publié)
+
+Validée pour le jeu : 5.0.0 par tests et mode démo (pas encore d'essai en jeu).
+
+- Écrans en onglets : Général, Vol, À pied, Actions ; l'onglet suit la situation (désactivable).
+- Panneaux masquables et détachables dans leur propre fenêtre ; fenêtres secondaires qui ne prennent pas le focus du jeu.
+- Nouveaux panneaux : instruments de vol, vaisseau (coque, boucliers par face, systèmes), vitaux à pied, bande d'alarmes.
+- Actions officielles du jeu (TriggerGameAction), verrouillées par un appui long (ADR 0006).
+- Mode démo : partie simulée de 2 minutes.
+- Alerte missile sobre, alertes vocales en français, option pour cacher l'app des captures d'écran.
+
+## 0.1.0 · phase 0 (non publié)
+
+Validée pour le jeu : 5.0.0 par tests seulement (pas encore d'essai en jeu).
+
+- App Tauri 2 avec moteur en fond : lecture continue du Game.log, télémétrie officielle (SDK CIG `sc-5.0.4`), journal SQLite sans doublon.
+- Assistant de configuration, écran Paramètres, page de confidentialité intégrée.
+- Tableau de bord à 4 tuiles et fenêtre séparée pour le 2e écran (composants de `@copilote/ui`).
+- Écran Journal et import des anciens journaux (`logbackups`).
+- Trading : page v1 intégrée ; moteur de routes porté en TypeScript (`@copilote/trading`) avec tests de parité.
+- CI : tests Rust et TypeScript, installeur NSIS Windows.
+
+## Non publié
+
+- Écran Traduction : installer, changer, couper ou désinstaller une traduction française de la communauté, avec retour à l'état d'avant (ADR 0007). Validé pour le jeu 5.0.0 par tests seulement.
+
+- Conception initiale : architecture, décisions (ADR), routine de patch, registre des sources, arborescence.

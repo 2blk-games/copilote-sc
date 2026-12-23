@@ -1,0 +1,4391 @@
+{
+ "version_jeu": "5.0.0",
+ "lu_le": "2026-12-22T17:16:01Z",
+ "source": "datacore-local",
+ "confiance": "haute",
+ "remarque": "part_pct = part d'un gisement parmi ceux du même mode quand le jeu en fait apparaître un dans la zone. Ce n'est ni une densité ni une position : le jeu place les rochers au fil de l'exploration.",
+ "gisements": [
+  {
+   "id": "fpsmining_aphorite",
+   "mode": "main",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/fpsmining_aphorite.json",
+   "composition": [
+    {
+     "id": "minableelement_fps_aphorite",
+     "nom": "Aphorite",
+     "nom_fr": "Aphorite",
+     "min_pct": 50.0,
+     "max_pct": 100.0
+    }
+   ],
+   "source_composition": "libs/foundry/records/mining/rockcompositionpresets/fps_composition_aphoritedeposit.json",
+   "nom": "Aphorite",
+   "nom_fr": "Aphorite",
+   "rarete": null,
+   "materiau": "aphorite"
+  },
+  {
+   "id": "fpsmining_dolivine",
+   "mode": "main",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/fpsmining_dolivine.json",
+   "composition": [
+    {
+     "id": "minableelement_fps_dolivine",
+     "nom": "Dolivine",
+     "nom_fr": "Dolivine",
+     "min_pct": 50.0,
+     "max_pct": 100.0
+    }
+   ],
+   "source_composition": "libs/foundry/records/mining/rockcompositionpresets/fps_composition_dolivinedeposit.json",
+   "nom": "Dolivine",
+   "nom_fr": "Dolivine",
+   "rarete": null,
+   "materiau": "dolivine"
+  },
+  {
+   "id": "fpsmining_hadanite",
+   "mode": "main",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/fpsmining_hadanite.json",
+   "composition": [
+    {
+     "id": "minableelement_fps_hadanite",
+     "nom": "Hadanite",
+     "nom_fr": "Hadanite",
+     "min_pct": 50.0,
+     "max_pct": 100.0
+    }
+   ],
+   "source_composition": "libs/foundry/records/mining/rockcompositionpresets/fps_composition_hadanitedeposit.json",
+   "nom": "Hadanite",
+   "nom_fr": "Hadanite",
+   "rarete": null,
+   "materiau": "hadanite"
+  },
+  {
+   "id": "fpsmining_janalite",
+   "mode": "main",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/fpsmining_janalite.json",
+   "composition": [
+    {
+     "id": "minableelement_fps_janalite",
+     "nom": "Janalite",
+     "nom_fr": "Janalite",
+     "min_pct": 50.0,
+     "max_pct": 100.0
+    }
+   ],
+   "source_composition": "libs/foundry/records/mining/rockcompositionpresets/fps_composition_janalitedeposit.json",
+   "nom": "Janalite",
+   "nom_fr": "Janalite",
+   "rarete": null,
+   "materiau": "janalite"
+  },
+  {
+   "id": "groundvehiclemining_beradom",
+   "mode": "roc",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/groundvehiclemining_beradom.json",
+   "composition": [
+    {
+     "id": "minableelement_groundvehicle_beradom",
+     "nom": "Beradom",
+     "nom_fr": null,
+     "min_pct": 50.0,
+     "max_pct": 100.0
+    }
+   ],
+   "source_composition": "libs/foundry/records/mining/rockcompositionpresets/groundvehicle_composition_beradomdeposit.json",
+   "nom": "Beradom",
+   "nom_fr": null,
+   "rarete": null,
+   "materiau": "beradom"
+  },
+  {
+   "id": "groundvehiclemining_feynmaline",
+   "mode": "roc",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/groundvehiclemining_feynmaline.json",
+   "composition": [
+    {
+     "id": "minableelement_groundvehicle_feynmaline",
+     "nom": "Feynmaline",
+     "nom_fr": null,
+     "min_pct": 50.0,
+     "max_pct": 100.0
+    }
+   ],
+   "source_composition": "libs/foundry/records/mining/rockcompositionpresets/groundvehicle_composition_feynmalinedeposit.json",
+   "nom": "Feynmaline",
+   "nom_fr": null,
+   "rarete": null,
+   "materiau": "feynmaline"
+  },
+  {
+   "id": "groundvehiclemining_glacosite",
+   "mode": "roc",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/groundvehiclemining_glacosite.json",
+   "composition": [
+    {
+     "id": "minableelement_groundvehicle_glacosite",
+     "nom": "Glacosite",
+     "nom_fr": null,
+     "min_pct": 50.0,
+     "max_pct": 100.0
+    }
+   ],
+   "source_composition": "libs/foundry/records/mining/rockcompositionpresets/groundvehicle_composition_glacositedeposit.json",
+   "nom": "Glacosite",
+   "nom_fr": null,
+   "rarete": null,
+   "materiau": "glacosite"
+  },
+  {
+   "id": "mining_asteroidcommon_aluminum",
+   "mode": "vaisseau",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/mining_asteroidcommon_aluminum.json",
+   "composition": [
+    {
+     "id": "aluminium_ore",
+     "nom": "Aluminum (Ore)",
+     "nom_fr": "Aluminium (minerai)",
+     "min_pct": 42.0,
+     "max_pct": 90.0
+    },
+    {
+     "id": "corundum_raw",
+     "nom": "Corundum (Raw)",
+     "nom_fr": "Corindon (brut)",
+     "min_pct": 5.0,
+     "max_pct": 10.0
+    }
+   ],
+   "source_composition": "libs/foundry/records/mining/rockcompositionpresets/asteroidshipmining/commonshipmineablesasteroid_aluminum.json",
+   "nom": "Aluminum (Ore)",
+   "nom_fr": "Aluminium (minerai)",
+   "rarete": "common",
+   "materiau": "aluminum"
+  },
+  {
+   "id": "mining_asteroidcommon_copper",
+   "mode": "vaisseau",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/mining_asteroidcommon_copper.json",
+   "composition": [
+    {
+     "id": "copper_ore",
+     "nom": "Copper (Ore)",
+     "nom_fr": "Cuivre (minerai)",
+     "min_pct": 34.0,
+     "max_pct": 90.0
+    },
+    {
+     "id": "tin_ore",
+     "nom": "Tin (Ore)",
+     "nom_fr": null,
+     "min_pct": 5.0,
+     "max_pct": 10.0
+    }
+   ],
+   "source_composition": "libs/foundry/records/mining/rockcompositionpresets/asteroidshipmining/commonshipmineablesasteroid_copper.json",
+   "nom": "Copper (Ore)",
+   "nom_fr": "Cuivre (minerai)",
+   "rarete": "common",
+   "materiau": "copper"
+  },
+  {
+   "id": "mining_asteroidcommon_corundum",
+   "mode": "vaisseau",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/mining_asteroidcommon_corundum.json",
+   "composition": [
+    {
+     "id": "corundum_raw",
+     "nom": "Corundum (Raw)",
+     "nom_fr": "Corindon (brut)",
+     "min_pct": 34.0,
+     "max_pct": 90.0
+    },
+    {
+     "id": "aluminium_ore",
+     "nom": "Aluminum (Ore)",
+     "nom_fr": "Aluminium (minerai)",
+     "min_pct": 5.0,
+     "max_pct": 10.0
+    }
+   ],
+   "source_composition": "libs/foundry/records/mining/rockcompositionpresets/asteroidshipmining/commonshipmineablesasteroid_corundum.json",
+   "nom": "Corundum (Raw)",
+   "nom_fr": "Corindon (brut)",
+   "rarete": "common",
+   "materiau": "corundum"
+  },
+  {
+   "id": "mining_asteroidcommon_hephaestanite",
+   "mode": "vaisseau",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/mining_asteroidcommon_hephaestanite.json",
+   "composition": [
+    {
+     "id": "hephaestanite_raw",
+     "nom": "Hephaestanite (R)",
+     "nom_fr": "Héphaéstanite (brut)",
+     "min_pct": 42.0,
+     "max_pct": 90.0
+    },
+    {
+     "id": "quartz_raw",
+     "nom": "Quartz (Raw)",
+     "nom_fr": "Quartz (brut)",
+     "min_pct": 2.0,
+     "max_pct": 5.0
+    },
+    {
+     "id": "silicon_raw",
+     "nom": "Raw Silicon",
+     "nom_fr": null,
+     "min_pct": 2.0,
+     "max_pct": 5.0
+    }
+   ],
+   "source_composition": "libs/foundry/records/mining/rockcompositionpresets/asteroidshipmining/commonshipmineablesasteroid_hephaestanite.json",
+   "nom": "Hephaestanite (R)",
+   "nom_fr": "Héphaéstanite (brut)",
+   "rarete": "common",
+   "materiau": "hephaestanite"
+  },
+  {
+   "id": "mining_asteroidcommon_ice",
+   "mode": "vaisseau",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/mining_asteroidcommon_ice.json",
+   "composition": [
+    {
+     "id": "ice_raw",
+     "nom": "Raw Ice",
+     "nom_fr": null,
+     "min_pct": 44.0,
+     "max_pct": 100.0
+    }
+   ],
+   "source_composition": "libs/foundry/records/mining/rockcompositionpresets/asteroidshipmining/commonshipmineablesasteroid_ice.json",
+   "nom": "Raw Ice",
+   "nom_fr": null,
+   "rarete": "common",
+   "materiau": "ice"
+  },
+  {
+   "id": "mining_asteroidcommon_iron",
+   "mode": "vaisseau",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/mining_asteroidcommon_iron.json",
+   "composition": [
+    {
+     "id": "iron_ore",
+     "nom": "Iron (Ore)",
+     "nom_fr": null,
+     "min_pct": 44.0,
+     "max_pct": 100.0
+    }
+   ],
+   "source_composition": "libs/foundry/records/mining/rockcompositionpresets/asteroidshipmining/commonshipmineablesasteroid_iron.json",
+   "nom": "Iron (Ore)",
+   "nom_fr": null,
+   "rarete": "common",
+   "materiau": "iron"
+  },
+  {
+   "id": "mining_asteroidcommon_quartz",
+   "mode": "vaisseau",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/mining_asteroidcommon_quartz.json",
+   "composition": [
+    {
+     "id": "quartz_raw",
+     "nom": "Quartz (Raw)",
+     "nom_fr": "Quartz (brut)",
+     "min_pct": 34.0,
+     "max_pct": 90.0
+    },
+    {
+     "id": "hephaestanite_raw",
+     "nom": "Hephaestanite (R)",
+     "nom_fr": "Héphaéstanite (brut)",
+     "min_pct": 2.0,
+     "max_pct": 5.0
+    },
+    {
+     "id": "silicon_raw",
+     "nom": "Raw Silicon",
+     "nom_fr": null,
+     "min_pct": 2.0,
+     "max_pct": 5.0
+    }
+   ],
+   "source_composition": "libs/foundry/records/mining/rockcompositionpresets/asteroidshipmining/commonshipmineablesasteroid_quartz.json",
+   "nom": "Quartz (Raw)",
+   "nom_fr": "Quartz (brut)",
+   "rarete": "common",
+   "materiau": "quartz"
+  },
+  {
+   "id": "mining_asteroidcommon_silicon",
+   "mode": "vaisseau",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/mining_asteroidcommon_silicon.json",
+   "composition": [
+    {
+     "id": "silicon_raw",
+     "nom": "Raw Silicon",
+     "nom_fr": null,
+     "min_pct": 34.0,
+     "max_pct": 90.0
+    },
+    {
+     "id": "hephaestanite_raw",
+     "nom": "Hephaestanite (R)",
+     "nom_fr": "Héphaéstanite (brut)",
+     "min_pct": 4.0,
+     "max_pct": 10.0
+    }
+   ],
+   "source_composition": "libs/foundry/records/mining/rockcompositionpresets/asteroidshipmining/commonshipmineablesasteroid_silicon.json",
+   "nom": "Raw Silicon",
+   "nom_fr": null,
+   "rarete": "common",
+   "materiau": "silicon"
+  },
+  {
+   "id": "mining_asteroidcommon_tin",
+   "mode": "vaisseau",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/mining_asteroidcommon_tin.json",
+   "composition": [
+    {
+     "id": "tin_ore",
+     "nom": "Tin (Ore)",
+     "nom_fr": null,
+     "min_pct": 34.0,
+     "max_pct": 90.0
+    },
+    {
+     "id": "copper_ore",
+     "nom": "Copper (Ore)",
+     "nom_fr": "Cuivre (minerai)",
+     "min_pct": 5.0,
+     "max_pct": 10.0
+    }
+   ],
+   "source_composition": "libs/foundry/records/mining/rockcompositionpresets/asteroidshipmining/commonshipmineablesasteroid_tin.json",
+   "nom": "Tin (Ore)",
+   "nom_fr": null,
+   "rarete": "common",
+   "materiau": "tin"
+  },
+  {
+   "id": "mining_asteroidepic_lindinium",
+   "mode": "vaisseau",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/mining_asteroidepic_lindinium.json",
+   "composition": [
+    {
+     "id": "lindinium_ore",
+     "nom": "Lindinium (Ore)",
+     "nom_fr": null,
+     "min_pct": 34.0,
+     "max_pct": 90.0
+    },
+    {
+     "id": "tungsten_ore",
+     "nom": "Tungsten (Ore)",
+     "nom_fr": "Tungstène (minerai)",
+     "min_pct": 5.0,
+     "max_pct": 10.0
+    }
+   ],
+   "source_composition": "libs/foundry/records/mining/rockcompositionpresets/asteroidshipmining/epicshipmineablesasteroid_lindinium.json",
+   "nom": "Lindinium (Ore)",
+   "nom_fr": null,
+   "rarete": "epic",
+   "materiau": "lindinium"
+  },
+  {
+   "id": "mining_asteroidepic_ouratite",
+   "mode": "vaisseau",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/mining_asteroidepic_ouratite.json",
+   "composition": [
+    {
+     "id": "ouratite_raw",
+     "nom": "Raw Ouratite",
+     "nom_fr": null,
+     "min_pct": 42.0,
+     "max_pct": 90.0
+    },
+    {
+     "id": "agricium_ore",
+     "nom": "Agricium (Ore)",
+     "nom_fr": "Agricium (minerai)",
+     "min_pct": 5.0,
+     "max_pct": 10.0
+    }
+   ],
+   "source_composition": "libs/foundry/records/mining/rockcompositionpresets/asteroidshipmining/epicshipmineablesasteroid_ouratite.json",
+   "nom": "Ouratite",
+   "nom_fr": null,
+   "rarete": "epic",
+   "materiau": "ouratite"
+  },
+  {
+   "id": "mining_asteroidepic_riccite",
+   "mode": "vaisseau",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/mining_asteroidepic_riccite.json",
+   "composition": [
+    {
+     "id": "riccite_ore",
+     "nom": "Riccite (Ore)",
+     "nom_fr": null,
+     "min_pct": 34.0,
+     "max_pct": 90.0
+    },
+    {
+     "id": "laranite_raw",
+     "nom": "Laranite (Raw)",
+     "nom_fr": "Laranite (brut)",
+     "min_pct": 5.0,
+     "max_pct": 10.0
+    }
+   ],
+   "source_composition": "libs/foundry/records/mining/rockcompositionpresets/asteroidshipmining/epicshipmineablesasteroid_riccite.json",
+   "nom": "Riccite (Ore)",
+   "nom_fr": null,
+   "rarete": "epic",
+   "materiau": "riccite"
+  },
+  {
+   "id": "mining_asteroidgoldonly",
+   "mode": "vaisseau",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/mining_asteroidgoldonly.json",
+   "nom": null,
+   "nom_fr": null,
+   "rarete": null,
+   "materiau": "gold"
+  },
+  {
+   "id": "mining_asteroidlegendary_quantainium",
+   "mode": "vaisseau",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/mining_asteroidlegendary_quantainium.json",
+   "composition": [
+    {
+     "id": "quantainium_raw",
+     "nom": "Quantainium (Raw)",
+     "nom_fr": "Quantanium (brut)",
+     "min_pct": 34.0,
+     "max_pct": 90.0
+    },
+    {
+     "id": "beryl_raw",
+     "nom": "Beryl (Raw)",
+     "nom_fr": "Béryl (brut)",
+     "min_pct": 5.0,
+     "max_pct": 10.0
+    }
+   ],
+   "source_composition": "libs/foundry/records/mining/rockcompositionpresets/asteroidshipmining/legendaryshipmineablesasteroid_quantainium.json",
+   "nom": "Quantainium (Raw)",
+   "nom_fr": "Quantanium (brut)",
+   "rarete": "legendary",
+   "materiau": "quantainium"
+  },
+  {
+   "id": "mining_asteroidlegendary_savrilium",
+   "mode": "vaisseau",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/mining_asteroidlegendary_savrilium.json",
+   "composition": [
+    {
+     "id": "savrilium_ore",
+     "nom": "Savrilium (Ore)",
+     "nom_fr": null,
+     "min_pct": 34.0,
+     "max_pct": 90.0
+    },
+    {
+     "id": "gold_ore",
+     "nom": "Gold (Ore)",
+     "nom_fr": "Or (minerai)",
+     "min_pct": 5.0,
+     "max_pct": 10.0
+    }
+   ],
+   "source_composition": "libs/foundry/records/mining/rockcompositionpresets/asteroidshipmining/legendaryshipmineablesasteroid_savrilium.json",
+   "nom": "Savrilium (Ore)",
+   "nom_fr": null,
+   "rarete": "legendary",
+   "materiau": "savrilium"
+  },
+  {
+   "id": "mining_asteroidlegendary_stileron",
+   "mode": "vaisseau",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/mining_asteroidlegendary_stileron.json",
+   "composition": [
+    {
+     "id": "sileron_ore",
+     "nom": "Stileron (Ore)",
+     "nom_fr": null,
+     "min_pct": 34.0,
+     "max_pct": 90.0
+    },
+    {
+     "id": "taranite_raw",
+     "nom": "Taranite (Raw)",
+     "nom_fr": "Taranite (brut)",
+     "min_pct": 5.0,
+     "max_pct": 10.0
+    }
+   ],
+   "source_composition": "libs/foundry/records/mining/rockcompositionpresets/asteroidshipmining/legendaryshipmineablesasteroid_stileron.json",
+   "nom": "Stileron",
+   "nom_fr": null,
+   "rarete": "legendary",
+   "materiau": "stileron"
+  },
+  {
+   "id": "mining_asteroidrare_beryl",
+   "mode": "vaisseau",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/mining_asteroidrare_beryl.json",
+   "composition": [
+    {
+     "id": "beryl_raw",
+     "nom": "Beryl (Raw)",
+     "nom_fr": "Béryl (brut)",
+     "min_pct": 44.0,
+     "max_pct": 100.0
+    }
+   ],
+   "source_composition": "libs/foundry/records/mining/rockcompositionpresets/asteroidshipmining/rareshipmineablesasteroid_beryl.json",
+   "nom": "Beryl (Raw)",
+   "nom_fr": "Béryl (brut)",
+   "rarete": "rare",
+   "materiau": "beryl"
+  },
+  {
+   "id": "mining_asteroidrare_bexalite",
+   "mode": "vaisseau",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/mining_asteroidrare_bexalite.json",
+   "composition": [
+    {
+     "id": "bexalite_raw",
+     "nom": "Bexalite (Raw)",
+     "nom_fr": "Bexalite (brut)",
+     "min_pct": 34.0,
+     "max_pct": 90.0
+    },
+    {
+     "id": "borase_ore",
+     "nom": "Borase (Ore)",
+     "nom_fr": "Borase (minerai)",
+     "min_pct": 2.0,
+     "max_pct": 5.0
+    },
+    {
+     "id": "gold_ore",
+     "nom": "Gold (Ore)",
+     "nom_fr": "Or (minerai)",
+     "min_pct": 2.0,
+     "max_pct": 5.0
+    }
+   ],
+   "source_composition": "libs/foundry/records/mining/rockcompositionpresets/asteroidshipmining/rareshipmineablesasteroid_bexalite.json",
+   "nom": "Bexalite (Raw)",
+   "nom_fr": "Bexalite (brut)",
+   "rarete": "rare",
+   "materiau": "bexalite"
+  },
+  {
+   "id": "mining_asteroidrare_borase",
+   "mode": "vaisseau",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/mining_asteroidrare_borase.json",
+   "composition": [
+    {
+     "id": "borase_ore",
+     "nom": "Borase (Ore)",
+     "nom_fr": "Borase (minerai)",
+     "min_pct": 34.0,
+     "max_pct": 90.0
+    },
+    {
+     "id": "bexalite_raw",
+     "nom": "Bexalite (Raw)",
+     "nom_fr": "Bexalite (brut)",
+     "min_pct": 2.0,
+     "max_pct": 5.0
+    },
+    {
+     "id": "gold_ore",
+     "nom": "Gold (Ore)",
+     "nom_fr": "Or (minerai)",
+     "min_pct": 2.0,
+     "max_pct": 5.0
+    }
+   ],
+   "source_composition": "libs/foundry/records/mining/rockcompositionpresets/asteroidshipmining/rareshipmineablesasteroid_borase.json",
+   "nom": "Borase (Ore)",
+   "nom_fr": "Borase (minerai)",
+   "rarete": "rare",
+   "materiau": "borase"
+  },
+  {
+   "id": "mining_asteroidrare_gold",
+   "mode": "vaisseau",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/mining_asteroidrare_gold.json",
+   "composition": [
+    {
+     "id": "gold_ore",
+     "nom": "Gold (Ore)",
+     "nom_fr": "Or (minerai)",
+     "min_pct": 34.0,
+     "max_pct": 90.0
+    },
+    {
+     "id": "borase_ore",
+     "nom": "Borase (Ore)",
+     "nom_fr": "Borase (minerai)",
+     "min_pct": 2.0,
+     "max_pct": 5.0
+    },
+    {
+     "id": "bexalite_raw",
+     "nom": "Bexalite (Raw)",
+     "nom_fr": "Bexalite (brut)",
+     "min_pct": 2.0,
+     "max_pct": 5.0
+    }
+   ],
+   "source_composition": "libs/foundry/records/mining/rockcompositionpresets/asteroidshipmining/rareshipmineablesasteroid_gold.json",
+   "nom": "Gold (Ore)",
+   "nom_fr": "Or (minerai)",
+   "rarete": "rare",
+   "materiau": "gold"
+  },
+  {
+   "id": "mining_asteroidrare_taranite",
+   "mode": "vaisseau",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/mining_asteroidrare_taranite.json",
+   "composition": [
+    {
+     "id": "taranite_raw",
+     "nom": "Taranite (Raw)",
+     "nom_fr": "Taranite (brut)",
+     "min_pct": 44.0,
+     "max_pct": 100.0
+    }
+   ],
+   "source_composition": "libs/foundry/records/mining/rockcompositionpresets/asteroidshipmining/rareshipmineablesasteroid_taranite.json",
+   "nom": "Taranite (Raw)",
+   "nom_fr": "Taranite (brut)",
+   "rarete": "rare",
+   "materiau": "taranite"
+  },
+  {
+   "id": "mining_asteroiduncommon_agricium",
+   "mode": "vaisseau",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/mining_asteroiduncommon_agricium.json",
+   "composition": [
+    {
+     "id": "agricium_ore",
+     "nom": "Agricium (Ore)",
+     "nom_fr": "Agricium (minerai)",
+     "min_pct": 34.0,
+     "max_pct": 90.0
+    },
+    {
+     "id": "aslarite_raw",
+     "nom": "Aslarite (Raw)",
+     "nom_fr": null,
+     "min_pct": 2.0,
+     "max_pct": 5.0
+    },
+    {
+     "id": "titanium_ore",
+     "nom": "Titanium (Ore)",
+     "nom_fr": "Titane (minerai)",
+     "min_pct": 2.0,
+     "max_pct": 5.0
+    }
+   ],
+   "source_composition": "libs/foundry/records/mining/rockcompositionpresets/asteroidshipmining/uncommonshipmineablesasteroid_agricium.json",
+   "nom": "Agricium (Ore)",
+   "nom_fr": "Agricium (minerai)",
+   "rarete": "common",
+   "materiau": "agricium"
+  },
+  {
+   "id": "mining_asteroiduncommon_aslarite",
+   "mode": "vaisseau",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/mining_asteroiduncommon_aslarite.json",
+   "composition": [
+    {
+     "id": "aslarite_raw",
+     "nom": "Aslarite (Raw)",
+     "nom_fr": null,
+     "min_pct": 42.0,
+     "max_pct": 90.0
+    },
+    {
+     "id": "agricium_ore",
+     "nom": "Agricium (Ore)",
+     "nom_fr": "Agricium (minerai)",
+     "min_pct": 2.0,
+     "max_pct": 5.0
+    },
+    {
+     "id": "titanium_ore",
+     "nom": "Titanium (Ore)",
+     "nom_fr": "Titane (minerai)",
+     "min_pct": 2.0,
+     "max_pct": 5.0
+    }
+   ],
+   "source_composition": "libs/foundry/records/mining/rockcompositionpresets/asteroidshipmining/uncommonshipmineablesasteroid_aslarite.json",
+   "nom": "Aslarite (Raw)",
+   "nom_fr": null,
+   "rarete": "common",
+   "materiau": "aslarite"
+  },
+  {
+   "id": "mining_asteroiduncommon_laranite",
+   "mode": "vaisseau",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/mining_asteroiduncommon_laranite.json",
+   "composition": [
+    {
+     "id": "laranite_raw",
+     "nom": "Laranite (Raw)",
+     "nom_fr": "Laranite (brut)",
+     "min_pct": 34.0,
+     "max_pct": 90.0
+    },
+    {
+     "id": "tungsten_ore",
+     "nom": "Tungsten (Ore)",
+     "nom_fr": "Tungstène (minerai)",
+     "min_pct": 5.0,
+     "max_pct": 10.0
+    }
+   ],
+   "source_composition": "libs/foundry/records/mining/rockcompositionpresets/asteroidshipmining/uncommonshipmineablesasteroid_laranite.json",
+   "nom": "Laranite (Raw)",
+   "nom_fr": "Laranite (brut)",
+   "rarete": "common",
+   "materiau": "laranite"
+  },
+  {
+   "id": "mining_asteroiduncommon_titanium",
+   "mode": "vaisseau",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/mining_asteroiduncommon_titanium.json",
+   "composition": [
+    {
+     "id": "titanium_ore",
+     "nom": "Titanium (Ore)",
+     "nom_fr": "Titane (minerai)",
+     "min_pct": 34.0,
+     "max_pct": 90.0
+    },
+    {
+     "id": "agricium_ore",
+     "nom": "Agricium (Ore)",
+     "nom_fr": "Agricium (minerai)",
+     "min_pct": 2.0,
+     "max_pct": 5.0
+    },
+    {
+     "id": "aslarite_raw",
+     "nom": "Aslarite (Raw)",
+     "nom_fr": null,
+     "min_pct": 2.0,
+     "max_pct": 5.0
+    }
+   ],
+   "source_composition": "libs/foundry/records/mining/rockcompositionpresets/asteroidshipmining/uncommonshipmineablesasteroid_titanium.json",
+   "nom": "Titanium (Ore)",
+   "nom_fr": "Titane (minerai)",
+   "rarete": "common",
+   "materiau": "titanium"
+  },
+  {
+   "id": "mining_asteroiduncommon_torite",
+   "mode": "vaisseau",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/mining_asteroiduncommon_torite.json",
+   "composition": [
+    {
+     "id": "torite_ore",
+     "nom": "Torite (Ore)",
+     "nom_fr": null,
+     "min_pct": 44.0,
+     "max_pct": 100.0
+    }
+   ],
+   "source_composition": "libs/foundry/records/mining/rockcompositionpresets/asteroidshipmining/uncommonshipmineablesasteroid_torite.json",
+   "nom": "Torite (Ore)",
+   "nom_fr": null,
+   "rarete": "common",
+   "materiau": "torite"
+  },
+  {
+   "id": "mining_asteroiduncommon_tungsten",
+   "mode": "vaisseau",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/mining_asteroiduncommon_tungsten.json",
+   "composition": [
+    {
+     "id": "tungsten_ore",
+     "nom": "Tungsten (Ore)",
+     "nom_fr": "Tungstène (minerai)",
+     "min_pct": 34.0,
+     "max_pct": 90.0
+    },
+    {
+     "id": "laranite_raw",
+     "nom": "Laranite (Raw)",
+     "nom_fr": "Laranite (brut)",
+     "min_pct": 5.0,
+     "max_pct": 10.0
+    }
+   ],
+   "source_composition": "libs/foundry/records/mining/rockcompositionpresets/asteroidshipmining/uncommonshipmineablesasteroid_tungsten.json",
+   "nom": "Tungsten (Ore)",
+   "nom_fr": "Tungstène (minerai)",
+   "rarete": "common",
+   "materiau": "tungsten"
+  },
+  {
+   "id": "mining_common_aluminum",
+   "mode": "vaisseau",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/mining_common_aluminum.json",
+   "composition": [
+    {
+     "id": "aluminium_ore",
+     "nom": "Aluminum (Ore)",
+     "nom_fr": "Aluminium (minerai)",
+     "min_pct": 42.0,
+     "max_pct": 90.0
+    },
+    {
+     "id": "corundum_raw",
+     "nom": "Corundum (Raw)",
+     "nom_fr": "Corindon (brut)",
+     "min_pct": 5.0,
+     "max_pct": 10.0
+    }
+   ],
+   "source_composition": "libs/foundry/records/mining/rockcompositionpresets/surfaceshipmining/commonshipmineables_aluminum.json",
+   "nom": "Aluminum (Ore)",
+   "nom_fr": "Aluminium (minerai)",
+   "rarete": "common",
+   "materiau": "aluminum"
+  },
+  {
+   "id": "mining_common_copper",
+   "mode": "vaisseau",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/mining_common_copper.json",
+   "composition": [
+    {
+     "id": "copper_ore",
+     "nom": "Copper (Ore)",
+     "nom_fr": "Cuivre (minerai)",
+     "min_pct": 34.0,
+     "max_pct": 90.0
+    },
+    {
+     "id": "tin_ore",
+     "nom": "Tin (Ore)",
+     "nom_fr": null,
+     "min_pct": 5.0,
+     "max_pct": 10.0
+    }
+   ],
+   "source_composition": "libs/foundry/records/mining/rockcompositionpresets/surfaceshipmining/commonshipmineables_copper.json",
+   "nom": "Copper (Ore)",
+   "nom_fr": "Cuivre (minerai)",
+   "rarete": "common",
+   "materiau": "copper"
+  },
+  {
+   "id": "mining_common_corundum",
+   "mode": "vaisseau",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/mining_common_corundum.json",
+   "composition": [
+    {
+     "id": "corundum_raw",
+     "nom": "Corundum (Raw)",
+     "nom_fr": "Corindon (brut)",
+     "min_pct": 34.0,
+     "max_pct": 90.0
+    },
+    {
+     "id": "aluminium_ore",
+     "nom": "Aluminum (Ore)",
+     "nom_fr": "Aluminium (minerai)",
+     "min_pct": 5.0,
+     "max_pct": 10.0
+    }
+   ],
+   "source_composition": "libs/foundry/records/mining/rockcompositionpresets/surfaceshipmining/commonshipmineables_corundum.json",
+   "nom": "Corundum (Raw)",
+   "nom_fr": "Corindon (brut)",
+   "rarete": "common",
+   "materiau": "corundum"
+  },
+  {
+   "id": "mining_common_hephaestanite",
+   "mode": "vaisseau",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/mining_common_hephaestanite.json",
+   "composition": [
+    {
+     "id": "hephaestanite_raw",
+     "nom": "Hephaestanite (R)",
+     "nom_fr": "Héphaéstanite (brut)",
+     "min_pct": 42.0,
+     "max_pct": 90.0
+    },
+    {
+     "id": "quartz_raw",
+     "nom": "Quartz (Raw)",
+     "nom_fr": "Quartz (brut)",
+     "min_pct": 2.0,
+     "max_pct": 5.0
+    },
+    {
+     "id": "silicon_raw",
+     "nom": "Raw Silicon",
+     "nom_fr": null,
+     "min_pct": 2.0,
+     "max_pct": 5.0
+    }
+   ],
+   "source_composition": "libs/foundry/records/mining/rockcompositionpresets/surfaceshipmining/commonshipmineables_hephaestanite.json",
+   "nom": "Hephaestanite (R)",
+   "nom_fr": "Héphaéstanite (brut)",
+   "rarete": "common",
+   "materiau": "hephaestanite"
+  },
+  {
+   "id": "mining_common_ice",
+   "mode": "vaisseau",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/mining_common_ice.json",
+   "composition": [
+    {
+     "id": "ice_raw",
+     "nom": "Raw Ice",
+     "nom_fr": null,
+     "min_pct": 44.0,
+     "max_pct": 100.0
+    }
+   ],
+   "source_composition": "libs/foundry/records/mining/rockcompositionpresets/surfaceshipmining/commonshipmineables_ice.json",
+   "nom": "Raw Ice",
+   "nom_fr": null,
+   "rarete": "common",
+   "materiau": "ice"
+  },
+  {
+   "id": "mining_common_iron",
+   "mode": "vaisseau",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/mining_common_iron.json",
+   "composition": [
+    {
+     "id": "iron_ore",
+     "nom": "Iron (Ore)",
+     "nom_fr": null,
+     "min_pct": 44.0,
+     "max_pct": 100.0
+    }
+   ],
+   "source_composition": "libs/foundry/records/mining/rockcompositionpresets/surfaceshipmining/commonshipmineables_iron.json",
+   "nom": "Iron (Ore)",
+   "nom_fr": null,
+   "rarete": "common",
+   "materiau": "iron"
+  },
+  {
+   "id": "mining_common_quartz",
+   "mode": "vaisseau",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/mining_common_quartz.json",
+   "composition": [
+    {
+     "id": "quartz_raw",
+     "nom": "Quartz (Raw)",
+     "nom_fr": "Quartz (brut)",
+     "min_pct": 34.0,
+     "max_pct": 90.0
+    },
+    {
+     "id": "hephaestanite_raw",
+     "nom": "Hephaestanite (R)",
+     "nom_fr": "Héphaéstanite (brut)",
+     "min_pct": 2.0,
+     "max_pct": 5.0
+    },
+    {
+     "id": "silicon_raw",
+     "nom": "Raw Silicon",
+     "nom_fr": null,
+     "min_pct": 2.0,
+     "max_pct": 5.0
+    }
+   ],
+   "source_composition": "libs/foundry/records/mining/rockcompositionpresets/surfaceshipmining/commonshipmineables_quartz.json",
+   "nom": "Quartz (Raw)",
+   "nom_fr": "Quartz (brut)",
+   "rarete": "common",
+   "materiau": "quartz"
+  },
+  {
+   "id": "mining_common_silicon",
+   "mode": "vaisseau",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/mining_common_silicon.json",
+   "composition": [
+    {
+     "id": "silicon_raw",
+     "nom": "Raw Silicon",
+     "nom_fr": null,
+     "min_pct": 34.0,
+     "max_pct": 90.0
+    },
+    {
+     "id": "hephaestanite_raw",
+     "nom": "Hephaestanite (R)",
+     "nom_fr": "Héphaéstanite (brut)",
+     "min_pct": 4.0,
+     "max_pct": 10.0
+    }
+   ],
+   "source_composition": "libs/foundry/records/mining/rockcompositionpresets/surfaceshipmining/commonshipmineables_silicon.json",
+   "nom": "Raw Silicon",
+   "nom_fr": null,
+   "rarete": "common",
+   "materiau": "silicon"
+  },
+  {
+   "id": "mining_common_tin",
+   "mode": "vaisseau",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/mining_common_tin.json",
+   "composition": [
+    {
+     "id": "tin_ore",
+     "nom": "Tin (Ore)",
+     "nom_fr": null,
+     "min_pct": 34.0,
+     "max_pct": 90.0
+    },
+    {
+     "id": "copper_ore",
+     "nom": "Copper (Ore)",
+     "nom_fr": "Cuivre (minerai)",
+     "min_pct": 5.0,
+     "max_pct": 10.0
+    }
+   ],
+   "source_composition": "libs/foundry/records/mining/rockcompositionpresets/surfaceshipmining/commonshipmineables_tin.json",
+   "nom": "Tin (Ore)",
+   "nom_fr": null,
+   "rarete": "common",
+   "materiau": "tin"
+  },
+  {
+   "id": "mining_epic_ouratite",
+   "mode": "vaisseau",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/mining_epic_ouratite.json",
+   "composition": [
+    {
+     "id": "ouratite_raw",
+     "nom": "Raw Ouratite",
+     "nom_fr": null,
+     "min_pct": 42.0,
+     "max_pct": 90.0
+    },
+    {
+     "id": "agricium_ore",
+     "nom": "Agricium (Ore)",
+     "nom_fr": "Agricium (minerai)",
+     "min_pct": 5.0,
+     "max_pct": 10.0
+    }
+   ],
+   "source_composition": "libs/foundry/records/mining/rockcompositionpresets/surfaceshipmining/epicshipmineables_ouratite.json",
+   "nom": "Ouratite",
+   "nom_fr": null,
+   "rarete": "epic",
+   "materiau": "ouratite"
+  },
+  {
+   "id": "mining_epic_riccite",
+   "mode": "vaisseau",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/mining_epic_riccite.json",
+   "composition": [
+    {
+     "id": "riccite_ore",
+     "nom": "Riccite (Ore)",
+     "nom_fr": null,
+     "min_pct": 34.0,
+     "max_pct": 90.0
+    },
+    {
+     "id": "laranite_raw",
+     "nom": "Laranite (Raw)",
+     "nom_fr": "Laranite (brut)",
+     "min_pct": 5.0,
+     "max_pct": 10.0
+    }
+   ],
+   "source_composition": "libs/foundry/records/mining/rockcompositionpresets/surfaceshipmining/epicshipmineables_riccite.json",
+   "nom": "Riccite (Ore)",
+   "nom_fr": null,
+   "rarete": "epic",
+   "materiau": "riccite"
+  },
+  {
+   "id": "mining_legendary_quantainium",
+   "mode": "vaisseau",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/mining_legendary_quantainium.json",
+   "composition": [
+    {
+     "id": "quantainium_raw",
+     "nom": "Quantainium (Raw)",
+     "nom_fr": "Quantanium (brut)",
+     "min_pct": 34.0,
+     "max_pct": 90.0
+    },
+    {
+     "id": "beryl_raw",
+     "nom": "Beryl (Raw)",
+     "nom_fr": "Béryl (brut)",
+     "min_pct": 5.0,
+     "max_pct": 10.0
+    }
+   ],
+   "source_composition": "libs/foundry/records/mining/rockcompositionpresets/surfaceshipmining/legendaryshipmineables_quantainium.json",
+   "nom": "Quantainium (Raw)",
+   "nom_fr": "Quantanium (brut)",
+   "rarete": "legendary",
+   "materiau": "quantainium"
+  },
+  {
+   "id": "mining_legendary_stileron",
+   "mode": "vaisseau",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/mining_legendary_stileron.json",
+   "composition": [
+    {
+     "id": "sileron_ore",
+     "nom": "Stileron (Ore)",
+     "nom_fr": null,
+     "min_pct": 34.0,
+     "max_pct": 90.0
+    },
+    {
+     "id": "taranite_raw",
+     "nom": "Taranite (Raw)",
+     "nom_fr": "Taranite (brut)",
+     "min_pct": 5.0,
+     "max_pct": 10.0
+    }
+   ],
+   "source_composition": "libs/foundry/records/mining/rockcompositionpresets/surfaceshipmining/legendaryshipmineables_stileron.json",
+   "nom": "Stileron",
+   "nom_fr": null,
+   "rarete": "legendary",
+   "materiau": "stileron"
+  },
+  {
+   "id": "mining_rare_beryl",
+   "mode": "vaisseau",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/mining_rare_beryl.json",
+   "composition": [
+    {
+     "id": "beryl_raw",
+     "nom": "Beryl (Raw)",
+     "nom_fr": "Béryl (brut)",
+     "min_pct": 44.0,
+     "max_pct": 100.0
+    }
+   ],
+   "source_composition": "libs/foundry/records/mining/rockcompositionpresets/surfaceshipmining/rareshipmineables_beryl.json",
+   "nom": "Beryl (Raw)",
+   "nom_fr": "Béryl (brut)",
+   "rarete": "rare",
+   "materiau": "beryl"
+  },
+  {
+   "id": "mining_rare_bexalite",
+   "mode": "vaisseau",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/mining_rare_bexalite.json",
+   "composition": [
+    {
+     "id": "bexalite_raw",
+     "nom": "Bexalite (Raw)",
+     "nom_fr": "Bexalite (brut)",
+     "min_pct": 34.0,
+     "max_pct": 90.0
+    },
+    {
+     "id": "borase_ore",
+     "nom": "Borase (Ore)",
+     "nom_fr": "Borase (minerai)",
+     "min_pct": 2.0,
+     "max_pct": 5.0
+    },
+    {
+     "id": "gold_ore",
+     "nom": "Gold (Ore)",
+     "nom_fr": "Or (minerai)",
+     "min_pct": 2.0,
+     "max_pct": 5.0
+    }
+   ],
+   "source_composition": "libs/foundry/records/mining/rockcompositionpresets/surfaceshipmining/rareshipmineables_bexalite.json",
+   "nom": "Bexalite (Raw)",
+   "nom_fr": "Bexalite (brut)",
+   "rarete": "rare",
+   "materiau": "bexalite"
+  },
+  {
+   "id": "mining_rare_borase",
+   "mode": "vaisseau",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/mining_rare_borase.json",
+   "composition": [
+    {
+     "id": "borase_ore",
+     "nom": "Borase (Ore)",
+     "nom_fr": "Borase (minerai)",
+     "min_pct": 34.0,
+     "max_pct": 90.0
+    },
+    {
+     "id": "bexalite_raw",
+     "nom": "Bexalite (Raw)",
+     "nom_fr": "Bexalite (brut)",
+     "min_pct": 2.0,
+     "max_pct": 5.0
+    },
+    {
+     "id": "gold_ore",
+     "nom": "Gold (Ore)",
+     "nom_fr": "Or (minerai)",
+     "min_pct": 2.0,
+     "max_pct": 5.0
+    }
+   ],
+   "source_composition": "libs/foundry/records/mining/rockcompositionpresets/surfaceshipmining/rareshipmineables_borase.json",
+   "nom": "Borase (Ore)",
+   "nom_fr": "Borase (minerai)",
+   "rarete": "rare",
+   "materiau": "borase"
+  },
+  {
+   "id": "mining_rare_gold",
+   "mode": "vaisseau",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/mining_rare_gold.json",
+   "composition": [
+    {
+     "id": "gold_ore",
+     "nom": "Gold (Ore)",
+     "nom_fr": "Or (minerai)",
+     "min_pct": 34.0,
+     "max_pct": 90.0
+    },
+    {
+     "id": "borase_ore",
+     "nom": "Borase (Ore)",
+     "nom_fr": "Borase (minerai)",
+     "min_pct": 2.0,
+     "max_pct": 5.0
+    },
+    {
+     "id": "bexalite_raw",
+     "nom": "Bexalite (Raw)",
+     "nom_fr": "Bexalite (brut)",
+     "min_pct": 2.0,
+     "max_pct": 5.0
+    }
+   ],
+   "source_composition": "libs/foundry/records/mining/rockcompositionpresets/surfaceshipmining/rareshipmineables_gold.json",
+   "nom": "Gold (Ore)",
+   "nom_fr": "Or (minerai)",
+   "rarete": "rare",
+   "materiau": "gold"
+  },
+  {
+   "id": "mining_rare_taranite",
+   "mode": "vaisseau",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/mining_rare_taranite.json",
+   "composition": [
+    {
+     "id": "taranite_raw",
+     "nom": "Taranite (Raw)",
+     "nom_fr": "Taranite (brut)",
+     "min_pct": 44.0,
+     "max_pct": 100.0
+    }
+   ],
+   "source_composition": "libs/foundry/records/mining/rockcompositionpresets/surfaceshipmining/rareshipmineables_taranite.json",
+   "nom": "Taranite (Raw)",
+   "nom_fr": "Taranite (brut)",
+   "rarete": "rare",
+   "materiau": "taranite"
+  },
+  {
+   "id": "mining_uncommon_agricium",
+   "mode": "vaisseau",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/mining_uncommon_agricium.json",
+   "composition": [
+    {
+     "id": "agricium_ore",
+     "nom": "Agricium (Ore)",
+     "nom_fr": "Agricium (minerai)",
+     "min_pct": 34.0,
+     "max_pct": 90.0
+    },
+    {
+     "id": "aslarite_raw",
+     "nom": "Aslarite (Raw)",
+     "nom_fr": null,
+     "min_pct": 2.0,
+     "max_pct": 5.0
+    },
+    {
+     "id": "titanium_ore",
+     "nom": "Titanium (Ore)",
+     "nom_fr": "Titane (minerai)",
+     "min_pct": 2.0,
+     "max_pct": 5.0
+    }
+   ],
+   "source_composition": "libs/foundry/records/mining/rockcompositionpresets/surfaceshipmining/uncommonshipmineables_agricium.json",
+   "nom": "Agricium (Ore)",
+   "nom_fr": "Agricium (minerai)",
+   "rarete": "common",
+   "materiau": "agricium"
+  },
+  {
+   "id": "mining_uncommon_aslarite",
+   "mode": "vaisseau",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/mining_uncommon_aslarite.json",
+   "composition": [
+    {
+     "id": "aslarite_raw",
+     "nom": "Aslarite (Raw)",
+     "nom_fr": null,
+     "min_pct": 42.0,
+     "max_pct": 90.0
+    },
+    {
+     "id": "agricium_ore",
+     "nom": "Agricium (Ore)",
+     "nom_fr": "Agricium (minerai)",
+     "min_pct": 2.0,
+     "max_pct": 5.0
+    },
+    {
+     "id": "titanium_ore",
+     "nom": "Titanium (Ore)",
+     "nom_fr": "Titane (minerai)",
+     "min_pct": 2.0,
+     "max_pct": 5.0
+    }
+   ],
+   "source_composition": "libs/foundry/records/mining/rockcompositionpresets/surfaceshipmining/uncommonshipmineables_aslarite.json",
+   "nom": "Aslarite (Raw)",
+   "nom_fr": null,
+   "rarete": "common",
+   "materiau": "aslarite"
+  },
+  {
+   "id": "mining_uncommon_laranite",
+   "mode": "vaisseau",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/mining_uncommon_laranite.json",
+   "composition": [
+    {
+     "id": "laranite_raw",
+     "nom": "Laranite (Raw)",
+     "nom_fr": "Laranite (brut)",
+     "min_pct": 34.0,
+     "max_pct": 90.0
+    },
+    {
+     "id": "tungsten_ore",
+     "nom": "Tungsten (Ore)",
+     "nom_fr": "Tungstène (minerai)",
+     "min_pct": 5.0,
+     "max_pct": 10.0
+    }
+   ],
+   "source_composition": "libs/foundry/records/mining/rockcompositionpresets/surfaceshipmining/uncommonshipmineables_laranite.json",
+   "nom": "Laranite (Raw)",
+   "nom_fr": "Laranite (brut)",
+   "rarete": "common",
+   "materiau": "laranite"
+  },
+  {
+   "id": "mining_uncommon_titanium",
+   "mode": "vaisseau",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/mining_uncommon_titanium.json",
+   "composition": [
+    {
+     "id": "titanium_ore",
+     "nom": "Titanium (Ore)",
+     "nom_fr": "Titane (minerai)",
+     "min_pct": 34.0,
+     "max_pct": 90.0
+    },
+    {
+     "id": "agricium_ore",
+     "nom": "Agricium (Ore)",
+     "nom_fr": "Agricium (minerai)",
+     "min_pct": 2.0,
+     "max_pct": 5.0
+    },
+    {
+     "id": "aslarite_raw",
+     "nom": "Aslarite (Raw)",
+     "nom_fr": null,
+     "min_pct": 2.0,
+     "max_pct": 5.0
+    }
+   ],
+   "source_composition": "libs/foundry/records/mining/rockcompositionpresets/surfaceshipmining/uncommonshipmineables_titanium.json",
+   "nom": "Titanium (Ore)",
+   "nom_fr": "Titane (minerai)",
+   "rarete": "common",
+   "materiau": "titanium"
+  },
+  {
+   "id": "mining_uncommon_tungsten",
+   "mode": "vaisseau",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/mining_uncommon_tungsten.json",
+   "composition": [
+    {
+     "id": "tungsten_ore",
+     "nom": "Tungsten (Ore)",
+     "nom_fr": "Tungstène (minerai)",
+     "min_pct": 34.0,
+     "max_pct": 90.0
+    },
+    {
+     "id": "laranite_raw",
+     "nom": "Laranite (Raw)",
+     "nom_fr": "Laranite (brut)",
+     "min_pct": 5.0,
+     "max_pct": 10.0
+    }
+   ],
+   "source_composition": "libs/foundry/records/mining/rockcompositionpresets/surfaceshipmining/uncommonshipmineables_tungsten.json",
+   "nom": "Tungsten (Ore)",
+   "nom_fr": "Tungstène (minerai)",
+   "rarete": "common",
+   "materiau": "tungsten"
+  },
+  {
+   "id": "plant_amiant",
+   "mode": "cueillette",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/plant_amiant.json",
+   "nom": "Amiant Pod",
+   "nom_fr": null,
+   "materiau": "plant_amiant"
+  },
+  {
+   "id": "plant_decari",
+   "mode": "cueillette",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/plant_decari.json",
+   "nom": "Decari Pod",
+   "nom_fr": "Chapeau de décari",
+   "materiau": "plant_decari"
+  },
+  {
+   "id": "plant_degnous",
+   "mode": "cueillette",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/plant_degnous.json",
+   "nom": "Degnous Root",
+   "nom_fr": "Racine de dègne",
+   "materiau": "plant_degnous"
+  },
+  {
+   "id": "plant_flareweed",
+   "mode": "cueillette",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/plant_flareweed.json",
+   "nom": "Flareweed Stalk",
+   "nom_fr": null,
+   "materiau": "plant_flareweed"
+  },
+  {
+   "id": "plant_fotia",
+   "mode": "cueillette",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/plant_fotia.json",
+   "nom": "Fotia Seedpod",
+   "nom_fr": "Cosse de fotia",
+   "materiau": "plant_fotia"
+  },
+  {
+   "id": "plant_goldenmedmon",
+   "mode": "cueillette",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/plant_goldenmedmon.json",
+   "nom": "Golden Medmon",
+   "nom_fr": "Médomon doré",
+   "materiau": "plant_goldenmedmon"
+  },
+  {
+   "id": "plant_heartofthewoods",
+   "mode": "cueillette",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/plant_heartofthewoods.json",
+   "nom": "Heart of the Woods",
+   "nom_fr": "Cœur des bois",
+   "materiau": "plant_heartofthewoods"
+  },
+  {
+   "id": "plant_pingala",
+   "mode": "cueillette",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/plant_pingala.json",
+   "nom": "Pingala Seeds",
+   "nom_fr": "Graines de pingala",
+   "materiau": "plant_pingala"
+  },
+  {
+   "id": "plant_pitambu",
+   "mode": "cueillette",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/plant_pitambu.json",
+   "nom": "Pitambu",
+   "nom_fr": "Pitambu",
+   "materiau": "plant_pitambu"
+  },
+  {
+   "id": "plant_prota",
+   "mode": "cueillette",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/plant_prota.json",
+   "nom": "Prota",
+   "nom_fr": "Prota",
+   "materiau": "plant_prota"
+  },
+  {
+   "id": "plant_revenant",
+   "mode": "cueillette",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/plant_revenant.json",
+   "nom": "Revenant Pod",
+   "nom_fr": "Cosse de revenant",
+   "materiau": "plant_revenant"
+  },
+  {
+   "id": "plant_sunsetberry",
+   "mode": "cueillette",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/plant_sunsetberry.json",
+   "nom": "Sunset Berries",
+   "nom_fr": "Baies crépusculaires",
+   "materiau": "plant_sunsetberry"
+  },
+  {
+   "id": "plant_wuotan",
+   "mode": "cueillette",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/plant_wuotan.json",
+   "nom": "Wuotan Seed",
+   "nom_fr": null,
+   "materiau": "plant_wuotan"
+  },
+  {
+   "id": "scrap_compboard",
+   "mode": "cueillette",
+   "source": "libs/foundry/records/harvestable/harvestablepresets/scrap_compboard.json",
+   "nom": "Compboard",
+   "nom_fr": "Ordibord",
+   "materiau": "scrap_compboard"
+  }
+ ],
+ "zones": [
+  {
+   "id": "hpp_nyx_glaciemring",
+   "systeme": "nyx",
+   "genre": "champ",
+   "fiche": null,
+   "modes": {
+    "vaisseau": {
+     "poids_groupe": 0.1,
+     "parts": [
+      {
+       "gisement": "mining_asteroiduncommon_torite",
+       "materiau": "torite",
+       "part_pct": 28.5
+      },
+      {
+       "gisement": "mining_asteroidcommon_ice",
+       "materiau": "ice",
+       "part_pct": 20.75
+      },
+      {
+       "gisement": "mining_asteroidcommon_iron",
+       "materiau": "iron",
+       "part_pct": 20.75
+      },
+      {
+       "gisement": "mining_asteroidrare_bexalite",
+       "materiau": "bexalite",
+       "part_pct": 18.0
+      },
+      {
+       "gisement": "mining_asteroidepic_lindinium",
+       "materiau": "lindinium",
+       "part_pct": 10.0
+      },
+      {
+       "gisement": "mining_asteroidlegendary_savrilium",
+       "materiau": "savrilium",
+       "part_pct": 2.0
+      }
+     ]
+    }
+   },
+   "source": "libs/foundry/records/harvestable/providerpresets/system/nyx/asteroidfield/hpp_nyx_glaciemring.json"
+  },
+  {
+   "id": "hpp_nyx_keegerbelt",
+   "systeme": "nyx",
+   "genre": "champ",
+   "fiche": null,
+   "modes": {
+    "vaisseau": {
+     "poids_groupe": 0.1,
+     "parts": [
+      {
+       "gisement": "mining_asteroiduncommon_torite",
+       "materiau": "torite",
+       "part_pct": 28.5
+      },
+      {
+       "gisement": "mining_asteroidcommon_ice",
+       "materiau": "ice",
+       "part_pct": 20.75
+      },
+      {
+       "gisement": "mining_asteroidcommon_aluminum",
+       "materiau": "aluminum",
+       "part_pct": 20.75
+      },
+      {
+       "gisement": "mining_asteroidrare_bexalite",
+       "materiau": "bexalite",
+       "part_pct": 18.0
+      },
+      {
+       "gisement": "mining_asteroidepic_lindinium",
+       "materiau": "lindinium",
+       "part_pct": 10.0
+      },
+      {
+       "gisement": "mining_asteroidlegendary_savrilium",
+       "materiau": "savrilium",
+       "part_pct": 2.0
+      }
+     ]
+    }
+   },
+   "source": "libs/foundry/records/harvestable/providerpresets/system/nyx/asteroidfield/hpp_nyx_keegerbelt.json"
+  },
+  {
+   "id": "hpp_pyro1",
+   "systeme": "pyro",
+   "genre": "astre",
+   "fiche": "Pyro1",
+   "modes": {
+    "cueillette": {
+     "poids_groupe": 45.0,
+     "parts": [
+      {
+       "gisement": "plant_decari",
+       "materiau": "plant_decari",
+       "part_pct": 46.15
+      },
+      {
+       "gisement": "plant_fotia",
+       "materiau": "plant_fotia",
+       "part_pct": 30.77
+      },
+      {
+       "gisement": "plant_wuotan",
+       "materiau": "plant_wuotan",
+       "part_pct": 23.08
+      }
+     ]
+    },
+    "main": {
+     "poids_groupe": 12.5,
+     "parts": [
+      {
+       "gisement": "fpsmining_aphorite",
+       "materiau": "aphorite",
+       "part_pct": 58.6
+      },
+      {
+       "gisement": "fpsmining_dolivine",
+       "materiau": "dolivine",
+       "part_pct": 35.4
+      },
+      {
+       "gisement": "fpsmining_hadanite",
+       "materiau": "hadanite",
+       "part_pct": 6.0
+      }
+     ]
+    },
+    "roc": {
+     "poids_groupe": 25.0,
+     "parts": [
+      {
+       "gisement": "groundvehiclemining_beradom",
+       "materiau": "beradom",
+       "part_pct": 100.0
+      }
+     ]
+    },
+    "vaisseau": {
+     "poids_groupe": 7.5,
+     "parts": [
+      {
+       "gisement": "mining_common_iron",
+       "materiau": "iron",
+       "part_pct": 32.73
+      },
+      {
+       "gisement": "mining_common_copper",
+       "materiau": "copper",
+       "part_pct": 32.63
+      },
+      {
+       "gisement": "mining_common_tin",
+       "materiau": "tin",
+       "part_pct": 32.63
+      },
+      {
+       "gisement": "mining_legendary_stileron",
+       "materiau": "stileron",
+       "part_pct": 2.0
+      }
+     ]
+    }
+   },
+   "source": "libs/foundry/records/harvestable/providerpresets/system/pyro/hpp_pyro1.json"
+  },
+  {
+   "id": "hpp_pyro2",
+   "systeme": "pyro",
+   "genre": "astre",
+   "fiche": "Pyro2",
+   "modes": {
+    "cueillette": {
+     "poids_groupe": 35.0,
+     "parts": [
+      {
+       "gisement": "plant_pingala",
+       "materiau": "plant_pingala",
+       "part_pct": 100.0
+      }
+     ]
+    },
+    "main": {
+     "poids_groupe": 12.5,
+     "parts": [
+      {
+       "gisement": "fpsmining_aphorite",
+       "materiau": "aphorite",
+       "part_pct": 58.6
+      },
+      {
+       "gisement": "fpsmining_dolivine",
+       "materiau": "dolivine",
+       "part_pct": 35.4
+      },
+      {
+       "gisement": "fpsmining_hadanite",
+       "materiau": "hadanite",
+       "part_pct": 6.0
+      }
+     ]
+    },
+    "roc": {
+     "poids_groupe": 25.0,
+     "parts": [
+      {
+       "gisement": "groundvehiclemining_glacosite",
+       "materiau": "glacosite",
+       "part_pct": 100.0
+      }
+     ]
+    },
+    "vaisseau": {
+     "poids_groupe": 7.5,
+     "parts": [
+      {
+       "gisement": "mining_common_hephaestanite",
+       "materiau": "hephaestanite",
+       "part_pct": 32.73
+      },
+      {
+       "gisement": "mining_common_iron",
+       "materiau": "iron",
+       "part_pct": 32.63
+      },
+      {
+       "gisement": "mining_common_tin",
+       "materiau": "tin",
+       "part_pct": 32.63
+      },
+      {
+       "gisement": "mining_legendary_stileron",
+       "materiau": "stileron",
+       "part_pct": 2.0
+      }
+     ]
+    }
+   },
+   "source": "libs/foundry/records/harvestable/providerpresets/system/pyro/hpp_pyro2.json"
+  },
+  {
+   "id": "hpp_pyro3",
+   "systeme": "pyro",
+   "genre": "astre",
+   "fiche": "Pyro3",
+   "modes": {
+    "main": {
+     "poids_groupe": 12.5,
+     "parts": [
+      {
+       "gisement": "fpsmining_aphorite",
+       "materiau": "aphorite",
+       "part_pct": 61.1
+      },
+      {
+       "gisement": "fpsmining_dolivine",
+       "materiau": "dolivine",
+       "part_pct": 36.9
+      },
+      {
+       "gisement": "fpsmining_janalite",
+       "materiau": "janalite",
+       "part_pct": 2.0
+      }
+     ]
+    },
+    "roc": {
+     "poids_groupe": 25.0,
+     "parts": [
+      {
+       "gisement": "groundvehiclemining_beradom",
+       "materiau": "beradom",
+       "part_pct": 100.0
+      }
+     ]
+    },
+    "vaisseau": {
+     "poids_groupe": 7.5,
+     "parts": [
+      {
+       "gisement": "mining_common_quartz",
+       "materiau": "quartz",
+       "part_pct": 35.0
+      },
+      {
+       "gisement": "mining_common_iron",
+       "materiau": "iron",
+       "part_pct": 35.0
+      },
+      {
+       "gisement": "mining_rare_borase",
+       "materiau": "borase",
+       "part_pct": 18.0
+      },
+      {
+       "gisement": "mining_epic_riccite",
+       "materiau": "riccite",
+       "part_pct": 10.0
+      },
+      {
+       "gisement": "mining_legendary_stileron",
+       "materiau": "stileron",
+       "part_pct": 2.0
+      }
+     ]
+    }
+   },
+   "source": "libs/foundry/records/harvestable/providerpresets/system/pyro/hpp_pyro3.json"
+  },
+  {
+   "id": "hpp_pyro4",
+   "systeme": "pyro",
+   "genre": "astre",
+   "fiche": "Pyro4",
+   "modes": {
+    "cueillette": {
+     "poids_groupe": 35.0,
+     "parts": [
+      {
+       "gisement": "plant_amiant",
+       "materiau": "plant_amiant",
+       "part_pct": 50.0
+      },
+      {
+       "gisement": "plant_flareweed",
+       "materiau": "plant_flareweed",
+       "part_pct": 50.0
+      }
+     ]
+    },
+    "main": {
+     "poids_groupe": 12.5,
+     "parts": [
+      {
+       "gisement": "fpsmining_aphorite",
+       "materiau": "aphorite",
+       "part_pct": 58.6
+      },
+      {
+       "gisement": "fpsmining_dolivine",
+       "materiau": "dolivine",
+       "part_pct": 35.4
+      },
+      {
+       "gisement": "fpsmining_hadanite",
+       "materiau": "hadanite",
+       "part_pct": 6.0
+      }
+     ]
+    },
+    "roc": {
+     "poids_groupe": 25.0,
+     "parts": [
+      {
+       "gisement": "groundvehiclemining_feynmaline",
+       "materiau": "feynmaline",
+       "part_pct": 100.0
+      }
+     ]
+    },
+    "vaisseau": {
+     "poids_groupe": 7.5,
+     "parts": [
+      {
+       "gisement": "mining_uncommon_laranite",
+       "materiau": "laranite",
+       "part_pct": 28.53
+      },
+      {
+       "gisement": "mining_common_copper",
+       "materiau": "copper",
+       "part_pct": 25.73
+      },
+      {
+       "gisement": "mining_common_iron",
+       "materiau": "iron",
+       "part_pct": 25.73
+      },
+      {
+       "gisement": "mining_rare_borase",
+       "materiau": "borase",
+       "part_pct": 18.02
+      },
+      {
+       "gisement": "mining_legendary_stileron",
+       "materiau": "stileron",
+       "part_pct": 2.0
+      }
+     ]
+    }
+   },
+   "source": "libs/foundry/records/harvestable/providerpresets/system/pyro/hpp_pyro4.json"
+  },
+  {
+   "id": "hpp_pyro5a",
+   "systeme": "pyro",
+   "genre": "astre",
+   "fiche": "Pyro5a",
+   "modes": {
+    "main": {
+     "poids_groupe": 12.5,
+     "parts": [
+      {
+       "gisement": "fpsmining_aphorite",
+       "materiau": "aphorite",
+       "part_pct": 58.6
+      },
+      {
+       "gisement": "fpsmining_dolivine",
+       "materiau": "dolivine",
+       "part_pct": 35.4
+      },
+      {
+       "gisement": "fpsmining_hadanite",
+       "materiau": "hadanite",
+       "part_pct": 6.0
+      }
+     ]
+    },
+    "roc": {
+     "poids_groupe": 25.0,
+     "parts": [
+      {
+       "gisement": "groundvehiclemining_feynmaline",
+       "materiau": "feynmaline",
+       "part_pct": 100.0
+      }
+     ]
+    },
+    "vaisseau": {
+     "poids_groupe": 7.5,
+     "parts": [
+      {
+       "gisement": "mining_common_tin",
+       "materiau": "tin",
+       "part_pct": 36.0
+      },
+      {
+       "gisement": "mining_common_silicon",
+       "materiau": "silicon",
+       "part_pct": 36.0
+      },
+      {
+       "gisement": "mining_rare_gold",
+       "materiau": "gold",
+       "part_pct": 18.0
+      },
+      {
+       "gisement": "mining_epic_riccite",
+       "materiau": "riccite",
+       "part_pct": 10.0
+      }
+     ]
+    }
+   },
+   "source": "libs/foundry/records/harvestable/providerpresets/system/pyro/hpp_pyro5a.json"
+  },
+  {
+   "id": "hpp_pyro5b",
+   "systeme": "pyro",
+   "genre": "astre",
+   "fiche": "Pyro5b",
+   "modes": {
+    "main": {
+     "poids_groupe": 12.5,
+     "parts": [
+      {
+       "gisement": "fpsmining_aphorite",
+       "materiau": "aphorite",
+       "part_pct": 58.6
+      },
+      {
+       "gisement": "fpsmining_dolivine",
+       "materiau": "dolivine",
+       "part_pct": 35.4
+      },
+      {
+       "gisement": "fpsmining_hadanite",
+       "materiau": "hadanite",
+       "part_pct": 6.0
+      }
+     ]
+    },
+    "roc": {
+     "poids_groupe": 25.0,
+     "parts": [
+      {
+       "gisement": "groundvehiclemining_beradom",
+       "materiau": "beradom",
+       "part_pct": 50.0
+      },
+      {
+       "gisement": "groundvehiclemining_glacosite",
+       "materiau": "glacosite",
+       "part_pct": 50.0
+      }
+     ]
+    },
+    "vaisseau": {
+     "poids_groupe": 7.5,
+     "parts": [
+      {
+       "gisement": "mining_common_iron",
+       "materiau": "iron",
+       "part_pct": 36.0
+      },
+      {
+       "gisement": "mining_common_silicon",
+       "materiau": "silicon",
+       "part_pct": 36.0
+      },
+      {
+       "gisement": "mining_rare_gold",
+       "materiau": "gold",
+       "part_pct": 18.0
+      },
+      {
+       "gisement": "mining_epic_riccite",
+       "materiau": "riccite",
+       "part_pct": 10.0
+      }
+     ]
+    }
+   },
+   "source": "libs/foundry/records/harvestable/providerpresets/system/pyro/hpp_pyro5b.json"
+  },
+  {
+   "id": "hpp_pyro5c",
+   "systeme": "pyro",
+   "genre": "astre",
+   "fiche": "Pyro5c",
+   "modes": {
+    "main": {
+     "poids_groupe": 12.5,
+     "parts": [
+      {
+       "gisement": "fpsmining_aphorite",
+       "materiau": "aphorite",
+       "part_pct": 58.6
+      },
+      {
+       "gisement": "fpsmining_dolivine",
+       "materiau": "dolivine",
+       "part_pct": 35.4
+      },
+      {
+       "gisement": "fpsmining_hadanite",
+       "materiau": "hadanite",
+       "part_pct": 6.0
+      }
+     ]
+    },
+    "roc": {
+     "poids_groupe": 25.0,
+     "parts": [
+      {
+       "gisement": "groundvehiclemining_glacosite",
+       "materiau": "glacosite",
+       "part_pct": 100.0
+      }
+     ]
+    },
+    "vaisseau": {
+     "poids_groupe": 7.5,
+     "parts": [
+      {
+       "gisement": "mining_common_iron",
+       "materiau": "iron",
+       "part_pct": 43.5
+      },
+      {
+       "gisement": "mining_uncommon_tungsten",
+       "materiau": "tungsten",
+       "part_pct": 28.5
+      },
+      {
+       "gisement": "mining_rare_borase",
+       "materiau": "borase",
+       "part_pct": 18.0
+      },
+      {
+       "gisement": "mining_epic_riccite",
+       "materiau": "riccite",
+       "part_pct": 10.0
+      }
+     ]
+    }
+   },
+   "source": "libs/foundry/records/harvestable/providerpresets/system/pyro/hpp_pyro5c.json"
+  },
+  {
+   "id": "hpp_pyro5d",
+   "systeme": "pyro",
+   "genre": "astre",
+   "fiche": "Pyro5d",
+   "modes": {
+    "main": {
+     "poids_groupe": 12.5,
+     "parts": [
+      {
+       "gisement": "fpsmining_aphorite",
+       "materiau": "aphorite",
+       "part_pct": 58.6
+      },
+      {
+       "gisement": "fpsmining_dolivine",
+       "materiau": "dolivine",
+       "part_pct": 35.4
+      },
+      {
+       "gisement": "fpsmining_hadanite",
+       "materiau": "hadanite",
+       "part_pct": 6.0
+      }
+     ]
+    },
+    "roc": {
+     "poids_groupe": 25.0,
+     "parts": [
+      {
+       "gisement": "groundvehiclemining_beradom",
+       "materiau": "beradom",
+       "part_pct": 100.0
+      }
+     ]
+    },
+    "vaisseau": {
+     "poids_groupe": 7.5,
+     "parts": [
+      {
+       "gisement": "mining_uncommon_tungsten",
+       "materiau": "tungsten",
+       "part_pct": 28.5
+      },
+      {
+       "gisement": "mining_common_silicon",
+       "materiau": "silicon",
+       "part_pct": 26.8
+      },
+      {
+       "gisement": "mining_common_iron",
+       "materiau": "iron",
+       "part_pct": 26.7
+      },
+      {
+       "gisement": "mining_rare_bexalite",
+       "materiau": "bexalite",
+       "part_pct": 9.0
+      },
+      {
+       "gisement": "mining_rare_gold",
+       "materiau": "gold",
+       "part_pct": 9.0
+      }
+     ]
+    }
+   },
+   "source": "libs/foundry/records/harvestable/providerpresets/system/pyro/hpp_pyro5d.json"
+  },
+  {
+   "id": "hpp_pyro5e",
+   "systeme": "pyro",
+   "genre": "astre",
+   "fiche": "Pyro5e",
+   "modes": {
+    "main": {
+     "poids_groupe": 12.5,
+     "parts": [
+      {
+       "gisement": "fpsmining_aphorite",
+       "materiau": "aphorite",
+       "part_pct": 61.1
+      },
+      {
+       "gisement": "fpsmining_dolivine",
+       "materiau": "dolivine",
+       "part_pct": 36.9
+      },
+      {
+       "gisement": "fpsmining_janalite",
+       "materiau": "janalite",
+       "part_pct": 2.0
+      }
+     ]
+    },
+    "roc": {
+     "poids_groupe": 25.0,
+     "parts": [
+      {
+       "gisement": "groundvehiclemining_feynmaline",
+       "materiau": "feynmaline",
+       "part_pct": 100.0
+      }
+     ]
+    },
+    "vaisseau": {
+     "poids_groupe": 7.5,
+     "parts": [
+      {
+       "gisement": "mining_uncommon_aslarite",
+       "materiau": "aslarite",
+       "part_pct": 28.5
+      },
+      {
+       "gisement": "mining_common_iron",
+       "materiau": "iron",
+       "part_pct": 26.8
+      },
+      {
+       "gisement": "mining_common_hephaestanite",
+       "materiau": "hephaestanite",
+       "part_pct": 26.7
+      },
+      {
+       "gisement": "mining_rare_borase",
+       "materiau": "borase",
+       "part_pct": 9.0
+      },
+      {
+       "gisement": "mining_rare_bexalite",
+       "materiau": "bexalite",
+       "part_pct": 9.0
+      }
+     ]
+    }
+   },
+   "source": "libs/foundry/records/harvestable/providerpresets/system/pyro/hpp_pyro5e.json"
+  },
+  {
+   "id": "hpp_pyro5f",
+   "systeme": "pyro",
+   "genre": "astre",
+   "fiche": "Pyro5f",
+   "modes": {
+    "main": {
+     "poids_groupe": 12.5,
+     "parts": [
+      {
+       "gisement": "fpsmining_aphorite",
+       "materiau": "aphorite",
+       "part_pct": 58.6
+      },
+      {
+       "gisement": "fpsmining_dolivine",
+       "materiau": "dolivine",
+       "part_pct": 35.4
+      },
+      {
+       "gisement": "fpsmining_hadanite",
+       "materiau": "hadanite",
+       "part_pct": 6.0
+      }
+     ]
+    },
+    "roc": {
+     "poids_groupe": 25.0,
+     "parts": [
+      {
+       "gisement": "groundvehiclemining_glacosite",
+       "materiau": "glacosite",
+       "part_pct": 100.0
+      }
+     ]
+    },
+    "vaisseau": {
+     "poids_groupe": 7.5,
+     "parts": [
+      {
+       "gisement": "mining_common_hephaestanite",
+       "materiau": "hephaestanite",
+       "part_pct": 26.8
+      },
+      {
+       "gisement": "mining_common_iron",
+       "materiau": "iron",
+       "part_pct": 26.8
+      },
+      {
+       "gisement": "mining_rare_bexalite",
+       "materiau": "bexalite",
+       "part_pct": 18.0
+      },
+      {
+       "gisement": "mining_uncommon_agricium",
+       "materiau": "agricium",
+       "part_pct": 14.2
+      },
+      {
+       "gisement": "mining_uncommon_aslarite",
+       "materiau": "aslarite",
+       "part_pct": 14.2
+      }
+     ]
+    }
+   },
+   "source": "libs/foundry/records/harvestable/providerpresets/system/pyro/hpp_pyro5f.json"
+  },
+  {
+   "id": "hpp_pyro6",
+   "systeme": "pyro",
+   "genre": "astre",
+   "fiche": "Pyro6",
+   "modes": {
+    "main": {
+     "poids_groupe": 12.5,
+     "parts": [
+      {
+       "gisement": "fpsmining_aphorite",
+       "materiau": "aphorite",
+       "part_pct": 61.1
+      },
+      {
+       "gisement": "fpsmining_dolivine",
+       "materiau": "dolivine",
+       "part_pct": 36.9
+      },
+      {
+       "gisement": "fpsmining_janalite",
+       "materiau": "janalite",
+       "part_pct": 2.0
+      }
+     ]
+    },
+    "roc": {
+     "poids_groupe": 25.0,
+     "parts": [
+      {
+       "gisement": "groundvehiclemining_feynmaline",
+       "materiau": "feynmaline",
+       "part_pct": 100.0
+      }
+     ]
+    },
+    "vaisseau": {
+     "poids_groupe": 7.5,
+     "parts": [
+      {
+       "gisement": "mining_common_ice",
+       "materiau": "ice",
+       "part_pct": 20.8
+      },
+      {
+       "gisement": "mining_common_copper",
+       "materiau": "copper",
+       "part_pct": 20.8
+      },
+      {
+       "gisement": "mining_rare_gold",
+       "materiau": "gold",
+       "part_pct": 18.0
+      },
+      {
+       "gisement": "mining_uncommon_agricium",
+       "materiau": "agricium",
+       "part_pct": 14.2
+      },
+      {
+       "gisement": "mining_uncommon_titanium",
+       "materiau": "titanium",
+       "part_pct": 14.2
+      },
+      {
+       "gisement": "mining_epic_riccite",
+       "materiau": "riccite",
+       "part_pct": 10.0
+      },
+      {
+       "gisement": "mining_legendary_stileron",
+       "materiau": "stileron",
+       "part_pct": 2.0
+      }
+     ]
+    }
+   },
+   "source": "libs/foundry/records/harvestable/providerpresets/system/pyro/hpp_pyro6.json"
+  },
+  {
+   "id": "hpp_pyro_akirocluster",
+   "systeme": "pyro",
+   "genre": "champ",
+   "fiche": null,
+   "modes": {
+    "vaisseau": {
+     "poids_groupe": 0.1,
+     "parts": [
+      {
+       "gisement": "mining_asteroiduncommon_torite",
+       "materiau": "torite",
+       "part_pct": 28.5
+      },
+      {
+       "gisement": "mining_asteroidcommon_ice",
+       "materiau": "ice",
+       "part_pct": 14.9
+      },
+      {
+       "gisement": "mining_asteroidcommon_silicon",
+       "materiau": "silicon",
+       "part_pct": 14.9
+      },
+      {
+       "gisement": "mining_asteroidcommon_copper",
+       "materiau": "copper",
+       "part_pct": 14.9
+      },
+      {
+       "gisement": "mining_asteroidcommon_iron",
+       "materiau": "iron",
+       "part_pct": 14.8
+      },
+      {
+       "gisement": "mining_asteroidepic_riccite",
+       "materiau": "riccite",
+       "part_pct": 10.0
+      },
+      {
+       "gisement": "mining_asteroidlegendary_stileron",
+       "materiau": "stileron",
+       "part_pct": 2.0
+      }
+     ]
+    }
+   },
+   "source": "libs/foundry/records/harvestable/providerpresets/system/pyro/asteroidfield/hpp_pyro_akirocluster.json"
+  },
+  {
+   "id": "hpp_pyro_cool01",
+   "systeme": "pyro",
+   "genre": "champ",
+   "fiche": null,
+   "modes": {
+    "vaisseau": {
+     "poids_groupe": 0.1,
+     "parts": [
+      {
+       "gisement": "mining_asteroiduncommon_titanium",
+       "materiau": "titanium",
+       "part_pct": 28.5
+      },
+      {
+       "gisement": "mining_asteroidcommon_ice",
+       "materiau": "ice",
+       "part_pct": 26.8
+      },
+      {
+       "gisement": "mining_asteroidcommon_silicon",
+       "materiau": "silicon",
+       "part_pct": 26.7
+      },
+      {
+       "gisement": "mining_asteroidrare_borase",
+       "materiau": "borase",
+       "part_pct": 18.0
+      }
+     ]
+    }
+   },
+   "source": "libs/foundry/records/harvestable/providerpresets/system/pyro/asteroidfield/hpp_pyro_cool01.json"
+  },
+  {
+   "id": "hpp_pyro_cool02",
+   "systeme": "pyro",
+   "genre": "champ",
+   "fiche": null,
+   "modes": {
+    "vaisseau": {
+     "poids_groupe": 0.1,
+     "parts": [
+      {
+       "gisement": "mining_asteroiduncommon_aslarite",
+       "materiau": "aslarite",
+       "part_pct": 28.5
+      },
+      {
+       "gisement": "mining_asteroidcommon_ice",
+       "materiau": "ice",
+       "part_pct": 26.8
+      },
+      {
+       "gisement": "mining_asteroidcommon_silicon",
+       "materiau": "silicon",
+       "part_pct": 26.7
+      },
+      {
+       "gisement": "mining_asteroidrare_taranite",
+       "materiau": "taranite",
+       "part_pct": 18.0
+      }
+     ]
+    }
+   },
+   "source": "libs/foundry/records/harvestable/providerpresets/system/pyro/asteroidfield/hpp_pyro_cool02.json"
+  },
+  {
+   "id": "hpp_pyro_deepspaceasteroids",
+   "systeme": "pyro",
+   "genre": "champ",
+   "fiche": null,
+   "modes": {
+    "vaisseau": {
+     "poids_groupe": 0.1,
+     "parts": [
+      {
+       "gisement": "mining_asteroiduncommon_torite",
+       "materiau": "torite",
+       "part_pct": 28.5
+      },
+      {
+       "gisement": "mining_asteroidcommon_aluminum",
+       "materiau": "aluminum",
+       "part_pct": 14.9
+      },
+      {
+       "gisement": "mining_asteroidcommon_corundum",
+       "materiau": "corundum",
+       "part_pct": 14.9
+      },
+      {
+       "gisement": "mining_asteroidcommon_quartz",
+       "materiau": "quartz",
+       "part_pct": 14.9
+      },
+      {
+       "gisement": "mining_asteroidcommon_tin",
+       "materiau": "tin",
+       "part_pct": 14.8
+      },
+      {
+       "gisement": "mining_asteroidepic_riccite",
+       "materiau": "riccite",
+       "part_pct": 10.0
+      },
+      {
+       "gisement": "mining_asteroidlegendary_stileron",
+       "materiau": "stileron",
+       "part_pct": 2.0
+      }
+     ]
+    }
+   },
+   "source": "libs/foundry/records/harvestable/providerpresets/system/pyro/asteroidfield/hpp_pyro_deepspaceasteroids.json"
+  },
+  {
+   "id": "hpp_pyro_warm01",
+   "systeme": "pyro",
+   "genre": "champ",
+   "fiche": null,
+   "modes": {
+    "vaisseau": {
+     "poids_groupe": 0.1,
+     "parts": [
+      {
+       "gisement": "mining_uncommon_agricium",
+       "materiau": "agricium",
+       "part_pct": 28.5
+      },
+      {
+       "gisement": "mining_asteroidcommon_iron",
+       "materiau": "iron",
+       "part_pct": 26.8
+      },
+      {
+       "gisement": "mining_asteroidcommon_copper",
+       "materiau": "copper",
+       "part_pct": 26.7
+      },
+      {
+       "gisement": "mining_asteroidrare_bexalite",
+       "materiau": "bexalite",
+       "part_pct": 18.0
+      }
+     ]
+    }
+   },
+   "source": "libs/foundry/records/harvestable/providerpresets/system/pyro/asteroidfield/hpp_pyro_warm01.json"
+  },
+  {
+   "id": "hpp_pyro_warm02",
+   "systeme": "pyro",
+   "genre": "champ",
+   "fiche": null,
+   "modes": {
+    "vaisseau": {
+     "poids_groupe": 0.1,
+     "parts": [
+      {
+       "gisement": "mining_asteroiduncommon_tungsten",
+       "materiau": "tungsten",
+       "part_pct": 28.5
+      },
+      {
+       "gisement": "mining_asteroidcommon_iron",
+       "materiau": "iron",
+       "part_pct": 26.8
+      },
+      {
+       "gisement": "mining_asteroidcommon_copper",
+       "materiau": "copper",
+       "part_pct": 26.7
+      },
+      {
+       "gisement": "mining_asteroidrare_gold",
+       "materiau": "gold",
+       "part_pct": 18.0
+      }
+     ]
+    }
+   },
+   "source": "libs/foundry/records/harvestable/providerpresets/system/pyro/asteroidfield/hpp_pyro_warm02.json"
+  },
+  {
+   "id": "hpp_stanton1",
+   "systeme": "stanton",
+   "genre": "astre",
+   "fiche": "Stanton1",
+   "modes": {
+    "cueillette": {
+     "poids_groupe": 35.0,
+     "parts": [
+      {
+       "gisement": "plant_prota",
+       "materiau": "plant_prota",
+       "part_pct": 24.39
+      },
+      {
+       "gisement": "plant_pitambu",
+       "materiau": "plant_pitambu",
+       "part_pct": 19.51
+      },
+      {
+       "gisement": "plant_goldenmedmon",
+       "materiau": "plant_goldenmedmon",
+       "part_pct": 17.07
+      },
+      {
+       "gisement": "plant_revenant",
+       "materiau": "plant_revenant",
+       "part_pct": 14.63
+      },
+      {
+       "gisement": "plant_degnous",
+       "materiau": "plant_degnous",
+       "part_pct": 12.2
+      },
+      {
+       "gisement": "scrap_compboard",
+       "materiau": "scrap_compboard",
+       "part_pct": 12.2
+      }
+     ]
+    },
+    "roc": {
+     "poids_groupe": 12.5,
+     "parts": [
+      {
+       "gisement": "groundvehiclemining_beradom",
+       "materiau": "beradom",
+       "part_pct": 64.0
+      },
+      {
+       "gisement": "groundvehiclemining_glacosite",
+       "materiau": "glacosite",
+       "part_pct": 32.0
+      },
+      {
+       "gisement": "groundvehiclemining_feynmaline",
+       "materiau": "feynmaline",
+       "part_pct": 4.0
+      }
+     ]
+    },
+    "main": {
+     "poids_groupe": 25.0,
+     "parts": [
+      {
+       "gisement": "fpsmining_aphorite",
+       "materiau": "aphorite",
+       "part_pct": 58.6
+      },
+      {
+       "gisement": "fpsmining_dolivine",
+       "materiau": "dolivine",
+       "part_pct": 35.4
+      },
+      {
+       "gisement": "fpsmining_hadanite",
+       "materiau": "hadanite",
+       "part_pct": 6.0
+      }
+     ]
+    },
+    "vaisseau": {
+     "poids_groupe": 6.0,
+     "parts": [
+      {
+       "gisement": "mining_common_aluminum",
+       "materiau": "aluminum",
+       "part_pct": 44.0
+      },
+      {
+       "gisement": "mining_common_tin",
+       "materiau": "tin",
+       "part_pct": 44.0
+      },
+      {
+       "gisement": "mining_epic_ouratite",
+       "materiau": "ouratite",
+       "part_pct": 10.0
+      },
+      {
+       "gisement": "mining_legendary_quantainium",
+       "materiau": "quantainium",
+       "part_pct": 2.0
+      }
+     ]
+    }
+   },
+   "source": "libs/foundry/records/harvestable/providerpresets/system/stanton/hpp_stanton1.json"
+  },
+  {
+   "id": "hpp_stanton1a",
+   "systeme": "stanton",
+   "genre": "astre",
+   "fiche": "Stanton1a",
+   "modes": {
+    "cueillette": {
+     "poids_groupe": 35.0,
+     "parts": [
+      {
+       "gisement": "plant_prota",
+       "materiau": "plant_prota",
+       "part_pct": 100.0
+      }
+     ]
+    },
+    "vaisseau": {
+     "poids_groupe": 6.0,
+     "parts": [
+      {
+       "gisement": "mining_common_aluminum",
+       "materiau": "aluminum",
+       "part_pct": 22.0
+      },
+      {
+       "gisement": "mining_common_tin",
+       "materiau": "tin",
+       "part_pct": 22.0
+      },
+      {
+       "gisement": "mining_common_hephaestanite",
+       "materiau": "hephaestanite",
+       "part_pct": 22.0
+      },
+      {
+       "gisement": "mining_common_corundum",
+       "materiau": "corundum",
+       "part_pct": 22.0
+      },
+      {
+       "gisement": "mining_epic_ouratite",
+       "materiau": "ouratite",
+       "part_pct": 10.0
+      },
+      {
+       "gisement": "mining_legendary_quantainium",
+       "materiau": "quantainium",
+       "part_pct": 2.0
+      }
+     ]
+    },
+    "roc": {
+     "poids_groupe": 12.5,
+     "parts": [
+      {
+       "gisement": "groundvehiclemining_feynmaline",
+       "materiau": "feynmaline",
+       "part_pct": 52.0
+      },
+      {
+       "gisement": "groundvehiclemining_glacosite",
+       "materiau": "glacosite",
+       "part_pct": 32.0
+      },
+      {
+       "gisement": "groundvehiclemining_beradom",
+       "materiau": "beradom",
+       "part_pct": 16.0
+      }
+     ]
+    },
+    "main": {
+     "poids_groupe": 25.0,
+     "parts": [
+      {
+       "gisement": "fpsmining_aphorite",
+       "materiau": "aphorite",
+       "part_pct": 58.6
+      },
+      {
+       "gisement": "fpsmining_dolivine",
+       "materiau": "dolivine",
+       "part_pct": 35.4
+      },
+      {
+       "gisement": "fpsmining_hadanite",
+       "materiau": "hadanite",
+       "part_pct": 6.0
+      }
+     ]
+    }
+   },
+   "source": "libs/foundry/records/harvestable/providerpresets/system/stanton/hpp_stanton1a.json"
+  },
+  {
+   "id": "hpp_stanton1b",
+   "systeme": "stanton",
+   "genre": "astre",
+   "fiche": "Stanton1b",
+   "modes": {
+    "vaisseau": {
+     "poids_groupe": 6.0,
+     "parts": [
+      {
+       "gisement": "mining_common_corundum",
+       "materiau": "corundum",
+       "part_pct": 29.8
+      },
+      {
+       "gisement": "mining_common_aluminum",
+       "materiau": "aluminum",
+       "part_pct": 29.7
+      },
+      {
+       "gisement": "mining_uncommon_titanium",
+       "materiau": "titanium",
+       "part_pct": 28.5
+      },
+      {
+       "gisement": "mining_epic_ouratite",
+       "materiau": "ouratite",
+       "part_pct": 10.0
+      },
+      {
+       "gisement": "mining_legendary_quantainium",
+       "materiau": "quantainium",
+       "part_pct": 2.0
+      }
+     ]
+    },
+    "roc": {
+     "poids_groupe": 12.5,
+     "parts": [
+      {
+       "gisement": "groundvehiclemining_feynmaline",
+       "materiau": "feynmaline",
+       "part_pct": 64.0
+      },
+      {
+       "gisement": "groundvehiclemining_glacosite",
+       "materiau": "glacosite",
+       "part_pct": 32.0
+      },
+      {
+       "gisement": "groundvehiclemining_beradom",
+       "materiau": "beradom",
+       "part_pct": 4.0
+      }
+     ]
+    },
+    "main": {
+     "poids_groupe": 25.0,
+     "parts": [
+      {
+       "gisement": "fpsmining_aphorite",
+       "materiau": "aphorite",
+       "part_pct": 58.6
+      },
+      {
+       "gisement": "fpsmining_dolivine",
+       "materiau": "dolivine",
+       "part_pct": 35.4
+      },
+      {
+       "gisement": "fpsmining_hadanite",
+       "materiau": "hadanite",
+       "part_pct": 6.0
+      }
+     ]
+    }
+   },
+   "source": "libs/foundry/records/harvestable/providerpresets/system/stanton/hpp_stanton1b.json"
+  },
+  {
+   "id": "hpp_stanton1c",
+   "systeme": "stanton",
+   "genre": "astre",
+   "fiche": "Stanton1c",
+   "modes": {
+    "vaisseau": {
+     "poids_groupe": 6.0,
+     "parts": [
+      {
+       "gisement": "mining_common_aluminum",
+       "materiau": "aluminum",
+       "part_pct": 34.8
+      },
+      {
+       "gisement": "mining_common_iron",
+       "materiau": "iron",
+       "part_pct": 34.8
+      },
+      {
+       "gisement": "mining_uncommon_titanium",
+       "materiau": "titanium",
+       "part_pct": 14.2
+      },
+      {
+       "gisement": "mining_uncommon_aslarite",
+       "materiau": "aslarite",
+       "part_pct": 14.2
+      },
+      {
+       "gisement": "mining_legendary_quantainium",
+       "materiau": "quantainium",
+       "part_pct": 2.0
+      }
+     ]
+    },
+    "roc": {
+     "poids_groupe": 12.5,
+     "parts": [
+      {
+       "gisement": "groundvehiclemining_glacosite",
+       "materiau": "glacosite",
+       "part_pct": 59.26
+      },
+      {
+       "gisement": "groundvehiclemining_feynmaline",
+       "materiau": "feynmaline",
+       "part_pct": 37.04
+      },
+      {
+       "gisement": "groundvehiclemining_beradom",
+       "materiau": "beradom",
+       "part_pct": 3.7
+      }
+     ]
+    },
+    "main": {
+     "poids_groupe": 25.0,
+     "parts": [
+      {
+       "gisement": "fpsmining_aphorite",
+       "materiau": "aphorite",
+       "part_pct": 58.6
+      },
+      {
+       "gisement": "fpsmining_dolivine",
+       "materiau": "dolivine",
+       "part_pct": 35.4
+      },
+      {
+       "gisement": "fpsmining_hadanite",
+       "materiau": "hadanite",
+       "part_pct": 6.0
+      }
+     ]
+    }
+   },
+   "source": "libs/foundry/records/harvestable/providerpresets/system/stanton/hpp_stanton1c.json"
+  },
+  {
+   "id": "hpp_stanton1d",
+   "systeme": "stanton",
+   "genre": "astre",
+   "fiche": "Stanton1d",
+   "modes": {
+    "vaisseau": {
+     "poids_groupe": 6.0,
+     "parts": [
+      {
+       "gisement": "mining_common_tin",
+       "materiau": "tin",
+       "part_pct": 34.8
+      },
+      {
+       "gisement": "mining_common_aluminum",
+       "materiau": "aluminum",
+       "part_pct": 34.7
+      },
+      {
+       "gisement": "mining_uncommon_aslarite",
+       "materiau": "aslarite",
+       "part_pct": 28.5
+      },
+      {
+       "gisement": "mining_legendary_quantainium",
+       "materiau": "quantainium",
+       "part_pct": 2.0
+      }
+     ]
+    },
+    "roc": {
+     "poids_groupe": 12.5,
+     "parts": [
+      {
+       "gisement": "groundvehiclemining_glacosite",
+       "materiau": "glacosite",
+       "part_pct": 69.23
+      },
+      {
+       "gisement": "groundvehiclemining_feynmaline",
+       "materiau": "feynmaline",
+       "part_pct": 26.92
+      },
+      {
+       "gisement": "groundvehiclemining_beradom",
+       "materiau": "beradom",
+       "part_pct": 3.85
+      }
+     ]
+    },
+    "main": {
+     "poids_groupe": 25.0,
+     "parts": [
+      {
+       "gisement": "fpsmining_aphorite",
+       "materiau": "aphorite",
+       "part_pct": 58.6
+      },
+      {
+       "gisement": "fpsmining_dolivine",
+       "materiau": "dolivine",
+       "part_pct": 35.4
+      },
+      {
+       "gisement": "fpsmining_hadanite",
+       "materiau": "hadanite",
+       "part_pct": 6.0
+      }
+     ]
+    }
+   },
+   "source": "libs/foundry/records/harvestable/providerpresets/system/stanton/hpp_stanton1d.json"
+  },
+  {
+   "id": "hpp_stanton2a",
+   "systeme": "stanton",
+   "genre": "astre",
+   "fiche": "Stanton2a",
+   "modes": {
+    "vaisseau": {
+     "poids_groupe": 6.0,
+     "parts": [
+      {
+       "gisement": "mining_uncommon_agricium",
+       "materiau": "agricium",
+       "part_pct": 28.5
+      },
+      {
+       "gisement": "mining_common_silicon",
+       "materiau": "silicon",
+       "part_pct": 25.8
+      },
+      {
+       "gisement": "mining_common_quartz",
+       "materiau": "quartz",
+       "part_pct": 25.7
+      },
+      {
+       "gisement": "mining_rare_taranite",
+       "materiau": "taranite",
+       "part_pct": 18.0
+      },
+      {
+       "gisement": "mining_legendary_quantainium",
+       "materiau": "quantainium",
+       "part_pct": 2.0
+      }
+     ]
+    },
+    "roc": {
+     "poids_groupe": 12.5,
+     "parts": [
+      {
+       "gisement": "groundvehiclemining_beradom",
+       "materiau": "beradom",
+       "part_pct": 56.0
+      },
+      {
+       "gisement": "groundvehiclemining_glacosite",
+       "materiau": "glacosite",
+       "part_pct": 32.0
+      },
+      {
+       "gisement": "groundvehiclemining_feynmaline",
+       "materiau": "feynmaline",
+       "part_pct": 12.0
+      }
+     ]
+    },
+    "main": {
+     "poids_groupe": 25.0,
+     "parts": [
+      {
+       "gisement": "fpsmining_aphorite",
+       "materiau": "aphorite",
+       "part_pct": 58.6
+      },
+      {
+       "gisement": "fpsmining_dolivine",
+       "materiau": "dolivine",
+       "part_pct": 35.4
+      },
+      {
+       "gisement": "fpsmining_hadanite",
+       "materiau": "hadanite",
+       "part_pct": 6.0
+      }
+     ]
+    }
+   },
+   "source": "libs/foundry/records/harvestable/providerpresets/system/stanton/hpp_stanton2a.json"
+  },
+  {
+   "id": "hpp_stanton2b",
+   "systeme": "stanton",
+   "genre": "astre",
+   "fiche": "Stanton2b",
+   "modes": {
+    "cueillette": {
+     "poids_groupe": 35.0,
+     "parts": [
+      {
+       "gisement": "plant_revenant",
+       "materiau": "plant_revenant",
+       "part_pct": 100.0
+      }
+     ]
+    },
+    "vaisseau": {
+     "poids_groupe": 6.0,
+     "parts": [
+      {
+       "gisement": "mining_common_silicon",
+       "materiau": "silicon",
+       "part_pct": 34.8
+      },
+      {
+       "gisement": "mining_common_quartz",
+       "materiau": "quartz",
+       "part_pct": 34.7
+      },
+      {
+       "gisement": "mining_uncommon_agricium",
+       "materiau": "agricium",
+       "part_pct": 28.5
+      },
+      {
+       "gisement": "mining_legendary_quantainium",
+       "materiau": "quantainium",
+       "part_pct": 2.0
+      }
+     ]
+    },
+    "roc": {
+     "poids_groupe": 12.5,
+     "parts": [
+      {
+       "gisement": "groundvehiclemining_beradom",
+       "materiau": "beradom",
+       "part_pct": 48.0
+      },
+      {
+       "gisement": "groundvehiclemining_feynmaline",
+       "materiau": "feynmaline",
+       "part_pct": 40.0
+      },
+      {
+       "gisement": "groundvehiclemining_glacosite",
+       "materiau": "glacosite",
+       "part_pct": 12.0
+      }
+     ]
+    },
+    "main": {
+     "poids_groupe": 25.0,
+     "parts": [
+      {
+       "gisement": "fpsmining_aphorite",
+       "materiau": "aphorite",
+       "part_pct": 58.6
+      },
+      {
+       "gisement": "fpsmining_dolivine",
+       "materiau": "dolivine",
+       "part_pct": 35.4
+      },
+      {
+       "gisement": "fpsmining_hadanite",
+       "materiau": "hadanite",
+       "part_pct": 6.0
+      }
+     ]
+    }
+   },
+   "source": "libs/foundry/records/harvestable/providerpresets/system/stanton/hpp_stanton2b.json"
+  },
+  {
+   "id": "hpp_stanton2c",
+   "systeme": "stanton",
+   "genre": "astre",
+   "fiche": "Stanton2c",
+   "modes": {
+    "vaisseau": {
+     "poids_groupe": 6.0,
+     "parts": [
+      {
+       "gisement": "mining_uncommon_agricium",
+       "materiau": "agricium",
+       "part_pct": 28.5
+      },
+      {
+       "gisement": "mining_common_silicon",
+       "materiau": "silicon",
+       "part_pct": 25.8
+      },
+      {
+       "gisement": "mining_common_quartz",
+       "materiau": "quartz",
+       "part_pct": 25.7
+      },
+      {
+       "gisement": "mining_rare_taranite",
+       "materiau": "taranite",
+       "part_pct": 18.0
+      },
+      {
+       "gisement": "mining_legendary_quantainium",
+       "materiau": "quantainium",
+       "part_pct": 2.0
+      }
+     ]
+    },
+    "roc": {
+     "poids_groupe": 12.5,
+     "parts": [
+      {
+       "gisement": "groundvehiclemining_glacosite",
+       "materiau": "glacosite",
+       "part_pct": 68.0
+      },
+      {
+       "gisement": "groundvehiclemining_beradom",
+       "materiau": "beradom",
+       "part_pct": 24.0
+      },
+      {
+       "gisement": "groundvehiclemining_feynmaline",
+       "materiau": "feynmaline",
+       "part_pct": 8.0
+      }
+     ]
+    },
+    "main": {
+     "poids_groupe": 25.0,
+     "parts": [
+      {
+       "gisement": "fpsmining_aphorite",
+       "materiau": "aphorite",
+       "part_pct": 58.6
+      },
+      {
+       "gisement": "fpsmining_dolivine",
+       "materiau": "dolivine",
+       "part_pct": 35.4
+      },
+      {
+       "gisement": "fpsmining_hadanite",
+       "materiau": "hadanite",
+       "part_pct": 6.0
+      }
+     ]
+    }
+   },
+   "source": "libs/foundry/records/harvestable/providerpresets/system/stanton/hpp_stanton2c.json"
+  },
+  {
+   "id": "hpp_stanton3a",
+   "systeme": "stanton",
+   "genre": "astre",
+   "fiche": "Stanton3a",
+   "modes": {
+    "vaisseau": {
+     "poids_groupe": 6.0,
+     "parts": [
+      {
+       "gisement": "mining_common_iron",
+       "materiau": "iron",
+       "part_pct": 34.77
+      },
+      {
+       "gisement": "mining_common_copper",
+       "materiau": "copper",
+       "part_pct": 34.77
+      },
+      {
+       "gisement": "mining_uncommon_laranite",
+       "materiau": "laranite",
+       "part_pct": 28.47
+      },
+      {
+       "gisement": "mining_legendary_quantainium",
+       "materiau": "quantainium",
+       "part_pct": 2.0
+      }
+     ]
+    },
+    "roc": {
+     "poids_groupe": 12.5,
+     "parts": [
+      {
+       "gisement": "groundvehiclemining_beradom",
+       "materiau": "beradom",
+       "part_pct": 48.0
+      },
+      {
+       "gisement": "groundvehiclemining_glacosite",
+       "materiau": "glacosite",
+       "part_pct": 48.0
+      },
+      {
+       "gisement": "groundvehiclemining_feynmaline",
+       "materiau": "feynmaline",
+       "part_pct": 4.0
+      }
+     ]
+    },
+    "main": {
+     "poids_groupe": 25.0,
+     "parts": [
+      {
+       "gisement": "fpsmining_aphorite",
+       "materiau": "aphorite",
+       "part_pct": 61.1
+      },
+      {
+       "gisement": "fpsmining_dolivine",
+       "materiau": "dolivine",
+       "part_pct": 36.9
+      },
+      {
+       "gisement": "fpsmining_janalite",
+       "materiau": "janalite",
+       "part_pct": 2.0
+      }
+     ]
+    }
+   },
+   "source": "libs/foundry/records/harvestable/providerpresets/system/stanton/hpp_stanton3a.json"
+  },
+  {
+   "id": "hpp_stanton3b",
+   "systeme": "stanton",
+   "genre": "astre",
+   "fiche": "Stanton3b",
+   "modes": {
+    "vaisseau": {
+     "poids_groupe": 6.0,
+     "parts": [
+      {
+       "gisement": "mining_uncommon_laranite",
+       "materiau": "laranite",
+       "part_pct": 28.5
+      },
+      {
+       "gisement": "mining_common_copper",
+       "materiau": "copper",
+       "part_pct": 25.8
+      },
+      {
+       "gisement": "mining_common_iron",
+       "materiau": "iron",
+       "part_pct": 25.7
+      },
+      {
+       "gisement": "mining_rare_beryl",
+       "materiau": "beryl",
+       "part_pct": 18.0
+      },
+      {
+       "gisement": "mining_legendary_quantainium",
+       "materiau": "quantainium",
+       "part_pct": 2.0
+      }
+     ]
+    },
+    "roc": {
+     "poids_groupe": 12.5,
+     "parts": [
+      {
+       "gisement": "groundvehiclemining_beradom",
+       "materiau": "beradom",
+       "part_pct": 56.0
+      },
+      {
+       "gisement": "groundvehiclemining_glacosite",
+       "materiau": "glacosite",
+       "part_pct": 40.0
+      },
+      {
+       "gisement": "groundvehiclemining_feynmaline",
+       "materiau": "feynmaline",
+       "part_pct": 4.0
+      }
+     ]
+    },
+    "main": {
+     "poids_groupe": 25.0,
+     "parts": [
+      {
+       "gisement": "fpsmining_aphorite",
+       "materiau": "aphorite",
+       "part_pct": 61.1
+      },
+      {
+       "gisement": "fpsmining_dolivine",
+       "materiau": "dolivine",
+       "part_pct": 36.9
+      },
+      {
+       "gisement": "fpsmining_janalite",
+       "materiau": "janalite",
+       "part_pct": 2.0
+      }
+     ]
+    }
+   },
+   "source": "libs/foundry/records/harvestable/providerpresets/system/stanton/hpp_stanton3b.json"
+  },
+  {
+   "id": "hpp_stanton4",
+   "systeme": "stanton",
+   "genre": "astre",
+   "fiche": "Stanton4",
+   "modes": {
+    "cueillette": {
+     "poids_groupe": 35.0,
+     "parts": [
+      {
+       "gisement": "plant_goldenmedmon",
+       "materiau": "plant_goldenmedmon",
+       "part_pct": 24.69
+      },
+      {
+       "gisement": "plant_heartofthewoods",
+       "materiau": "plant_heartofthewoods",
+       "part_pct": 24.69
+      },
+      {
+       "gisement": "plant_pitambu",
+       "materiau": "plant_pitambu",
+       "part_pct": 24.69
+      },
+      {
+       "gisement": "plant_sunsetberry",
+       "materiau": "plant_sunsetberry",
+       "part_pct": 24.69
+      },
+      {
+       "gisement": "plant_degnous",
+       "materiau": "plant_degnous",
+       "part_pct": 1.23
+      }
+     ]
+    },
+    "vaisseau": {
+     "poids_groupe": 6.0,
+     "parts": [
+      {
+       "gisement": "mining_common_ice",
+       "materiau": "ice",
+       "part_pct": 32.7
+      },
+      {
+       "gisement": "mining_common_hephaestanite",
+       "materiau": "hephaestanite",
+       "part_pct": 32.7
+      },
+      {
+       "gisement": "mining_common_iron",
+       "materiau": "iron",
+       "part_pct": 32.6
+      },
+      {
+       "gisement": "mining_legendary_quantainium",
+       "materiau": "quantainium",
+       "part_pct": 2.0
+      }
+     ]
+    },
+    "roc": {
+     "poids_groupe": 12.5,
+     "parts": [
+      {
+       "gisement": "groundvehiclemining_glacosite",
+       "materiau": "glacosite",
+       "part_pct": 68.0
+      },
+      {
+       "gisement": "groundvehiclemining_beradom",
+       "materiau": "beradom",
+       "part_pct": 28.0
+      },
+      {
+       "gisement": "groundvehiclemining_feynmaline",
+       "materiau": "feynmaline",
+       "part_pct": 4.0
+      }
+     ]
+    },
+    "main": {
+     "poids_groupe": 25.0,
+     "parts": [
+      {
+       "gisement": "fpsmining_aphorite",
+       "materiau": "aphorite",
+       "part_pct": 61.1
+      },
+      {
+       "gisement": "fpsmining_dolivine",
+       "materiau": "dolivine",
+       "part_pct": 36.9
+      },
+      {
+       "gisement": "fpsmining_janalite",
+       "materiau": "janalite",
+       "part_pct": 2.0
+      }
+     ]
+    }
+   },
+   "source": "libs/foundry/records/harvestable/providerpresets/system/stanton/hpp_stanton4.json"
+  },
+  {
+   "id": "hpp_stanton4a",
+   "systeme": "stanton",
+   "genre": "astre",
+   "fiche": "Stanton4a",
+   "modes": {
+    "vaisseau": {
+     "poids_groupe": 6.0,
+     "parts": [
+      {
+       "gisement": "mining_common_iron",
+       "materiau": "iron",
+       "part_pct": 32.73
+      },
+      {
+       "gisement": "mining_common_ice",
+       "materiau": "ice",
+       "part_pct": 32.63
+      },
+      {
+       "gisement": "mining_common_hephaestanite",
+       "materiau": "hephaestanite",
+       "part_pct": 32.63
+      },
+      {
+       "gisement": "mining_legendary_quantainium",
+       "materiau": "quantainium",
+       "part_pct": 2.0
+      }
+     ]
+    },
+    "roc": {
+     "poids_groupe": 12.5,
+     "parts": [
+      {
+       "gisement": "groundvehiclemining_glacosite",
+       "materiau": "glacosite",
+       "part_pct": 84.0
+      },
+      {
+       "gisement": "groundvehiclemining_beradom",
+       "materiau": "beradom",
+       "part_pct": 12.0
+      },
+      {
+       "gisement": "groundvehiclemining_feynmaline",
+       "materiau": "feynmaline",
+       "part_pct": 4.0
+      }
+     ]
+    },
+    "main": {
+     "poids_groupe": 25.0,
+     "parts": [
+      {
+       "gisement": "fpsmining_aphorite",
+       "materiau": "aphorite",
+       "part_pct": 61.1
+      },
+      {
+       "gisement": "fpsmining_dolivine",
+       "materiau": "dolivine",
+       "part_pct": 36.9
+      },
+      {
+       "gisement": "fpsmining_janalite",
+       "materiau": "janalite",
+       "part_pct": 2.0
+      }
+     ]
+    }
+   },
+   "source": "libs/foundry/records/harvestable/providerpresets/system/stanton/hpp_stanton4a.json"
+  },
+  {
+   "id": "hpp_stanton4b",
+   "systeme": "stanton",
+   "genre": "astre",
+   "fiche": "Stanton4b",
+   "modes": {
+    "vaisseau": {
+     "poids_groupe": 6.0,
+     "parts": [
+      {
+       "gisement": "mining_common_ice",
+       "materiau": "ice",
+       "part_pct": 40.0
+      },
+      {
+       "gisement": "mining_common_copper",
+       "materiau": "copper",
+       "part_pct": 40.0
+      },
+      {
+       "gisement": "mining_rare_taranite",
+       "materiau": "taranite",
+       "part_pct": 18.0
+      },
+      {
+       "gisement": "mining_legendary_quantainium",
+       "materiau": "quantainium",
+       "part_pct": 2.0
+      }
+     ]
+    },
+    "roc": {
+     "poids_groupe": 12.5,
+     "parts": [
+      {
+       "gisement": "groundvehiclemining_glacosite",
+       "materiau": "glacosite",
+       "part_pct": 68.0
+      },
+      {
+       "gisement": "groundvehiclemining_beradom",
+       "materiau": "beradom",
+       "part_pct": 20.0
+      },
+      {
+       "gisement": "groundvehiclemining_feynmaline",
+       "materiau": "feynmaline",
+       "part_pct": 12.0
+      }
+     ]
+    },
+    "main": {
+     "poids_groupe": 25.0,
+     "parts": [
+      {
+       "gisement": "fpsmining_aphorite",
+       "materiau": "aphorite",
+       "part_pct": 61.1
+      },
+      {
+       "gisement": "fpsmining_dolivine",
+       "materiau": "dolivine",
+       "part_pct": 36.9
+      },
+      {
+       "gisement": "fpsmining_janalite",
+       "materiau": "janalite",
+       "part_pct": 2.0
+      }
+     ]
+    }
+   },
+   "source": "libs/foundry/records/harvestable/providerpresets/system/stanton/hpp_stanton4b.json"
+  },
+  {
+   "id": "hpp_stanton4c",
+   "systeme": "stanton",
+   "genre": "astre",
+   "fiche": "Stanton4c",
+   "modes": {
+    "vaisseau": {
+     "poids_groupe": 6.0,
+     "parts": [
+      {
+       "gisement": "mining_common_ice",
+       "materiau": "ice",
+       "part_pct": 40.0
+      },
+      {
+       "gisement": "mining_common_copper",
+       "materiau": "copper",
+       "part_pct": 40.0
+      },
+      {
+       "gisement": "mining_rare_taranite",
+       "materiau": "taranite",
+       "part_pct": 18.0
+      },
+      {
+       "gisement": "mining_legendary_quantainium",
+       "materiau": "quantainium",
+       "part_pct": 2.0
+      }
+     ]
+    },
+    "roc": {
+     "poids_groupe": 12.5,
+     "parts": [
+      {
+       "gisement": "groundvehiclemining_glacosite",
+       "materiau": "glacosite",
+       "part_pct": 88.0
+      },
+      {
+       "gisement": "groundvehiclemining_beradom",
+       "materiau": "beradom",
+       "part_pct": 12.0
+      },
+      {
+       "gisement": "groundvehiclemining_feynmaline",
+       "materiau": "feynmaline",
+       "part_pct": 0.0
+      }
+     ]
+    },
+    "main": {
+     "poids_groupe": 25.0,
+     "parts": [
+      {
+       "gisement": "fpsmining_aphorite",
+       "materiau": "aphorite",
+       "part_pct": 61.1
+      },
+      {
+       "gisement": "fpsmining_dolivine",
+       "materiau": "dolivine",
+       "part_pct": 36.9
+      },
+      {
+       "gisement": "fpsmining_janalite",
+       "materiau": "janalite",
+       "part_pct": 2.0
+      }
+     ]
+    }
+   },
+   "source": "libs/foundry/records/harvestable/providerpresets/system/stanton/hpp_stanton4c.json"
+  },
+  {
+   "id": "asteroidcluster_low_yield",
+   "systeme": "stanton",
+   "genre": "champ",
+   "fiche": null,
+   "modes": {
+    "vaisseau": {
+     "poids_groupe": 0.0234375,
+     "parts": [
+      {
+       "gisement": "mining_asteroidcommon_ice",
+       "materiau": "ice",
+       "part_pct": 19.6
+      },
+      {
+       "gisement": "mining_asteroidcommon_silicon",
+       "materiau": "silicon",
+       "part_pct": 19.6
+      },
+      {
+       "gisement": "mining_asteroidcommon_aluminum",
+       "materiau": "aluminum",
+       "part_pct": 19.6
+      },
+      {
+       "gisement": "mining_asteroidcommon_iron",
+       "materiau": "iron",
+       "part_pct": 19.6
+      },
+      {
+       "gisement": "mining_asteroidcommon_copper",
+       "materiau": "copper",
+       "part_pct": 19.6
+      },
+      {
+       "gisement": "mining_legendary_quantainium",
+       "materiau": "quantainium",
+       "part_pct": 2.0
+      }
+     ]
+    }
+   },
+   "source": "libs/foundry/records/harvestable/providerpresets/system/stanton/asteroidfield/asteroidcluster_low_yield.json"
+  },
+  {
+   "id": "asteroidcluster_medium_yield",
+   "systeme": "stanton",
+   "genre": "champ",
+   "fiche": null,
+   "modes": {
+    "vaisseau": {
+     "poids_groupe": 0.028125,
+     "parts": [
+      {
+       "gisement": "mining_asteroidcommon_ice",
+       "materiau": "ice",
+       "part_pct": 19.6
+      },
+      {
+       "gisement": "mining_asteroidcommon_silicon",
+       "materiau": "silicon",
+       "part_pct": 19.6
+      },
+      {
+       "gisement": "mining_asteroidcommon_aluminum",
+       "materiau": "aluminum",
+       "part_pct": 19.6
+      },
+      {
+       "gisement": "mining_asteroidcommon_iron",
+       "materiau": "iron",
+       "part_pct": 19.6
+      },
+      {
+       "gisement": "mining_asteroidcommon_copper",
+       "materiau": "copper",
+       "part_pct": 19.6
+      },
+      {
+       "gisement": "mining_legendary_quantainium",
+       "materiau": "quantainium",
+       "part_pct": 2.0
+      }
+     ]
+    }
+   },
+   "source": "libs/foundry/records/harvestable/providerpresets/system/stanton/asteroidfield/asteroidcluster_medium_yield.json"
+  },
+  {
+   "id": "hpp_aaronhalo",
+   "systeme": "stanton",
+   "genre": "champ",
+   "fiche": null,
+   "modes": {
+    "vaisseau": {
+     "poids_groupe": 0.3,
+     "parts": [
+      {
+       "gisement": "mining_asteroidrare_beryl",
+       "materiau": "beryl",
+       "part_pct": 18.0
+      },
+      {
+       "gisement": "mining_asteroiduncommon_aslarite",
+       "materiau": "aslarite",
+       "part_pct": 14.2
+      },
+      {
+       "gisement": "mining_asteroiduncommon_titanium",
+       "materiau": "titanium",
+       "part_pct": 14.2
+      },
+      {
+       "gisement": "mining_asteroidcommon_ice",
+       "materiau": "ice",
+       "part_pct": 10.4
+      },
+      {
+       "gisement": "mining_asteroidcommon_silicon",
+       "materiau": "silicon",
+       "part_pct": 10.3
+      },
+      {
+       "gisement": "mining_asteroidcommon_aluminum",
+       "materiau": "aluminum",
+       "part_pct": 10.3
+      },
+      {
+       "gisement": "mining_asteroidcommon_iron",
+       "materiau": "iron",
+       "part_pct": 10.3
+      },
+      {
+       "gisement": "mining_asteroidcommon_copper",
+       "materiau": "copper",
+       "part_pct": 10.3
+      },
+      {
+       "gisement": "mining_asteroidlegendary_quantainium",
+       "materiau": "quantainium",
+       "part_pct": 2.0
+      }
+     ]
+    }
+   },
+   "source": "libs/foundry/records/harvestable/providerpresets/system/stanton/asteroidfield/hpp_aaronhalo.json"
+  },
+  {
+   "id": "hpp_lagrange_a",
+   "systeme": "stanton",
+   "genre": "champ",
+   "fiche": null,
+   "modes": {
+    "vaisseau": {
+     "poids_groupe": 0.1,
+     "parts": [
+      {
+       "gisement": "mining_asteroiduncommon_laranite",
+       "materiau": "laranite",
+       "part_pct": 28.5
+      },
+      {
+       "gisement": "mining_asteroidrare_borase",
+       "materiau": "borase",
+       "part_pct": 18.0
+      },
+      {
+       "gisement": "mining_asteroidcommon_aluminum",
+       "materiau": "aluminum",
+       "part_pct": 17.9
+      },
+      {
+       "gisement": "mining_asteroidcommon_corundum",
+       "materiau": "corundum",
+       "part_pct": 17.8
+      },
+      {
+       "gisement": "mining_asteroidcommon_hephaestanite",
+       "materiau": "hephaestanite",
+       "part_pct": 17.8
+      }
+     ]
+    }
+   },
+   "source": "libs/foundry/records/harvestable/providerpresets/system/stanton/asteroidfield/hpp_lagrange_a.json"
+  },
+  {
+   "id": "hpp_lagrange_b",
+   "systeme": "stanton",
+   "genre": "champ",
+   "fiche": null,
+   "modes": {
+    "vaisseau": {
+     "poids_groupe": 0.15,
+     "parts": [
+      {
+       "gisement": "mining_asteroiduncommon_aslarite",
+       "materiau": "aslarite",
+       "part_pct": 28.5
+      },
+      {
+       "gisement": "mining_asteroidrare_gold",
+       "materiau": "gold",
+       "part_pct": 18.0
+      },
+      {
+       "gisement": "mining_asteroidcommon_iron",
+       "materiau": "iron",
+       "part_pct": 17.9
+      },
+      {
+       "gisement": "mining_asteroidcommon_ice",
+       "materiau": "ice",
+       "part_pct": 17.8
+      },
+      {
+       "gisement": "mining_asteroidcommon_copper",
+       "materiau": "copper",
+       "part_pct": 17.8
+      }
+     ]
+    }
+   },
+   "source": "libs/foundry/records/harvestable/providerpresets/system/stanton/asteroidfield/hpp_lagrange_b.json"
+  },
+  {
+   "id": "hpp_lagrange_c",
+   "systeme": "stanton",
+   "genre": "champ",
+   "fiche": null,
+   "modes": {
+    "vaisseau": {
+     "poids_groupe": 0.075,
+     "parts": [
+      {
+       "gisement": "mining_asteroiduncommon_torite",
+       "materiau": "torite",
+       "part_pct": 28.44
+      },
+      {
+       "gisement": "mining_asteroidcommon_aluminum",
+       "materiau": "aluminum",
+       "part_pct": 23.85
+      },
+      {
+       "gisement": "mining_asteroidcommon_corundum",
+       "materiau": "corundum",
+       "part_pct": 23.85
+      },
+      {
+       "gisement": "mining_asteroidcommon_hephaestanite",
+       "materiau": "hephaestanite",
+       "part_pct": 23.85
+      }
+     ]
+    }
+   },
+   "source": "libs/foundry/records/harvestable/providerpresets/system/stanton/asteroidfield/hpp_lagrange_c.json"
+  },
+  {
+   "id": "hpp_lagrange_d",
+   "systeme": "stanton",
+   "genre": "champ",
+   "fiche": null,
+   "modes": {
+    "vaisseau": {
+     "poids_groupe": 0.1,
+     "parts": [
+      {
+       "gisement": "mining_asteroiduncommon_agricium",
+       "materiau": "agricium",
+       "part_pct": 28.5
+      },
+      {
+       "gisement": "mining_asteroidrare_beryl",
+       "materiau": "beryl",
+       "part_pct": 18.0
+      },
+      {
+       "gisement": "mining_asteroidcommon_iron",
+       "materiau": "iron",
+       "part_pct": 17.9
+      },
+      {
+       "gisement": "mining_asteroidcommon_ice",
+       "materiau": "ice",
+       "part_pct": 17.8
+      },
+      {
+       "gisement": "mining_asteroidcommon_copper",
+       "materiau": "copper",
+       "part_pct": 17.8
+      }
+     ]
+    }
+   },
+   "source": "libs/foundry/records/harvestable/providerpresets/system/stanton/asteroidfield/hpp_lagrange_d.json"
+  },
+  {
+   "id": "hpp_lagrange_e",
+   "systeme": "stanton",
+   "genre": "champ",
+   "fiche": null,
+   "modes": {
+    "vaisseau": {
+     "poids_groupe": 0.3,
+     "parts": [
+      {
+       "gisement": "mining_asteroiduncommon_titanium",
+       "materiau": "titanium",
+       "part_pct": 28.5
+      },
+      {
+       "gisement": "mining_asteroidrare_bexalite",
+       "materiau": "bexalite",
+       "part_pct": 18.0
+      },
+      {
+       "gisement": "mining_asteroidcommon_iron",
+       "materiau": "iron",
+       "part_pct": 17.9
+      },
+      {
+       "gisement": "mining_asteroidcommon_ice",
+       "materiau": "ice",
+       "part_pct": 17.8
+      },
+      {
+       "gisement": "mining_asteroidcommon_copper",
+       "materiau": "copper",
+       "part_pct": 17.8
+      }
+     ]
+    }
+   },
+   "source": "libs/foundry/records/harvestable/providerpresets/system/stanton/asteroidfield/hpp_lagrange_e.json"
+  },
+  {
+   "id": "hpp_lagrange_f",
+   "systeme": "stanton",
+   "genre": "champ",
+   "fiche": null,
+   "modes": {
+    "vaisseau": {
+     "poids_groupe": 0.15,
+     "parts": [
+      {
+       "gisement": "mining_asteroiduncommon_tungsten",
+       "materiau": "tungsten",
+       "part_pct": 28.5
+      },
+      {
+       "gisement": "mining_asteroidrare_taranite",
+       "materiau": "taranite",
+       "part_pct": 18.0
+      },
+      {
+       "gisement": "mining_asteroidcommon_corundum",
+       "materiau": "corundum",
+       "part_pct": 17.9
+      },
+      {
+       "gisement": "mining_asteroidcommon_aluminum",
+       "materiau": "aluminum",
+       "part_pct": 17.8
+      },
+      {
+       "gisement": "mining_asteroidcommon_hephaestanite",
+       "materiau": "hephaestanite",
+       "part_pct": 17.8
+      }
+     ]
+    }
+   },
+   "source": "libs/foundry/records/harvestable/providerpresets/system/stanton/asteroidfield/hpp_lagrange_f.json"
+  },
+  {
+   "id": "hpp_lagrange_g",
+   "systeme": "stanton",
+   "genre": "champ",
+   "fiche": null,
+   "modes": {
+    "vaisseau": {
+     "poids_groupe": 0.015625,
+     "parts": [
+      {
+       "gisement": "mining_asteroiduncommon_agricium",
+       "materiau": "agricium",
+       "part_pct": 28.5
+      },
+      {
+       "gisement": "mining_asteroidrare_beryl",
+       "materiau": "beryl",
+       "part_pct": 18.0
+      },
+      {
+       "gisement": "mining_asteroidcommon_iron",
+       "materiau": "iron",
+       "part_pct": 17.9
+      },
+      {
+       "gisement": "mining_asteroidcommon_ice",
+       "materiau": "ice",
+       "part_pct": 17.8
+      },
+      {
+       "gisement": "mining_asteroidcommon_copper",
+       "materiau": "copper",
+       "part_pct": 17.8
+      }
+     ]
+    }
+   },
+   "source": "libs/foundry/records/harvestable/providerpresets/system/stanton/asteroidfield/hpp_lagrange_g.json"
+  },
+  {
+   "id": "hpp_lagrange_occupied",
+   "systeme": "stanton",
+   "genre": "champ",
+   "fiche": null,
+   "modes": {
+    "vaisseau": {
+     "poids_groupe": 0.009375,
+     "parts": [
+      {
+       "gisement": "mining_asteroiduncommon_agricium",
+       "materiau": "agricium",
+       "part_pct": 28.5
+      },
+      {
+       "gisement": "mining_asteroidrare_beryl",
+       "materiau": "beryl",
+       "part_pct": 18.0
+      },
+      {
+       "gisement": "mining_asteroidcommon_iron",
+       "materiau": "iron",
+       "part_pct": 17.9
+      },
+      {
+       "gisement": "mining_asteroidcommon_ice",
+       "materiau": "ice",
+       "part_pct": 17.8
+      },
+      {
+       "gisement": "mining_asteroidcommon_copper",
+       "materiau": "copper",
+       "part_pct": 17.8
+      }
+     ]
+    }
+   },
+   "source": "libs/foundry/records/harvestable/providerpresets/system/stanton/asteroidfield/hpp_lagrange_occupied.json"
+  },
+  {
+   "id": "hpp_resourcerush_gold",
+   "systeme": "stanton",
+   "genre": "champ",
+   "fiche": null,
+   "modes": {
+    "vaisseau": {
+     "poids_groupe": 0.5,
+     "parts": [
+      {
+       "gisement": "mining_asteroidgoldonly",
+       "materiau": "gold",
+       "part_pct": 100.0
+      }
+     ]
+    }
+   },
+   "source": "libs/foundry/records/harvestable/providerpresets/system/stanton/asteroidfield/hpp_resourcerush_gold.json"
+  },
+  {
+   "id": "hpp_resourcerush_gold_highdensity",
+   "systeme": "stanton",
+   "genre": "champ",
+   "fiche": null,
+   "modes": {
+    "vaisseau": {
+     "poids_groupe": 5.0,
+     "parts": [
+      {
+       "gisement": "mining_asteroidgoldonly",
+       "materiau": "gold",
+       "part_pct": 100.0
+      }
+     ]
+    }
+   },
+   "source": "libs/foundry/records/harvestable/providerpresets/system/stanton/asteroidfield/hpp_resourcerush_gold_highdensity.json"
+  },
+  {
+   "id": "hpp_stanton2c_belt",
+   "systeme": "stanton",
+   "genre": "champ",
+   "fiche": null,
+   "modes": {
+    "vaisseau": {
+     "poids_groupe": 0.2,
+     "parts": [
+      {
+       "gisement": "mining_asteroiduncommon_titanium",
+       "materiau": "titanium",
+       "part_pct": 28.5
+      },
+      {
+       "gisement": "mining_asteroidcommon_iron",
+       "materiau": "iron",
+       "part_pct": 20.5
+      },
+      {
+       "gisement": "mining_asteroidcommon_ice",
+       "materiau": "ice",
+       "part_pct": 20.5
+      },
+      {
+       "gisement": "mining_asteroidcommon_copper",
+       "materiau": "copper",
+       "part_pct": 20.5
+      },
+      {
+       "gisement": "mining_asteroidepic_ouratite",
+       "materiau": "ouratite",
+       "part_pct": 10.0
+      }
+     ]
+    }
+   },
+   "source": "libs/foundry/records/harvestable/providerpresets/system/stanton/asteroidfield/hpp_stanton2c_belt.json"
+  }
+ ]
+}

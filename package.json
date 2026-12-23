@@ -1,0 +1,13 @@
+{
+  "name": "copilote-sc",
+  "private": true,
+  "description": "Copilote SC : app compagnon non officielle pour Star Citizen (espace de travail npm).",
+  "workspaces": ["app", "packages/*"],
+  "scripts": {
+    "dev": "npm run tauri dev -w app",
+    "build": "npm run tauri build -w app",
+    "test": "npm test --workspaces --if-present",
+    "check": "npm run check --workspaces --if-present"
+  },
+  "engines": { "node": ">=20" }
+}

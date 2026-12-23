@@ -1,0 +1,7 @@
+id: contrat_accepte
+nom: "Contrat accepté"
+cree_pour: 5.0.0
+vu_en: [5.0.0]
+verifie_pour: 5.0.0
+verifie_le: 2026-12-21
+exemple: "<2026-12-20T19:53:28.043Z> [Notice] <SHUDEvent_OnNotification> Added notification \"Contract Accepted:  Cease and Desist - (Bill Gallaway): \" [15] to queue. New queue size: 1, MissionId: [00000000-0000-4000-8000-0000000000a1], ObjectiveId: [] [Team_CoreGameplayFeatures][Missions][Comms]"

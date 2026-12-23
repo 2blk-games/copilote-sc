@@ -1,0 +1,7 @@
+id: plan_recu
+nom: "Plan de fabrication reçu"
+cree_pour: 5.0.0
+vu_en: [5.0.0]
+verifie_pour: 5.0.0
+verifie_le: 2026-12-21
+exemple: "<2026-12-20T20:05:41.482Z> [Notice] <SHUDEvent_OnNotification> Added notification \"Received Blueprint: LifeGuard Refill: \" [27] to queue. New queue size: 2, MissionId: [00000000-0000-0000-0000-000000000000], ObjectiveId: [] [Team_CoreGameplayFeatures][Missions][Comms]"

@@ -1,0 +1,252 @@
+/* Base des fenêtres de l'app (principale, 2e écran, panneaux détachés) : à importer une fois,
+   après tokens.css. Les contrôles natifs (bouton, liste, champ, case, curseur) prennent ici
+   leur forme « Verrière » ; un écran n'a plus à les redessiner. On y trouve aussi le vocabulaire
+   commun des tuiles : grands chiffres, mots d'état, barres, bascules (classes `c-…`). */
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  background: var(--c-fond);
+  color: var(--c-texte);
+  font-family: var(--police-texte);
+  font-stretch: var(--largeur-texte);
+  font-size: 16px;
+  line-height: 1.35;
+  -webkit-font-smoothing: antialiased;
+}
+/* Le ciel : une nuit bleue plus claire au centre, fixe, derrière tout. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(48vw 52vh at 66% 24%, rgba(96, 120, 255, 0.14), transparent 70%),
+    radial-gradient(76vw 82vh at 50% 38%, var(--c-fond-haut) 0%, var(--c-fond-milieu) 54%, var(--c-fond) 100%);
+}
+/* Titres : étroits, en casse normale. */
+:where(h1, h2, h3):not(:where(.carte *)) { font-family: var(--police-titre); font-stretch: var(--etroit); font-weight: 600; color: var(--c-texte-fort); line-height: 1.1; }
+:where(h1):not(:where(.carte *)) { font-size: var(--t-ecran); margin: 0 0 var(--e-4); }
+:where(h2):not(:where(.carte *)) { font-size: var(--t-fort); }
+:where(h3):not(:where(.carte *)) { font-size: var(--t-titre); }
+:where(:focus-visible) { outline: 2px solid var(--c-texte-fort); outline-offset: 2px; }
+a { color: var(--c-accent); }
+a:hover { color: var(--c-accent-texte); }
+::selection { background: var(--c-accent); color: var(--c-sur-accent); }
+* { scrollbar-width: thin; scrollbar-color: var(--c-trait-fort) transparent; }
+
+/* Ces règles ont une spécificité nulle (:where) : le style propre d'un composant gagne toujours.
+   La carte (.carte) garde ses propres contrôles. */
+/* Bouton : un rectangle de verre au cadre fin. `.principal` = l'action attendue (glacier plein),
+   `.lien` = discret, `.danger` = rouge. */
+:where(button):not(:where(.carte *)) {
+  font: inherit;
+  cursor: pointer;
+  min-height: var(--cible);
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--r-moyen);
+  background: var(--c-voile);
+  box-shadow: inset 0 0 0 1px var(--c-trait);
+  color: var(--c-texte-fort);
+  font-size: var(--t-legende);
+  font-weight: 550;
+  transition: background 160ms, box-shadow 160ms, color 160ms;
+}
+:where(button:hover:not(:disabled)):not(:where(.carte *)) { background: var(--c-voile-fort); box-shadow: inset 0 0 0 1px var(--c-trait-fort); }
+:where(button:active:not(:disabled)):not(:where(.carte *)) { transform: translateY(1px); }
+:where(button:disabled):not(:where(.carte *)) { opacity: 0.45; cursor: not-allowed; }
+:where(button.actif):not(:where(.carte *)) { background: var(--c-accent-fond); box-shadow: inset 0 0 0 1px var(--c-accent); color: var(--c-accent-texte); }
+:where(button.principal):not(:where(.carte *)) { background: var(--c-accent); box-shadow: none; color: var(--c-sur-accent); font-weight: 650; }
+:where(button.principal:hover:not(:disabled)):not(:where(.carte *)) { background: var(--c-accent-texte); box-shadow: none; }
+:where(button.danger):not(:where(.carte *)) { background: var(--c-danger-fond); box-shadow: inset 0 0 0 1px var(--c-danger); color: var(--c-texte-fort); }
+:where(button.petit):not(:where(.carte *)) { min-height: 32px; padding: 0 11px; font-size: var(--t-mini); }
+:where(button.lien):not(:where(.carte *)) { min-height: 0; padding: 2px 6px; background: none; box-shadow: none; color: var(--c-accent); text-decoration: underline; text-underline-offset: 3px; }
+
+/* Champs et listes : creusés dans le verre. */
+:where(input[type='text']):not(:where(.carte *)), :where(input[type='password']):not(:where(.carte *)), :where(input[type='number']):not(:where(.carte *)), :where(input[type='search']):not(:where(.carte *)), :where(input:not([type])):not(:where(.carte *)), :where(select):not(:where(.carte *)), :where(textarea):not(:where(.carte *)) {
+  font: inherit;
+  min-height: var(--cible);
+  padding: 0 13px;
+  border: 0;
+  border-radius: var(--r-moyen);
+  background: var(--c-creux);
+  box-shadow: inset 0 0 0 1px var(--c-trait);
+  color: var(--c-texte-fort);
+  transition: box-shadow 160ms;
+}
+:where(input:hover):not(:where(.carte *)), :where(select:hover):not(:where(.carte *)), :where(textarea:hover):not(:where(.carte *)) { box-shadow: inset 0 0 0 1px var(--c-trait-fort); }
+:where(input:focus-visible):not(:where(.carte *)), :where(select:focus-visible):not(:where(.carte *)), :where(textarea:focus-visible):not(:where(.carte *)) { outline: none; box-shadow: inset 0 0 0 1.5px var(--c-accent); }
+:where(input):not(:where(.carte *))::placeholder { color: var(--c-texte-discret); }
+:where(select):not(:where(.carte *)) {
+  appearance: none;
+  padding-right: 38px;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%237fd0ff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 7 7l5.5-5.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 13px center;
+}
+:where(option):not(:where(.carte *)) { background: var(--c-opaque); color: var(--c-texte-fort); }
+
+/* Case à cocher : une bascule. Allumée, elle est verte comme un système en marche. */
+:where(input[type='checkbox']):not(:where(.carte *)) {
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 36px;
+  height: 20px;
+  margin: 0;
+  border-radius: var(--r-pilule);
+  background: rgba(140, 185, 255, 0.2);
+  cursor: pointer;
+  vertical-align: middle;
+  transition: background 200ms;
+}
+:where(input[type='checkbox']):not(:where(.carte *))::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--c-texte);
+  transition: transform 200ms var(--courbe), background 200ms;
+}
+:where(input[type='checkbox']:checked):not(:where(.carte *)) { background: rgba(111, 227, 176, 0.4); }
+:where(input[type='checkbox']:checked):not(:where(.carte *))::before { transform: translateX(16px); background: var(--c-ok); }
+
+/* Curseur : la piste se remplit jusqu'à --p (0 à 100), que le composant Curseur tient à jour. */
+:where(input[type='range']):not(:where(.carte *)) {
+  appearance: none;
+  width: 100%;
+  height: 26px;
+  margin: 0;
+  background: none;
+  cursor: pointer;
+  --p: 50;
+}
+:where(input[type='range']):not(:where(.carte *))::-webkit-slider-runnable-track {
+  height: 5px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, rgba(127, 208, 255, 0.35), var(--c-accent) calc(var(--p) * 1%), rgba(140, 185, 255, 0.13) calc(var(--p) * 1%));
+}
+:where(input[type='range']):not(:where(.carte *))::-webkit-slider-thumb {
+  appearance: none;
+  width: 8px;
+  height: 20px;
+  margin-top: -7.5px;
+  border-radius: 2px;
+  background: var(--c-texte-fort);
+  box-shadow: 0 0 0 4px rgba(127, 208, 255, 0.2);
+  transition: box-shadow 160ms;
+}
+:where(input[type='range']:hover):not(:where(.carte *))::-webkit-slider-thumb { box-shadow: 0 0 0 6px rgba(127, 208, 255, 0.3); }
+
+/* Dépliant : le triangle natif laisse la place à un chevron qui tourne. */
+:where(summary):not(:where(.carte *)) { cursor: pointer; list-style: none; display: flex; align-items: center; gap: var(--e-2); color: var(--c-texte-doux); }
+:where(summary):not(:where(.carte *))::-webkit-details-marker { display: none; }
+:where(summary):not(:where(.carte *))::before {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-right: 1.7px solid var(--c-accent);
+  border-bottom: 1.7px solid var(--c-accent);
+  transform: rotate(-45deg);
+  transition: transform 200ms;
+}
+:where(details[open]):not(:where(.carte *)) > summary::before { transform: rotate(45deg); }
+
+/* Vitre : le bloc posé sur le fond. La classe sert aux écrans qui n'utilisent pas <Tuile>. */
+.c-plaque {
+  position: relative;
+  background: var(--plaque);
+  border: 1px solid var(--c-trait);
+  border-radius: var(--r-grand);
+  padding: var(--e-4) 18px;
+}
+.c-plaque::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--reflet); pointer-events: none; }
+
+/* Tableau de données (journal, commandes) : un <table class="c-tableau"> ordinaire. */
+.c-tableau { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--t-petit); }
+.c-tableau th, .c-tableau td { padding: 9px 12px; border-bottom: 1px solid rgba(140, 185, 255, 0.1); text-align: left; }
+.c-tableau thead th { font-size: var(--t-mini); font-weight: 600; letter-spacing: var(--capitales); text-transform: uppercase; color: var(--c-texte-doux); border-bottom-color: var(--c-trait); }
+.c-tableau tbody tr:hover > * { background: var(--c-voile); }
+.c-tableau tbody tr:last-child > * { border-bottom: 0; }
+.c-tableau .nombre { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Grille de tuiles : autant de colonnes que la largeur le permet. */
+.c-grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: var(--e-3); }
+
+/* Vocabulaire des tuiles ------------------------------------------------------------------ */
+/* Chiffres : un grand par tuile, l'unité petite à côté. */
+.c-n1, .c-n2, .c-n3 { font-family: var(--police-chiffres); font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; color: var(--c-texte-fort); white-space: nowrap; }
+.c-n1 { font-size: 4.25rem; font-stretch: 84%; letter-spacing: -0.015em; }
+.c-n2 { font-size: 1.875rem; font-stretch: 86%; }
+.c-n3 { font-size: 1.25rem; font-stretch: 88%; }
+.c-unite { margin-left: 5px; font-size: var(--t-mini); font-weight: 400; font-stretch: var(--largeur-texte); letter-spacing: 0; color: var(--c-texte-doux); }
+.c-legende { font-size: var(--t-mini); color: var(--c-texte-doux); }
+/* Mot d'état : « Nominal », « Flanc droit à 22 % »… en petites capitales, à la couleur de l'état. */
+.c-mot { font-size: var(--t-mini); font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--c-texte-doux); white-space: nowrap; }
+.c-ton-ok { color: var(--c-ok); }
+.c-ton-accent, .c-ton-info { color: var(--c-accent); }
+.c-ton-attention { color: var(--c-attention); }
+.c-ton-danger { color: var(--c-danger); }
+.c-ton-neutre { color: var(--c-texte-doux); }
+/* Barre : remplie jusqu'à --p (0 à 100), à la couleur --c, le bout marqué d'un trait blanc. */
+.c-barre { position: relative; flex: none; height: 5px; border-radius: 3px; background: rgba(140, 185, 255, 0.13); --c: var(--c-accent); --p: 0; }
+.c-barre > i { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--p) * 1%); border-radius: 3px; background: linear-gradient(90deg, color-mix(in srgb, var(--c) 30%, transparent), var(--c)); transition: width 250ms linear; }
+.c-barre > i::after { content: ''; position: absolute; right: -1px; top: -3px; width: 2px; height: 11px; border-radius: 1px; background: #fff; }
+.c-barre.ok { --c: var(--c-ok); }
+.c-barre.attention { --c: var(--c-attention); }
+.c-barre.danger { --c: var(--c-danger); }
+.c-barre.neutre { --c: var(--c-texte-doux); }
+.c-barre.graduee { margin-top: 9px; }
+.c-barre.graduee::before { content: ''; position: absolute; left: 0; right: 0; top: -8px; height: 4px; background: repeating-linear-gradient(90deg, rgba(140, 185, 255, 0.5) 0 1px, transparent 1px calc(100% / 12)); }
+/* Point d'état. */
+.c-point { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--c-ok); }
+.c-point.eteint { background: transparent; box-shadow: inset 0 0 0 1px var(--c-texte-doux); }
+.c-point.attention { background: var(--c-attention); }
+.c-point.danger { background: var(--c-danger); }
+/* Bascule : une case qui dit un état (verte quand il est en marche) et qu'on peut presser. */
+:where(button.c-bascule):not(:where(.carte *)), .c-bascule {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 0;
+  padding: 9px 11px;
+  border-radius: var(--r-moyen);
+  background: rgba(127, 208, 255, 0.05);
+  box-shadow: inset 0 0 0 1px var(--c-trait);
+  color: var(--c-texte-fort);
+  text-align: left;
+  font-weight: 400;
+}
+.c-bascule svg { color: var(--c-texte-doux); }
+.c-bascule.allume { background: rgba(111, 227, 176, 0.08); box-shadow: inset 0 0 0 1px rgba(111, 227, 176, 0.5); }
+.c-bascule.allume svg { color: var(--c-ok); }
+.c-bascule.alerte { background: var(--c-attention-fond); box-shadow: inset 0 0 0 1px rgba(255, 195, 90, 0.5); }
+.c-bascule.alerte svg { color: var(--c-attention); }
+:where(button.c-bascule:hover:not(:disabled)):not(:where(.carte *)) { background: rgba(127, 208, 255, 0.12); }
+:where(button.c-bascule:disabled):not(:where(.carte *)) { opacity: 1; cursor: default; }
+.c-inter { position: relative; display: inline-block; vertical-align: middle; flex: none; width: 30px; height: 16px; border-radius: 8px; background: rgba(140, 185, 255, 0.2); transition: background 200ms; }
+.c-inter::after { content: ''; position: absolute; left: 2px; top: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--c-texte); transition: transform 200ms, background 200ms; }
+.allume > .c-inter, .c-inter.allume { background: rgba(111, 227, 176, 0.4); }
+.allume > .c-inter::after, .c-inter.allume::after { transform: translateX(14px); background: var(--c-ok); }
+/* Étiquette au cadre fin (mode, portes, train). */
+.c-etiq { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px; border-radius: var(--r-petit); box-shadow: inset 0 0 0 1px var(--c-trait); font-size: var(--t-mini); color: var(--c-texte); white-space: nowrap; }
+.c-etiq.actif { box-shadow: inset 0 0 0 1px rgba(127, 208, 255, 0.5); background: var(--c-accent-fond); color: var(--c-accent-texte); }
+.c-etiq.attention { box-shadow: inset 0 0 0 1px rgba(255, 195, 90, 0.5); background: var(--c-attention-fond); color: var(--c-attention-texte); }
+.c-vide { color: var(--c-texte-discret); font-size: var(--t-petit); }
+
+/* Mouvement : rien ne bouge tout seul, sauf ce qui signale un danger. */
+@keyframes c-arrivee { from { opacity: 0; transform: translateY(6px); } }
+@keyframes c-ouverture { from { opacity: 0; transform: translateY(-4px); } }
+@keyframes c-pouls { 50% { opacity: 0.45; } }
+.c-pouls { animation: c-pouls 700ms ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

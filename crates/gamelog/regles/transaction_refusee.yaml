@@ -1,0 +1,8 @@
+id: transaction_refusee
+nom: "Transaction de marchandise refusée"
+cree_pour: 4.10.3
+vu_en: [4.10.3]
+verifie_pour: 4.10.3
+verifie_le: 2026-12-21
+exemple: "<2026-11-30T20:30:01.000Z> [Notice] <CommodityTransactionResponse> Received response with Error [Team_CoreGameplayFeatures][Shops]"
+notes: "Exemple reconstitué d'après la règle de la v1 (4.10.3)."

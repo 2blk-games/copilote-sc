@@ -1,0 +1,91 @@
+# Registre des sources de données.
+# fiabilite : haute | moyenne | faible ; verifie_le : date de la dernière vérification.
+# Toute entrée est revérifiée à chaque patch (docs/routine-patch.md).
+
+- id: telemetrie-cig
+  nom: Télémétrie officielle (SDK CIG)
+  url: https://github.com/cig-oss/starcitizen-sdk
+  type: local-grpc
+  couvre: [solde, lieu, juridiction, crimestat, mission_suivie, vaisseau, quantum, evenements]
+  ne_couvre_pas: [transactions, reputation, inventaire, stock]
+  licence: Star Citizen Developer Terms (non commercial)
+  version_jeu: 5.0.0
+  fiabilite: haute
+  verifie_le: 2026-12-21
+
+- id: gamelog
+  nom: Game.log du client
+  type: local-fichier
+  couvre: [achats_marchandises, ventes_marchandises, achats_boutique, missions_acceptees, type_de_contrat, fin_de_mission, plans_de_craft, sauts_quantum, version_jeu]
+  remarque: format non documenté, peut changer à chaque patch
+  version_jeu: 5.0.0
+  fiabilite: moyenne
+  verifie_le: 2026-12-21
+
+- id: uex
+  nom: UEX Corp API 2.0
+  url: https://api.uexcorp.uk/2.0
+  type: api-http
+  couvre: [prix_marchandises, routes, historique_prix, vehicules, prix_vehicules, locations_vehicules, prix_objets, terminaux, distances_terminaux]
+  remarque: lectures sans jeton, 120 req/min, cache 30 min (un jour pour les prix d'objets et de vaisseaux de l'encyclopédie) ; jeton seulement pour les données perso. `item_uuid` = identifiant de l'objet dans le DataCore (vérifié le 22/12/2026 sur deux objets). Conditions d'usage à relire avant une diffusion large.
+  fiabilite: haute
+  verifie_le: 2026-12-22
+
+- id: wiki-api
+  nom: Star Citizen Wiki API
+  url: https://api.star-citizen.wiki
+  type: api-http
+  couvre: [vehicules, items, lieux, missions, marchandises, plans_de_craft]
+  remarque: paramètre ?version= ; encore en 4.10.3 le 2026-12-21 ; crédit obligatoire
+  version_jeu: 4.10.3
+  fiabilite: moyenne
+  verifie_le: 2026-12-21
+
+- id: datacore-local
+  nom: Fichiers du jeu (Data.p4k, Game2.dcb + global.ini) extraits sur le PC de Nate par StarBreaker
+  type: atelier-local
+  couvre: [lasers_minage, modules_minage, gadgets_minage, elements_minables, vaisseaux_minage, liste_des_commandes, positions_lieux, services_lieux, ressources_lieux, noms_lieux, plans_de_craft, recompenses_contrats, echanges_wikelo, echelles_reputation]
+  ne_couvre_pas: [prix, stocks, formule_de_casse, montant_auec_des_contrats]
+  remarque: "extraction faite hors de l'app (atelier/), une fois par patch ; seules les valeurs utiles entrent dans le dépôt. Commandes : Data/Libs/Config/defaultProfile.xml (CryXmlB)"
+  version_jeu: 5.0.0
+  fiabilite: haute
+  verifie_le: 2026-12-21
+
+- id: modele-communautaire-minage
+  nom: Modèle de casse des roches des calculateurs communautaires (Regolith, PeaceFrog Rock Breaker)
+  type: connaissance
+  couvre: [formule_de_casse]
+  remarque: non publié par CIG ; à confirmer en jeu à chaque patch
+  version_jeu: 5.0.0
+  fiabilite: moyenne
+  verifie_le: 2026-12-21
+
+- id: traduction-circuspes
+  nom: Circuspes (traduction française communautaire)
+  url: https://traduction.circuspes.fr/fr/
+  type: fichier-http
+  couvre: [traduction_fr]
+  remarque: aucune licence publiée, donc jamais redistribuée ; fichier 5.0 daté du 2026-12-19
+  version_jeu: 5.0.0
+  fiabilite: haute
+  verifie_le: 2026-12-21
+
+- id: traduction-scefra
+  nom: SCEFRA (traduction française, SPEED0U)
+  url: https://github.com/SPEED0U/Scefra
+  type: fichier-http
+  couvre: [traduction_fr]
+  licence: CC BY-NC-ND 4.0 (fichier non modifié, crédit)
+  version_jeu: 5.0.0
+  fiabilite: moyenne
+  verifie_le: 2026-12-21
+
+- id: traduction-404trad
+  nom: 404Trad (traduction française, Raz0rLegend)
+  url: https://github.com/Raz0rLegend/404-VerseTrad
+  type: fichier-http
+  couvre: [traduction_fr]
+  remarque: aucune licence publiée, donc jamais redistribuée ; texte sans accents
+  version_jeu: 5.0.0
+  fiabilite: moyenne
+  verifie_le: 2026-12-21

@@ -1,0 +1,41 @@
+# Espace de travail Rust : le moteur (crates/) et l'app Tauri (app/src-tauri).
+[workspace]
+resolver = "2"
+members = ["crates/gamelog", "crates/ia", "crates/journal", "crates/scanner", "crates/telemetrie", "crates/traduction", "app/src-tauri"]
+
+[workspace.package]
+version = "0.9.0"
+edition = "2021"
+rust-version = "1.94.1"
+publish = false
+
+[workspace.dependencies]
+gamelog = { path = "crates/gamelog" }
+ia = { path = "crates/ia" }
+journal = { path = "crates/journal" }
+scanner = { path = "crates/scanner" }
+telemetrie = { path = "crates/telemetrie" }
+traduction = { path = "crates/traduction" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_yaml = "0.9"
+regex = "1"
+chrono = { version = "0.4", default-features = false, features = ["std", "clock"] }
+thiserror = "2"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time"] }
+tracing = "0.1"
+rusqlite = { version = "0.37", features = ["bundled"] }
+sha2 = "0.10"
+ureq = "3"
+# SDK officiel CIG : pas sur crates.io, épinglé sur l'étiquette de la version du jeu.
+sc-telemetry-client = { git = "https://github.com/cig-oss/starcitizen-sdk", tag = "sc-5.0.4" }
+sc-telemetry-proto = { git = "https://github.com/cig-oss/starcitizen-sdk", tag = "sc-5.0.4" }
+sc-telemetry-mock = { git = "https://github.com/cig-oss/starcitizen-sdk", tag = "sc-5.0.4" }
+
+[profile.release]
+# Binaire petit et rapide : il tourne à côté du jeu.
+codegen-units = 1
+lto = true
+opt-level = 3
+panic = "abort"
+strip = true

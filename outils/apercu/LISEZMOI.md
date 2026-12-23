@@ -1,0 +1,31 @@
+# Aperçu des écrans, sans le jeu ni Windows
+
+Ouvre l'app construite dans Chromium avec un faux Tauri, une partie inventée et la vraie politique de
+sécurité (CSP), puis la photographie. Sert à regarder tous les écrans avant une version.
+
+    npm run build -w app          # à refaire après chaque changement de l'app
+    node outils/apercu/vue.mjs --scene combat --route '#/tableau/vol' --taille 1600x900 --sortie vol.png
+    node outils/apercu/vue.mjs --tout /tmp/captures/ --taille 2560x1440
+
+`--tout` fait la tournée (écrans, vues, 2e écran, panneaux détachés en 440 × 340) ; `--filtre 'vol|pied'`
+la limite. Une ligne par capture : ✗ s'il y a une exception, une erreur de console ou une commande sans
+réponse, puis les défauts repérés (défilement, contenu rogné, texte coupé, « undefined », « NaN »).
+Ce relevé aide, il ne remplace pas de regarder les images.
+
+- **Scènes** : vide (jeu fermé), croisiere, combat, missile, quantum, pose, pied, minage, cargaison,
+  gamelog (journal seul, sans télémétrie), demo, menu (jeu lancé, au menu). Elles sont dans `scenes.mjs`.
+- **Routes** : `#/tableau/<general|vol|pied|minage|trading|carte|actions|session>`, `#/journal`, `#/trading`,
+  `#/carte`, `#/plans/<plans|wikelo|chasse|rangs>`, `#/traduction`, `#/minage`, `#/commandes`,
+  `#/parametres`, `#/session/<bilan|partage|minuteurs|tournee|affaires|depart>`, `#/encyclopedie`,
+  `#/encyclopedie/livraisons`, `#/hangar/<equipement|armes|flotte>`,
+  `#/palette` (recherche rapide ouverte), `#/hud` (fenêtre posée sur le jeu), `#/ecran` (2e écran) et `#/panneau-<id>` (panneau détaché).
+- **Options** : `--session` (carnet rempli : minuteurs dont un échu, tournée, objectif), `--flotte` (Hangar : quatre vaisseaux), `--sans-uex` (UEX
+  injoignable), `--ia <sans|avec|erreur|plafond|lent>`, `--hud <complet|bande>`, `--fond <sombre|clair>`,
+  `--maj 0.9.0` (version disponible), `--assistant` (premier lancement), `--sans-modele`
+  (pas d'hologramme), `--sans-commandes` (pas de profil), `--clic <bouton ou css=…>` (répétable),
+  `--texte <recherche>`, `--attente <ms>`, `--dist <dossier>`.
+
+Playwright vient de l'installation globale (`npm root -g`) avec son navigateur déjà en place : l'outil
+n'installe rien. Aucun appel ne sort : UEX reçoit des prix inventés, le reste est coupé. Le vaisseau et
+le mannequin sont de simples volumes fabriqués par `modele.mjs`, pas des modèles du jeu.
+Une nouvelle commande Tauri de l'app s'ajoute dans `faux-jeu.mjs`, sinon l'aperçu la signale.

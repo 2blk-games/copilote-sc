@@ -1,0 +1,95 @@
+/* Design tokens du Copilote, identité « Verrière » (docs/adr/0011-identite-verriere.md).
+   Une seule source pour les couleurs, la typo, les espacements et les rayons.
+   Les composants ne codent aucune couleur en dur : ils lisent ces variables.
+   Contrastes vérifiés sur le verre (#0f1a30) : texte fort 15,1:1, sourdine 6,9:1, discret 4,9:1. */
+:root {
+  color-scheme: dark;
+
+  /* Fonds : la nuit, du plus profond au plus proche. Les tuiles sont des vitres posées dessus. */
+  --c-fond: #060a15;
+  --c-fond-haut: #15233f;
+  --c-fond-milieu: #0a1224;
+  --c-rail: #080e1d;
+  --c-plaque-haut: rgba(22, 36, 62, 0.78);
+  --c-plaque-bas: rgba(12, 21, 38, 0.78);
+  --c-surface: #101b31;          /* aplat moyen du verre, pour ce qui ne prend pas de dégradé */
+  --c-opaque: #0b1424;           /* volet, liste déroulante : rien ne doit se lire au travers */
+  --c-creux: rgba(3, 8, 18, 0.6); /* champ de saisie, piste de jauge : creusé dans le verre */
+  --c-voile: rgba(140, 185, 255, 0.07);       /* survol, case au repos */
+  --c-voile-fort: rgba(140, 185, 255, 0.13);
+  --c-trait: rgba(140, 185, 255, 0.17);
+  --c-trait-fort: rgba(140, 185, 255, 0.36);
+  --plaque: linear-gradient(180deg, var(--c-plaque-haut), var(--c-plaque-bas));
+  --ombre-plaque: inset 0 0 0 1px var(--c-trait);
+  --reflet: linear-gradient(90deg, transparent, rgba(190, 220, 255, 0.34), transparent);
+
+  /* Texte */
+  --c-texte-fort: #eaf2ff;
+  --c-texte: #cfdbee;
+  --c-texte-doux: #93a4bf;       /* sourdine */
+  --c-texte-discret: #7a8cab;
+
+  /* Tons : chaque ton a un trait (jauge, anneau), un texte et un fond.
+     Un seul accent, le bleu glacier ; vert, ambre et rouge ne servent qu'à dire un état. */
+  --c-accent: #7fd0ff;           /* glacier : l'élément actif, ce qu'on peut toucher */
+  --c-accent-texte: #a9e0ff;
+  --c-accent-fond: rgba(127, 208, 255, 0.13);
+  --c-sur-accent: #04121e;       /* texte posé sur un aplat glacier */
+  --c-info: #7fd0ff;             /* ce qui est en cours, et la voix du copilote */
+  --c-info-texte: #a9e0ff;
+  --c-info-fond: rgba(127, 208, 255, 0.11);
+  --c-ok: #6fe3b0;
+  --c-ok-texte: #93eec6;
+  --c-ok-fond: rgba(111, 227, 176, 0.12);
+  --c-attention: #ffc35a;        /* ambre : à surveiller */
+  --c-attention-texte: #ffd68c;
+  --c-attention-fond: rgba(255, 195, 90, 0.13);
+  --c-sur-attention: #231703;
+  --c-danger: #ff6b84;
+  --c-danger-texte: #ff9db0;
+  --c-danger-fond: rgba(255, 107, 132, 0.14);
+  --c-sur-danger: #2a0610;
+
+  /* Typo : une seule famille, Archivo (licence OFL, embarquée par l'app), avec ses axes de
+     largeur et de graisse. Texte un peu resserré, titres et chiffres en largeur étroite (--etroit). */
+  --police-texte: 'Archivo Variable', 'Archivo', 'Segoe UI', system-ui, sans-serif;
+  --police-chiffres: var(--police-texte);
+  --police-titre: var(--police-texte);
+  --largeur-texte: 94%;
+  --etroit: 86%;
+  --police-hud: 'Segoe UI', system-ui, sans-serif; /* police système : rien à charger dans le HUD */
+
+  /* Tailles pensées pour un écran lu à un mètre : rien sous 13 px */
+  --t-mini: 0.8125rem;     /* 13 : titres de tuile en capitales, mots d'état, unités */
+  --t-legende: 0.875rem;   /* 14 : légendes, pastilles */
+  --t-petit: 0.9375rem;    /* 15 */
+  --t-corps: 1rem;         /* 16 */
+  --t-titre: 1.25rem;      /* 20 : valeur secondaire */
+  --t-fort: 1.5rem;        /* 24 : valeur en texte */
+  --t-ecran: 1.875rem;     /* 30 : titre d'écran, chiffre moyen */
+  --t-chiffre: 3.5rem;     /* 56 : grand chiffre d'une tuile */
+  --t-chiffre-moyen: 1.875rem;
+  --t-cadran: clamp(3.5rem, 7vw, 6rem); /* le chiffre au centre d'un cadran */
+  --capitales: 0.09em;     /* interlettrage des titres en capitales */
+
+  /* Espacements (pas de 4) */
+  --e-1: 4px;
+  --e-2: 8px;
+  --e-3: 12px;
+  --e-4: 16px;
+  --e-5: 24px;
+  --e-6: 32px;
+
+  /* Rayons : des vitres à peine arrondies. Tuile 8, contrôle 6, puce 4. */
+  --r-petit: 4px;
+  --r-moyen: 6px;
+  --r-grand: 8px;
+  --r-pilule: 999px;
+
+  /* Mouvement : une seule courbe, nette, sans rebond. */
+  --courbe: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --duree: 320ms;
+
+  /* Cible minimale d'un contrôle (souris ou écran tactile posé à côté) */
+  --cible: 40px;
+}

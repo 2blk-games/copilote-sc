@@ -1,0 +1,12 @@
+- id: missions.catalogue
+  nom: Plans de fabrication, récompenses de contrats, échanges Wikelo et liste de chasse (données et calculs)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-22
+  verifie_par: [tests]
+  depend_de:
+    donnees: [patchs/5.0.0/missions.json]
+    gamelog: [contrat_identifie, contrat_accepte, plan_recu, mission_terminee]
+  tests: [packages/missions/tests/missions.test.ts, app/src-tauri/src/etat.rs]
+  notes: "Deux contrats réussis par Nate le 20/12 donnent bien le plan reçu dans son Game.log. Le rang de réputation n'est donné ni par la télémétrie ni par le Game.log : le joueur le règle. Le montant en aUEC est calculé par le serveur, absent des fichiers."

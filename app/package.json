@@ -1,0 +1,43 @@
+{
+  "name": "app",
+  "version": "0.9.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "check": "svelte-check --tsconfig ./tsconfig.json",
+    "tauri": "tauri",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@copilote/assistant": "*",
+    "@copilote/carte": "*",
+    "@copilote/commandes": "*",
+    "@copilote/domaine": "*",
+    "@copilote/encyclopedie": "*",
+    "@copilote/minage": "*",
+    "@copilote/missions": "*",
+    "@copilote/equipement": "*",
+    "@copilote/session": "*",
+    "@copilote/trading": "*",
+    "@copilote/ui": "*",
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@tauri-apps/api": "^2.13.0",
+    "@tauri-apps/plugin-dialog": "^2.4.0",
+    "@tauri-apps/plugin-opener": "^2.5.0",
+    "@tauri-apps/plugin-process": "^2.4.0",
+    "@tauri-apps/plugin-updater": "^2.14.1",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^6.2.0",
+    "@tauri-apps/cli": "^2.13.0",
+    "@types/three": "^0.188.0",
+    "svelte": "^5.40.0",
+    "svelte-check": "^4.3.0",
+    "typescript": "^5.9.0",
+    "vite": "^7.1.0",
+    "vitest": "~4.0.18"
+  }
+}

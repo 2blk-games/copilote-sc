@@ -1,0 +1,1104 @@
+{
+ "version_jeu": "5.0.0",
+ "lu_le": "2026-12-21T22:30:00Z",
+ "source": "datacore-local",
+ "confiance": "haute",
+ "globaux": {
+  "powerCapacityPerMass": 72.5,
+  "decayPerMass": 1.45,
+  "resistanceCurveFactor": 0.6,
+  "optimalWindowSize": 0.1,
+  "optimalWindowFactor": 0.75,
+  "cSCUPerVolume": 7.61,
+  "source": "libs/foundry/records/mining/miningglobalparamsship_v5.json"
+ },
+ "lasers": [
+  {
+   "id": "Mining_Laser_DRAK_Golem_S1",
+   "taille": 1,
+   "source": "libs/foundry/records/entities/scitem/ships/weapons/mining_laser_drak_golem_s1.json",
+   "nom": "Pitman Mining Laser",
+   "nom_fr": "Laser d'extraction Pitman",
+   "puissance": 3900.0,
+   "portee_pleine_m": 40.0,
+   "portee_nulle_m": 45.0,
+   "extraction": 1295.0,
+   "gaz_minimum": 0.2,
+   "modificateurs": {
+    "laserInstability": 35.0,
+    "resistanceModifier": 25.0,
+    "optimalChargeWindowSizeModifier": 40.0,
+    "optimalChargeWindowRateModifier": -40.0,
+    "filterModifier": 40.0
+   },
+   "emplacements_modules": 2
+  },
+  {
+   "id": "Mining_Laser_GAMA_Hyun_S1",
+   "taille": 1,
+   "source": "libs/foundry/records/entities/scitem/ships/weapons/mining_laser_gama_hyun_s1.json",
+   "nom": null,
+   "nom_fr": null,
+   "puissance": 3150.0,
+   "portee_pleine_m": 40.0,
+   "portee_nulle_m": 45.0,
+   "extraction": 1295.0,
+   "gaz_minimum": 0.2,
+   "modificateurs": {
+    "laserInstability": 35.0,
+    "resistanceModifier": 25.0,
+    "optimalChargeWindowSizeModifier": 40.0,
+    "optimalChargeWindowRateModifier": -40.0,
+    "filterModifier": 40.0
+   },
+   "emplacements_modules": 2
+  },
+  {
+   "id": "Mining_Laser_GRIN_Arbor_S1",
+   "taille": 1,
+   "source": "libs/foundry/records/entities/scitem/ships/weapons/mining_laser_grin_arbor_s1.json",
+   "nom": "Arbor MH1 Mining Laser",
+   "nom_fr": "Laser d’extraction minière Arbor MH1",
+   "puissance": 2340.0,
+   "portee_pleine_m": 60.0,
+   "portee_nulle_m": 180.0,
+   "extraction": 1850.0,
+   "gaz_minimum": 0.05,
+   "modificateurs": {
+    "laserInstability": -35.0,
+    "resistanceModifier": 25.0,
+    "optimalChargeWindowSizeModifier": 40.0,
+    "filterModifier": 30.0
+   },
+   "emplacements_modules": 1
+  },
+  {
+   "id": "Mining_Laser_GRIN_Lancet_S1",
+   "taille": 1,
+   "source": "libs/foundry/records/entities/scitem/ships/weapons/mining_laser_grin_lancet_s1.json",
+   "nom": "Lancet MH1 Mining Laser",
+   "nom_fr": "Laser d’extraction minière Lancet MH1",
+   "puissance": 3120.0,
+   "portee_pleine_m": 30.0,
+   "portee_nulle_m": 90.0,
+   "extraction": 1850.0,
+   "gaz_minimum": 0.2,
+   "modificateurs": {
+    "laserInstability": -10.0,
+    "optimalChargeWindowSizeModifier": -60.0,
+    "optimalChargeWindowRateModifier": 40.0,
+    "filterModifier": 30.0
+   },
+   "emplacements_modules": 1
+  },
+  {
+   "id": "Mining_Laser_SHIN_Hofstede_S1",
+   "taille": 1,
+   "source": "libs/foundry/records/entities/scitem/ships/weapons/mining_laser_shin_hofstede_s1.json",
+   "nom": "Hofstede-S1 Mining Laser",
+   "nom_fr": "Laser d’extraction minière Hoftede‑T1",
+   "puissance": 2600.0,
+   "portee_pleine_m": 45.0,
+   "portee_nulle_m": 135.0,
+   "extraction": 1295.0,
+   "gaz_minimum": 0.05,
+   "modificateurs": {
+    "laserInstability": 10.0,
+    "resistanceModifier": -30.0,
+    "optimalChargeWindowSizeModifier": 60.0,
+    "optimalChargeWindowRateModifier": 20.0,
+    "filterModifier": 30.0
+   },
+   "emplacements_modules": 1
+  },
+  {
+   "id": "Mining_Laser_SHIN_Klein_S1",
+   "taille": 1,
+   "source": "libs/foundry/records/entities/scitem/ships/weapons/mining_laser_shin_klein_s1.json",
+   "nom": "Klein-S1 Mining Laser",
+   "nom_fr": "Laser d’extraction minière Klein‑T1",
+   "puissance": 3120.0,
+   "portee_pleine_m": 45.0,
+   "portee_nulle_m": 135.0,
+   "extraction": 2220.0,
+   "gaz_minimum": 0.15,
+   "modificateurs": {
+    "laserInstability": 35.0,
+    "resistanceModifier": -45.0,
+    "optimalChargeWindowSizeModifier": 20.0,
+    "filterModifier": 30.0
+   },
+   "emplacements_modules": 0
+  },
+  {
+   "id": "Mining_Laser_THCN_Helix_S1",
+   "taille": 1,
+   "source": "libs/foundry/records/entities/scitem/ships/weapons/mining_laser_thcn_helix_s1.json",
+   "nom": "Helix I Mining Laser",
+   "nom_fr": "Laser d’extraction minière Helix I",
+   "puissance": 3900.0,
+   "portee_pleine_m": 15.0,
+   "portee_nulle_m": 45.0,
+   "extraction": 1850.0,
+   "gaz_minimum": 0.2,
+   "modificateurs": {
+    "resistanceModifier": -30.0,
+    "optimalChargeWindowSizeModifier": -40.0,
+    "filterModifier": 30.0
+   },
+   "emplacements_modules": 2
+  },
+  {
+   "id": "Mining_Laser_THCN_Impact_S1",
+   "taille": 1,
+   "source": "libs/foundry/records/entities/scitem/ships/weapons/mining_laser_thcn_impact_s1.json",
+   "nom": "Impact I Mining Laser",
+   "nom_fr": "Laser d’extraction minière Impact I",
+   "puissance": 2600.0,
+   "portee_pleine_m": 45.0,
+   "portee_nulle_m": 135.0,
+   "extraction": 2775.0,
+   "gaz_minimum": 0.2,
+   "modificateurs": {
+    "laserInstability": -10.0,
+    "resistanceModifier": 10.0,
+    "optimalChargeWindowSizeModifier": 20.0,
+    "optimalChargeWindowRateModifier": -40.0,
+    "filterModifier": 30.0
+   },
+   "emplacements_modules": 2
+  },
+  {
+   "id": "Mining_Laser_GRIN_Arbor_S2",
+   "taille": 2,
+   "source": "libs/foundry/records/entities/scitem/ships/weapons/mining_laser_grin_arbor_s2.json",
+   "nom": "Arbor MH2 Mining Laser",
+   "nom_fr": "Laser d’extraction minière Arbor MH2",
+   "puissance": 2900.0,
+   "portee_pleine_m": 90.0,
+   "portee_nulle_m": 270.0,
+   "extraction": 2590.0,
+   "gaz_minimum": 0.05,
+   "modificateurs": {
+    "laserInstability": -35.0,
+    "resistanceModifier": 25.0,
+    "optimalChargeWindowSizeModifier": 40.0,
+    "filterModifier": 40.0
+   },
+   "emplacements_modules": 2
+  },
+  {
+   "id": "Mining_Laser_GRIN_Lancet_S2",
+   "taille": 2,
+   "source": "libs/foundry/records/entities/scitem/ships/weapons/mining_laser_grin_lancet_s2.json",
+   "nom": "Lancet MH2 Mining Laser",
+   "nom_fr": "Laser d’extraction minière Lancet MH2",
+   "puissance": 4350.0,
+   "portee_pleine_m": 45.0,
+   "portee_nulle_m": 135.0,
+   "extraction": 2590.0,
+   "gaz_minimum": 0.3,
+   "modificateurs": {
+    "laserInstability": -10.0,
+    "optimalChargeWindowSizeModifier": -60.0,
+    "optimalChargeWindowRateModifier": 40.0,
+    "filterModifier": 40.0
+   },
+   "emplacements_modules": 2
+  },
+  {
+   "id": "Mining_Laser_SHIN_Hofstede_S2",
+   "taille": 2,
+   "source": "libs/foundry/records/entities/scitem/ships/weapons/mining_laser_shin_hofstede_s2.json",
+   "nom": "Hofstede-S2 Mining Laser",
+   "nom_fr": "Laser d’extraction minière Hofstede‑T2",
+   "puissance": 4060.0,
+   "portee_pleine_m": 60.0,
+   "portee_nulle_m": 180.0,
+   "extraction": 1295.0,
+   "gaz_minimum": 0.1,
+   "modificateurs": {
+    "laserInstability": 10.0,
+    "resistanceModifier": -30.0,
+    "optimalChargeWindowSizeModifier": 60.0,
+    "optimalChargeWindowRateModifier": 20.0,
+    "filterModifier": 40.0
+   },
+   "emplacements_modules": 2
+  },
+  {
+   "id": "Mining_Laser_SHIN_Klein_S2",
+   "taille": 2,
+   "source": "libs/foundry/records/entities/scitem/ships/weapons/mining_laser_shin_klein_s2.json",
+   "nom": "Klein-S2 Mining Laser",
+   "nom_fr": "Laser d’extraction minière Klein‑T2",
+   "puissance": 4350.0,
+   "portee_pleine_m": 60.0,
+   "portee_nulle_m": 180.0,
+   "extraction": 2775.0,
+   "gaz_minimum": 0.2,
+   "modificateurs": {
+    "laserInstability": 35.0,
+    "resistanceModifier": -45.0,
+    "optimalChargeWindowSizeModifier": 20.0,
+    "filterModifier": 40.0
+   },
+   "emplacements_modules": 1
+  },
+  {
+   "id": "Mining_Laser_THCN_Helix_S2",
+   "taille": 2,
+   "source": "libs/foundry/records/entities/scitem/ships/weapons/mining_laser_thcn_helix_s2.json",
+   "nom": "Helix II Mining Laser",
+   "nom_fr": "Laser d’extraction minière Helix II",
+   "puissance": 4930.0,
+   "portee_pleine_m": 30.0,
+   "portee_nulle_m": 90.0,
+   "extraction": 2590.0,
+   "gaz_minimum": 0.3,
+   "modificateurs": {
+    "resistanceModifier": -30.0,
+    "optimalChargeWindowSizeModifier": -40.0,
+    "filterModifier": 40.0
+   },
+   "emplacements_modules": 3
+  },
+  {
+   "id": "Mining_Laser_THCN_Impact_S2",
+   "taille": 2,
+   "source": "libs/foundry/records/entities/scitem/ships/weapons/mining_laser_thcn_impact_s2.json",
+   "nom": "Impact II Mining Laser",
+   "nom_fr": "Laser d’extraction minière Impact II",
+   "puissance": 4060.0,
+   "portee_pleine_m": 60.0,
+   "portee_nulle_m": 180.0,
+   "extraction": 3145.0,
+   "gaz_minimum": 0.3,
+   "modificateurs": {
+    "laserInstability": -10.0,
+    "resistanceModifier": 10.0,
+    "optimalChargeWindowSizeModifier": 20.0,
+    "optimalChargeWindowRateModifier": -40.0,
+    "filterModifier": 40.0
+   },
+   "emplacements_modules": 3
+  }
+ ],
+ "modules": [
+  {
+   "id": "Mining_Modules_Active_Brandt",
+   "type": "MiningModifier",
+   "source": "libs/foundry/records/entities/scitem/ships/utility/mining/miningarm/mining_modules_active_brandt.json",
+   "nom": "Brandt Module",
+   "nom_fr": "Module Brandt",
+   "charges": 5,
+   "duree_s": 60.0,
+   "modificateurs": {
+    "puissance_mult": 1.35,
+    "resistanceModifier": 15.5,
+    "shatterdamageModifier": -30.0
+   },
+   "actif": true
+  },
+  {
+   "id": "Mining_Modules_Active_Clearcut",
+   "type": "MiningModifier",
+   "source": "libs/foundry/records/entities/scitem/ships/utility/mining/miningarm/mining_modules_active_clearcut.json",
+   "nom": "Clearcut Module",
+   "nom_fr": null,
+   "charges": 6,
+   "duree_s": 30.0,
+   "modificateurs": {
+    "puissance_mult": 1.15,
+    "optimalChargeWindowSizeModifier": 30.0
+   },
+   "actif": true
+  },
+  {
+   "id": "Mining_Modules_Active_Forel",
+   "type": "MiningModifier",
+   "source": "libs/foundry/records/entities/scitem/ships/utility/mining/miningarm/mining_modules_active_forel.json",
+   "nom": "Forel Module",
+   "nom_fr": "Module Forel",
+   "charges": 6,
+   "duree_s": 60.0,
+   "modificateurs": {
+    "puissance_mult": 1.5,
+    "resistanceModifier": 15.5,
+    "catastrophicChargeWindowRateModifier": -60.0
+   },
+   "actif": true
+  },
+  {
+   "id": "Mining_Modules_Active_Lifeline",
+   "type": "MiningModifier",
+   "source": "libs/foundry/records/entities/scitem/ships/utility/mining/miningarm/mining_modules_active_lifeline.json",
+   "nom": "Lifeline Module",
+   "nom_fr": "Module Lien vital",
+   "charges": 3,
+   "duree_s": 15.0,
+   "modificateurs": {
+    "laserInstability": -20.0,
+    "resistanceModifier": -15.5,
+    "catastrophicChargeWindowRateModifier": 60.0
+   },
+   "actif": true
+  },
+  {
+   "id": "Mining_Modules_Active_Optimum",
+   "type": "MiningModifier",
+   "source": "libs/foundry/records/entities/scitem/ships/utility/mining/miningarm/mining_modules_active_optimum.json",
+   "nom": "Optimum Module",
+   "nom_fr": "Module Optimum",
+   "charges": 5,
+   "duree_s": 60.0,
+   "modificateurs": {
+    "puissance_mult": 0.85,
+    "laserInstability": -10.0,
+    "catastrophicChargeWindowRateModifier": -80.0
+   },
+   "actif": true
+  },
+  {
+   "id": "Mining_Modules_Active_Rime",
+   "type": "MiningModifier",
+   "source": "libs/foundry/records/entities/scitem/ships/utility/mining/miningarm/mining_modules_active_rime.json",
+   "nom": "Rime Module",
+   "nom_fr": "Module Givre",
+   "charges": 10,
+   "duree_s": 20.0,
+   "modificateurs": {
+    "puissance_mult": 0.85,
+    "resistanceModifier": -24.8,
+    "shatterdamageModifier": -10.0
+   },
+   "actif": true
+  },
+  {
+   "id": "Mining_Modules_Active_Stampede",
+   "type": "MiningModifier",
+   "source": "libs/foundry/records/entities/scitem/ships/utility/mining/miningarm/mining_modules_active_stampede.json",
+   "nom": "Stampede Module",
+   "nom_fr": "Module Cavalcade",
+   "charges": 6,
+   "duree_s": 30.0,
+   "modificateurs": {
+    "puissance_mult": 0.85,
+    "laserInstability": -10.0,
+    "shatterdamageModifier": -10.0
+   },
+   "actif": true
+  },
+  {
+   "id": "Mining_Modules_Active_Surge",
+   "type": "MiningModifier",
+   "source": "libs/foundry/records/entities/scitem/ships/utility/mining/miningarm/mining_modules_active_surge.json",
+   "nom": "Surge Module",
+   "nom_fr": "Module Surtension",
+   "charges": 7,
+   "duree_s": 15.0,
+   "modificateurs": {
+    "puissance_mult": 1.5,
+    "laserInstability": 10.0,
+    "resistanceModifier": -15.5
+   },
+   "actif": true
+  },
+  {
+   "id": "Mining_Modules_Active_Torpid",
+   "type": "MiningModifier",
+   "source": "libs/foundry/records/entities/scitem/ships/utility/mining/miningarm/mining_modules_active_torpid.json",
+   "nom": "Torpid Module",
+   "nom_fr": "Module Torpide",
+   "charges": 5,
+   "duree_s": 60.0,
+   "modificateurs": {
+    "optimalChargeWindowRateModifier": 60.0,
+    "catastrophicChargeWindowRateModifier": -60.0,
+    "shatterdamageModifier": 40.0
+   },
+   "actif": true
+  },
+  {
+   "id": "Mining_Modules_Passive_Deluge",
+   "type": "MiningModifier",
+   "source": "libs/foundry/records/entities/scitem/ships/utility/mining/miningarm/mining_modules_passive_deluge.json",
+   "nom": "Deluge Module",
+   "nom_fr": null,
+   "charges": 1,
+   "modificateurs": {
+    "puissance_mult": 0.85,
+    "resistanceModifier": -15.5
+   },
+   "actif": false
+  },
+  {
+   "id": "Mining_Modules_Passive_FLTR_MK1",
+   "type": "MiningModifier",
+   "source": "libs/foundry/records/entities/scitem/ships/utility/mining/miningarm/mining_modules_passive_fltr_mk1.json",
+   "nom": "FLTR Module",
+   "nom_fr": "Module FLTR",
+   "charges": 1,
+   "modificateurs": {
+    "puissance_mult": 0.85
+   },
+   "actif": false
+  },
+  {
+   "id": "Mining_Modules_Passive_FLTR_MK2",
+   "type": "MiningModifier",
+   "source": "libs/foundry/records/entities/scitem/ships/utility/mining/miningarm/mining_modules_passive_fltr_mk2.json",
+   "nom": "FLTR-L Module",
+   "nom_fr": "Module FLTR‑L",
+   "charges": 1,
+   "modificateurs": {
+    "puissance_mult": 0.9
+   },
+   "actif": false
+  },
+  {
+   "id": "Mining_Modules_Passive_FLTR_MK3",
+   "type": "MiningModifier",
+   "source": "libs/foundry/records/entities/scitem/ships/utility/mining/miningarm/mining_modules_passive_fltr_mk3.json",
+   "nom": "FLTR-XL Module",
+   "nom_fr": "Module FLTR‑XL",
+   "charges": 1,
+   "modificateurs": {
+    "puissance_mult": 0.95
+   },
+   "actif": false
+  },
+  {
+   "id": "Mining_Modules_Passive_Focus_MK1",
+   "type": "MiningModifier",
+   "source": "libs/foundry/records/entities/scitem/ships/utility/mining/miningarm/mining_modules_passive_focus_mk1.json",
+   "nom": "Focus Module",
+   "nom_fr": "Module Focus",
+   "charges": 1,
+   "modificateurs": {
+    "puissance_mult": 0.85,
+    "optimalChargeWindowSizeModifier": 30.0
+   },
+   "actif": false
+  },
+  {
+   "id": "Mining_Modules_Passive_Focus_MK2",
+   "type": "MiningModifier",
+   "source": "libs/foundry/records/entities/scitem/ships/utility/mining/miningarm/mining_modules_passive_focus_mk2.json",
+   "nom": "Focus II Module",
+   "nom_fr": "Module Focus II",
+   "charges": 1,
+   "modificateurs": {
+    "puissance_mult": 0.9,
+    "optimalChargeWindowSizeModifier": 37.0
+   },
+   "actif": false
+  },
+  {
+   "id": "Mining_Modules_Passive_Focus_MK3",
+   "type": "MiningModifier",
+   "source": "libs/foundry/records/entities/scitem/ships/utility/mining/miningarm/mining_modules_passive_focus_mk3.json",
+   "nom": "Focus III Module",
+   "nom_fr": "Module Focus III",
+   "charges": 1,
+   "modificateurs": {
+    "puissance_mult": 0.95,
+    "optimalChargeWindowSizeModifier": 40.0
+   },
+   "actif": false
+  },
+  {
+   "id": "Mining_Modules_Passive_Overrun",
+   "type": "MiningModifier",
+   "source": "libs/foundry/records/entities/scitem/ships/utility/mining/miningarm/mining_modules_passive_overrun.json",
+   "nom": "Overrun Module",
+   "nom_fr": null,
+   "charges": 1,
+   "modificateurs": {
+    "puissance_mult": 0.85,
+    "resistanceModifier": -24.8
+   },
+   "actif": false
+  },
+  {
+   "id": "Mining_Modules_Passive_Rieger_MK1",
+   "type": "MiningModifier",
+   "source": "libs/foundry/records/entities/scitem/ships/utility/mining/miningarm/mining_modules_passive_rieger_mk1.json",
+   "nom": "Rieger Module",
+   "nom_fr": "Module Rieger",
+   "charges": 1,
+   "modificateurs": {
+    "puissance_mult": 1.15,
+    "optimalChargeWindowSizeModifier": -10.0
+   },
+   "actif": false
+  },
+  {
+   "id": "Mining_Modules_Passive_Rieger_MK2",
+   "type": "MiningModifier",
+   "source": "libs/foundry/records/entities/scitem/ships/utility/mining/miningarm/mining_modules_passive_rieger_mk2.json",
+   "nom": "Rieger-C2 Module",
+   "nom_fr": "Module Rieger‑C2",
+   "charges": 1,
+   "modificateurs": {
+    "puissance_mult": 1.2,
+    "optimalChargeWindowSizeModifier": -3.0
+   },
+   "actif": false
+  },
+  {
+   "id": "Mining_Modules_Passive_Rieger_MK3",
+   "type": "MiningModifier",
+   "source": "libs/foundry/records/entities/scitem/ships/utility/mining/miningarm/mining_modules_passive_rieger_mk3.json",
+   "nom": "Rieger-C3 Module",
+   "nom_fr": "Module Rieger‑C3",
+   "charges": 1,
+   "modificateurs": {
+    "puissance_mult": 1.25,
+    "optimalChargeWindowSizeModifier": -1.0
+   },
+   "actif": false
+  },
+  {
+   "id": "Mining_Modules_Passive_Torrent_MK1",
+   "type": "MiningModifier",
+   "source": "libs/foundry/records/entities/scitem/ships/utility/mining/miningarm/mining_modules_passive_torrent_mk1.json",
+   "nom": "Torrent Module",
+   "nom_fr": "Module Torrent",
+   "charges": 1,
+   "modificateurs": {
+    "optimalChargeWindowSizeModifier": -10.0,
+    "optimalChargeWindowRateModifier": 30.0
+   },
+   "actif": false
+  },
+  {
+   "id": "Mining_Modules_Passive_Torrent_MK2",
+   "type": "MiningModifier",
+   "source": "libs/foundry/records/entities/scitem/ships/utility/mining/miningarm/mining_modules_passive_torrent_mk2.json",
+   "nom": "Torrent II Module",
+   "nom_fr": "Module Torrent II",
+   "charges": 1,
+   "modificateurs": {
+    "optimalChargeWindowSizeModifier": -3.0,
+    "optimalChargeWindowRateModifier": 35.0
+   },
+   "actif": false
+  },
+  {
+   "id": "Mining_Modules_Passive_Torrent_MK3",
+   "type": "MiningModifier",
+   "source": "libs/foundry/records/entities/scitem/ships/utility/mining/miningarm/mining_modules_passive_torrent_mk3.json",
+   "nom": "Torrent III Module",
+   "nom_fr": "Module Torrent III",
+   "charges": 1,
+   "modificateurs": {
+    "optimalChargeWindowSizeModifier": -1.0,
+    "optimalChargeWindowRateModifier": 45.0
+   },
+   "actif": false
+  },
+  {
+   "id": "Mining_Modules_Passive_Vaux_MK1",
+   "type": "MiningModifier",
+   "source": "libs/foundry/records/entities/scitem/ships/utility/mining/miningarm/mining_modules_passive_vaux_mk1.json",
+   "nom": "Vaux Module",
+   "nom_fr": "Module Vaux",
+   "charges": 1,
+   "modificateurs": {
+    "puissance_mult": 1.15,
+    "optimalChargeWindowRateModifier": -20.0
+   },
+   "actif": false
+  },
+  {
+   "id": "Mining_Modules_Passive_Vaux_MK2",
+   "type": "MiningModifier",
+   "source": "libs/foundry/records/entities/scitem/ships/utility/mining/miningarm/mining_modules_passive_vaux_mk2.json",
+   "nom": "Vaux-C2 Module",
+   "nom_fr": "Module Vaux‑C2",
+   "charges": 1,
+   "modificateurs": {
+    "puissance_mult": 1.2,
+    "optimalChargeWindowRateModifier": -15.0
+   },
+   "actif": false
+  },
+  {
+   "id": "Mining_Modules_Passive_Vaux_MK3",
+   "type": "MiningModifier",
+   "source": "libs/foundry/records/entities/scitem/ships/utility/mining/miningarm/mining_modules_passive_vaux_mk3.json",
+   "nom": "Vaux-C3 Module",
+   "nom_fr": "Module Vaux‑C3",
+   "charges": 1,
+   "modificateurs": {
+    "puissance_mult": 1.25,
+    "optimalChargeWindowRateModifier": -5.0
+   },
+   "actif": false
+  },
+  {
+   "id": "Mining_Modules_Passive_XTR_MK1",
+   "type": "MiningModifier",
+   "source": "libs/foundry/records/entities/scitem/ships/utility/mining/miningarm/mining_modules_passive_xtr_mk1.json",
+   "nom": "XTR Module",
+   "nom_fr": "Module XTR",
+   "charges": 1,
+   "modificateurs": {
+    "puissance_mult": 0.85,
+    "optimalChargeWindowSizeModifier": 15.0
+   },
+   "actif": false
+  },
+  {
+   "id": "Mining_Modules_Passive_XTR_MK2",
+   "type": "MiningModifier",
+   "source": "libs/foundry/records/entities/scitem/ships/utility/mining/miningarm/mining_modules_passive_xtr_mk2.json",
+   "nom": "XTR-L Module",
+   "nom_fr": "Module XTR‑L",
+   "charges": 1,
+   "modificateurs": {
+    "puissance_mult": 0.9,
+    "optimalChargeWindowSizeModifier": 22.0
+   },
+   "actif": false
+  },
+  {
+   "id": "Mining_Modules_Passive_XTR_MK3",
+   "type": "MiningModifier",
+   "source": "libs/foundry/records/entities/scitem/ships/utility/mining/miningarm/mining_modules_passive_xtr_mk3.json",
+   "nom": "XTR-XL Module",
+   "nom_fr": "Module XTR‑XL",
+   "charges": 1,
+   "modificateurs": {
+    "puissance_mult": 0.95,
+    "optimalChargeWindowSizeModifier": 25.0
+   },
+   "actif": false
+  }
+ ],
+ "gadgets": [
+  {
+   "id": "Mining_Gadget_GRIN_OptiMax",
+   "type": "Gadget",
+   "source": "libs/foundry/records/entities/scitem/weapons/devices/mining_gadget_grin_optimax.json",
+   "nom": "OptiMax",
+   "nom_fr": "OptiMax",
+   "charges": -1,
+   "modificateurs": {
+    "resistanceModifier": -25.0,
+    "optimalChargeWindowSizeModifier": -30.0,
+    "clusterFactorModifier": 60.0
+   }
+  },
+  {
+   "id": "Mining_Gadget_GRIN_WaveShift",
+   "type": "Gadget",
+   "source": "libs/foundry/records/entities/scitem/weapons/devices/mining_gadget_grin_waveshift.json",
+   "nom": "Waveshift",
+   "nom_fr": "Waveshift",
+   "charges": -1,
+   "modificateurs": {
+    "laserInstability": -35.0,
+    "optimalChargeWindowSizeModifier": 100.0,
+    "optimalChargeWindowRateModifier": -30.0
+   }
+  },
+  {
+   "id": "Mining_Gadget_SHIN_Okunis",
+   "type": "Gadget",
+   "source": "libs/foundry/records/entities/scitem/weapons/devices/mining_gadget_shin_okunis.json",
+   "nom": "Okunis",
+   "nom_fr": "Okunis",
+   "charges": -1,
+   "modificateurs": {
+    "optimalChargeWindowSizeModifier": 50.0,
+    "optimalChargeWindowRateModifier": 100.0,
+    "clusterFactorModifier": -20.0
+   }
+  },
+  {
+   "id": "Mining_Gadget_SHIN_Sabir",
+   "type": "Gadget",
+   "source": "libs/foundry/records/entities/scitem/weapons/devices/mining_gadget_shin_sabir.json",
+   "nom": "Sabir",
+   "nom_fr": "Sabir",
+   "charges": -1,
+   "modificateurs": {
+    "laserInstability": 15.0,
+    "resistanceModifier": -50.0,
+    "optimalChargeWindowSizeModifier": 50.0
+   }
+  },
+  {
+   "id": "Mining_Gadget_THCN_BoreMax",
+   "type": "Gadget",
+   "source": "libs/foundry/records/entities/scitem/weapons/devices/mining_gadget_thcn_boremax.json",
+   "nom": "BoreMax",
+   "nom_fr": "BoreMax",
+   "charges": -1,
+   "modificateurs": {
+    "laserInstability": -70.0,
+    "resistanceModifier": 10.0,
+    "clusterFactorModifier": 30.0
+   }
+  },
+  {
+   "id": "Mining_Gadget_THCN_Stalwart",
+   "type": "Gadget",
+   "source": "libs/foundry/records/entities/scitem/weapons/devices/mining_gadget_thcn_stalwart.json",
+   "nom": "Stalwart",
+   "nom_fr": "Stalwart",
+   "charges": -1,
+   "modificateurs": {
+    "laserInstability": -35.0,
+    "optimalChargeWindowSizeModifier": -30.0,
+    "optimalChargeWindowRateModifier": 50.0,
+    "clusterFactorModifier": 30.0
+   }
+  }
+ ],
+ "elements": [
+  {
+   "id": "agricium_ore",
+   "resistance": 0.5,
+   "instabilite": 350.0,
+   "source": "libs/foundry/records/mining/mineableelements/agricium_ore.json"
+  },
+  {
+   "id": "aluminium_ore",
+   "resistance": -0.4,
+   "instabilite": 0.0,
+   "source": "libs/foundry/records/mining/mineableelements/aluminium_ore.json"
+  },
+  {
+   "id": "aslarite_raw",
+   "resistance": 0.5,
+   "instabilite": 700.0,
+   "source": "libs/foundry/records/mining/mineableelements/aslarite_raw.json"
+  },
+  {
+   "id": "beryl_raw",
+   "resistance": 0.65,
+   "instabilite": 350.0,
+   "source": "libs/foundry/records/mining/mineableelements/beryl_raw.json"
+  },
+  {
+   "id": "bexalite_raw",
+   "resistance": 0.6,
+   "instabilite": 600.0,
+   "source": "libs/foundry/records/mining/mineableelements/bexalite_raw.json"
+  },
+  {
+   "id": "borase_ore",
+   "resistance": 0.3,
+   "instabilite": 40.0,
+   "source": "libs/foundry/records/mining/mineableelements/borase_ore.json"
+  },
+  {
+   "id": "copper_ore",
+   "resistance": -0.7,
+   "instabilite": 50.0,
+   "source": "libs/foundry/records/mining/mineableelements/copper_ore.json"
+  },
+  {
+   "id": "corundum_raw",
+   "resistance": 0.1,
+   "instabilite": 50.0,
+   "source": "libs/foundry/records/mining/mineableelements/corundum_raw.json"
+  },
+  {
+   "id": "diamond_raw",
+   "resistance": -0.06875,
+   "instabilite": 0.0625,
+   "source": "libs/foundry/records/mining/mineableelements/diamond_raw.json"
+  },
+  {
+   "id": "gold_ore",
+   "resistance": 0.5,
+   "instabilite": 550.0,
+   "source": "libs/foundry/records/mining/mineableelements/gold_ore.json"
+  },
+  {
+   "id": "hephaestanite_raw",
+   "resistance": -0.3,
+   "instabilite": 400.0,
+   "source": "libs/foundry/records/mining/mineableelements/hephaestanite_raw.json"
+  },
+  {
+   "id": "ice_raw",
+   "resistance": -0.5,
+   "instabilite": 0.0,
+   "source": "libs/foundry/records/mining/mineableelements/ice_raw.json"
+  },
+  {
+   "id": "iron_ore",
+   "resistance": -0.4,
+   "instabilite": 50.0,
+   "source": "libs/foundry/records/mining/mineableelements/iron_ore.json"
+  },
+  {
+   "id": "laranite_raw",
+   "resistance": 0.5,
+   "instabilite": 400.0,
+   "source": "libs/foundry/records/mining/mineableelements/laranite_raw.json"
+  },
+  {
+   "id": "lindinium_ore",
+   "resistance": 0.95,
+   "instabilite": 1000.0,
+   "source": "libs/foundry/records/mining/mineableelements/lindinium_ore.json"
+  },
+  {
+   "id": "minableelement_fps_aphorite",
+   "resistance": 0.0,
+   "instabilite": 0.0,
+   "source": "libs/foundry/records/mining/mineableelements/minableelement_fps_aphorite.json"
+  },
+  {
+   "id": "minableelement_fps_carinite",
+   "resistance": 0.5,
+   "instabilite": 300.0,
+   "source": "libs/foundry/records/mining/mineableelements/minableelement_fps_carinite.json"
+  },
+  {
+   "id": "minableelement_fps_carinitepure",
+   "resistance": 0.5,
+   "instabilite": 300.0,
+   "source": "libs/foundry/records/mining/mineableelements/minableelement_fps_carinitepure.json"
+  },
+  {
+   "id": "minableelement_fps_dolivine",
+   "resistance": 0.1,
+   "instabilite": 0.0,
+   "source": "libs/foundry/records/mining/mineableelements/minableelement_fps_dolivine.json"
+  },
+  {
+   "id": "minableelement_fps_flowstone",
+   "resistance": -1.0,
+   "instabilite": 0.0,
+   "source": "libs/foundry/records/mining/mineableelements/minableelement_fps_flowstone.json"
+  },
+  {
+   "id": "minableelement_fps_hadanite",
+   "resistance": 0.0,
+   "instabilite": 200.0,
+   "source": "libs/foundry/records/mining/mineableelements/minableelement_fps_hadanite.json"
+  },
+  {
+   "id": "minableelement_fps_jaclium",
+   "resistance": 0.5,
+   "instabilite": 100.0,
+   "source": "libs/foundry/records/mining/mineableelements/minableelement_fps_jaclium.json"
+  },
+  {
+   "id": "minableelement_fps_janalite",
+   "resistance": 0.3,
+   "instabilite": 300.0,
+   "source": "libs/foundry/records/mining/mineableelements/minableelement_fps_janalite.json"
+  },
+  {
+   "id": "minableelement_fps_sadaryx",
+   "resistance": 0.0,
+   "instabilite": 200.0,
+   "source": "libs/foundry/records/mining/mineableelements/minableelement_fps_sadaryx.json"
+  },
+  {
+   "id": "minableelement_fps_saldynium",
+   "resistance": 0.0,
+   "instabilite": 100.0,
+   "source": "libs/foundry/records/mining/mineableelements/minableelement_fps_saldynium.json"
+  },
+  {
+   "id": "minableelement_fps_vlklimpet",
+   "resistance": -1.0,
+   "instabilite": 0.0,
+   "source": "libs/foundry/records/mining/mineableelements/minableelement_fps_vlklimpet.json"
+  },
+  {
+   "id": "minableelement_groundvehicle_beradom",
+   "resistance": 0.0,
+   "instabilite": 0.0,
+   "source": "libs/foundry/records/mining/mineableelements/minableelement_groundvehicle_beradom.json"
+  },
+  {
+   "id": "minableelement_groundvehicle_carinite",
+   "resistance": 0.5,
+   "instabilite": 300.0,
+   "source": "libs/foundry/records/mining/mineableelements/minableelement_groundvehicle_carinite.json"
+  },
+  {
+   "id": "minableelement_groundvehicle_feynmaline",
+   "resistance": 0.0,
+   "instabilite": 200.0,
+   "source": "libs/foundry/records/mining/mineableelements/minableelement_groundvehicle_feynmaline.json"
+  },
+  {
+   "id": "minableelement_groundvehicle_glacosite",
+   "resistance": 0.1,
+   "instabilite": 0.0,
+   "source": "libs/foundry/records/mining/mineableelements/minableelement_groundvehicle_glacosite.json"
+  },
+  {
+   "id": "ouratite_raw",
+   "resistance": 0.6,
+   "instabilite": 600.0,
+   "source": "libs/foundry/records/mining/mineableelements/ouratite_raw.json"
+  },
+  {
+   "id": "quantainium_raw",
+   "resistance": 0.95,
+   "instabilite": 1000.0,
+   "source": "libs/foundry/records/mining/mineableelements/quantainium_raw.json"
+  },
+  {
+   "id": "quartz_raw",
+   "resistance": -0.7,
+   "instabilite": 50.0,
+   "source": "libs/foundry/records/mining/mineableelements/quartz_raw.json"
+  },
+  {
+   "id": "riccite_ore",
+   "resistance": 0.95,
+   "instabilite": 850.0,
+   "source": "libs/foundry/records/mining/mineableelements/riccite_ore.json"
+  },
+  {
+   "id": "savrilium_ore",
+   "resistance": 0.95,
+   "instabilite": 1000.0,
+   "source": "libs/foundry/records/mining/mineableelements/savrilium_ore.json"
+  },
+  {
+   "id": "sileron_ore",
+   "resistance": 0.6,
+   "instabilite": 870.0,
+   "source": "libs/foundry/records/mining/mineableelements/sileron_ore.json"
+  },
+  {
+   "id": "silicon_raw",
+   "resistance": -0.2,
+   "instabilite": 50.0,
+   "source": "libs/foundry/records/mining/mineableelements/silicon_raw.json"
+  },
+  {
+   "id": "taranite_raw",
+   "resistance": 0.5,
+   "instabilite": 700.0,
+   "source": "libs/foundry/records/mining/mineableelements/taranite_raw.json"
+  },
+  {
+   "id": "tin_ore",
+   "resistance": -0.2,
+   "instabilite": 0.0,
+   "source": "libs/foundry/records/mining/mineableelements/tin_ore.json"
+  },
+  {
+   "id": "titanium_ore",
+   "resistance": 0.1,
+   "instabilite": 0.0,
+   "source": "libs/foundry/records/mining/mineableelements/titanium_ore.json"
+  },
+  {
+   "id": "torite_ore",
+   "resistance": 0.25,
+   "instabilite": 550.0,
+   "source": "libs/foundry/records/mining/mineableelements/torite_ore.json"
+  },
+  {
+   "id": "tungsten_ore",
+   "resistance": -0.4,
+   "instabilite": 0.0,
+   "source": "libs/foundry/records/mining/mineableelements/tungsten_ore.json"
+  }
+ ],
+ "vaisseaux": [
+  {
+   "id": "argo_mole",
+   "nom": "Argo MOLE",
+   "lasers_par_defaut": [
+    "mining_laser_grin_arbor_s2",
+    "mining_laser_grin_arbor_s2",
+    "mining_laser_grin_arbor_s2"
+   ],
+   "source": "libs/foundry/records/entities/spaceships/argo_mole.json"
+  },
+  {
+   "id": "argo_mole_btala",
+   "nom": "ARGO MOLE Alliance",
+   "lasers_par_defaut": [
+    "mining_laser_thcn_helix_s2",
+    "mining_laser_shin_hofstede_s2",
+    "mining_laser_shin_hofstede_s2"
+   ],
+   "source": "libs/foundry/records/entities/spaceships/argo_mole_btala.json"
+  },
+  {
+   "id": "argo_mole_teach",
+   "nom": "Argo MOLE Teach's Special",
+   "lasers_par_defaut": [
+    "mining_laser_thcn_helix_s2",
+    "mining_laser_shin_klein_s2",
+    "mining_laser_shin_klein_s2"
+   ],
+   "source": "libs/foundry/records/entities/spaceships/argo_mole_teach.json"
+  },
+  {
+   "id": "drak_golem",
+   "nom": "Drake Golem",
+   "lasers_par_defaut": [
+    "mining_laser_drak_golem_s1"
+   ],
+   "source": "libs/foundry/records/entities/spaceships/drak_golem.json"
+  },
+  {
+   "id": "drak_golem_btala",
+   "nom": "Drake Golem Alliance",
+   "lasers_par_defaut": [
+    "mining_laser_drak_golem_s1"
+   ],
+   "source": "libs/foundry/records/entities/spaceships/drak_golem_btala.json"
+  },
+  {
+   "id": "drak_golem_teach",
+   "nom": "Drake Golem Teach's Special",
+   "lasers_par_defaut": [
+    "mining_laser_drak_golem_s1"
+   ],
+   "source": "libs/foundry/records/entities/spaceships/drak_golem_teach.json"
+  },
+  {
+   "id": "gama_hyun",
+   "nom": "Gatac Hyun",
+   "lasers_par_defaut": [
+    "mining_laser_grin_arbor_s1"
+   ],
+   "source": "libs/foundry/records/entities/spaceships/gama_hyun.json"
+  },
+  {
+   "id": "misc_prospector",
+   "nom": "MISC Prospector",
+   "lasers_par_defaut": [
+    "mining_laser_grin_arbor_s1"
+   ],
+   "source": "libs/foundry/records/entities/spaceships/misc_prospector.json"
+  },
+  {
+   "id": "misc_prospector_btala",
+   "nom": "MISC Prospector Alliance",
+   "lasers_par_defaut": [
+    "mining_laser_thcn_helix_s1"
+   ],
+   "source": "libs/foundry/records/entities/spaceships/misc_prospector_btala.json"
+  }
+ ],
+ "modele_casse": {
+  "puissance_par_masse": 0.2,
+  "formule": "puissance requise = masse x puissance_par_masse ; puissance utile = somme(puissance laser x produit des multiplicateurs de modules) x (1 - min(1, resistance x (1 + somme des modificateurs de resistance / 100))) ; gaz = requise / utile",
+  "source": "modele-communautaire-minage",
+  "lu_le": "2026-12-21T22:30:00Z",
+  "version_jeu": "5.0.0",
+  "confiance": "moyenne",
+  "remarque": "Constante et formule reprises du modèle utilisé par les calculateurs communautaires ; pas lisibles telles quelles dans les fichiers du jeu. À confirmer en jeu sur quelques roches."
+ }
+}

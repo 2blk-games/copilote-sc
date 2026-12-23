@@ -1,0 +1,7 @@
+id: quantum_route
+nom: "Route quantum calculée"
+cree_pour: 5.0.0
+vu_en: [5.0.0]
+verifie_pour: 5.0.0
+verifie_le: 2026-12-21
+exemple: "<2026-12-20T19:37:48.965Z> [Notice] <Calculate Route> [ItemNavigation][CL][3140] | NOT AUTH | DRAK_Clipper_2000000000001[2000000000001]|CSCItemNavigation::CalculateRoute|Projected Start Location is Nyx I for route to destination 991533450110 [Team_CGP4][QuantumTravel]"

@@ -1,0 +1,34 @@
+- id: encyclopedie.recherche
+  nom: Recherche unique en français ou en anglais (objets, vaisseaux, matériaux, lieux, contrats, plans) et fiche de chaque résultat
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-23
+  verifie_par: [tests]
+  depend_de:
+    donnees: [patchs/5.0.0/catalogue.json, patchs/5.0.0/gisements.json, patchs/5.0.0/carte.json, patchs/5.0.0/missions.json]
+  tests: [packages/encyclopedie/tests/encyclopedie.test.ts]
+  notes: "Catalogue tiré du DataCore 5.0 par atelier/encyclopedie/extraire_catalogue.py : 8 431 objets et vaisseaux qui ont un nom dans le jeu. Les enregistrements de même nom, genre, taille et fabricant ne font qu'une fiche. Testé sur les vrais paquets ; pas encore essayé par Nate."
+- id: encyclopedie.ou_trouver
+  nom: Où trouver un objet ou un matériau (gisements par astre, tables de butin avec chance estimée, boutiques relevées par UEX)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-23
+  verifie_par: [tests]
+  depend_de:
+    donnees: [patchs/5.0.0/butin.json, patchs/5.0.0/gisements.json, patchs/5.0.0/carte.json]
+  tests: [packages/encyclopedie/tests/encyclopedie.test.ts]
+  notes: "Butin : confiance moyenne. La part d'une famille dans une table est lue telle quelle ; la chance par objet est estimée (le jeu choisit par étiquettes, à parts égales sauf rareté pondérée). Le lien entre une table et un lieu précis n'est pas dans le DataCore. Aucune chance n'a encore été comparée à ce qu'on ramasse en jeu. Prix et boutiques : absents des fichiers du jeu, fournis par l'app à partir de UEX."
+- id: encyclopedie.livraisons
+  nom: Contrats de transport de fret regroupés par lieu de retrait ou de livraison possible
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-23
+  verifie_par: [tests]
+  depend_de:
+    donnees: [patchs/5.0.0/livraisons.json]
+  tests: [packages/encyclopedie/tests/livraisons.test.ts]
+  notes: "630 contrats (Covalex, Red Wind, Ling Family et autres) et 106 lieux nommés, tirés du DataCore 5.0 par atelier/encyclopedie/extraire_livraisons.py. Confiance moyenne : ce sont les lieux que les conditions du contrat permettent, le serveur tire le trajet réel et fixe la paie. L'astre des avant-postes est déduit du nom de leur fichier. 58 contrats sans lieu nommé sont écartés. Rien n'a encore été comparé aux contrats proposés en jeu."
+

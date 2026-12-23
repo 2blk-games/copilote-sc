@@ -1,0 +1,7 @@
+id: lieu_inventaire
+nom: "Lieu où le joueur ouvre un inventaire"
+cree_pour: 5.0.0
+vu_en: [5.0.0]
+verifie_pour: 5.0.0
+verifie_le: 2026-12-21
+exemple: "<2026-12-20T21:50:32.140Z> [Notice] <RequestLocationInventory> Player[Joueur] requested inventory for Location[TheCollectorAsteroid_Stanton4] [Team_CoreGameplayFeatures][Inventory]"

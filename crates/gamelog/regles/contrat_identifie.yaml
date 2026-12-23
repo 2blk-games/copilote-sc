@@ -1,0 +1,7 @@
+id: contrat_identifie
+nom: "Type de contrat d'une mission (identifiant des fichiers du jeu)"
+cree_pour: 5.0.0
+vu_en: [5.0.0]
+verifie_pour: 5.0.0
+verifie_le: 2026-12-22
+exemple: "<2026-12-20T15:47:25.949Z> [Notice] <CLocalMissionPhaseMarker::CreateMarker> Creating objective marker: missionId [00000000-0000-4000-8000-0000000000a2], generator name [EckhartSecurity_CareerBoard], contract [CB_MG_L_Eckhart_AttackOnAllFronts_VE], contractDefinitionId[28b42ffb-eb44-4296-8bf1-2c507ec59141], objectiveId [00000000-0000-4000-8000-0000000000b2], markerEntityId [1], zoneHostId [1], position [x: 0.000000, y: 0.000000, z: 0.000000] [Team_MissionFeatures][Missions]"
