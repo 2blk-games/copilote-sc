@@ -132,7 +132,7 @@ fn journal_en_francais() {
                 contrat: "TheCollector_FoodOrder".into(),
                 contrat_id: "2597ef18-f1d5-4d97-bba4-8b6f900ded50".into(),
                 objectif_id: Some(objectif(0)),
-                position: Some([23761435428.584312, 39225377300.444839, 0.0]),
+                position: Some([23761435428.584312, 39225377300.44484, 0.0]),
             },
             Evenement::ContratAccepte {
                 mission_id: mission.into(),

@@ -219,9 +219,9 @@
   .tete { display: flex; align-items: center; gap: var(--e-3); }
   label.tete { cursor: pointer; }
   .tete b, .nom { flex: 1; min-width: 0; }
-  .retrait { margin: 8px 0 0 31px; }
+  .retrait { margin: 8px 0 0 48px; }
   .reuni .nom b, .livre .nom b { color: var(--c-texte-doux); font-weight: 400; }
-  .demandes details { margin: 8px 0 0 31px; }
+  .demandes details { margin: 8px 0 0 48px; }
   summary { cursor: pointer; padding: 4px 0; font-size: var(--t-petit); }
 
   .objectifs li { display: flex; align-items: flex-start; gap: var(--e-2); padding: 5px 0; color: var(--c-accent); }

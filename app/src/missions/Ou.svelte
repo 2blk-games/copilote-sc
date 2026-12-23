@@ -39,7 +39,7 @@
     {:else if !lignes.length && !s.missions.length}
       <p>Ni boutique, ni butin, ni gisement connu : les fichiers du jeu ne disent pas où le trouver.</p>
     {/if}
-    {#if s.piege}<p class="piege">Un autre objet du jeu porte le même nom et ne compterait pas. Prends-le dans une boutique listée ici.</p>{/if}
+    {#if s.piege}<p class="piege">Un autre objet du jeu porte le même nom et ne compterait pas. Fie-toi seulement aux endroits listés ici.</p>{/if}
     <div class="suite">
       {#if caches > 0}<button type="button" class="petit" onclick={() => (tout = !tout)}>{tout ? 'Réduire' : `${caches} autre${caches > 1 ? 's' : ''} endroit${caches > 1 ? 's' : ''}`}</button>{/if}
       {#if s.fiche}<button type="button" class="petit" onclick={() => ouvrirFiche(s.fiche!)}>Voir dans l'encyclopédie</button>{/if}

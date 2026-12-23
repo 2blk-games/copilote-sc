@@ -51,9 +51,20 @@ export function chargerMissions(): Promise<void> {
 export const textesDuJeu = (cles: string[]): Promise<Record<string, string>> =>
   cles.length ? invoke<Record<string, string>>('noms_du_jeu', { cles }).then((r) => r ?? {}, () => ({})) : Promise.resolve({});
 
-/** Les cases d'une mission en cours ; ce qui a été préparé avant de l'accepter compte aussi. */
-export function cochesDe(c: ContratEnCours): Record<number, boolean> {
-  return { ...(c.contratId ? coches.par[c.contratId] : {}), ...coches.par[c.missionId] };
+export const cochesDe = (c: ContratEnCours): Record<number, boolean> => coches.par[c.missionId] ?? {};
+
+/**
+ * Une mission préparée d'avance vient d'être acceptée : ses cases passent à la mission en cours. Elles
+ * quittent le contrat, sinon la même mission reprise plus tard commencerait déjà cochée.
+ */
+export function reprendrePreparation(contrats: ContratEnCours[]) {
+  for (const c of contrats) {
+    const prepare = c.contratId && coches.par[c.contratId];
+    if (!prepare) continue;
+    const { [c.contratId!]: _, ...autres } = coches.par;
+    coches.par = { ...autres, [c.missionId]: { ...prepare, ...autres[c.missionId] } };
+    localStorage.setItem(CLE, JSON.stringify(coches.par));
+  }
 }
 
 export interface Suivie {
@@ -112,5 +123,13 @@ export async function preparerFiches(): Promise<void> {
   void chargerPrix();
 }
 
-/** Où est le joueur, en valeur simple : l'état du jeu change quatre fois par seconde, pas elle. */
-export const cheminJoueur = () => etat.lieu?.chemin ?? [];
+/**
+ * Les contrats et le lieu du joueur, recalculés seulement quand ils changent vraiment : l'état du jeu est
+ * remplacé quatre fois par seconde, et chercher où trouver chaque objet à ce rythme coûterait cher.
+ * À appeler à la création d'un composant ou d'un effet.
+ */
+export function situationMissions() {
+  const texte = $derived(JSON.stringify({ contrats: etat.contrats, chemin: etat.lieu?.chemin ?? [] }));
+  const valeur = $derived(JSON.parse(texte) as { contrats: ContratEnCours[]; chemin: string[] });
+  return { get contrats() { return valeur.contrats; }, get chemin() { return valeur.chemin; } };
+}

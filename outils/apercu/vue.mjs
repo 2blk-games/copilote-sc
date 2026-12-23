@@ -17,7 +17,7 @@ const RACINE = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 // Une route = ce que le joueur ouvre. Les fenêtres à part (#/ecran, #/panneau-…) ont une vraie adresse dans l'app ;
 // les autres sont des clics dans la fenêtre principale : bouton du menu, puis onglet.
 const ONGLETS = { general: 'Général', vol: 'Vol', pied: 'À pied', minage: 'Minage', trading: 'Trading', carte: 'Carte', actions: 'Actions', session: 'Session' };
-const MODULES = { tableau: 'Tableau de bord', session: 'Session', encyclopedie: 'Encyclopédie', hangar: 'Hangar', trading: 'Trading', carte: 'Carte', plans: 'Plans', minage: 'Minage', commandes: 'Commandes', lancement: 'Lancement', parametres: 'Paramètres' };
+const MODULES = { tableau: 'Tableau de bord', missions: 'Missions', session: 'Session', encyclopedie: 'Encyclopédie', hangar: 'Hangar', trading: 'Trading', carte: 'Carte', plans: 'Plans', minage: 'Minage', commandes: 'Commandes', lancement: 'Lancement', parametres: 'Paramètres' };
 const VUES_PLANS = { plans: 'Plans', wikelo: 'Wikelo', chasse: 'Ma chasse', rangs: 'Mes rangs' };
 const VUES_HANGAR = { equipement: 'Équipement', armes: 'Armes', quantique: 'Quantique', comparer: 'Comparer', flotte: 'Ma flotte', 'armes-pied': 'Armes à pied', armures: 'Armures' };
 const VUES_TRADING = { routes: 'Routes', plans: 'Enchaînements', livraisons: 'Livraisons', loi: 'Loi', journal: 'Carnet de ventes', doc: 'Méthode' };
@@ -35,6 +35,7 @@ const TOURNEE = [
   ['#/tableau/carte', 'quantum'], ['#/tableau/actions', 'vide'], ['#/tableau/actions', 'croisiere'],
   ...['trading', 'carte', 'minage', 'commandes'].flatMap((m) => [[`#/${m}`, 'vide'], [`#/${m}`, m === 'minage' ? 'minage' : 'croisiere']]),
   ...Object.keys(VUES_PLANS).map((v) => [`#/plans/${v}`, 'croisiere']), ['#/plans/plans', 'vide'], ['#/parametres', 'croisiere'],
+  ['#/missions', 'wikelo'], ['#/missions', 'vide'], ['#/missions', 'croisiere', { texte: 'quartz' }], ['#/tableau/general', 'wikelo'],
   ['#/ecran', 'combat'], ['#/ecran', 'vide'],
   ...Object.keys(VUES_SESSION).flatMap((v) => [[`#/session/${v}`, 'croisiere', { session: true }], [`#/session/${v}`, 'vide']]),
   ['#/tableau/session', 'croisiere', { session: true }], ['#/tableau/session', 'vide'],
@@ -147,6 +148,7 @@ async function capturer({ route, scene, taille, sortie, ...plus }) {
   const vue = { plans: VUES_PLANS, session: VUES_SESSION, hangar: VUES_HANGAR, trading: VUES_TRADING, minage: VUES_MINAGE, parametres: VUES_PARAMETRES }[module]?.[sous];
   if (sous) await clic(page.getByRole('group', { name: vue ? 'Vues' : 'Écrans', exact: true }).getByRole('button', { name: vue ? new RegExp(`^${vue}( \\(.*)?$`) : ONGLETS[sous], exact: true }));
   if (module === 'encyclopedie') await page.locator('.ecran .deux').waitFor({ timeout: 15000 }).catch(() => erreurs.push('encyclopédie : données jamais prêtes'));
+  if (module === 'missions') await page.locator('.ecran .deux').waitFor({ timeout: 15000 }).catch(() => erreurs.push('missions : données jamais prêtes'));
   if (module === 'hangar') await page.locator('.corps input, .corps .tuile').first().waitFor({ timeout: 15000 }).catch(() => erreurs.push('hangar : données jamais prêtes'));
   if (texte) { await page.locator(module === 'hangar' ? 'main input[type=search]' : 'main input[type=search], .palette input, main input[type=text]')
     .last().fill(texte, { timeout: 4000 }).catch(() => erreurs.push('aucun champ de recherche ici')); await page.waitForTimeout(300); }

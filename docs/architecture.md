@@ -176,7 +176,7 @@ Limite constatée le 21 décembre : l’API Star Citizen Wiki est encore en 4.10
 
 ## Navigation (v0.10, 23 décembre 2026)
 
-Onze écrans en quatre groupes (ADR 0014) : **En jeu** (Lancement, Tableau de bord, Session avec le Journal), **Métiers** (Trading avec les Livraisons par trajet, Minage avec le minage à pied et au ROC, Plans), **Vaisseau** (Hangar, Commandes), **Savoir** (Carte, Encyclopédie), puis Paramètres (avec la Traduction du jeu). Un écran ouvre une vue par `aller(module, vue)` (`app/src/lib/navigation.svelte.ts`) ; les anciens noms (`journal`, `traduction`, `livraisons`) y sont renvoyés. Les marges d'une page sont des jetons (`--page-haut`, `--page-cote`, `--page-bas`, `--tuile-marge`) : une page ne les écrit plus en dur.
+Douze écrans en quatre groupes (ADR 0014) : **En jeu** (Lancement, Tableau de bord, Missions, Session avec le Journal), **Métiers** (Trading avec les Livraisons par trajet, Minage avec le minage à pied et au ROC, Plans), **Vaisseau** (Hangar, Commandes), **Savoir** (Carte, Encyclopédie), puis Paramètres (avec la Traduction du jeu). Un écran ouvre une vue par `aller(module, vue)` (`app/src/lib/navigation.svelte.ts`) ; les anciens noms (`journal`, `traduction`, `livraisons`) y sont renvoyés. Les marges d'une page sont des jetons (`--page-haut`, `--page-cote`, `--page-bas`, `--tuile-marge`) : une page ne les écrit plus en dur.
 
 ## Module mappings HOSAS SOL-R 2
 
@@ -274,6 +274,15 @@ Idées reprises de l'analyse de Spooner Systems (idées seulement, aucun code ni
 - **Limites** : rang de réputation réglé par le joueur (ni la télémétrie ni le Game.log ne le donnent) ; plans reçus lus dans les journaux encore présents, le reste se coche à la main ; montant en aUEC calculé par le serveur.
 - **Écran** : `app/src/vues/Plans.svelte` et `app/src/plans/` (Plans, Wikelo, Ma chasse, Mes rangs), panneau « À gagner » dans Général. Les données (1,8 Mo) ne se chargent qu'à la première ouverture ou au premier contrat. Rangs, corrections, chasse et cases restent dans le stockage local. Les lieux de minage viennent de `carte.json` : le lien se fait dans l'app, les deux paquets ne se connaissent pas.
 - **Affichage des contrats** : deux conditions sur la même réputation sont fondues en une (le jeu les exige toutes), et les contrats que rien ne distingue à l'écran font une ligne avec leur nombre de variantes.
+
+### Fiches de mission (23 décembre 2026, ADR 0023)
+
+- **Demande de Nate** : voir le détail d'une mission, toutes ses étapes d'avance, et où trouver ce qu'elle demande.
+- **Données** : `donnees/patchs/5.0.0/deroules.json` (4 119 contrats, 1 426 déroulés distincts), tiré du DataCore par `atelier/missions/extraire_deroules.py`, hors de l'app : demandes (objet, famille ou matériau, quantité), lieux nommés, conditions d'échec. Le serveur tire souvent le lieu à l'acceptation : la fiche le dit.
+- **Calculs** : `packages/missions/src/deroule.ts` (étapes, étape en cours, état de chaque demande). Le lien avec les boutiques, le butin et les gisements se fait dans l'app (`app/src/lib/fiche-mission.ts`), par l'identifiant exact de l'objet : deux objets de même nom ne se valent pas pour une mission.
+- **Suivi** : `EtatDirect.contrats` porte les objectifs, les repères et les achats en boutique. Les règles de Game.log lisent les notifications en français et en anglais ; l'état d'un objectif vient des messages du serveur, qui ne dépendent pas de la langue.
+- **Écran** : `app/src/vues/Missions.svelte` et `app/src/missions/`. Version courte sur la page Mission du téléphone, préparée par la fenêtre principale.
+- **Limites** : un objet ramassé ou reçu d'un autre joueur ne se voit pas dans Game.log, il se coche à la main. Un achat compte pour chaque contrat en cours. Une station se retrouve par son repère, pas un lieu au sol.
 
 ### HUD sur le jeu (23 décembre 2026)
 

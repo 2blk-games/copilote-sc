@@ -19,10 +19,12 @@ const RIEN: Sources = { boutiques: [], butin: [], gisements: [], missions: [], p
 /** « Iron (Ore) » et « Raw Silicon » dans les gisements, « Iron » et « Silicon » dans les missions. */
 const sansEtat = (nom: string) => normaliser(nom).replace(/^raw | (ore|raw|r)$/g, '');
 
+const MATERIAUX = new WeakMap<Index, Map<string, string>>();
 function materiau(index: Index, nom: string | undefined): string | null {
   if (!nom) return null;
-  const cle = sansEtat(nom);
-  return index.fiches.find((f) => f.genre === 'materiau' && sansEtat(f.nom) === cle)?.id ?? null;
+  let noms = MATERIAUX.get(index);
+  if (!noms) MATERIAUX.set(index, (noms = new Map(index.fiches.filter((f) => f.genre === 'materiau').map((f) => [sansEtat(f.nom), f.id]))));
+  return noms.get(sansEtat(nom)) ?? null;
 }
 
 /** Les missions du jeu dont la récompense contient cet objet, par nom anglais. */

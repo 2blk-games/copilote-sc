@@ -6,7 +6,7 @@
   import { titreMission } from '@copilote/missions';
   import { etat } from '../lib/etat.svelte';
   import { prix } from '../lib/encyclopedie.svelte';
-  import { cheminJoueur, lesDeroules, preparerFiches, suivre, vueMissions as vue } from '../lib/missions.svelte';
+  import { lesDeroules, preparerFiches, situationMissions, suivre, vueMissions as vue } from '../lib/missions.svelte';
   import { chargerPlans } from '../lib/plans.svelte';
   import FicheMission from '../missions/FicheMission.svelte';
 
@@ -18,10 +18,9 @@
   });
 
   const cat = $derived(lesDeroules());
-  // Le chemin en texte : l'état du jeu arrive quatre fois par seconde, la fiche ne se recalcule que si on bouge.
-  const lieu = $derived(cheminJoueur().join('\n'));
-  const chemin = $derived(lieu ? lieu.split('\n') : []);
-  const enCours = $derived(etat.contrats.map(suivre));
+  const situation = situationMissions();
+  const chemin = $derived(situation.chemin);
+  const enCours = $derived(situation.contrats.map(suivre));
   const cherche = $derived(!!vue.recherche.trim() || !!vue.genre);
   const liste = $derived(cat && cherche ? cat.chercher(vue.recherche, vue.genre) : []);
   $effect(() => { void vue.recherche; void vue.genre; limite = 80; });

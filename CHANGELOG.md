@@ -5,6 +5,8 @@
 Validée pour le jeu : 5.0.0 par tests et en images. Pas encore essayée en jeu. Les durées et le carburant de la vue Quantique sont des estimations.
 
 - Le numéro de version est toujours affiché en bas du menu, avec son état : « à jour », « mise à jour », ou « essai 150 » pour un installeur d'essai. Paramètres a une tuile « Version » : d'où vient cette version, quand elle a été compilée, et un bouton « Chercher une mise à jour ».
+- Nouvel écran Missions : une fiche par mission, avec toutes ses étapes d'avance, les objets demandés et où les trouver (boutiques et prix UEX, butin, gisements), l'arrêt qui permet de tout acheter d'un coup, les lieux de livraison et ce qui fait échouer la mission. Les missions en cours suivent le jeu ; les autres se cherchent par titre ou par objet, pour préparer sa course. La page Mission du téléphone en montre une version courte.
+- Missions, objectifs et achats sont maintenant lus quand le jeu est en français.
 - Nouvel écran Lancement : « Préparer et lancer » vérifie tes sticks, les cache au jeu avec HidHide, ouvre Joystick Gremlin avec ton profil déjà actif, contrôle les vJoy, tes commandes et ta webcam, puis ouvre le lanceur RSI. L'écran a la forme des autres : où tu en es en haut, les étapes à gauche, l'étape choisie à droite avec ses réglages. Il s'ouvre sur la première étape qui te demande quelque chose.
 - Profils Joystick Gremlin : choisir celui du lancement, le dupliquer, l'ouvrir dans Gremlin pour le modifier.
 - Essai des sticks en direct, vu comme le jeu les voit. Bouton pour remontrer tes sticks aux autres jeux.

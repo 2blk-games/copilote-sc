@@ -26,3 +26,4 @@ Modèle : Contexte, Décision, Conséquences, Statut (proposée, acceptée, remp
 | [0019](0019-trading-dessine-par-l-app.md) | Trading dessiné par l'app (liste et fiche), suivi des achats et des ventes rejoué depuis le journal de l'app ; la page v1 n'est plus montée dans Trading | Acceptée |
 | [0020](0020-panneau-sur-telephone.md) | Un téléphone du réseau local devient un panneau tactile : page chiffrée servie par le PC, jumelage par QR code, éteint par défaut | Acceptée |
 | [0021](0021-l-app-dit-quelle-version-elle-est.md) | Le numéro de version toujours visible dans le menu, l'origine de la construction (publiée, essai numéroté) écrite à la compilation | Acceptée |
+| [0023](0023-fiches-de-mission.md) | Une fiche par mission : étapes d'avance lues dans les fichiers du jeu, où trouver chaque objet, suivi par Game.log | Acceptée |
