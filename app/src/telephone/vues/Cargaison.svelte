@@ -1,7 +1,7 @@
 <script lang="ts">
   // Marchandise à bord : combien, où elle doit aller d'après la mission, et de quoi décoller.
   import { formatDuree, formatEcart, formatNombre } from '@copilote/ui';
-  import { bascules } from '../../lib/bascules';
+  import { basculesTelephone } from '../bascules';
   import { suivreActions } from '../../lib/commande.svelte';
   import { etat, horloge } from '../../lib/etat.svelte';
   import { liaison } from '../liaison.svelte';
@@ -12,7 +12,7 @@
   const c = $derived(etat.commerce);
   const ilYA = $derived(c ? Math.max(0, (horloge.maintenant - c.dernierLe) / 1000) : 0);
   const gain = $derived(etat.solde?.debutSession != null ? etat.solde.aUEC - etat.solde.debutSession : null);
-  const depart = $derived(bascules(etat).filter((b) => ['portes', 'pret', 'train', 'feux'].includes(b.id)));
+  const depart = $derived(basculesTelephone(etat).filter((b) => ['portes', 'verrou', 'train', 'pret'].includes(b.id)));
 </script>
 
 <div class="t-vue cargaison">

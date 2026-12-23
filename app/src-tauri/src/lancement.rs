@@ -24,7 +24,7 @@ pub struct ProfilGremlin {
     pub chemin: PathBuf,
     /// Dernière modification, en ms depuis 1970.
     pub modifie_ms: u64,
-    /// Noms des sticks lus par ce profil.
+    /// Noms des sticks auxquels ce profil donne au moins une action.
     pub sticks: Vec<String>,
     pub modes: Vec<String>,
 }
@@ -171,6 +171,38 @@ fn trouver_exe(regle: Option<&Path>, profil: Option<&Path>, ouvert: bool) -> Opt
         })
 }
 
+/// Les sticks dont le profil se sert vraiment. La liste `<devices>` ne suffit pas : Joystick Gremlin y
+/// garde tous les appareils déjà rencontrés et ne l'épure jamais (gremlin/profile.py, DeviceDatabase).
+/// Profil de Nate, 23/12/2026 : 7 appareils listés (ses 2 sticks, 2 anciens, 3 vJoy), 2 utilisés.
+fn sticks_utilises(racine: roxmltree::Node) -> Vec<String> {
+    let texte = |n: roxmltree::Node, balise: &str| -> String {
+        n.children()
+            .find(|e| e.has_tag_name(balise))
+            .and_then(|e| e.text())
+            .map(|t| t.trim().to_string())
+            .unwrap_or_default()
+    };
+    let dans = |bloc: &'static str, balise: &'static str| {
+        racine
+            .children()
+            .filter(move |n| n.has_tag_name(bloc))
+            .flat_map(|n| n.children())
+            .filter(move |n| n.has_tag_name(balise))
+    };
+    let utilises: Vec<String> = dans("inputs", "input")
+        .filter(|i| {
+            i.children().any(|c| c.has_tag_name("action-configuration"))
+                && matches!(texte(*i, "input-type").as_str(), "axis" | "button" | "hat")
+        })
+        .map(|i| texte(i, "device-id").to_lowercase())
+        .collect();
+    dans("devices", "device")
+        .filter(|d| utilises.contains(&texte(*d, "device-id").to_lowercase()))
+        .map(|d| texte(d, "device-name"))
+        .filter(|n| !n.is_empty() && !n.to_lowercase().contains("vjoy"))
+        .collect()
+}
+
 fn lire_profil(chemin: &Path) -> Option<ProfilGremlin> {
     let f = commandes::lire_texte(chemin)?;
     let doc = roxmltree::Document::parse(&f.xml).ok()?;
@@ -178,15 +210,6 @@ fn lire_profil(chemin: &Path) -> Option<ProfilGremlin> {
     if !racine.has_tag_name("profile") {
         return None;
     }
-    let textes = |balise: &str| -> Vec<String> {
-        racine
-            .descendants()
-            .filter(|n| n.has_tag_name(balise))
-            .filter_map(|n| n.text())
-            .map(|t| t.trim().to_string())
-            .filter(|t| !t.is_empty())
-            .collect()
-    };
     let modes = racine
         .children()
         .find(|n| n.has_tag_name("modes"))
@@ -206,7 +229,7 @@ fn lire_profil(chemin: &Path) -> Option<ProfilGremlin> {
             .ok()
             .and_then(|d| d.duration_since(std::time::UNIX_EPOCH).ok())
             .map_or(0, |d| d.as_millis() as u64),
-        sticks: textes("device-name"),
+        sticks: sticks_utilises(racine),
         modes,
     })
 }
@@ -544,7 +567,7 @@ pub async fn lancement_ouvrir_lanceur(p: Etat<'_>) -> Result<(), String> {
 mod tests {
     use super::*;
 
-    const PROFIL: &str = r#"<profile version="14"><inputs/><modes><mode>SCM Mode</mode><mode parent="SCM Mode">Modifier</mode></modes><devices><device><device-id>a</device-id><device-name>Sol-R [L] Flightstick</device-name></device></devices></profile>"#;
+    const PROFIL: &str = r#"<profile version="14"><inputs><input><device-id>A</device-id><input-type>button</input-type><mode>SCM Mode</mode><input-id>1</input-id><action-configuration/></input><input><device-id>c</device-id><input-type>button</input-type><input-id>1</input-id></input><input><device-id>k</device-id><input-type>key</input-type><action-configuration/></input></inputs><modes><mode>SCM Mode</mode><mode parent="SCM Mode">Modifier</mode></modes><devices><device><device-id>a</device-id><device-name>Sol-R [L] Flightstick</device-name></device><device><device-id>b</device-id><device-name>Ancien stick</device-name></device><device><device-id>c</device-id><device-name>Sans action</device-name></device><device><device-id>k</device-id><device-name>Keyboard</device-name></device></devices></profile>"#;
 
     fn dossier(nom: &str) -> PathBuf {
         let d =

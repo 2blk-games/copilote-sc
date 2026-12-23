@@ -1,11 +1,13 @@
-/* L'écran d'attente, avant que le PC envoie le vrai panneau. */
-html, body { margin: 0; height: 100%; background: #060a15; color: #dbe6f7; font-family: system-ui, sans-serif; }
-main { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.9rem; padding: 1.5rem; text-align: center; text-wrap: balance; background: radial-gradient(circle at 50% 30%, #14213f, #060a15 70%); }
-main[hidden] { display: none; }
-img { border-radius: 18px; }
-h1 { margin: 0; font-size: 1.6rem; color: #fff; }
-p { margin: 0; max-width: 32rem; font-size: 1.1rem; line-height: 1.4; }
-p:empty { display: none; }
-.petit { font-size: 1rem; color: #9fb0cc; }
-button { min-height: 3.6rem; padding: 0 2rem; border: 0; border-radius: 12px; background: #7fd0ff; color: #04101f; font: 600 1.25rem system-ui, sans-serif; }
-button:active { background: #b5e4ff; }
+/* L'écran d'attente, avant que le PC envoie le vrai panneau. Tout est sous #accueil : le panneau
+   partage la page et ne doit rien hériter d'ici (accueil.js retire aussi cette feuille). */
+html, body { margin: 0; height: 100%; background: #060a15; }
+#accueil { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.9rem; padding: 1.5rem; text-align: center; text-wrap: balance; color: #dbe6f7; font-family: system-ui, sans-serif; background: radial-gradient(circle at 50% 30%, #14213f, #060a15 70%); }
+#accueil[hidden] { display: none; }
+#accueil img { border-radius: 18px; }
+#accueil h1 { margin: 0; font-size: 1.6rem; color: #fff; }
+#accueil p { margin: 0; max-width: 32rem; font-size: 1.1rem; line-height: 1.4; }
+#accueil p:empty { display: none; }
+#accueil .petit { font-size: 1rem; color: #9fb0cc; }
+#accueil button { min-height: 3.6rem; padding: 0 2rem; border: 0; border-radius: 12px; background: #7fd0ff; color: #04101f; font: 600 1.25rem system-ui, sans-serif; }
+#accueil button[hidden] { display: none; }
+#accueil button:active { background: #b5e4ff; }

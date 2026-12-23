@@ -143,7 +143,7 @@
       {/each}
       <CaseVerrou />
     </nav>
-    {#if commande.rappel}<p class="rappel" role="alert">Garde le doigt 1 seconde sur « Verrou » pour autoriser les boutons.</p>
+    {#if commande.rappel}<p class="rappel" role="alert">Garde le doigt 1 seconde sur « Verrouillé » pour autoriser les boutons.</p>
     {:else if veille.direRefus && veille.refus && !veille.tenu}<p class="rappel discret">{veille.refus}</p>
     {:else if pages.raison}<p class="rappel info" role="status">{pages.raison}</p>{/if}
   </div>

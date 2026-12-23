@@ -41,4 +41,7 @@ Statut : acceptée (23 décembre 2026). Demande de Nate : relier l'app à un té
 - Un Wi-Fi invité isole souvent les appareils entre eux.
 - La page Minage montre le verdict calculé par le PC : la lecture du scan demande que l'écran Minage y soit ouvert.
 - L'autonomie : un écran tenu allumé se branche.
-- Pas encore vérifié sur un vrai téléphone ni en jeu.
+- Le jeu 5.0 n'ouvre aux applis ni les leurres, ni la répartition d'énergie (− / + / Max) : liste `ListTriggerableActions` lue sur un jeu en partie le 23 décembre 2026. Le panneau montre donc le reste de leurres, et l'énergie se limite à allumer ou éteindre chaque système. La page Combat ne porte aucune touche qui coupe un système.
+- Une action que le jeu ne propose pas est montrée comme une lecture (« Non proposé par le jeu »), jamais comme un bouton éteint. Une liste vide est redemandée toutes les trois secondes.
+- La page publique et le panneau partagent le même document : les styles de la page ne visent que `#accueil` et sont retirés à l'ouverture du panneau. Oublié au départ, ce mélange a cassé la mise en page au premier essai réel (23 décembre 2026). La tournée d'images passe donc par la page publique, comme un vrai téléphone.
+- Premier essai sur un vrai téléphone Android le 23 décembre 2026 : la liaison directe marche. Les actions depuis le téléphone restent à vérifier en jeu.

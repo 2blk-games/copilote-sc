@@ -1,9 +1,9 @@
 {
  "version_jeu": "5.0.0",
- "lu_le": "2026-12-22T16:10:00Z",
+ "lu_le": "2026-12-23T21:50:00Z",
  "source": "datacore-local",
- "confiance": "moyenne",
- "remarque": "Actions du jeu derrière les boutons rapides de l'écran Vol. Les identifiants sont ceux de commandes.json (Data/Libs/Config/defaultProfile.xml du jeu du joueur). Pas encore essayés en jeu par TriggerGameAction : l'app n'active un bouton que si le jeu propose l'action. Le jeu ne donne de réglage de priorité que pour les moteurs, les boucliers et les armes, et la télémétrie ne renvoie pas le niveau réglé.",
+ "confiance": "haute",
+ "remarque": "Actions du jeu derrière les commandes rapides de l'écran Vol. Les identifiants sont ceux de commandes.json (Data/Libs/Config/defaultProfile.xml du jeu du joueur). Vérifié le 23/12/2026 avec la liste donnée par le jeu (actions-telemetrie.json) : les apps peuvent envoyer les bascules (energie.tout, energie.groupes.*.bascule, commandes) ; elles ne peuvent PAS envoyer les priorités d'énergie (plus, moins, max, min, remise) ni les leurres (defense). Pour celles-là, l'app montre la commande du joueur.",
  "energie": {
   "tout": "v_power_toggle",
   "remise": "v_engineering_assignment_reset",
@@ -36,8 +36,10 @@
   "train": "v_toggle_landing_system",
   "vtol": "v_vtol_toggle",
   "couple": "v_ifcs_vector_decoupling_toggle",
-  "portes": "v_toggle_all_doorlocks",
-  "pret": "v_flightready"
+  "portes": { "ouvrir": "v_open_all_doors", "fermer": "v_close_all_doors", "basculer": "v_toggle_all_doors" },
+  "verrou": { "mettre": "v_lock_all_doors", "retirer": "v_unlock_all_doors", "basculer": "v_toggle_all_doorlocks" },
+  "pret": "v_flightready",
+  "mode": "v_master_mode_cycle"
  },
  "defense": {
   "leurre": "v_weapon_countermeasure_decoy_launch",

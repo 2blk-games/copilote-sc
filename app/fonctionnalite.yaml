@@ -44,17 +44,17 @@
   tests: [crates/telemetrie/src/demo.rs, packages/domaine/tests/declencheurs.test.ts, packages/domaine/tests/synthese.test.ts]
   notes: "Refait le 22/12 dans l'identité Verrière (ADR 0011). Revérifié par tests (phrase d'état, conseil du copilote, boucliers coupés) et en images avec un état simulé (croisière, combat, saut, posé, à pied, sans jeu) ; à vérifier en jeu. La cargaison vient des règles Game.log de commerce, pas encore revues en 5.0."
 - id: vol.commandes_rapides
-  nom: Commandes rapides de l'écran Vol (feux, train, VTOL, vol couplé, portes, prêt au vol, leurres) et énergie par système avec priorité des moteurs, boucliers et armes
+  nom: Commandes rapides de l'écran Vol (feux, train, VTOL, vol couplé, portes, verrou des portes, prêt au vol, leurres), interrupteurs d'énergie, et commande du joueur pour ce que le jeu n'ouvre pas aux applications
   cycle: experimental
   cree_pour: 5.0.0
   verifie_pour: 5.0.0
-  verifie_le: 2026-12-22
+  verifie_le: 2026-12-23
   verifie_par: [tests]
   depend_de:
     telemetrie: [ListTriggerableActions, TriggerGameAction, vehicle.state.power, vehicle.state.flight, vehicle.state.doors, vehicle.state.lights_enabled, weapons.countermeasures]
-    donnees: [raccourcis.json, commandes.json]
-  tests: [app/tests/raccourcis.test.ts]
-  notes: "Voir ADR 0011 et 0006. Vérifié par tests : chaque identifiant du paquet existe dans commandes.json (fichiers du jeu 5.0.0). Pas encore essayé en jeu : un bouton reste grisé tant que le jeu n'annonce pas son action. Le jeu ne donne de priorité que pour trois groupes et ne renvoie pas le niveau réglé."
+    donnees: [raccourcis.json, commandes.json, actions-telemetrie.json]
+  tests: [app/tests/raccourcis.test.ts, app/tests/touches.test.ts, app/tests/bascules.test.ts]
+  notes: "Voir ADR 0011 et 0006. Liste des actions relevée le 23/12 sur le jeu 5.0 en partie (ListTriggerableActions, 191 actions) : interrupteurs ouverts aux applications, priorités d'énergie et leurres fermés. Vérifié par tests et en images ; le 23/12 le jeu a répondu « ok » aux feux, au train, au VTOL, au vol couplé, au verrou, à prêt au vol et aux boucliers (journal de l'app) ; ouvrir et fermer les portes reste à essayer en jeu. Le jeu ne renvoie pas le niveau réglé."
 - id: actions.jeu
   nom: Actions officielles envoyées au jeu sur appui du joueur (verrou 1 s)
   cycle: experimental
@@ -340,7 +340,7 @@
     fichiers_jeu: [user/client/0/Profiles/default/actionmaps.xml]
     donnees: [commandes.json, suivi_visage.json]
   tests: [app/tests/lancement.test.ts, app/src-tauri/src/lancement.rs, app/src-tauri/src/hidhide.rs]
-  notes: "ADR 0017. Options de Joystick Gremlin (R14.3, R15, 16.2) et sortie de HidHideCLI relevées dans leur code source, pas sur un PC. À vérifier chez Nate : HidHide, ouverture de Gremlin, lecture des vJoy, lanceur."
+  notes: "ADR 0017. Options de Joystick Gremlin (R14.3, R15, 16.2) et sortie de HidHideCLI relevées dans leur code source, pas sur un PC. Vu chez Nate le 23/12 (essai 167) : HidHide, vJoy, commandes et lanceur lus correctement ; faux « 2 sticks sur 3 » corrigé ensuite, revérifié par tests. À vérifier : ouverture de Gremlin par l'app et essai en bougeant les sticks."
 - id: app.outils_du_joueur
   nom: Choix du premier démarrage (joysticks, webcam) qui retire de l'app ce qui ne sert pas au joueur
   cycle: experimental
@@ -361,4 +361,4 @@
   depend_de:
     donnees: [patchs/5.0.0/raccourcis.json]
   tests: [crates/telephone/tests/serveur.rs, crates/telephone/tests/direct.rs, packages/domaine/tests/panneau-auto.test.ts, app/tests/bascules.test.ts]
-  notes: "ADR 0020. Vérifié avec un téléphone simulé et le vrai serveur (outils/apercu/telephone.mjs, telephone-direct.mjs, telephone-veille.mjs) : jumelage, liaison directe sans avertissement, secours HTTPS, pages automatiques, écran tenu allumé (verrou refusé, repris, trois heures simulées), verrou des actions, coupure du PC. Règle du pare-feu créée et relue sur un vrai Windows (CI). À vérifier : vrai téléphone, en jeu."
+  notes: "ADR 0020. Vérifié avec un téléphone simulé et le vrai serveur (outils/apercu/telephone.mjs, telephone-direct.mjs, telephone-veille.mjs) : jumelage, liaison directe sans avertissement, secours HTTPS, pages automatiques, écran tenu allumé (verrou refusé, repris, trois heures simulées), verrou des actions, coupure du PC, mise en page dans quatre tailles d'écran par la page publique. Règle du pare-feu créée et relue sur un vrai Windows (CI). Premier vrai téléphone le 23/12/2026 : liaison directe et données de vol reçues en jeu. À vérifier : mise en page corrigée, actions et écran tenu allumé sur ce téléphone."

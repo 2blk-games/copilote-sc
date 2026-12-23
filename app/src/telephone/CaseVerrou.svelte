@@ -21,7 +21,7 @@
 
 <button type="button" class={{ verrou: true, appuye, ouvert: commande.deverrouille, rappel: commande.rappel }} onpointerdown={debut} onpointerup={fin} onpointercancel={fin}
   aria-label={commande.deverrouille ? 'Verrouiller les actions' : 'Garder appuyé 1 seconde pour déverrouiller les actions'}>
-  <Icone nom={commande.deverrouille ? 'ouvert' : 'verrou'} taille={24} /><span>{commande.deverrouille ? 'Ouvert' : 'Verrou'}</span>
+  <Icone nom={commande.deverrouille ? 'ouvert' : 'verrou'} taille={24} /><span>{commande.deverrouille ? 'Ouvert' : 'Verrouillé'}</span>
 </button>
 
 <style>
