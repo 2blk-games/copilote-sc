@@ -251,6 +251,16 @@
   depend_de: {}
   tests: []
   notes: "Indépendant du jeu. Compilé et vérifié par svelte-check ; le premier vrai passage d'une version à la suivante reste à voir sur le PC de Nate."
+- id: app.version_visible
+  nom: Numéro de version toujours visible dans le menu, origine de la construction et recherche de mise à jour dans Paramètres
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-23
+  verifie_par: [tests]
+  depend_de: {}
+  tests: [app/tests/version.test.ts]
+  notes: "ADR 0021. Indépendant du jeu. Vérifié par tests et en images (essai, publiée, mise à jour disponible). À voir sur un vrai installeur : le numéro rendu par Tauri et les variables posées par la CI."
 - id: plans.ecran
   nom: Écran Plans et récompenses (plans, Wikelo, liste de chasse, rangs) et panneau « À gagner »
   cycle: experimental

@@ -19,7 +19,7 @@
   <div class="liste">
     {#if onrechercher}
       <button type="button" class="recherche" onclick={onrechercher} title="Rechercher ou poser une question (Ctrl+K)">
-        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM16 16l4.5 4.5" /></svg>
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM16 16l4.5 4.5" /></svg>
         <span class="nom">Rechercher</span>
       </button>
     {/if}
@@ -28,7 +28,7 @@
         <div class="groupe" role="presentation"><span>{m.groupe}</span></div>
       {/if}
       <button type="button" class={{ actif: m.id === actif }} aria-current={m.id === actif ? 'page' : undefined} onclick={() => onchoisir(m.id)}>
-        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d={m.icone} /></svg>
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d={m.icone} /></svg>
         <span class="nom">{m.nom}</span>
       </button>
     {/each}
@@ -41,7 +41,7 @@
     container-type: size;
     width: 92px;
     height: calc(100 * var(--vh, 1vh));
-    padding: 12px 0 10px;
+    padding: 12px 0 6px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -81,7 +81,7 @@
   /* Titre de groupe : un filet et un mot discret, pour lire le menu par blocs. */
   .groupe { display: flex; align-items: center; justify-content: center; min-height: 16px; margin: 5px 10px 0; border-top: 1px solid var(--c-trait); }
   .groupe span { margin-top: 5px; font-size: 0.625rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--c-texte-discret); white-space: nowrap; }
-  .pied { margin-top: auto; display: flex; flex-direction: column; gap: 6px; width: 100%; padding-top: var(--e-3); }
+  .pied { margin-top: auto; display: flex; flex-direction: column; gap: 5px; width: 100%; padding-top: var(--e-3); }
   /* Fenêtre basse : le rail se resserre pour garder toutes ses entrées visibles. */
   @container (max-height: 860px) {
     .mention { display: none; }
