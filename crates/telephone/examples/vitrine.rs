@@ -37,6 +37,7 @@ impl Moteur for Vitrine {
         let r = match commande.as_str() {
             "actions_jeu" => Ok(serde_json::from_str(&lire(&self.actions)).unwrap_or_default()),
             "declencher_action" => Ok(json!("ok")),
+            "copier_etape" => Ok(Value::Null),
             "minuteur" => Ok(Value::Null),
             _ => Err("commande réservée au PC".to_owned()),
         };

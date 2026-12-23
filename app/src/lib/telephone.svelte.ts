@@ -1,9 +1,10 @@
 // Ce que la fenêtre principale partage avec le téléphone (ADR 0020) : les minuteurs du carnet, les
-// actions favorites et le verdict du calculateur de minage. Le téléphone peut aussi demander d'ajouter ou de retirer un minuteur ; c'est
+// actions favorites, le verdict du calculateur de minage et le trajet en cours. Le téléphone peut aussi demander d'ajouter ou de retirer un minuteur ; c'est
 // cette fenêtre qui tient le carnet, donc elle qui le fait.
 import { creerMinuteur } from '@copilote/session';
 import { api } from './api';
 import { etat } from './etat.svelte';
+import { guidage } from './guidage.svelte';
 import { bilanRoche } from './minage-bilan';
 import { ecouter } from './pont';
 import { carnet, enregistrerCarnet, nouvelId } from './session.svelte';
@@ -39,7 +40,7 @@ export function partagerAvecTelephone() {
     // Le nom seul : l'état du jeu change quatre fois par seconde, pas le vaisseau.
     const vaisseau = $derived(etat.vaisseau?.nom ?? null);
     const roche = $derived(bilanRoche(vaisseau));
-    $effect(() => { api.telephoneCarnet({ minuteurs: $state.snapshot(carnet.minuteurs), favoris: $state.snapshot(favoris), roche }).catch(() => {}); });
+    $effect(() => { api.telephoneCarnet({ minuteurs: $state.snapshot(carnet.minuteurs), favoris: $state.snapshot(favoris), roche, trajet: $state.snapshot(guidage.plan), arriveLe: guidage.arriveLe }).catch(() => {}); });
   });
   ecouter<DemandeMinuteur>('telephone-minuteur', (d) => appliquerMinuteur(d));
 }

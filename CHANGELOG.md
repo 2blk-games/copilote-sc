@@ -18,6 +18,8 @@ Validée pour le jeu : 5.0.0 par tests et en images. Pas encore essayée en jeu.
 - Paramètres, nouvelle vue « Webcam et tête » : l'app lit tes réglages FOIP et suivi de la tête, dit ce qui bloque et propose un réglage pour une simple webcam. Sensibilité, zones sans effet et moments où la tête est suivie se règlent au même endroit.
 - Essai de la webcam dans l'app : image tournée comme dans le jeu, repère pour la tête, avis sur la lumière.
 - Enregistrement sur un clic, jeu fermé, avec un bouton pour remettre les réglages d'avant.
+- Carte : un trajet tracé reste actif partout et avance avec toi. L'app dit quel lieu viser dans la carte du jeu, copie son nom et ouvre la carte sur un appui maintenu, puis passe à l'étape suivante quand tu as traversé le portail. L'étape s'affiche aussi sur le tableau de bord, le HUD et le téléphone. Le jeu ne laisse aucune application poser la route à ta place : le dernier clic reste à faire dans sa carte.
+- Carte : avec une traduction installée, ta position et ta destination étaient souvent perdues, parce que les lieux y ont d'autres noms (« Porte de Nyx » pour Nyx Gateway). L'app lit maintenant les noms de ta traduction.
 - Ton téléphone devient un petit panneau tactile à poser sur le bureau : vitesse, coque, boucliers, réserves, saut quantique, santé, mission, minuteurs et grosses touches d'actions. À relier une fois dans Paramètres › Téléphone, en scannant un QR code ; rien à installer. Éteint par défaut.
 - Téléphone : la page suit ce que tu fais (vol, combat, minage, chargement, à pied). Tu choisis laquelle s'ouvre dans chaque situation, sur le téléphone.
 - Téléphone : l'écran reste allumé pendant que tu joues, comme devant une vidéo. Si le téléphone refuse, le panneau le dit.

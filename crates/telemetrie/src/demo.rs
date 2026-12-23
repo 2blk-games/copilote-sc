@@ -366,6 +366,7 @@ pub fn actions() -> Vec<ActionJeu> {
         ("v_open_all_doors", "Portes"),
         ("v_close_all_doors", "Portes"),
         ("v_invoke_ping", "Scan"),
+        ("v_starmap", "Vaisseau"),
         ("mobiglas", "Personnage"),
         ("toggleEquipHelmet", "Personnage"),
     ]

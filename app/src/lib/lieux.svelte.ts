@@ -1,5 +1,6 @@
 // Les lieux de la carte du patch, chargés à la demande : noms proposés à la saisie et distances.
-import { Atlas, trajet, trouverNom, titre, type PaquetCarte } from '@copilote/carte';
+import { Atlas, trajet, trouverLieu, trouverNom, titre, type PaquetCarte } from '@copilote/carte';
+import { appliquerNoms } from './noms-jeu';
 
 let atlas = $state.raw<Atlas | null>(null);
 /** Ce que la carte dit d'un astre : son nom, son genre et, pour une lune, la planète autour de laquelle elle tourne. */
@@ -8,8 +9,10 @@ let astres = $state.raw(new Map<string, FicheAstre>());
 let demande: Promise<void> | null = null;
 
 export function chargerLieux() {
-  demande ??= import('../../../donnees/patchs/5.0.0/carte.json').then((c) => {
-    atlas = new Atlas(c.default as unknown as PaquetCarte);
+  demande ??= import('../../../donnees/patchs/5.0.0/carte.json').then(async (c) => {
+    const a = new Atlas(c.default as unknown as PaquetCarte);
+    await appliquerNoms(a);
+    atlas = a;
     const liste = c.default.astres as { id: string; fiche?: string; nom: string; genre: string; systeme: string; autour_de?: string }[];
     const parId = new Map(liste.map((a) => [a.id, a.nom]));
     astres = new Map(liste.filter((a) => a.fiche).map((a) => [a.fiche as string, { nom: a.nom, genre: a.genre, systeme: a.systeme, autour: (a.autour_de && parId.get(a.autour_de)) || null }]));
@@ -23,6 +26,12 @@ export function nomsDeLieux(): string[] {
   const noms = new Set<string>();
   for (const o of atlas.objets.values()) if (!o.astre && o.genre !== 'portail') noms.add(titre(o));
   return [...noms].sort((a, b) => a.localeCompare(b, 'fr'));
+}
+
+/** De quoi recalculer un trajet : le lieu que le jeu annonce et l'arrivée ; null si la carte ne les connaît pas. */
+export function departEtArrivee(chemin: string[], idArrivee: string) {
+  const de = atlas && trouverLieu(atlas, chemin), vers = atlas?.objets.get(idArrivee);
+  return atlas && de && vers ? { atlas, de, vers } : null;
 }
 
 /** Distance en km entre deux lieux nommés, par les portails s'il le faut ; null si la carte n'en connaît pas un. */

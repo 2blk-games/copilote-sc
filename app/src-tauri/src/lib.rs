@@ -467,6 +467,27 @@ async fn envoyer_action(
     Ok(statut)
 }
 
+/// Copie un texte dans le presse-papiers du PC, sur un clic du joueur. Fait par le moteur : les fenêtres
+/// de l'app ne prennent pas le focus, et la vue web refuse de copier sans lui.
+#[tauri::command]
+async fn copier_texte(texte: String) -> Result<(), String> {
+    copier(texte).await
+}
+
+async fn copier(texte: String) -> Result<(), String> {
+    let texte: String = texte
+        .chars()
+        .filter(|c| !c.is_control())
+        .take(200)
+        .collect();
+    tauri::async_runtime::spawn_blocking(move || {
+        arboard::Clipboard::new().and_then(|mut c| c.set_text(texte))
+    })
+    .await
+    .map_err(|e| e.to_string())?
+    .map_err(|e| format!("copie impossible : {e}"))
+}
+
 /// Quelle fenêtre peut appeler quelle commande de l'app. Les `capabilities` ne couvrent que les
 /// greffons : sans cette règle, toutes les fenêtres auraient toutes les commandes.
 /// Le HUD ne fait que lire l'état ; l'IA (payante), le réglage du HUD, ceux du jeu et le lancement
@@ -502,12 +523,14 @@ pub fn run() {
             fenetre_focusable,
             actions_jeu,
             declencher_action,
+            copier_texte,
             ia_app::ia_etat,
             ia_app::ia_enregistrer_cle,
             ia_app::ia_enregistrer_reglages,
             ia_app::ia_demander,
             ia_app::ia_resultat_outil,
             ia_app::ia_annuler,
+            traduction::noms_du_jeu,
             traduction::lire_traductions,
             traduction::installer_traduction,
             traduction::activer_traduction,
@@ -626,6 +649,7 @@ mod tests {
             "enregistrer_config",
             "ecrire_profil_commandes",
             "declencher_action",
+            "copier_texte",
             "regler_hud",
             "lancement_masquer",
             "telephone_inviter",

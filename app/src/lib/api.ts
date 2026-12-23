@@ -226,6 +226,10 @@ export const api = {
   /** Une action par appui du joueur, jamais automatiquement (licence du SDK). */
   declencherAction: (nom: string, maintienMs?: number) =>
     invoke<StatutAction>('declencher_action', { nom, maintienMs: maintienMs ?? null }),
+  /** Les noms que la traduction installée donne à ces clés ; vide sans traduction. */
+  nomsDuJeu: (cles: string[]) => invoke<Record<string, string>>('noms_du_jeu', { cles }),
+  /** Dans le presse-papiers du PC, même quand la fenêtre n'a pas le focus. */
+  copierTexte: (texte: string) => invoke<void>('copier_texte', { texte }),
   lireTraductions: () => invoke<VueTraduction>('lire_traductions'),
   installerTraduction: (id: string) => invoke<VueTraduction>('installer_traduction', { id }),
   activerTraduction: (actif: boolean) => invoke<VueTraduction>('activer_traduction', { actif }),

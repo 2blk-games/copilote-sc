@@ -2,7 +2,7 @@
 // aux événements et aux plugins. `reponses()` prépare les données côté Node, `poserFauxTauri()` tourne dans la page.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { SCENES, carnet, evenements } from './scenes.mjs';
+import { SCENES, carnet, evenements, trajet } from './scenes.mjs';
 import { mannequin, vaisseau } from './modele.mjs';
 
 let catalogue = null;
@@ -138,6 +138,7 @@ export function reponses(racine, scene, options = {}) {
     ia: options.ia ?? 'sans',
     stockage: {
       ...(options.session ? { 'copilote.session.v1': JSON.stringify(carnet(maintenant)) } : {}),
+      ...(options.trajet ? { 'copilote.trajet.v1': JSON.stringify({ plan: trajet(), arriveLe: null, poseLe: maintenant }) } : {}),
       'copilote.reglages.v1': JSON.stringify({
         ...(options.hud ? { hud: { actif: true, ancre: 'haut-droite', marge: 32, forme: options.hud } } : {}),
         ...(options.outils === 'question' ? {} : { outils: { sticks: !['aucun', 'webcam'].includes(options.outils), webcam: !['aucun', 'sticks'].includes(options.outils) } }),
@@ -164,7 +165,7 @@ export function reponses(racine, scene, options = {}) {
       ecrire_profil_commandes: 'D:\\Jeux\\StarCitizen\\LIVE\\user\\client\\0\\controls\\mappings\\layout_essai.xml',
       ...lancement(options.setup ?? 'pret'), ...telephone(options.telephone ?? 'eteint'),
       actions_jeu: etat.actionsDisponibles ? actions : [],
-      declencher_action: 'ok',
+      declencher_action: 'ok', copier_texte: null, noms_du_jeu: { Stanton_Nyx_JPStation: 'Porte de Nyx', Nyx_Stanton_JPStation: 'Porte de Stanton' },
       // Un vrai profil 5.0 (22 décembre 2026) : image tournée de 90°, FOIP jamais choisie, suivi éteint.
       lire_visage: { ...VISAGE, jeuOuvert: !vide }, enregistrer_visage: { ...VISAGE, peutRevenir: true }, revenir_visage: VISAGE,
       lire_traductions: { ...TRADUCTIONS, jeuOuvert: !vide && scene !== 'gamelog' }, installer_traduction: TRADUCTIONS, activer_traduction: TRADUCTIONS, desinstaller_traduction: { ...TRADUCTIONS, etat: { ...TRADUCTIONS.etat, installee: null, active: false } },
