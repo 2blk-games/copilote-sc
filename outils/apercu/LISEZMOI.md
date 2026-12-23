@@ -22,7 +22,9 @@ Ce relevé aide, il ne remplace pas de regarder les images.
 - **Options** : `--session` (carnet rempli : minuteurs dont un échu, tournée, objectif), `--flotte` (Hangar : quatre vaisseaux), `--sans-uex` (UEX
   injoignable), `--ia <sans|avec|erreur|plafond|lent>`, `--hud <complet|bande>`, `--fond <sombre|clair>`,
   `--maj 0.9.0` (version disponible), `--assistant` (premier lancement), `--sans-modele`
-  (pas d'hologramme), `--sans-commandes` (pas de profil), `--clic <bouton ou css=…>` (répétable),
+  (pas d'hologramme), `--sans-commandes` (pas de profil), `--modele-stick <fichier.glb>` (le modèle 3D du
+  SOL-R, qui n'est pas dans le dépôt : sans lui, l'écran Commandes montre l'invitation à le télécharger),
+  `--clic <bouton ou css=…>` (répétable),
   `--texte <recherche>`, `--attente <ms>`, `--dist <dossier>`.
 
 Playwright vient de l'installation globale (`npm root -g`) avec son navigateur déjà en place : l'outil

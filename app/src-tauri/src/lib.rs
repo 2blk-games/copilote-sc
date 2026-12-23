@@ -6,6 +6,7 @@ mod etat;
 mod hologrammes;
 mod hud;
 mod ia_app;
+mod modele_stick;
 mod moteur;
 mod secret;
 mod traduction;
@@ -492,6 +493,9 @@ pub fn run() {
             hologrammes_index,
             generer_hologramme,
             hologramme,
+            modele_stick::modele_stick_present,
+            modele_stick::telecharger_modele_stick,
+            modele_stick::modele_stick,
             hud::regler_hud,
         ]);
     tauri::Builder::default()

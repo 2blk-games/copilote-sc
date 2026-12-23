@@ -134,6 +134,11 @@ export const api = {
   lireScan: () => invoke<{ masse: number; resistance: number; instabilite: number | null } | null>('lire_scan'),
   hologrammesIndex: () => invoke<IndexHologrammes | null>('hologrammes_index'),
   hologramme: (fichier: string) => invoke<ArrayBuffer>('hologramme', { fichier }),
+  /** Le modèle 3D du SOL-R (écran Commandes) est-il déjà sur ce PC ? */
+  modeleStickPresent: () => invoke<boolean>('modele_stick_present'),
+  /** Télécharge ce modèle chez son auteur. Seulement sur un clic du joueur. */
+  telechargerModeleStick: () => invoke<void>('telecharger_modele_stick'),
+  modeleStick: () => invoke<ArrayBuffer>('modele_stick'),
   /** Demande le modèle d'un objet du jeu (clic du joueur) ; il arrive dans l'index quelques secondes après. */
   genererHologramme: (classe: string, nom: string) => invoke<void>('generer_hologramme', { classe, nom }),
   /** HUD sur le jeu : fenêtre transparente toujours devant, posée dans un coin de l'écran principal. */

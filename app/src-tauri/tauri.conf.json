@@ -22,7 +22,7 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' ipc: http://ipc.localhost https://api.uexcorp.uk https://api.star-citizen.wiki; frame-src 'self'",
+      "csp": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' blob: ipc: http://ipc.localhost https://api.uexcorp.uk https://api.star-citizen.wiki; frame-src 'self'",
       "dangerousDisableAssetCspModification": [
         "style-src"
       ]
