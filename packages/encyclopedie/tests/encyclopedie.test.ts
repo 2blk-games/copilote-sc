@@ -1,0 +1,148 @@
+// Tests sur les vrais paquets du patch 5.0.0 : la recherche et « où trouver » doivent tenir sur les données livrées.
+import { describe, expect, it } from 'vitest';
+import catalogue from '../../../donnees/patchs/5.0.0/catalogue.json';
+import butin from '../../../donnees/patchs/5.0.0/butin.json';
+import gisements from '../../../donnees/patchs/5.0.0/gisements.json';
+import carte from '../../../donnees/patchs/5.0.0/carte.json';
+import missions from '../../../donnees/patchs/5.0.0/missions.json';
+import { ajouterBoutiques, chercher, creerIndex, lireDescription, lireFiche, nomTable, nomZone, normaliser, ouTrouver, type Sources } from '../src/index';
+
+const index = creerIndex({ catalogue, butin, gisements, carte, missions } as unknown as Sources);
+const premier = (texte: string, genres?: Parameters<typeof chercher>[2]) => chercher(index, texte, genres)[0]?.fiche;
+
+describe('index', () => {
+  it('donne des identifiants uniques, préfixés par le genre', () => {
+    expect(index.fiches.length).toBeGreaterThan(8000);
+    expect(new Set(index.fiches.map((f) => f.id)).size).toBe(index.fiches.length);
+    for (const f of index.fiches) expect(f.id.startsWith(`${f.genre}:`)).toBe(true);
+  });
+  it('ne garde qu’une fiche pour les objets de même nom', () => {
+    const tourelles = index.fiches.filter((f) => f.nom === 'Remote Turret');
+    expect(tourelles.length).toBeLessThan(40);
+    expect(new Set(tourelles.map((f) => f.sous_titre)).size).toBe(tourelles.length);
+  });
+  it('accepte un index partiel', () => {
+    const petit = creerIndex({ gisements } as unknown as Sources);
+    expect(petit.fiches.every((f) => f.genre === 'materiau')).toBe(true);
+    expect(chercher(petit, 'ouratite')[0].fiche.id).toBe('materiau:ouratite');
+  });
+});
+
+describe('chercher', () => {
+  it('trouve un matériau par son nom', () => {
+    expect(premier('ouratite')?.id).toBe('materiau:ouratite');
+  });
+  it('trouve en français comme en anglais, sans accents', () => {
+    expect(premier('aluminium')?.id).toBe('materiau:aluminum');
+    expect(premier('aluminum')?.id).toBe('materiau:aluminum');
+    expect(normaliser('Héphaéstanite (brut)')).toBe('hephaestanite brut');
+    expect(premier('hephaestanite')?.genre).toBe('materiau');
+  });
+  it('trouve un vaisseau, un lieu et un objet', () => {
+    expect(premier('cutlass black')?.genre).toBe('vaisseau');
+    expect(premier('daymar')?.id).toBe('lieu:stanton-daymar');
+    expect(premier('lorville')?.genre).toBe('lieu');
+    expect(premier('omnisky iii')?.nom).toMatch(/Omnisky III/i);
+  });
+  it('tolère une faute de frappe', () => {
+    expect(premier('ouratitte')?.id).toBe('materiau:ouratite');
+    expect(premier('cutlas blak')?.genre).toBe('vaisseau');
+  });
+  it('filtre par genre et borne le nombre de réponses', () => {
+    const r = chercher(index, 'p', { genres: ['plan'], max: 5 });
+    expect(r.length).toBe(5);
+    expect(r.every((x) => x.fiche.genre === 'plan')).toBe(true);
+  });
+  it('classe le meilleur d’abord et ne rend rien pour un texte vide', () => {
+    const r = chercher(index, 'gladius');
+    for (let i = 1; i < r.length; i++) expect(r[i - 1].note).toBeGreaterThanOrEqual(r[i].note);
+    expect(r[0].fiche.genre).toBe('vaisseau');
+    expect(chercher(index, '  ')).toEqual([]);
+    expect(chercher(index, 'zzzzqqqq')).toEqual([]);
+  });
+});
+
+describe('ouTrouver', () => {
+  it('donne les astres d’un matériau, la meilleure part d’abord', () => {
+    const t = ouTrouver(index, 'materiau:ouratite');
+    expect(t.length).toBeGreaterThanOrEqual(4);
+    expect(t.every((x) => x.genre === 'gisement')).toBe(true);
+    expect(t.map((x) => x.nom)).toEqual(expect.arrayContaining(['Hurston', 'Arial', 'Aberdeen']));
+    expect(t.find((x) => x.nom === 'Hurston')?.lieuId).toBe('lieu:stanton-hurston');
+    expect(t.some((x) => x.nom.startsWith('Ceinture de Yela'))).toBe(true);
+    for (let i = 1; i < t.length; i++) expect(t[i - 1].chance_pct!).toBeGreaterThanOrEqual(t[i].chance_pct!);
+  });
+  it('donne les tables de butin d’un objet, avec une chance entre 0 et 100', () => {
+    const avecButin = index.fiches.filter((f) => f.genre === 'objet').find((f) => ouTrouver(index, f.id).some((t) => t.genre === 'butin'));
+    expect(avecButin).toBeDefined();
+    const t = ouTrouver(index, avecButin!.id);
+    for (const x of t) {
+      expect(x.chance_pct).toBeGreaterThan(0);
+      expect(x.chance_pct).toBeLessThanOrEqual(100);
+      expect(x.lieuId.startsWith('butin:')).toBe(true);
+    }
+  });
+  it('la somme des chances d’une table ne dépasse pas 100 %', () => {
+    const total = new Map<string, number>();
+    for (const f of index.fiches)
+      if (f.genre === 'objet') for (const t of ouTrouver(index, f.id)) if (t.genre === 'butin') total.set(t.lieuId, (total.get(t.lieuId) ?? 0) + t.chance_pct!);
+    expect(total.size).toBeGreaterThan(100);
+    // Marge pour les arrondis à l'affichage.
+    for (const v of total.values()) expect(v).toBeLessThan(110);
+  });
+  it('range les relevés de boutique par identifiant du jeu ou par nom, le moins cher d’abord', () => {
+    const neuf = creerIndex({ catalogue } as unknown as Sources);
+    const omnisky = chercher(neuf, 'omnisky iii')[0].fiche;
+    const ranges = ajouterBoutiques(neuf, [
+      { uuid: omnisky.id.slice('objet:'.length), nom: 'x', terminal: 'Boutique A', prix_achat: 900, source: 'essai', lu_le: '2026-12-19' },
+      { nom: omnisky.nom, terminal: 'Boutique B', lieu: 'Stanton · Hurston', prix_achat: 500, source: 'essai' },
+      { nom: 'objet inconnu du jeu', terminal: 'Boutique C', prix_achat: 1, source: 'essai' },
+    ]);
+    expect(ranges).toBe(2);
+    const t = ouTrouver(neuf, omnisky.id).filter((x) => x.genre === 'boutique');
+    expect(t.map((x) => [x.nom, x.prix])).toEqual([
+      ['Boutique B', 500],
+      ['Boutique A', 900],
+    ]);
+    expect(lireFiche(neuf, omnisky.id)?.prix_source).toBe('essai · relevé du 2026-12-19');
+  });
+});
+
+describe('lireFiche', () => {
+  it('tient en 2 Ko et dit d’où vient l’information', () => {
+    for (const f of index.fiches) {
+      const d = lireFiche(index, f.id)!;
+      expect(JSON.stringify(d).length, f.id).toBeLessThan(2048);
+      expect(d.version_jeu).toBe('5.0.0');
+      expect(d.source).toBeTruthy();
+    }
+  });
+  it('décrit un vaisseau, un lieu avec ses gisements, un matériau', () => {
+    const mole = lireFiche(index, premier('argo mole')!.id)!;
+    expect(mole.fabricant).toBe('Argo Astronautics');
+    expect(mole.equipage).toBeGreaterThan(0);
+    const daymar = lireFiche(index, 'lieu:stanton-daymar')!;
+    expect(Object.keys(daymar.gisements as object)).toContain('en véhicule (ROC)');
+    const ouratite = lireFiche(index, 'materiau:ouratite')!;
+    expect((ouratite.ou_trouver as unknown[]).length).toBeGreaterThan(0);
+    expect(lireFiche(index, 'objet:inconnu')).toBeNull();
+  });
+  it('sépare les caractéristiques du texte d’une description', () => {
+    const d = lireDescription('Manufacturer: NV-TAC\nType: Laser Pointer\nSize: 1\n\nSpread: -12.5%\n\nThe 250-E is an aiming aid. It works: really.');
+    expect(d.caracteristiques.slice(0, 3)).toEqual([
+      ['Manufacturer', 'NV-TAC'],
+      ['Type', 'Laser Pointer'],
+      ['Size', '1'],
+    ]);
+    expect(d.texte).toContain('The 250-E');
+  });
+});
+
+describe('noms lisibles', () => {
+  it('traduit les identifiants des tables et des zones', () => {
+    expect(nomTable('loottable_container_weapons_small_rare')).toBe('Caisse armes petite rare');
+    expect(nomTable('v3loottable_actor_sniper', 'contestedzone/npc')).toBe("Zone contestée, PNJ · PNJ tireur d'élite");
+    expect(nomZone('hpp_stanton2c_belt', 'stanton')).toBe('Ceinture de Yela (Stanton)');
+    expect(nomZone('hpp_lagrange_a', 'stanton')).toBe('Points de Lagrange, type A (Stanton)');
+  });
+});

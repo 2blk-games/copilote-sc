@@ -1,5 +1,12 @@
 # Journal des versions
 
+## À venir · encyclopédie du jeu
+
+- Nouvel écran « Encyclopédie » : une seule barre de recherche, en français ou en anglais, sans se soucier des accents ni d'une faute de frappe. Elle cherche parmi 11 000 fiches : objets, armes, armures, vaisseaux et véhicules, minerais et gemmes, lieux, contrats, plans.
+- Chaque fiche dit ce que c'est (fabricant, taille, caractéristiques et description du jeu) et où le trouver : boutiques qui le vendent ou le louent avec leur prix, caisses et adversaires qui peuvent le donner avec une chance estimée, astres et champs d'astéroïdes où le miner avec la part des gisements.
+- Les prix et les boutiques ne sont pas dans les fichiers du jeu : ils viennent de UEX, relevés par les joueurs, et sont affichés avec la date du relevé. Tout le reste vient des fichiers du jeu 5.0.0.
+- Depuis un minerai on ouvre la fiche de la lune, et depuis une lune celle de chaque minerai qu'on y récolte.
+
 ## À venir · plans, récompenses et Wikelo
 
 - Données 5.0.0 des plans de fabrication, des contrats qui les donnent et des échanges Wikelo, avec recherche, conditions de rang et liste de chasse.

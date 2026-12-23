@@ -19,6 +19,7 @@
   import Traduction from './vues/Traduction.svelte';
   import Minage from './modules/Minage.svelte';
   import Plans from './vues/Plans.svelte';
+  import Encyclopedie from './vues/Encyclopedie.svelte';
   import Commandes from './vues/Commandes.svelte';
   import Parametres from './vues/Parametres.svelte';
   import MiseAJour from './composants/MiseAJour.svelte';
@@ -33,6 +34,7 @@
     { id: 'trading', nom: 'Trading', icone: 'M4 17l5-5 4 4 7-8M15 8h5v5' },
     { id: 'carte', nom: 'Carte', icone: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM3 12a9 4.5 0 1 0 18 0 9 4.5 0 1 0-18 0M19 8.5a1 1 0 1 0 .1 0' },
     { id: 'plans', nom: 'Plans', icone: 'M5 3h10l4 4v14H5zM15 3v4h4M8 17v-5h8v5zM12 12V9' },
+    { id: 'encyclopedie', nom: 'Encyclopédie', icone: 'M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6zM15 9h2' },
     { id: 'traduction', nom: 'Traduction', icone: 'M3 5h10M8 3v2M5 5c1 4 4 7 7 8M11 5c-1 4-4 7-7 8M12 21l4-10 4 10M13.5 17h5' },
     { id: 'minage', nom: 'Minage', icone: 'M4 20l7-7M13 11l3-3M14 4l6 6-4 4-6-6zM3 21h6' },
     { id: 'commandes', nom: 'Commandes', icone: 'M7 3v8M17 3v8M4 11h6v4H4zM14 11h6v4h-6zM7 15v6M17 15v6' },
@@ -41,6 +43,12 @@
   let actif = $state('tableau');
   let assistant = $state(false);
 
+  onMount(() => {
+    // Une fiche demandée d'ailleurs (palette, assistant) ouvre l'écran Encyclopédie.
+    const versFiche = () => (actif = 'encyclopedie');
+    window.addEventListener('copilote:fiche', versFiche);
+    return () => window.removeEventListener('copilote:fiche', versFiche);
+  });
   onMount(async () => {
     await suivreEtat();
     if (principale) {
@@ -82,6 +90,7 @@
       {:else if actif === 'trading'}<Trading />
       {:else if actif === 'carte'}<div class="plein"><Carte /></div>
       {:else if actif === 'plans'}<Plans />
+      {:else if actif === 'encyclopedie'}<Encyclopedie />
       {:else if actif === 'traduction'}<Traduction />
       {:else if actif === 'minage'}<div class="module"><Minage /></div>
       {:else if actif === 'commandes'}<Commandes />
