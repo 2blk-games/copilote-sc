@@ -1,5 +1,10 @@
 # Journal des versions
 
+## À venir
+
+- Commandes, Contrôles : deux fausses alertes en moins. Quand une commande ou une inversion d'axe est déjà le réglage d'origine du jeu, le jeu ne l'écrit pas dans son fichier ; l'app la croyait perdue. Elle compare maintenant au réglage d'origine, dans les deux sens pour les inversions, et ne réclame plus les actions que le patch a retirées.
+- Commandes, Contrôles : les commandes des écrans de bord (MFD), que le jeu efface à chaque chargement de profil, ont leur propre message, avec quoi faire.
+
 ## 0.10.1 · Des sticks qui ressemblent au vrai SOL-R 2
 
 Validée pour le jeu : 5.0.0 par tests et en images. Pas encore essayée dans l'app installée.

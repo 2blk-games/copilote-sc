@@ -35,6 +35,13 @@ def main(profil, loc, sortie, version):
     # Façons d'appuyer définies par le jeu (appui bref, maintien, double appui…).
     activations = {x['attrs']['name']: {'multi': int(x['attrs'].get('multiTap', 1)), 'delai_s': max(0.0, float(x['attrs'].get('pressTriggerThreshold', -1)))}
                    for x in noeuds if x['tag'] == 'ActivationMode' and 'name' in x['attrs']}
+    # Axes de joystick inversés d'origine : le jeu ne les écrit pas dans actionmaps.xml.
+    def inverses(i):
+        n = noeuds[i]
+        ici = [n['attrs']['name']] if n['tag'] == 'optiongroup' and n['attrs'].get('invert') == '1' else []
+        return ici + [x for e in n['enfants'] for x in inverses(e)]
+    axes = [x for i, n in enumerate(noeuds) if n['tag'] == 'optiontree' and n['attrs'].get('type') == 'joystick' for x in inverses(i)]
+    lu_le = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     for c in noeuds:
         if c['tag'] != 'actionmap':
             continue
@@ -63,11 +70,18 @@ def main(profil, loc, sortie, version):
     paquet = {
         'version_jeu': version,
         'source': 'datacore-local',
-        'lu_le': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+        'lu_le': lu_le,
         'confiance': 'haute',
         'remarque': 'Data/Libs/Config/defaultProfile.xml et global.ini du jeu du joueur, lus avec StarBreaker.',
         'activations': activations, 'cartes': cartes, 'actions': actions, 'internes': internes,
+        'inversions_origine': {'source': 'datacore-local', 'lu_le': lu_le, 'version_jeu': version, 'confiance': 'haute', 'axes': axes},
     }
+    # Constaté en jeu, pas lisible dans les fichiers : repris du paquet précédent, à revérifier à chaque patch.
+    if os.path.exists(sortie):
+        with open(sortie, encoding='utf-8') as f:
+            ancien = json.load(f)
+        if 'cartes_effacees' in ancien:
+            paquet['cartes_effacees'] = ancien['cartes_effacees']
     with open(sortie, 'w', encoding='utf-8') as f:
         json.dump(paquet, f, ensure_ascii=False, indent=1)
     print(len(cartes), 'cartes,', len(actions), 'actions,', sum(1 for a in actions if a['nom_fr']), 'avec libellé FR')

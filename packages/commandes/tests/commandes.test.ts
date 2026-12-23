@@ -79,7 +79,7 @@ describe('fichiers de commandes du jeu', () => {
   it('lit un profil exporté et ses inversions d\'axes', () => {
     expect(reference.format).toBe('profil');
     expect(reference.nom).toBe('REFERENCE');
-    expect(reference.sticks[0].inversions).toEqual(['mgv_move']);
+    expect(reference.sticks[0].inversions).toEqual({ mgv_move: true });
   });
   it('lier déplace l\'action sans toucher à son réglage clavier', () => {
     const l = modifier(jeu.liaisons, [{ type: 'lier', carte: 'seat_general', action: 'v_enter_remote_turret_1', entree: 'js2_button5' }]);
@@ -212,10 +212,41 @@ describe('contrôles automatiques', () => {
     const deux = lireCommandes(fixture('actionmaps.xml').replace('v_autoland', 'v_deploy_landing_system'));
     expect(diagnostiquer(deux, monter(gremlin), paquet).filter((c) => c.genre === 'doublon')[0].liaisons.map((l) => l.action)).toEqual(['v_retract_landing_system', 'v_deploy_landing_system']);
   });
-  it('compare au profil de référence : commandes et inversions que le jeu n\'a pas', () => {
-    expect(par('non_retenue')[0].liaisons.map((l) => l.action)).toEqual(['v_view_yaw_mouse']);
-    expect(par('non_retenue')[0].correction).toEqual([{ type: 'lier', carte: 'vehicle_general', action: 'v_view_yaw_mouse', entree: 'mo1_maxis_x' }]);
-    expect(par('inversion_perdue')[0].detail).toContain('mgv_move');
+  it('ne crie pas au loup : le jeu n\'écrit ni les commandes ni les inversions égales à ses réglages d\'origine', () => {
+    // La référence pose la souris (maxis_x) et l'inversion mgv_move, toutes deux d'origine dans le jeu.
+    expect(par('non_retenue')).toEqual([]);
+    expect(par('inversion_perdue')).toEqual([]);
+  });
+  const comparer = (actuel: string, ref: string) => diagnostiquer(lireCommandes(actuel), monter(gremlin), paquet, lireCommandes(ref));
+  const carte = (nom: string, action: string, entree: string) => `<actionmap name="${nom}"><action name="${action}"><rebind input="${entree}"/></action></actionmap>`;
+  const avec = (f: string, ajout: string) => fixture(f).replace('<modifiers />', `<modifiers />${ajout}`);
+  const de = (l: ReturnType<typeof diagnostiquer>, g: string) => l.filter((c) => c.genre === g);
+
+  it('signale une commande d\'origine que le joueur a vidée ou changée', () => {
+    const videe = comparer(avec('actionmaps.xml', carte('vehicle_general', 'v_view_yaw_mouse', 'mo1_ ')), fixture('profil.xml'));
+    expect(de(videe, 'non_retenue')[0].liaisons.map((l) => l.action)).toEqual(['v_view_yaw_mouse']);
+    expect(de(videe, 'non_retenue')[0].correction).toEqual([{ type: 'lier', carte: 'vehicle_general', action: 'v_view_yaw_mouse', entree: 'mo1_maxis_x' }]);
+  });
+  it('signale une vraie perte, et la même touche sur un autre joystick n\'est pas celle d\'origine', () => {
+    const c = comparer(fixture('actionmaps.xml'), avec('profil.xml', carte('spaceship_movement', 'v_pitch', 'js2_y') + carte('seat_general', 'v_eject', 'js2_button56')));
+    expect(de(c, 'non_retenue')[0].liaisons.map((l) => l.action)).toEqual(['v_pitch', 'v_eject']);
+    expect(de(comparer(fixture('actionmaps.xml'), avec('profil.xml', carte('spaceship_movement', 'v_pitch', 'js1_y'))), 'non_retenue')).toEqual([]);
+  });
+  it('ne réclame pas une commande du profil que le patch n\'a plus', () => {
+    expect(de(comparer(fixture('actionmaps.xml'), avec('profil.xml', carte('spaceship_docking', 'v_invoke_docking', 'js1_button35'))), 'non_retenue')).toEqual([]);
+  });
+  it('met à part les commandes que le jeu efface à chaque chargement de profil, sans proposer de profil', () => {
+    const c = comparer(fixture('actionmaps.xml'), avec('profil.xml', carte('vehicle_mfd', 'v_mfd_movement_up_long', 'js2_button17')));
+    expect(de(c, 'non_retenue')).toEqual([]);
+    expect(de(c, 'effacee')[0].liaisons.map((l) => l.action)).toEqual(['v_mfd_movement_up_long']);
+    expect(de(c, 'effacee')[0].correction).toBeUndefined();
+  });
+  it('compare les inversions effectives, dans les deux sens', () => {
+    const sans = fixture('profil.xml').replace('<mgv_move invert="1" />', '<mgv_move invert="0" /><flight_move_pitch invert="1" />');
+    const d = de(comparer(fixture('actionmaps.xml'), sans), 'inversion_perdue');
+    expect(d).toHaveLength(1);
+    expect(d[0].detail).toContain('à inverser : flight_move_pitch');
+    expect(d[0].detail).toContain('à ne plus inverser : mgv_move');
   });
   it('les problèmes passent avant les remarques', () => {
     expect(constats.map((c) => c.gravite)).toEqual([...constats.map((c) => c.gravite)].sort((a, b) => (a === b ? 0 : a === 'probleme' ? -1 : 1)));
