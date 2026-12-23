@@ -336,4 +336,4 @@
   depend_de:
     donnees: [patchs/5.0.0/raccourcis.json]
   tests: [crates/telephone/tests/serveur.rs, app/tests/bascules.test.ts]
-  notes: "ADR 0019. Vérifié avec un téléphone simulé et le vrai serveur (outils/apercu/telephone.mjs) : jumelage, acceptation du certificat, plein écran, verrou de veille, verrou des actions, coupure du PC. À vérifier : vrai téléphone, pare-feu de Windows, en jeu."
+  notes: "ADR 0020. Vérifié avec un téléphone simulé et le vrai serveur (outils/apercu/telephone.mjs) : jumelage, acceptation du certificat, plein écran, verrou de veille, verrou des actions, coupure du PC. À vérifier : vrai téléphone, pare-feu de Windows, en jeu."

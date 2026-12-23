@@ -23,4 +23,4 @@ Modèle : Contexte, Décision, Conséquences, Statut (proposée, acceptée, remp
 | [0016](0016-foip-et-suivi-du-visage.md) | FOIP et suivi de la tête réglés depuis l'app : réglages du joueur seulement, sur un clic, jeu fermé, avec retour en arrière | Acceptée |
 | [0017](0017-lancement-centralise.md) | Lancement centralisé : une séquence d'étapes prépare Joystick Gremlin, HidHide, les réglages et le lanceur RSI sur un clic, par les moyens officiels de chaque outil | Acceptée |
 | [0018](0018-ce-que-le-joueur-utilise.md) | L'app demande au premier démarrage si le joueur utilise des joysticks et une webcam, et retire ce qui ne lui sert pas | Acceptée |
-| [0019](0019-panneau-sur-telephone.md) | Un téléphone du réseau local devient un panneau tactile : page chiffrée servie par le PC, jumelage par QR code, éteint par défaut | Acceptée |
+| [0020](0020-panneau-sur-telephone.md) | Un téléphone du réseau local devient un panneau tactile : page chiffrée servie par le PC, jumelage par QR code, éteint par défaut | Acceptée |

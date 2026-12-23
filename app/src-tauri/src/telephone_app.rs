@@ -1,4 +1,4 @@
-//! Le panneau du Copilote sur un téléphone (ADR 0019) : le lien entre l'app et la crate `telephone`.
+//! Le panneau du Copilote sur un téléphone (ADR 0020) : le lien entre l'app et la crate `telephone`.
 //! Éteint par défaut. Un téléphone appairé lit l'état en direct, les minuteurs et les favoris, et ne
 //! peut appeler que les commandes de `Pont::appeler`.
 

@@ -1,4 +1,4 @@
-//! Le panneau du Copilote sur un téléphone posé à côté du clavier (ADR 0019).
+//! Le panneau du Copilote sur un téléphone posé à côté du clavier (ADR 0020).
 //!
 //! Le PC sert lui-même une page web au téléphone, par le réseau de la maison : rien ne passe par
 //! Internet. Règles tenues ici, d'après la licence du SDK de CIG (sections 4 et 5) :

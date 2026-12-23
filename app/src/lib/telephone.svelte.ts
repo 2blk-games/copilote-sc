@@ -1,4 +1,4 @@
-// Ce que la fenêtre principale partage avec le téléphone (ADR 0019) : les minuteurs du carnet et les
+// Ce que la fenêtre principale partage avec le téléphone (ADR 0020) : les minuteurs du carnet et les
 // actions favorites. Le téléphone peut aussi demander d'ajouter ou de retirer un minuteur ; c'est
 // cette fenêtre qui tient le carnet, donc elle qui le fait.
 import { creerMinuteur } from '@copilote/session';

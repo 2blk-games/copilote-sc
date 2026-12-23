@@ -1,4 +1,4 @@
-# 0019 · Un téléphone posé sur le bureau devient un panneau tactile, servi par le PC
+# 0020 · Un téléphone posé sur le bureau devient un panneau tactile, servi par le PC
 
 Statut : acceptée (23 décembre 2026). Demande de Nate : relier l'app à un téléphone posé sur le bureau, qui reste allumé, montre l'essentiel en grand et sert de petit panneau de commandes.
 
