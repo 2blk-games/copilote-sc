@@ -5,13 +5,15 @@
   import { formatChrono } from '../format';
   import type { Lieu, Mission, Quantum } from '../types';
 
-  let { forme = 'complet', lieu, mission, quantum, alerte = null }: {
+  let { forme = 'complet', lieu, mission, quantum, alerte = null, lignes = [] }: {
     forme?: 'complet' | 'bande';
     lieu: Lieu | null;
     mission: Mission | null;
     quantum: Quantum | null;
     /** Texte d'alerte à afficher à la place du reste ; l'app la retire après deux secondes. */
     alerte?: string | null;
+    /** Lignes en plus, sous les autres (minuteur le plus proche, prochain arrêt…). */
+    lignes?: { cle: string; texte: string; valeur?: string }[];
   } = $props();
 
   const enVoyage = $derived(quantum?.etat === 'voyage' && quantum.etaS != null);
@@ -26,6 +28,7 @@
     {#if enVoyage}<span><b class="cle">QT</b> <b class="chrono">{formatChrono(quantum?.etaS ?? 0)}</b> {quantum?.destination ?? ''}</span>{/if}
     {#if mission}<span class="doux">Mission {avancement}</span>{/if}
     {#if zone}<span class="zone">{zone}</span>{/if}
+    {#each lignes as l (l.cle)}<span><b class="cle">{l.cle}</b> {l.valeur ? l.valeur + ' · ' : ''}{l.texte}</span>{/each}
   </div>
 {:else}
   <div class="hud complet">
@@ -38,6 +41,9 @@
     {#if zone}
       <div class="ligne"><span class="cle zone">Zone</span><span class="zone">{zone}</span></div>
     {/if}
+    {#each lignes as l (l.cle)}
+      <div class="ligne"><span class="cle">{l.cle}</span>{#if l.valeur}<b class="chrono">{l.valeur}</b>{/if}<span class="texte">{l.texte}</span></div>
+    {/each}
   </div>
 {/if}
 
@@ -58,6 +64,7 @@
   .chrono { font-variant-numeric: tabular-nums; }
   .grand { font-size: 26px; }
   .doux { color: var(--c-texte-doux); }
+  .texte { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .zone { color: var(--c-attention-texte); }
   .cle.zone { color: var(--c-attention); }
   .alerte {

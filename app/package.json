@@ -16,6 +16,7 @@
     "@copilote/domaine": "*",
     "@copilote/minage": "*",
     "@copilote/missions": "*",
+    "@copilote/session": "*",
     "@copilote/trading": "*",
     "@copilote/ui": "*",
     "@fontsource-variable/archivo": "^5.3.1",

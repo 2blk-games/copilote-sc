@@ -97,6 +97,9 @@ export const api = {
   lireScan: () => invoke<{ masse: number; resistance: number; instabilite: number | null } | null>('lire_scan'),
   hologrammesIndex: () => invoke<IndexHologrammes | null>('hologrammes_index'),
   hologramme: (fichier: string) => invoke<ArrayBuffer>('hologramme', { fichier }),
+  /** HUD sur le jeu : fenêtre transparente toujours devant, posée dans un coin de l'écran principal. */
+  reglerHud: (affiche: boolean, ancre: string, marge: number, largeur: number, hauteur: number) =>
+    invoke<void>('regler_hud', { affiche, ancre, marge, largeur, hauteur }),
   etatCommandes: () => invoke<EtatCommandes>('etat_commandes'),
   /** Écrit `layout_<nom>.xml` à côté des exports du jeu ; rend son chemin. N'écrase rien. */
   ecrireProfilCommandes: (nom: string, contenu: string) => invoke<string>('ecrire_profil_commandes', { nom, contenu }),

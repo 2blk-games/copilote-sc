@@ -7,6 +7,7 @@
   import { etat } from '../lib/etat.svelte';
   import { reglages, enregistrer as enregistrerReglages } from '../lib/reglages.svelte';
   import { ALERTES, dire } from '../lib/voix.svelte';
+  import { ANCRES_HUD, appliquerHud } from '../lib/hud-fenetre';
 
   function basculerVoix(id: string) {
     reglages.voixCoupees = reglages.voixCoupees.includes(id) ? reglages.voixCoupees.filter((x) => x !== id) : [...reglages.voixCoupees, id];
@@ -74,6 +75,12 @@
     } catch (e) {
       message = String(e);
     }
+  }
+
+  let erreurHud = $state('');
+  async function reglerHud() {
+    enregistrerReglages();
+    try { await appliquerHud(); erreurHud = ''; } catch (e) { erreurHud = `Le HUD n'a pas pu s'ouvrir : ${e}`; }
   }
 </script>
 
@@ -160,6 +167,24 @@
     </div>
   {/if}
   <p class="doux">Les deux premières cases comptent après « Enregistrer ». Le masquage des captures s'applique aux fenêtres ouvertes ensuite.</p>
+</section>
+<section>
+  <h2>HUD sur le jeu</h2>
+  <p class="doux">Un petit cadre posé par-dessus le jeu, dans un coin de ton écran principal : temps de saut quantique, objectif de la mission, zone, alertes, minuteur et prochain arrêt de ta tournée. Il laisse passer la souris, ne prend jamais le clavier, et disparaît au menu.</p>
+  <label class="case"><input type="checkbox" bind:checked={reglages.hud.actif} onchange={reglerHud} /> Afficher le HUD sur le jeu</label>
+  {#if reglages.hud.actif}
+    <div class="voix">
+      <label class="case">Où
+        <select bind:value={reglages.hud.ancre} onchange={reglerHud}>{#each ANCRES_HUD as a (a.id)}<option value={a.id}>{a.nom}</option>{/each}</select>
+      </label>
+      <label class="case">Écart au bord <input type="range" min="0" max="400" step="8" bind:value={reglages.hud.marge} style:--p={reglages.hud.marge / 4} onchange={reglerHud} /> <span class="doux">{reglages.hud.marge} px</span></label>
+      <label class="case">Forme
+        <select bind:value={reglages.hud.forme} onchange={reglerHud}><option value="complet">Trois lignes</option><option value="bande">Une seule ligne</option></select>
+      </label>
+    </div>
+  {/if}
+  {#if erreurHud}<p>{erreurHud}</p>{/if}
+  <p class="doux">Rien n'est injecté dans le jeu : c'est une fenêtre de Windows comme une autre. Si tu ne la vois pas en « Plein écran », passe le jeu en « Fenêtré sans bordure » dans ses options graphiques.</p>
 </section>
 {/if}
 

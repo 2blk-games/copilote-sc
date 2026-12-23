@@ -11,9 +11,11 @@ export interface Reglages {
   /** Alertes vocales coupées une à une. */
   voixCoupees: string[];
   volume: number;
+  /** HUD posé sur le jeu : affiché ou non, coin de l'écran, écart au bord (px), forme. */
+  hud: { actif: boolean; ancre: string; marge: number; forme: 'complet' | 'bande' };
 }
 
-const DEFAUT: Reglages = { ongletAuto: true, masques: {}, voix: false, voixCoupees: [], volume: 1 };
+const DEFAUT: Reglages = { ongletAuto: true, masques: {}, voix: false, voixCoupees: [], volume: 1, hud: { actif: false, ancre: 'haut-droite', marge: 32, forme: 'complet' } };
 
 function lire(): Reglages {
   try {

@@ -1,5 +1,27 @@
 # Journal des versions
 
+## À venir · HUD sur le jeu
+
+Compilé et vérifié par tests ; le contenu est vu en image avec un état simulé. La fenêtre transparente elle-même n'a pas encore été essayée sur Windows ni en jeu.
+
+- Un petit cadre posé par-dessus le jeu (Paramètres › HUD sur le jeu), dans le coin de l'écran principal que tu choisis : temps restant du saut quantique, objectif de la mission, zone et armistice, minuteur le plus proche, prochain arrêt de ta tournée. Une alerte (missile, boucliers tombés, coque, oxygène, santé, carburant, minuteur terminé) prend toute la place cinq secondes.
+- Il laisse passer la souris, ne prend jamais le clavier, et ne dessine rien au menu ou hors partie. Deux formes : trois lignes ou une seule ligne.
+- Rien n'est injecté dans le jeu : c'est une fenêtre de Windows toujours devant (ADR 0004). Si elle ne se voit pas en « Plein écran », passe le jeu en « Fenêtré sans bordure ».
+
+## À venir · écran Session
+
+Validé pour le jeu : 5.0.0 par tests et en images avec un journal simulé. Aucune valeur de jeu nouvelle : tout vient du journal de l'app ou de ce que tu saisis.
+
+- Nouvel écran « Session », en six vues.
+- Bilan : ce que la partie a rapporté, le gain par heure, le temps de jeu, les missions réussies et le livre de comptes (chaque changement de ton solde, avec son motif quand le journal du jeu le laisse deviner : mission, vente, achat). Les sessions d'avant se relisent, et un bouton copie un résumé en texte.
+- Partage : gains de la sortie, frais remboursés d'abord, parts par équipier (une part et demie pour le pilote, par exemple), qui tient la caisse et combien virer à chacun. L'app ne fait aucun virement et n'envoie rien.
+- Minuteurs : raffinage, vaisseau réclamé, rendez-vous. Tu recopies la durée affichée par le jeu (« 1h30 », « 45 », « 2j 4h »), l'app compte même fermée et annonce la fin par une bulle, et à voix haute si la voix est active.
+- Tournée : recopie les lots de tes contrats de livraison, l'app les fusionne en une suite d'arrêts (quoi charger, quoi livrer, SCU à bord), dans la limite de ta soute, du plus proche au plus loin d'après la carte. « Arrêt fait » coche tout d'un coup.
+- Mes affaires : où tu as quitté chacun de tes vaisseaux pour la dernière fois (lu dans le journal du jeu), ce que tu as laissé où (noté par toi, rangé par lieu, avec recherche) et tes notes de bord.
+- Objectif : note le prix de ce pour quoi tu économises, le bilan dit ce qu'il manque et en combien d'heures au rythme de la session.
+- Avant de partir : une liste à cocher, que tu écris à ta façon.
+- Tableau de bord : nouvel onglet « Session » (aussi sur le 2e écran) avec deux panneaux détachables, Minuteurs et Tournée (prochain arrêt, quoi charger et livrer, « Arrêt fait »).
+
 ## À venir · plans, récompenses et Wikelo
 
 - Données 5.0.0 des plans de fabrication, des contrats qui les donnent et des échanges Wikelo, avec recherche, conditions de rang et liste de chasse.

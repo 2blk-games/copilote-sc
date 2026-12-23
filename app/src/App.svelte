@@ -19,16 +19,23 @@
   import Traduction from './vues/Traduction.svelte';
   import Minage from './modules/Minage.svelte';
   import Plans from './vues/Plans.svelte';
+  import Session from './vues/Session.svelte';
   import Commandes from './vues/Commandes.svelte';
   import Parametres from './vues/Parametres.svelte';
   import MiseAJour from './composants/MiseAJour.svelte';
+  import AnnoncesMinuteurs from './composants/AnnoncesMinuteurs.svelte';
+  import { ecouterMinuteurs } from './lib/session.svelte';
+  import { appliquerHud } from './lib/hud-fenetre';
+  import VueHud from './vues/Hud.svelte';
 
   const route = location.hash.replace(/^#\//, '');
   const panneau = route.startsWith('panneau-') ? PANNEAUX[route.slice(8)] : null;
   const principale = !route;
+  const hud = route === 'hud';
 
   const modules = [
     { id: 'tableau', nom: 'Tableau de bord', icone: 'M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z' },
+    { id: 'session', nom: 'Session', icone: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3.5 2' },
     { id: 'journal', nom: 'Journal', icone: 'M5 4h14v16H5zM8 8h8M8 12h8M8 16h5' },
     { id: 'trading', nom: 'Trading', icone: 'M4 17l5-5 4 4 7-8M15 8h5v5' },
     { id: 'carte', nom: 'Carte', icone: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM3 12a9 4.5 0 1 0 18 0 9 4.5 0 1 0-18 0M19 8.5a1 1 0 1 0 .1 0' },
@@ -45,6 +52,8 @@
     await suivreEtat();
     if (principale) {
       ecouterAlertes();
+      ecouterMinuteurs();
+      appliquerHud().catch(() => {});
       const { config } = await api.lireConfig();
       if (config.masquerCaptures) await getCurrentWindow().setContentProtected(true);
       if (!config.assistantFait) {
@@ -62,7 +71,9 @@
   );
 </script>
 
-{#if panneau}
+{#if hud}
+  <VueHud />
+{:else if panneau}
   <main class="seul panneau"><panneau.composant /></main>
 {:else if !principale}
   <main class="seul"><SecondEcran /></main>
@@ -78,6 +89,7 @@
     </BarreModules>
     <main class={{ bord: actif === 'tableau' }}>
       {#if actif === 'tableau'}<TableauDeBord />
+      {:else if actif === 'session'}<Session />
       {:else if actif === 'journal'}<Journal />
       {:else if actif === 'trading'}<Trading />
       {:else if actif === 'carte'}<div class="plein"><Carte /></div>
@@ -90,6 +102,7 @@
     </main>
   </div>
   <MiseAJour />
+  <AnnoncesMinuteurs />
 {/if}
 
 <style>

@@ -1,6 +1,6 @@
 # 0004 · HUD en fenêtre transparente séparée, sans injection
 
-Statut : proposée (21 décembre 2026)
+Statut : acceptée, première version construite le 23 décembre 2026 (pas encore essayée en jeu)
 
 ## Contexte
 
@@ -18,3 +18,12 @@ Nate veut un HUD sur le jeu « ultra optimisé ». Le jeu doit garder ses images
 
 - Si la vue web transparente coûte trop, le module HUD est remplacé par un rendu natif en Rust sans toucher au reste.
 - En plein écran exclusif, le HUD n'est pas disponible : l'app le dit clairement.
+
+## Première version (23 décembre 2026)
+
+- `app/src-tauri/src/hud.rs` : commande `regler_hud` (fenêtre `hud`, créée au premier affichage, transparente, sans cadre ni ombre, toujours devant, hors barre des tâches, sans focus, traversée par la souris). Elle se ferme avec la fenêtre principale.
+- Position : un coin de l'écran principal et un écart au bord, choisis dans Paramètres. Pas de glisser à la souris : une fenêtre qui ne prend pas le focus se déplace mal, et le calcul par ancre reste juste quand la résolution change.
+- Contenu : `app/src/vues/Hud.svelte` avec le composant `Hud` de `@copilote/ui`. Saut quantique, objectif de la mission, zone, puis le minuteur le plus proche et le prochain arrêt de la tournée. Une alerte (missile, boucliers, coque, oxygène, santé, carburant, fin de minuteur) remplace le reste cinq secondes quand elle se déclenche.
+- Masquage : rien n'est dessiné hors partie (menu, chargement, jeu fermé) ni quand il n'y a rien à dire. L'app ne sait pas si le jeu est au premier plan : le HUD reste donc visible si on passe sur une autre fenêtre en pleine partie.
+- Plein écran : d'après l'étude du 21 décembre, le « Plein écran » du jeu sous Windows 10 et 11 est composé par le bureau, et une fenêtre toujours devant s'affiche par-dessus. Ce n'est pas vérifié sur le PC ; « Fenêtré sans bordure » reste le secours, et l'écran Paramètres le dit.
+- Pas encore fait : raccourci clavier pour afficher et masquer (il faut un greffon de raccourcis globaux), mesure du coût en processeur et en images par seconde, plan B en rendu natif.
