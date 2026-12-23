@@ -113,9 +113,12 @@ def tir_simple(action, ammo):
     par_plomb = degats(((ammo or {}).get('projectileParams') or {}).get('damage'))
     return {k: round(v * plombs * mult, 3) for k, v in par_plomb.items()}, plombs
 
-def propre_a_un_vaisseau(fichier, etiquettes):
+def propre_a_un_vaisseau(fichier, etiquettes, exigees=''):
     """Arme dessinée pour un vaisseau ou une tourelle précise : le jeu ne la laisse pas monter ailleurs.
-    Aucun champ ne le dit en clair ; on le lit dans le nom du fichier et dans les étiquettes de la fiche."""
+    Le champ « RequiredTags » de la fiche le dit quand il est rempli (ex. VNCL_Scythe_Base) ; sinon on le lit
+    dans le nom du fichier et dans les étiquettes de la fiche."""
+    if exigees.strip():
+        return True
     n = fichier.lower()
     if any(x in n for x in ('bespoke', '_turret', 'idris', 'bengal', 'javelin')):
         return True
@@ -130,7 +133,7 @@ def lire_arme(f):
     r = fiche_base(d, f)
     if not r['nom']:
         return None
-    if propre_a_un_vaisseau(os.path.basename(f), ad.get('Tags') or ''):
+    if propre_a_un_vaisseau(os.path.basename(f), ad.get('Tags') or '', ad.get('RequiredTags') or ''):
         r['propre'] = True
     arme = composant(d, 'SCItemWeaponComponentParams') or {}
     cont = composant(d, 'SAmmoContainerComponentParams') or {}
