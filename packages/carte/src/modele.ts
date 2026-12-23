@@ -20,6 +20,8 @@ export interface FicheCarte {
   systeme: IdSysteme;
   /** Code interne du jeu, celui que le Game.log emploie. */
   fiche?: string;
+  /** Clé du nom dans le global.ini du jeu, quand elle diffère de `fiche`. */
+  cle_nom?: string;
   pos_km: Vec3;
   /** Astre, portail ou point de Lagrange dont `pos_km` est relatif ; absent : le système. */
   repere?: string;
@@ -42,6 +44,8 @@ export interface PaquetCarte {
 
 export interface Objet extends FicheCarte {
   astre: boolean;
+  /** Nom affiché par le jeu du joueur, quand une traduction installée le change (« Porte de Nyx »). */
+  nom_jeu?: string;
   /** Position dans le repère du système. */
   pos: Vec3;
   /** L'objet au-dessus dans le fil d'Ariane ; null pour l'étoile. */
@@ -104,6 +108,16 @@ export class Atlas {
     }
   }
 
+  /** Les clés de global.ini qui portent les noms des lieux. */
+  clesDesNoms(): string[] {
+    return [...new Set([...this.objets.values()].map((o) => o.cle_nom ?? o.fiche).filter((c) => c !== undefined))];
+  }
+
+  /** Reprend les noms que le jeu du joueur affiche (clé de global.ini vers texte). */
+  nommer(textes: Record<string, string>) {
+    for (const o of this.objets.values()) o.nom_jeu = textes[o.cle_nom ?? o.fiche ?? ''];
+  }
+
   etoile(s: IdSysteme): Objet {
     return this.parSysteme[s].find((o) => o.genre === 'etoile')!;
   }
@@ -116,3 +130,6 @@ export class Atlas {
 
 /** Nom affiché : l'anglais, que tout le monde emploie en jeu ; en français pour les portails. */
 export const titre = (o: Objet) => (o.genre === 'portail' && o.nom_fr) || o.nom;
+
+/** Le nom à chercher dans la carte du jeu : celui que ce jeu-là affiche. */
+export const nomEnJeu = (o: Objet) => o.nom_jeu ?? o.nom;

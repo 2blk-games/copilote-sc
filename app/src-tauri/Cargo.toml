@@ -35,6 +35,7 @@ chrono.workspace = true
 sha2.workspace = true
 ureq.workspace = true
 roxmltree = "0.20"
+arboard = { version = "3.7", default-features = false }
 
 [target.'cfg(windows)'.dependencies]
 keyring = { version = "3", features = ["windows-native"] }

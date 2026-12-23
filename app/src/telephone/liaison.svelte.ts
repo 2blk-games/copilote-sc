@@ -3,6 +3,7 @@
 import type { Minuteur } from '@copilote/session';
 import type { BilanRoche } from '../lib/minage-bilan';
 import type { Pont } from '../lib/pont';
+import { guidage } from '../lib/guidage.svelte';
 import { canal, directe, joindre } from './canal';
 
 /** `ouverture` : on demande au PC ; `inconnu` : pas (ou plus) appairé ; `relie` ; `perdu` : le PC ne répond plus. */
@@ -51,6 +52,8 @@ function recevoir(nom: string, donnees: any) {
     carnet.minuteurs = donnees.minuteurs ?? [];
     carnet.favoris = donnees.favoris ?? [];
     carnet.roche = donnees.roche ?? null;
+    guidage.plan = donnees.trajet ?? null;
+    guidage.arriveLe = donnees.arriveLe ?? null;
   }
   for (const f of abonnes.get(nom) ?? []) f(donnees as never);
 }
