@@ -225,7 +225,7 @@ Idées reprises de l'analyse de Spooner Systems (idées seulement, aucun code ni
 - **Écrans en onglets** : Général, Vol, À pied, Minage, Trading, Carte, Actions, dans une barre en haut du tableau de bord. Un écran (`app/src/lib/ecrans.ts`) se décrit par un bandeau en haut, une pièce au centre, des tuiles à gauche et à droite, une rangée en bas ; l'écran Vol remplit la fenêtre. L'onglet suit la situation donnée par la télémétrie (à pied ou EVA → À pied ; pilote, tourelle, équipage → Vol), désactivable. Un choix à la main tient jusqu'au prochain changement de situation.
 - **Panneaux** : chaque panneau (lieu, mission, quantum, solde, vaisseau, hologramme, instruments de vol, coque et boucliers, armes, leurres, énergie, commandes, journal, vitaux, actions) est une vue indépendante qui lit `EtatDirect`. On peut le masquer sur un écran (les autres prennent la place) ou le détacher dans sa propre fenêtre. Préférences d'affichage dans le stockage local de la vue web, partagées entre fenêtres.
 - **Fenêtres sans focus** : le 2e écran et les panneaux détachés sont créés `focusable(false)` (WS_EX_NOACTIVATE sous Windows) : cliquer dedans laisse le jeu au premier plan. Un bouton « Clavier » rend le focus possible le temps de taper.
-- **Échelle** : l'interface est dessinée pour 1600 × 900. `app/src/lib/echelle.ts` applique un `zoom` à la racine selon la taille de la fenêtre (entre 1 et 2,5) et publie `--echelle` et `--vh` ; dans les styles, une hauteur relative à la fenêtre s'écrit `calc(N * var(--vh, 1vh))`, jamais `Nvh`. Une toile 3D multiplie sa finesse par `echelleActuelle()` et ramène la position du pointeur à ses propres pixels.
+- **Échelle** : l'interface est dessinée pour 1600 × 900. `app/src/lib/echelle.ts` applique un `zoom` à la racine selon la taille de la fenêtre (entre 0,8 et 2,5 ; un panneau détaché ne descend pas sous 1) et publie `--echelle` et `--vh` ; dans les styles, une hauteur relative à la fenêtre s'écrit `calc(N * var(--vh, 1vh))`, jamais `Nvh`. Une toile 3D multiplie sa finesse par `echelleActuelle()` et ramène la position du pointeur à ses propres pixels.
 - **Menu des actions** : `app/src/lib/actions.ts` range les actions annoncées par le jeu en familles (Vol, Énergie et lumières, Armes et défense…) puis par carte d'actions, et les nomme avec `donnees/patchs/<version>/commandes.json` (texte français du jeu, sinon anglais, sinon l'identifiant mis en forme). Favoris dans le stockage local de la vue web.
 - **Actions officielles** : `ListTriggerableActions` et `TriggerGameAction` du SDK (ADR 0006). Verrouillé par défaut (appui long d'1 s), une action par appui, limite de 200 ms par action côté app, chaque envoi noté dans le journal (`action_envoyee`).
 - **Mode démo** : une partie simulée de 2 minutes en boucle (crate `telemetrie`, module `demo`) qui passe par toutes les situations ; rien n'est écrit dans le journal.
@@ -305,7 +305,7 @@ copilote-sc/
 │  ├─ missions/wikelo.md
 │  ├─ crafting/
 │  └─ minage/
-├─ outils/                  ← scripts : construire un paquet de patch, diff entre patchs
+├─ outils/                  ← scripts : construire un paquet de patch, diff entre patchs, aperçu des écrans (`outils/apercu`)
 ├─ fixtures/                ← extraits de Game.log et enregistrements de télémétrie pour les tests
 └─ .github/workflows/
    ├─ ci.yml                 ← tests Rust et TypeScript, validation des schémas, build Windows

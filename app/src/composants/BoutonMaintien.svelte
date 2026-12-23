@@ -21,7 +21,7 @@
 </button>
 
 <style>
-  button { position: relative; overflow: hidden; width: 100%; min-height: 48px; padding: 6px 16px; border: 0; border-radius: 24px; background: rgba(127, 208, 255, 0.14); box-shadow: inset 0 0 0 1px rgba(127, 208, 255, 0.4); color: #eaf2ff; font: inherit; font-weight: 600; cursor: pointer; touch-action: none; user-select: none; }
+  button { position: relative; overflow: hidden; width: 100%; min-height: 48px; padding: 6px 16px; border: 0; border-radius: var(--r-moyen); background: var(--c-accent-fond); box-shadow: inset 0 0 0 1px rgba(127, 208, 255, 0.4); color: var(--c-texte-fort); font: inherit; font-weight: 600; cursor: pointer; touch-action: none; user-select: none; }
   button::before { content: ''; position: absolute; inset: 0; background: rgba(127, 208, 255, 0.4); transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.15s; }
   button.appuye::before { transform: none; transition: transform 1s linear; }
   span { position: relative; }

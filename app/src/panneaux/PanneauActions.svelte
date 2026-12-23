@@ -131,15 +131,16 @@
   .recherche { flex: 1 1 260px; min-width: 0; }
   svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 
-  .menu { display: grid; grid-template-columns: minmax(200px, 250px) 1fr; gap: var(--e-5); margin-top: var(--e-4); align-items: start; }
-  nav { display: flex; flex-direction: column; gap: 4px; position: sticky; top: 0; }
+  .menu { display: grid; grid-template-columns: minmax(200px, 250px) 1fr; gap: var(--e-5); margin-top: var(--e-2); flex: 1 1 320px; min-height: 0; }
+  /* Les familles et les actions défilent chacune de leur côté : la recherche et le verrou restent en vue. */
+  nav { display: flex; flex-direction: column; gap: 4px; min-height: 0; overflow: auto; }
   .famille { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; min-height: 40px; padding: 0 12px; border-radius: var(--r-moyen); background: none; box-shadow: none; text-align: left; color: var(--c-texte); font-weight: 500; }
   .famille:hover { background: var(--c-voile); }
   .famille b { min-width: 2em; padding: 1px 7px; border-radius: var(--r-petit); background: var(--c-creux); color: var(--c-texte-doux); font-size: var(--t-legende); font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
   .famille.choisie { background: var(--c-accent); color: var(--c-sur-accent); font-weight: 650; }
   .famille.choisie b { background: rgba(4, 18, 30, 0.2); color: var(--c-sur-accent); }
 
-  .liste { min-width: 0; display: flex; flex-direction: column; gap: var(--e-4); }
+  .liste { min-height: 0; overflow: auto; padding: 1px 6px 1px 1px; min-width: 0; display: flex; flex-direction: column; gap: var(--e-4); }
   .titre-liste { margin: 0; color: var(--c-texte-doux); }
   h3 { margin: 0 0 var(--e-2); font: inherit; font-size: var(--t-mini); font-weight: 600; letter-spacing: var(--capitales); text-transform: uppercase; color: var(--c-texte-doux); }
   .grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: var(--e-2); }
@@ -162,8 +163,8 @@
   .doux { margin: 0; color: var(--c-texte-doux); }
 
   @container (max-width: 700px) {
-    .menu { grid-template-columns: 1fr; }
-    nav { flex-direction: row; flex-wrap: wrap; position: static; }
-    .famille { grid-template-columns: auto auto auto; }
+    .menu { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: var(--e-3); }
+    nav { flex-direction: row; overflow-x: auto; }
+    .famille { flex: none; grid-template-columns: auto auto auto; gap: 8px; min-height: 34px; padding: 0 10px; }
   }
 </style>

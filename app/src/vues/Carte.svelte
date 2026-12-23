@@ -528,7 +528,7 @@
   .jeu { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin-top: 16px; padding: 14px 16px; border-radius: 6px; background: rgba(140, 185, 255, 0.05); font-size: 15.5px; line-height: 1.35; }
   .jeu .ok { color: var(--lichen); }
 
-  .voix { position: absolute; left: 24px; bottom: 24px; width: 336px; display: grid; grid-template-columns: 30px 1fr; gap: 4px 14px; padding: 16px 20px; border-radius: 8px; background: linear-gradient(180deg, #13304af2, #19211ff2); box-shadow: inset 0 0 0 1px rgba(127, 208, 255, 0.28), 0 18px 40px rgba(0, 0, 0, 0.32); }
+  .voix { position: absolute; left: 24px; bottom: 24px; width: 336px; display: grid; grid-template-columns: 30px 1fr; gap: 4px 14px; padding: 16px 20px; border-radius: 8px; background: linear-gradient(180deg, #13304af2, #0e2238f2); box-shadow: inset 0 0 0 1px rgba(127, 208, 255, 0.28), 0 18px 40px rgba(0, 0, 0, 0.32); }
   .voix p { line-height: 1.4; }
   .voix button { grid-column: 2; justify-self: start; min-height: 36px; padding: 0; border: 0; background: none; color: var(--vdg); font-weight: 600; }
   .voix button:hover { color: #a8e0ff; }
@@ -572,5 +572,7 @@
     .fiche ~ .voix, .fiche ~ .bas { display: none; }
     h1 { font-size: 30px; }
   }
+  /* Panneau détaché très bas : la carte d'abord, la phrase du copilote s'efface. */
+  @media (max-height: 480px) { .voix { display: none; } }
   @media (prefers-reduced-motion: reduce) { .carte, .carte *, .carte *::before { animation: none; transition: none; } .balise i { display: none; } }
 </style>

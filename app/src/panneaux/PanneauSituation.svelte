@@ -58,7 +58,7 @@
 </section>
 
 <style>
-  .situation { display: flex; align-items: stretch; justify-content: space-between; gap: var(--e-5); padding: 16px 20px 18px; border: 1px solid var(--c-trait); border-left: 3px solid var(--c-accent); border-radius: var(--r-grand); background: linear-gradient(90deg, rgba(22, 36, 62, 0.92), rgba(12, 21, 38, 0.74)); container-type: inline-size; }
+  .situation { display: flex; align-items: stretch; justify-content: space-between; gap: var(--e-5); padding: 16px 20px 18px; border: 1px solid var(--c-trait); border-left: 3px solid var(--c-accent); border-radius: var(--r-grand); background: linear-gradient(90deg, rgba(22, 36, 62, 0.92), rgba(12, 21, 38, 0.74)); }
   .lieu { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
   .c-mot { display: inline-flex; align-items: center; gap: 7px; color: var(--c-accent-texte); }
   strong { font-size: 3.25rem; font-stretch: 84%; font-weight: 600; line-height: 1; letter-spacing: -0.01em; color: var(--c-texte-fort); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -75,5 +75,11 @@
   @container (max-width: 900px) {
     .situation { flex-direction: column; gap: var(--e-3); }
     dl > div:first-child { padding-left: 0; border-left: 0; }
+  }
+  @container (max-width: 620px) {
+    strong, strong.long { font-size: 2rem; white-space: normal; }
+    dl { grid-template-columns: 1fr; gap: var(--e-2); }
+    dl > div, dl > div:last-child { padding: var(--e-2) 0 0; border-left: 0; border-top: 1px solid var(--c-trait); }
+    dd { white-space: normal; }
   }
 </style>
