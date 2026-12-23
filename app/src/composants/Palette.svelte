@@ -4,7 +4,7 @@
   import { onMount } from 'svelte';
   import { openUrl } from '@tauri-apps/plugin-opener';
   import {
-    coutEstime, coutLisible, distanceLisible, EXEMPLES, MODELES, NOMS_GENRES, repondre,
+    aplatir, coutEstime, coutLisible, distanceLisible, EXEMPLES, MODELES, NOMS_GENRES, repondre,
     type Cible, type Fiche, type Reponse, type Trouvee,
   } from '@copilote/assistant';
   import { annuler, chargerIa, dejaRepondu, demander, ia, preparer, rafraichir, type Gardee, type Pret } from '../lib/assistant.svelte';
@@ -172,6 +172,8 @@
     rarete: 'Rareté', recette: 'Recette', contrats_qui_le_donnent: 'Contrats qui le donnent', touche_par_defaut: 'Touche par défaut',
     tes_touches: 'Tes touches', nom_en: 'Nom anglais', nom_fr: 'Nom français', non_attribuee: 'Sans touche', donnees: 'Origine',
     chance_pct: 'Chance', part_pct: 'Part', distance_km: 'Distance', scu: 'SCU', quantite: '×',
+    equipage: 'Équipage', role: 'Rôle', metier: 'Métier', dimensions_m: 'Dimensions', caracteristiques: 'Caractéristiques', recompenses: 'Récompenses',
+    crimestat_max: 'Niveau de crime maximum', duree_s: 'Fabrication', ou_trouver_autres: 'Autres endroits', prix_source: 'Prix', remarque_butin: 'Butin', faction: 'Donné par',
   };
   const libelle = (cle: string) => LIBELLES[cle] ?? cle.charAt(0).toUpperCase() + cle.slice(1).replace(/_/g, ' ');
   const nombre = (n: number) => n.toLocaleString('fr-FR', { maximumFractionDigits: 2 });
@@ -198,9 +200,13 @@
     }).filter(Boolean).join(' · ');
   }
   /** Valeur d'une ligne de la fiche : une distance se lit en Gm, Mm ou km. */
-  const valeurDe = (cle: string, v: unknown) => (cle.endsWith('_km') && typeof v === 'number' ? distanceLisible(v) ?? '' : enTexte(v));
-  const CACHEES = new Set(['id', 'genre', 'nom', 'description', 'remarque']);
-  const champs = $derived(detail ? Object.entries(detail).filter(([k, v]) => !CACHEES.has(k) && enTexte(v)) : []);
+  const valeurDe = (cle: string, v: unknown) => (cle.endsWith('_km') && typeof v === 'number' ? distanceLisible(v) ?? ''
+    : cle === 'dimensions_m' && Array.isArray(v) ? `${v.map(enTexte).join(' × ')} m`
+    : cle === 'duree_s' ? `${enTexte(v)} s` : enTexte(v));
+  /** Le nom anglais ne se répète pas quand seule une espace ou une casse le distingue du français. */
+  const memeNom = (x: string, y: string) => aplatir(x) === aplatir(y);
+  const CACHEES = new Set(['id', 'genre', 'nom', 'description', 'remarque', 'sous_titre', 'categorie', 'source', 'fichier', 'version_jeu', 'lu_le', 'confiance']);
+  const champs = $derived(detail ? Object.entries(detail).filter(([k, v]) => !CACHEES.has(k) && enTexte(v) && !(k === 'nom_fr' && v === (fiche?.nom_fr ?? fiche?.nom))) : []);
   const estListe = (v: unknown): v is unknown[] => Array.isArray(v) && v.some((x) => x && typeof x === 'object');
   const dateCourte = (iso: string) => new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
 </script>
@@ -312,7 +318,7 @@
                   <li role="option" aria-selected={i === choisi}>
                     <button type="button" class={{ choisi: i === choisi }} onmouseenter={() => (choisi = i)} onfocus={() => (choisi = i)} onclick={() => { choisi = i; ouvrirFiche(t.fiche); }}>
                       <span class="genre">{NOMS_GENRES[t.fiche.genre]}</span>
-                      <span class="nom"><b>{t.fiche.nom_fr ?? t.fiche.nom}</b><small>{[t.fiche.nom_fr ? t.fiche.nom : '', t.fiche.sous_titre].filter(Boolean).join(' · ')}</small></span>
+                      <span class="nom"><b>{t.fiche.nom_fr ?? t.fiche.nom}</b><small>{[t.fiche.nom_fr && !memeNom(t.fiche.nom_fr, t.fiche.nom) ? t.fiche.nom : '', t.fiche.sous_titre].filter(Boolean).join(' · ')}</small></span>
                     </button>
                   </li>
                 {/each}
