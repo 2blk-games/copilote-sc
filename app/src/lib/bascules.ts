@@ -15,6 +15,8 @@ export interface Bascule {
   mot: string;
   /** L'état mérite un coup d'œil. */
   alerte?: boolean;
+  /** L'action allume seulement : pas d'interrupteur dessiné, un second appui n'éteint rien. */
+  sensUnique?: boolean;
 }
 
 const INCONNU = 'État non transmis';
@@ -22,6 +24,7 @@ const TRAIN = { rentre: 'Rentré', sortie: 'En sortie', sorti: 'Sorti', rentree:
 
 export function bascules({ vaisseau: v, vol }: Pick<EtatDirect, 'vaisseau' | 'vol'>): Bascule[] {
   const c = raccourcis.commandes;
+  const p = v?.portes;
   const pret = v?.energie ? v.energie.centrales && v.energie.moteurs : null;
   return [
     { id: 'feux', nom: 'Feux', icone: 'feux', action: c.feux, allume: v ? v.lumieres : null, mot: !v ? INCONNU : v.lumieres ? 'Allumés' : 'Éteints' },
@@ -29,8 +32,12 @@ export function bascules({ vaisseau: v, vol }: Pick<EtatDirect, 'vaisseau' | 'vo
     // Le VTOL n'a pas d'état dans la télémétrie : sa case ne montre que le bouton.
     { id: 'vtol', nom: 'VTOL', icone: 'vtol', action: c.vtol, allume: null, mot: INCONNU },
     { id: 'couple', nom: 'Vol couplé', icone: 'couple', action: c.couple, allume: vol ? !vol.decouple : null, mot: !vol ? INCONNU : vol.decouple ? 'Découplé' : 'Couplé', alerte: !!vol?.decouple },
-    { id: 'portes', nom: 'Portes', icone: 'portes', action: c.portes, allume: v?.portes ? v.portes.verrouillees : null,
-      mot: v?.portes ? (v.portes.ouvertes ? 'Ouvertes' : v.portes.verrouillees ? 'Verrouillées' : 'Sans verrou') : INCONNU, alerte: !!v?.portes?.ouvertes && !!vol && !vol.atterri },
-    { id: 'pret', nom: 'Prêt au vol', icone: 'pret', action: c.pret, allume: pret, mot: pret == null ? INCONNU : pret ? 'Allumé' : 'En veille' },
+    // Ouvrir et verrouiller sont deux actions du jeu. État connu : l'action exacte, pas la bascule, pour
+    // que l'appui fasse toujours ce que la case annonce.
+    { id: 'portes', nom: 'Portes', icone: 'portes', action: !p ? c.portes.basculer : p.ouvertes ? c.portes.fermer : c.portes.ouvrir, allume: p ? p.ouvertes : null,
+      mot: !p ? INCONNU : p.ouvertes ? 'Ouvertes' : 'Fermées', alerte: !!p?.ouvertes && !!vol && !vol.atterri },
+    { id: 'verrou', nom: 'Verrou', icone: 'verrou', action: !p ? c.verrou.basculer : p.verrouillees ? c.verrou.retirer : c.verrou.mettre, allume: p ? p.verrouillees : null,
+      mot: !p ? INCONNU : p.verrouillees ? 'Verrouillées' : 'Sans verrou' },
+    { id: 'pret', nom: 'Prêt au vol', icone: 'pret', action: c.pret, allume: pret, mot: pret == null ? INCONNU : pret ? 'Allumé' : 'En veille', sensUnique: true },
   ];
 }
