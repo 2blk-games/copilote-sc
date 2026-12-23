@@ -12,12 +12,13 @@ $nom = "copilote-sc_${version}_x64-setup.exe"
 Copy-Item $exe.FullName "$Sortie/$nom"
 Copy-Item $sig "$Sortie/$nom.sig"
 
-# Notes : la section de cette version dans CHANGELOG.md, sans son titre.
+# Notes : le résumé de cette version dans CHANGELOG.md (jusqu'au premier sous-titre « ### »), sans son titre.
 $notes = ''
 $lignes = Get-Content CHANGELOG.md -Encoding utf8
 $dedans = $false
 foreach ($l in $lignes) {
   if ($l -match '^## ') { if ($dedans) { break }; $dedans = $l -match "^## $([regex]::Escape($version))\b"; continue }
+  if ($dedans -and $l -match '^### ') { break }
   if ($dedans) { $notes += "$l`n" }
 }
 $plateforme = @{ signature = (Get-Content $sig -Raw).Trim(); url = "https://github.com/$Depot/releases/download/v$version/$nom" }

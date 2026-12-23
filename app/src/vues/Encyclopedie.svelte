@@ -92,12 +92,14 @@
     <Onglets nom="Vue" choix={[{ id: 'fiches', nom: 'Recherche' }, { id: 'livraisons', nom: 'Livraisons' }]} actif={vue.mode} onchoisir={(id: string) => (vue.mode = id as 'fiches' | 'livraisons')} />
     {#if vue.mode === 'fiches'}<Onglets nom="Genre de fiche" choix={GENRES} actif={vue.genre} onchoisir={(id: string) => { vue.genre = id as GenreFiche | ''; vue.choisie = null; }} />{/if}
     <div class="droite">
+      {#if vue.mode === 'fiches'}
       <span class="c-legende" role="status">
         {#if prix.etat === 'chargement'}Demande des prix à UEX…
         {:else if prix.message}{prix.message}
         {:else if prix.etat === 'pret'}{prix.nombre.toLocaleString('fr-FR')} prix UEX, demandés le {jour(prix.demande_le)}{/if}
       </span>
       <button type="button" class="petit" onclick={() => chargerPrix(true)} disabled={prix.etat === 'chargement' || !index} title="Redemande les prix des boutiques à UEX">Actualiser les prix</button>
+      {/if}
     </div>
   </header>
 

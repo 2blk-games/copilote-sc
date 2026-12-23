@@ -1,6 +1,19 @@
 # Journal des versions
 
-## À venir · écran Hangar
+## 0.9.0 · la nuit du 23 décembre : six nouveaux écrans et une grande relecture
+
+Validée pour le jeu : 5.0.0 par tests, par relecture du code et en images (tous les écrans photographiés à quatre tailles avec un jeu simulé). Rien de cette version n'a encore été essayé dans l'app installée ni en jeu : la liste de ce qu'il reste à voir en jeu est dans le bilan de la nuit.
+
+- Nouveaux écrans : Plans et Wikelo, Encyclopédie avec les Livraisons, Session, Hangar, et l'écran Commandes refait avec tes deux sticks.
+- Recherche partout avec Ctrl+K (ou « Rechercher » en haut du menu), et assistant IA en option avec ta clé.
+- HUD sur le jeu, éteint par défaut (Paramètres › HUD sur le jeu).
+- L'app s'ouvre en grand et tous les écrans tiennent de 900 × 600 à 2560 × 1440 : plus rien de rogné sur Minage et Vol, plus de vide sur Général, Trading et Paramètres.
+- Corrigé : ouvrir le 2e écran ou détacher un panneau pouvait figer l'app ; « Activer la télémétrie » pouvait vider un user.cfg qui n'était pas en UTF-8 ; l'écran Commandes restait vide avec un profil Joystick Gremlin réglé sur « Use Heuristic » ; l'app ne se rouvrait pas si le 2e écran était resté ouvert ; le lien « Page de l'auteur » de Traduction ne faisait rien.
+- Corrigé aussi : pouls « de 78 à 78 », « 0 bpm » quand le jeu ne dit rien, voix « Boucliers tombés » boucliers éteints, journal en noms techniques, « Ma chasse » pour les plans à emplacements au choix.
+- 152 commandes et 12 groupes que le jeu ne nomme pas en français ont maintenant un libellé du Copilote (l'anglais reste affiché dessous et cherchable).
+- Assistant IA : ni ta position, ni ton vaisseau, ni ton solde, ni tes touches, ni tes rangs ne partent ; la dépense est réservée avant chaque envoi et les plafonds sont tenus par l'app, pas par l'écran.
+
+### Écran Hangar
 
 Validé pour le jeu : 5.0.0 par tests et en images. Les chiffres viennent des fiches du jeu lues le 23 décembre ; ils n'ont pas encore été comparés à ce que le jeu affiche.
 
@@ -10,7 +23,7 @@ Validé pour le jeu : 5.0.0 par tests et en images. Les chiffres viennent des fi
 - Ma flotte : la liste de tes vaisseaux, tenue par toi, avec un surnom, une note, l'équipement que tu as choisi pour chacun et le dernier endroit où le journal t'a vu le quitter. L'app propose d'ajouter les vaisseaux que tu as pilotés.
 - Ce sont des valeurs de base (dégâts d'un tir multipliés par la cadence) : la surchauffe, la réserve d'énergie, les réglages de puissance et la résistance de la cible ne sont pas comptés. Les prix restent dans l'Encyclopédie. L'app ne monte rien dans le jeu.
 
-## À venir · HUD sur le jeu
+### HUD sur le jeu
 
 Compilé et vérifié par tests ; le contenu est vu en image avec un état simulé. La fenêtre transparente elle-même n'a pas encore été essayée sur Windows ni en jeu.
 
@@ -18,7 +31,7 @@ Compilé et vérifié par tests ; le contenu est vu en image avec un état simul
 - Il laisse passer la souris, ne prend jamais le clavier, et ne dessine rien au menu ou hors partie. Deux formes : trois lignes ou une seule ligne.
 - Rien n'est injecté dans le jeu : c'est une fenêtre de Windows toujours devant (ADR 0004). Si elle ne se voit pas en « Plein écran », passe le jeu en « Fenêtré sans bordure ».
 
-## À venir · écran Session
+### Écran Session
 
 Validé pour le jeu : 5.0.0 par tests et en images avec un journal simulé. Aucune valeur de jeu nouvelle : tout vient du journal de l'app ou de ce que tu saisis.
 
@@ -31,14 +44,16 @@ Validé pour le jeu : 5.0.0 par tests et en images avec un journal simulé. Aucu
 - Objectif : note le prix de ce pour quoi tu économises, le bilan dit ce qu'il manque et en combien d'heures au rythme de la session.
 - Avant de partir : une liste à cocher, que tu écris à ta façon.
 - Tableau de bord : nouvel onglet « Session » (aussi sur le 2e écran) avec deux panneaux détachables, Minuteurs et Tournée (prochain arrêt, quoi charger et livrer, « Arrêt fait »).
-## À venir · recherche Ctrl+K et assistant IA
 
-- Recherche partout dans l'app avec Ctrl+K (ou le bouton loupe en bas à droite) : lieux, minerais et plantes, plans, échanges Wikelo, commandes, en français ou en anglais, fautes de frappe tolérées. La fiche s'affiche à côté et Entrée ouvre le bon écran.
-- Réponses toutes faites, calculées sur ton PC et gratuites : « où trouver de l'ouratite », « hadanite à la main », « quelle touche pour le train d'atterrissage », « plan arrowhead », « raffinerie la plus proche », « où réparer ». Les lieux sont triés depuis l'endroit où tu es.
-- Assistant IA en option (ADR 0013) : avec ta clé API Claude, gardée dans le coffre de Windows, tu peux poser une question libre. Elle ne part que si tu cliques sur « Demander à l'IA », le coût estimé est affiché avant et le coût réel après. L'IA lit les données du Copilote et, si tu l'autorises, cherche sur trois sites vérifiés. Ta position et ta télémétrie ne sont jamais envoyées.
+### Recherche Ctrl+K et assistant IA
+
+- Recherche partout dans l'app avec Ctrl+K (ou « Rechercher » en haut du menu) : lieux, minerais et plantes, plans, échanges Wikelo, commandes, en français ou en anglais, fautes de frappe tolérées. La fiche s'affiche à côté et Entrée ouvre le bon écran.
+- Réponses toutes faites, calculées sur ton PC et gratuites : « où trouver de l'ouratite », « hadanite à la main », « quelle touche pour le train d'atterrissage », « plan arrowhead », « raffinerie la plus proche », « où réparer ». Les lieux sont triés depuis l'endroit où tu es, calcul fait sur ton PC.
+- Assistant IA en option (ADR 0013) : avec ta clé API Claude, gardée dans le coffre de Windows, tu peux poser une question libre. Elle ne part que si tu cliques sur « Demander à l'IA », le coût estimé est affiché avant et le coût réel après. L'IA lit les données du Copilote et, si tu l'autorises, cherche sur trois sites vérifiés. Ta position, ton vaisseau, ton solde, tes touches et tes rangs ne sont jamais envoyés : pour « le plus proche », c'est la recherche gratuite qui répond.
 - Réglages dans Paramètres : modèle (Haiku 5.5 par défaut, Sonnet 5.6 ou Opus 5.6), plafond par mois (5 $ par défaut), recherche web. Une réponse déjà payée est gardée : la reposer est gratuit.
 - Pas encore essayé avec une vraie clé ni en jeu : vérifié par tests et avec une API simulée.
-## À venir · encyclopédie du jeu
+
+### Encyclopédie du jeu
 
 - Nouvel écran « Encyclopédie » : une seule barre de recherche, en français ou en anglais, sans se soucier des accents ni d'une faute de frappe. Elle cherche parmi 11 000 fiches : objets, armes, armures, vaisseaux et véhicules, minerais et gemmes, lieux, contrats, plans.
 - Chaque fiche dit ce que c'est (fabricant, taille, caractéristiques et description du jeu) et où le trouver : boutiques qui le vendent ou le louent avec leur prix, caisses et adversaires qui peuvent le donner avec une chance estimée, astres et champs d'astéroïdes où le miner avec la part des gisements.
@@ -46,14 +61,14 @@ Validé pour le jeu : 5.0.0 par tests et en images avec un journal simulé. Aucu
 - Vue « Livraisons » : choisis d'où tu pars ou bien où tu vas, l'app liste les contrats de transport de fret qui peuvent y passer, regroupés par lieux possibles à l'autre bout, pour accepter ensemble ceux qui font le même trajet. 630 contrats lus dans les fichiers du jeu. Le serveur tire le vrai trajet et fixe la paie : l'app montre ce qui est possible, pas ce qui est proposé à l'instant.
 - Depuis un minerai on ouvre la fiche de la lune, et depuis une lune celle de chaque minerai qu'on y récolte.
 
-## À venir · plans, récompenses et Wikelo
+### Plans, récompenses et Wikelo
 
 - Données 5.0.0 des plans de fabrication, des contrats qui les donnent et des échanges Wikelo, avec recherche, conditions de rang et liste de chasse.
 - Nouvel écran « Plans » : quatre vues, Plans (recette, contrats qui donnent le plan, chance, rang demandé, effet de la qualité), Wikelo (ce qu'il demande, à cocher), Ma chasse (total de ce qu'il reste à réunir et où le miner), Mes rangs (à recopier du mobiGlas). Les plans reçus en jeu se cochent seuls.
 - Panneau « À gagner » dans Général : ce que tes contrats en cours peuvent rapporter.
 - L'app reconnaît le type de chaque contrat accepté (Game.log), donc ses récompenses possibles.
 
-## 0.8.0 · tes deux sticks à l'écran, et de quoi changer tes commandes
+## 0.8.0 (préversion, reprise dans la 0.9.0) · tes deux sticks à l'écran, et de quoi changer tes commandes
 
 Validée pour le jeu : 5.0.0 par tests et sur les vrais fichiers de commandes de Nate (profil Joystick Gremlin pour deux SOL-R 2, commandes du jeu 5.0). Pas encore d'essai dans l'app installée ; aucun profil écrit par l'app n'a encore été chargé en jeu.
 
@@ -64,7 +79,7 @@ Validée pour le jeu : 5.0.0 par tests et sur les vrais fichiers de commandes de
 - Les modifications s'accumulent, puis « Écrire le profil » crée un nouveau profil à charger en jeu. L'app ne touche ni au fichier que le jeu applique ni à Joystick Gremlin, et garde une copie de tes commandes d'avant.
 - Contrôles automatiques : commandes qui n'existent plus dans ce patch, commandes posées sur une entrée qu'aucun bouton n'envoie, actions qui partent ensemble sur le même bouton, et ce que le jeu n'a pas gardé du profil que tu avais chargé.
 
-## 0.7.0 · nouvelle identité « Verrière », écran Vol en scène
+## 0.7.0 (préversion, reprise dans la 0.9.0) · nouvelle identité « Verrière », écran Vol en scène
 
 Validée pour le jeu : 5.0.0 par tests et état simulé (croisière, combat, saut quantique, vaisseau posé, à pied, sans jeu). Pas encore d'essai en jeu de cette version.
 

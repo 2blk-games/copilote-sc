@@ -78,7 +78,7 @@
     {#if v.reglages.web}
       <ul class="sites">
         {#each v.sites as s (s.domaine)}
-          <li><b>{s.domaine}</b> : {s.fiable_pour}{#if s.limite}<span class="doux"> Limite : {s.limite}</span>{/if}</li>
+          <li><b>{s.domaine}</b> : {s.fiable_pour}{#if s.limite}{' '}<span class="doux">Limite : {s.limite}</span>{/if}</li>
         {/each}
       </ul>
     {/if}

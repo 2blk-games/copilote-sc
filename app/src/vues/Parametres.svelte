@@ -205,7 +205,7 @@
     <li>Elle lit Game.log, les anciens journaux, user.cfg et le mot de passe de télémétrie du profil du jeu. Elle n'écrit dans le dossier du jeu que si tu cliques : « L'activer pour moi » ci-dessus, ou les boutons de l'écran Traduction (avec copie de sauvegarde).</li>
     <li>Tout est gardé sur ton PC, dans le dossier de données ci-dessus. La télémétrie n'est envoyée nulle part.</li>
     <li>Ce qui contacte Internet : les prix publics de UEX (Trading, Encyclopédie et recherche), Star Citizen Wiki (Trading), le téléchargement d'une traduction quand tu cliques, et la recherche d'une nouvelle version sur GitHub au lancement.</li>
-    <li>L'assistant IA n'envoie rien tant que tu n'as pas mis ta clé et cliqué sur « Demander à l'IA ». Il envoie alors ta question à Anthropic, jamais ta position ni ta télémétrie.</li>
+    <li>L'assistant IA n'envoie rien tant que tu n'as pas mis ta clé et cliqué sur « Demander à l'IA ». Il envoie alors à Anthropic ta question, les fiches de données du jeu qu'il consulte pour y répondre et, si tu actives la recherche web, ce qu'il lit sur les sites autorisés. Jamais ta position, ton vaisseau, ton solde, ton pseudo, tes touches ni tes rangs.</li>
     <li>App non officielle, sans lien avec Cloud Imperium Games. Elle n'envoie une action au jeu que quand tu appuies sur un bouton de l'écran Actions, jamais toute seule.</li>
   </ul>
 </section>

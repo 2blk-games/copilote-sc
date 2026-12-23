@@ -4,7 +4,7 @@ resolver = "2"
 members = ["crates/gamelog", "crates/ia", "crates/journal", "crates/scanner", "crates/telemetrie", "crates/traduction", "app/src-tauri"]
 
 [workspace.package]
-version = "0.8.0"
+version = "0.9.0"
 edition = "2021"
 rust-version = "1.94.1"
 publish = false
