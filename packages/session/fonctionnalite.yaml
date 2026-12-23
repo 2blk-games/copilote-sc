@@ -42,3 +42,15 @@
     telemetrie: [actor.state.location]
   tests: [packages/session/tests/session.test.ts]
   notes: "Ordre « au plus proche », pas le plus court prouvé. À essayer en jeu sur une vraie tournée : noms de lieux des contrats reconnus par la carte ou non."
+- id: session.affaires
+  nom: Mes affaires (dernier lieu où chaque vaisseau a été quitté, dépôts notés par le joueur, notes de bord) et objectif d'épargne
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-23
+  verifie_par: [tests]
+  depend_de:
+    gamelog: [vaisseau_quitte]
+    telemetrie: [actor.state.location, actor.state.uec_balance]
+  tests: [packages/session/tests/session.test.ts]
+  notes: "Le lieu d'un vaisseau est celui du joueur quand il a lâché les commandes : à vérifier en jeu (sortie du siège en plein vol, vaisseau rangé ensuite). Dépôts, notes et objectif sont saisis."

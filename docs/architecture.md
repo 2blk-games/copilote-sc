@@ -264,15 +264,17 @@ Idées reprises de l'analyse de Spooner Systems (idées seulement, aucun code ni
 
 ### Écran Session (23 décembre 2026)
 
-Un écran pour ce qui entoure la partie, quel que soit le métier : `packages/session` (calculs, TypeScript pur) et `app/src/vues/Session.svelte` avec ses cinq vues dans `app/src/session/`.
+Un écran pour ce qui entoure la partie, quel que soit le métier : `packages/session` (calculs, TypeScript pur) et `app/src/vues/Session.svelte` avec ses six vues dans `app/src/session/`.
 
 - **Bilan** : une session va d'une arrivée dans l'univers (`entree_univers`) à la suivante. Le livre de comptes est la suite des événements `solde` de la télémétrie (chaque changement de solde avec son écart). Le jeu ne dit pas pourquoi le solde bouge : le motif est déduit de l'événement du Game.log le plus proche, à 20 s près (mission réussie, vente, achat, boutique), sinon « recette » ou « dépense ». Résumé copiable en texte.
 - **Partage** d'équipage : gains, frais remboursés d'abord, parts par équipier. Tout est saisi, rien n'est envoyé ni regroupé entre joueurs (licence du SDK) ; le joueur fait les virements en jeu.
 - **Minuteurs** : raffinage, vaisseau réclamé, rendez-vous. Le jeu n'annonce ni la durée ni la fin : le joueur recopie la durée lue en jeu, l'app garde l'heure de fin et l'annonce (bulle, et voix si elle est active). Aucune durée de jeu n'est codée.
 - **Tournée** de transport : les lots des contrats acceptés, saisis à la main (le jeu tire le trajet à l'offre et ne le donne nulle part), fusionnés en une suite d'arrêts au plus proche, en chargeant avant de livrer et dans la limite de la soute. Distances : `carte.json` du patch.
+- **Mes affaires** : le dernier lieu où le joueur a quitté les commandes de chaque vaisseau (`vaisseau_quitte` rapproché du dernier événement `lieu`), sans prétendre savoir où le vaisseau est aujourd'hui ; les dépôts notés par le joueur, rangés par lieu ; des notes libres. Le jeu ne donne ni l'inventaire ni la flotte.
+- **Objectif** d'épargne dans le bilan : montant saisi, reste à gagner et temps au rythme de la session.
 - **Avant de partir** : une liste à cocher que le joueur écrit.
 
-Les saisies (minuteurs, contrats, équipage, liste) sont un carnet gardé dans le stockage local de la vue web (`copilote.session.v1`), comme les préférences d'affichage : ce ne sont pas des faits de jeu, elles n'entrent pas dans le journal d'événements. Écartés faute de valeurs vérifiées en 5.0 : le cycle des hangars exécutifs de Pyro (les valeurs communautaires datent de la 4.10.3) et le journal de combat (lignes du Game.log non revues en 5.0).
+Les saisies (minuteurs, contrats, équipage, dépôts, notes, objectif, liste) sont un carnet gardé dans le stockage local de la vue web (`copilote.session.v1`), comme les préférences d'affichage : ce ne sont pas des faits de jeu, elles n'entrent pas dans le journal d'événements. Écartés faute de valeurs vérifiées en 5.0 : le cycle des hangars exécutifs de Pyro (les valeurs communautaires datent de la 4.10.3) et le journal de combat (lignes du Game.log non revues en 5.0).
 
 ## Structure du dépôt GitHub
 

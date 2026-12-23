@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   aAnnoncer, bilan, creerMinuteur, decouperSessions, etatMinuteur, lireDuree, mouvements, partager, phraseFin,
-  planifier, resumeTexte, trierMinuteurs, type Contrat, type Ev,
+  planifier, resumeTexte, trierMinuteurs, avancementObjectif, depotsParLieu, nomVaisseau, vaisseauxVus, type Contrat, type Ev,
 } from '../src/index';
 
 let n = 0;
@@ -150,5 +150,36 @@ describe('tournée de transport', () => {
     expect(t.arrets.map((a) => [a.lieu, a.livrer.length, a.charger.length])).toEqual([['Port Tressler', 1, 0], ['A', 0, 1], ['Port Tressler', 1, 0]]);
     expect(t.km).toBeNull();
     expect(planifier([{ id: 'x', nom: '', recompense: 5, lots: [lot('a', 1, 'A', 'B', { charge: true, livre: true })] }]).recompense).toBe(0);
+  });
+});
+
+describe('mes affaires', () => {
+  it('retrouve où chaque vaisseau a été quitté pour la dernière fois', () => {
+    const evs = [
+      ev(1, 'lieu', { chemin: ['Stanton', 'microTech', 'New Babbage'] }),
+      ev(5, 'vaisseau_quitte', { vaisseau: 'MISC_Prospector' }),
+      ev(10, 'vaisseau_quitte', { vaisseau: 'DRAK_Clipper' }),
+      ev(10, 'lieu', { chemin: ['Stanton', 'microTech', 'Port Tressler'] }, 3),
+      ev(30, 'lieu', { chemin: ['Stanton', 'ArcCorp', 'Area18'] }),
+      ev(31, 'vaisseau_quitte', { vaisseau: 'DRAK_Clipper' }),
+      ev(40, 'lieu', { chemin: ['Stanton', 'ArcCorp', 'Baijini Point'] }),
+    ];
+    const v = vaisseauxVus([...evs].reverse());
+    expect(v.map((x) => [x.modele, x.constructeur, x.lieu])).toEqual([['Clipper', 'DRAK', 'Area18'], ['Prospector', 'MISC', 'New Babbage']]);
+    expect(vaisseauxVus([ev(1, 'vaisseau_quitte', { vaisseau: 'RSI_Aurora_MR' })])[0]).toMatchObject({ modele: 'Aurora MR', lieu: null });
+    expect(nomVaisseau('Inconnu')).toEqual({ modele: 'Inconnu', constructeur: '' });
+  });
+  it('cherche et regroupe les dépôts par lieu', () => {
+    const d = (quoi: string, lieu: string) => ({ id: quoi, quoi, quantite: '1', lieu, noteLe: 0 });
+    const depots = [d('Armure lourde', 'Port Tressler'), d('Quantainium raffiné', 'ARC-L1'), d('Fusil P4', 'port tressler')];
+    expect(depotsParLieu(depots).map((g) => [g.lieu, g.depots.length])).toEqual([['ARC-L1', 1], ['Port Tressler', 2]]);
+    expect(depotsParLieu(depots, 'tressler armure').flatMap((g) => g.depots.map((x) => x.quoi))).toEqual(['Armure lourde']);
+    expect(depotsParLieu(depots, 'raffine')[0].lieu).toBe('ARC-L1');
+  });
+  it('dit ce qu’il manque pour un objectif et en combien de temps', () => {
+    expect(avancementObjectif(2_000_000, 1_500_000, 250_000)).toEqual({ part: 0.75, manque: 500_000, heures: 2, atteint: false });
+    expect(avancementObjectif(100, 150, 10)).toMatchObject({ part: 1, manque: 0, heures: null, atteint: true });
+    expect(avancementObjectif(100, null, 10)).toMatchObject({ part: 0, manque: null, heures: null });
+    expect(avancementObjectif(100, 10, -5).heures).toBeNull();
   });
 });

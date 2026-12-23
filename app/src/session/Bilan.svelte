@@ -1,8 +1,9 @@
 <script lang="ts">
   // Le bilan d'une session : résultat, gain par heure, livre de comptes, ce qui a été fait.
   import { Tuile, formatDuree, formatEcart, formatNombre } from '@copilote/ui';
-  import { bilan, resumeTexte, type Motif, type SessionJeu } from '@copilote/session';
+  import { avancementObjectif, bilan, resumeTexte, type Motif, type SessionJeu } from '@copilote/session';
   import { etat, horloge } from '../lib/etat.svelte';
+  import { carnet, enregistrerCarnet } from '../lib/session.svelte';
 
   let { sessions, erreur }: { sessions: SessionJeu[]; erreur: string } = $props();
 
@@ -30,6 +31,21 @@
     const max = Math.max(1, ...Object.values(b.parMotif).map(Math.abs));
     return (Object.keys(MOTIFS) as Motif[]).filter((m) => b.parMotif[m] !== 0).map((m) => ({ m, v: b.parMotif[m], p: (Math.abs(b.parMotif[m]) / max) * 100 }));
   });
+
+  // L'objectif d'épargne se mesure au solde d'aujourd'hui et au rythme de la session regardée.
+  let reglerObjectif = $state(false);
+  let nomObjectif = $state(carnet.objectif?.nom ?? '');
+  let montantObjectif = $state(carnet.objectif ? String(carnet.objectif.montant) : '');
+  const soldeActuel = $derived(etat.solde?.aUEC ?? b?.soldeFin ?? null);
+  const objectif = $derived(carnet.objectif ? avancementObjectif(carnet.objectif.montant, soldeActuel, b?.parHeure ?? null) : null);
+  function validerObjectif(e: SubmitEvent) {
+    e.preventDefault();
+    const montant = Math.round(Number(montantObjectif.replace(/[^\d]/g, '')) || 0);
+    carnet.objectif = montant > 0 ? { nom: nomObjectif.trim(), montant } : null;
+    enregistrerCarnet();
+    reglerObjectif = false;
+  }
+  const dureeObjectif = (h: number) => (h < 1 ? `${Math.max(1, Math.round(h * 60))} min` : h < 48 ? `${String(Math.round(h * 10) / 10).replace('.', ',')} h` : `${Math.round(h)} h`);
 
   const jour = (ms: number) => new Date(ms).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
   const heure = (ms: number) => new Date(ms).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
@@ -119,6 +135,25 @@
         {:else}<span class="c-vide">Rien gagné ni dépensé.</span>{/each}
         <span class="c-legende">Le jeu ne dit pas pourquoi le solde change : le motif est déduit de ce qui s'est passé au même moment dans le journal du jeu.</span>
       </Tuile>
+      <Tuile etiquette="Objectif" icone="solde" note={carnet.objectif?.nom || null}>
+        {#snippet outils()}<button type="button" class="petit" onclick={() => (reglerObjectif = !reglerObjectif)}>{reglerObjectif ? 'Annuler' : carnet.objectif ? 'Changer' : 'Fixer un objectif'}</button>{/snippet}
+        {#if reglerObjectif}
+          <form class="objectif" onsubmit={validerObjectif}>
+            <input type="text" bind:value={nomObjectif} placeholder="Pour quoi ? Ex. : Prospector" maxlength="40" aria-label="Nom de l'objectif" />
+            <input type="text" inputmode="numeric" bind:value={montantObjectif} placeholder="Prix en aUEC (vide = aucun)" aria-label="Montant de l'objectif en aUEC" />
+            <button type="submit" class="principal">Valider</button>
+          </form>
+        {:else if carnet.objectif && objectif}
+          <div class="part">
+            <span>{objectif.atteint ? 'Tu as de quoi l\'acheter' : objectif.manque === null ? 'Solde non reçu du jeu' : `Il manque ${formatNombre(objectif.manque)} aUEC`}</span>
+            <b>{formatNombre(carnet.objectif.montant)}</b>
+            <div class={['c-barre', objectif.atteint && 'ok']} style:--p={objectif.part * 100}><i></i></div>
+          </div>
+          {#if objectif.heures !== null}<span class="c-legende">Environ {dureeObjectif(objectif.heures)} de jeu au rythme de cette session.</span>{/if}
+        {:else}
+          <span class="c-vide">Tu économises pour un vaisseau ou une armure ? Note son prix : l'app te dit ce qu'il manque et en combien de temps au rythme de la session.</span>
+        {/if}
+      </Tuile>
       <Tuile etiquette="Ce que tu as fait" icone="lieu">
         <dl>
           <dt>Sauts quantiques</dt><dd>{b.sauts}</dd>
@@ -145,6 +180,8 @@
   .part { display: grid; grid-template-columns: 1fr auto; gap: 4px var(--e-3); align-items: baseline; }
   .part b { font-variant-numeric: tabular-nums; font-weight: 600; }
   .part .c-barre { grid-column: 1 / -1; }
+  .objectif { display: grid; grid-template-columns: 1fr 1fr auto; gap: var(--e-2); }
+  .objectif input { min-width: 0; }
   dl { display: grid; grid-template-columns: auto 1fr; gap: 6px var(--e-4); margin: 0; }
   dt { color: var(--c-texte-doux); font-size: var(--t-petit); }
   dd { margin: 0; }

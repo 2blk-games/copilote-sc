@@ -1,6 +1,6 @@
 <script lang="ts">
   // Écran Session : ce que la partie a rapporté, comment le partager, les comptes à rebours,
-  // la tournée de livraison et la liste d'avant départ. Le bilan vient du journal ; le reste
+  // la tournée de livraison, où sont tes affaires et la liste d'avant départ. Le bilan vient du journal ; le reste
   // est saisi par le joueur et reste sur ce PC.
   import { onMount } from 'svelte';
   import { Onglets } from '@copilote/ui';
@@ -12,15 +12,17 @@
   import Partage from '../session/Partage.svelte';
   import Minuteurs from '../session/Minuteurs.svelte';
   import Tournee from '../session/Tournee.svelte';
+  import Affaires from '../session/Affaires.svelte';
   import Depart from '../session/Depart.svelte';
 
   let vue = $state('bilan');
-  let sessions = $state<SessionJeu[]>([]);
+  let evenements = $state.raw<Ev[]>([]);
+  const sessions = $derived<SessionJeu[]>(decouperSessions(evenements));
   let erreur = $state('');
 
   async function relire() {
     try {
-      sessions = decouperSessions((await api.derniersEvenements(2000)) as Ev[]);
+      evenements = (await api.derniersEvenements(2000)) as Ev[];
       erreur = '';
     } catch (e) {
       erreur = String(e);
@@ -40,6 +42,7 @@
     { id: 'partage', nom: 'Partage' },
     { id: 'minuteurs', nom: enCours ? `Minuteurs (${enCours})` : 'Minuteurs' },
     { id: 'tournee', nom: aLivrer ? `Tournée (${aLivrer})` : 'Tournée' },
+    { id: 'affaires', nom: 'Mes affaires' },
     { id: 'depart', nom: aFaire && aFaire < carnet.depart.length ? `Avant de partir (${aFaire})` : 'Avant de partir' },
   ]);
 </script>
@@ -54,6 +57,7 @@
     {:else if vue === 'partage'}<Partage {sessions} />
     {:else if vue === 'minuteurs'}<Minuteurs />
     {:else if vue === 'tournee'}<Tournee />
+    {:else if vue === 'affaires'}<Affaires {evenements} />
     {:else}<Depart />{/if}
   </div>
 </div>

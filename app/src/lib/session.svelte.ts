@@ -1,7 +1,7 @@
 // Le carnet de session : minuteurs, contrats de transport, équipage, liste d'avant départ.
 // Tout est saisi par le joueur et gardé dans le stockage local de la vue web, sur ce PC seulement
 // (rien ne part sur le réseau). Les fenêtres détachées lisent le même carnet.
-import { aAnnoncer, phraseFin, type Contrat, type Membre, type Minuteur } from '@copilote/session';
+import { aAnnoncer, phraseFin, type Contrat, type Depot, type Membre, type Minuteur } from '@copilote/session';
 import { horloge } from './etat.svelte';
 import { reglages } from './reglages.svelte';
 import { dire } from './voix.svelte';
@@ -21,6 +21,11 @@ export interface Carnet {
   caisse: number;
   gains: number;
   frais: number;
+  /** Ce que le joueur a noté avoir laissé quelque part. */
+  depots: Depot[];
+  notes: string;
+  /** Ce pour quoi le joueur économise ; null = pas d'objectif. */
+  objectif: { nom: string; montant: number } | null;
 }
 
 /** Liste de départ proposée la première fois ; le joueur la change comme il veut. */
@@ -42,6 +47,7 @@ function defaut(): Carnet {
     minuteurs: [], contrats: [], capacite: null,
     depart: DEPART_DEFAUT.map((texte) => ({ id: nouvelId(), texte, fait: false })),
     equipage: [{ nom: 'Moi', parts: 1 }], caisse: 0, gains: 0, frais: 0,
+    depots: [], notes: '', objectif: null,
   };
 }
 
