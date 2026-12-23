@@ -1,5 +1,6 @@
 // Le bilan d'une session de jeu, calculé sur le journal d'événements. Fonctions pures.
-// Une session commence à l'arrivée dans l'univers (`entree_univers`) et finit à la suivante.
+// Une session commence à l'arrivée dans l'univers (`entree_univers`) ou après deux heures sans rien,
+// et finit à son dernier événement : le temps jeu fermé n'est jamais compté comme du jeu.
 // Chaque changement de solde vu par la télémétrie est un événement `solde` avec son écart :
 // c'est le livre de comptes. Le jeu ne dit pas pourquoi le solde bouge, on le déduit de
 // l'événement du Game.log le plus proche (mission terminée, achat, vente).
@@ -16,9 +17,11 @@ export interface Ev {
 export interface SessionJeu {
   /** Arrivée dans l'univers, ou premier événement connu si l'arrivée manque. */
   debut: number;
-  /** Début de la session suivante ; null pour la dernière. */
+  /** Dernier événement de la session ; null si elle est en cours (elle court jusqu'à maintenant). */
   fin: number | null;
   evenements: Ev[];
+  /** Une partie de ses événements n'a pas été lue : ses totaux sont partiels. */
+  tronquee?: boolean;
 }
 
 export type Motif = 'mission' | 'vente' | 'achat' | 'boutique' | 'recette' | 'depense';
@@ -50,24 +53,87 @@ export interface Bilan {
   plans: string[];
   lieux: string[];
   sauts: number;
+  tronquee: boolean;
 }
 
 const nombre = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const texte = (v: unknown) => (typeof v === 'string' && v ? v : null);
 
+/** Sans aucun événement pendant ce temps, on considère que le joueur avait arrêté. */
+export const COUPURE_MS = 2 * 3600 * 1000;
+/** Sans télémétrie, le jeu est tenu pour ouvert pendant ce temps après le dernier événement. */
+export const REPLI_EN_JEU_MS = 30 * 60 * 1000;
+
+/** Écrits au lancement du jeu, avant l'arrivée dans l'univers : ils n'appartiennent à aucune partie. */
+const EN_TETES = new Set(['version_jeu', 'branche_jeu']);
+
+export interface OptionsDecoupe {
+  /** La dernière session est en train d'être jouée (voir `enPartie`). */
+  enCours?: boolean;
+  /** Le journal n'a été lu en entier qu'à partir de cet instant (voir `lectureComplete`). */
+  completDepuis?: number | null;
+}
+
 /** Range les événements par session, de la plus ancienne à la plus récente. */
-export function decouperSessions(evenements: Ev[]): SessionJeu[] {
-  const tries = [...evenements].sort((a, b) => a.ts_ms - b.ts_ms || a.id - b.id);
+export function decouperSessions(evenements: Ev[], { enCours = false, completDepuis = null }: OptionsDecoupe = {}): SessionJeu[] {
+  const tries = evenements.filter((e) => !EN_TETES.has(e.genre)).sort((a, b) => a.ts_ms - b.ts_ms || a.id - b.id);
   const sessions: SessionJeu[] = [];
   for (const e of tries) {
-    if (e.genre === 'entree_univers' || sessions.length === 0) {
-      const precedente = sessions[sessions.length - 1];
-      if (precedente) precedente.fin = e.ts_ms;
-      sessions.push({ debut: e.ts_ms, fin: null, evenements: [] });
+    const s = sessions[sessions.length - 1];
+    if (!s || e.genre === 'entree_univers' || e.ts_ms - s.fin! > COUPURE_MS) {
+      sessions.push({ debut: e.ts_ms, fin: e.ts_ms, evenements: [e], tronquee: completDepuis !== null && e.ts_ms < completDepuis });
+    } else {
+      s.evenements.push(e);
+      s.fin = e.ts_ms;
     }
-    sessions[sessions.length - 1].evenements.push(e);
   }
+  if (enCours && sessions.length) sessions[sessions.length - 1].fin = null;
   return sessions;
+}
+
+/** L'heure du dernier événement de jeu, en-têtes de lancement exclus. */
+export function dernierEvenement(evenements: Ev[]): number | null {
+  let dernier: number | null = null;
+  for (const e of evenements) if (!EN_TETES.has(e.genre) && (dernier === null || e.ts_ms > dernier)) dernier = e.ts_ms;
+  return dernier;
+}
+
+/**
+ * Le joueur est-il en train de jouer la dernière session ? `contexte` et `telemetrie` viennent de
+ * l'état en direct. Quand la télémétrie ne parle pas, on se fie à l'âge du dernier événement.
+ */
+export function enPartie(contexte: string | null, telemetrie: string, dernier: number | null, maintenant: number): boolean {
+  if (dernier === null || maintenant - dernier > COUPURE_MS) return false;
+  if (contexte !== null) return true;
+  if (telemetrie === 'connectee' || telemetrie === 'deconnectee') return false; // au menu, ou jeu fermé
+  return maintenant - dernier < REPLI_EN_JEU_MS;
+}
+
+/** Les événements dont dépendent les chiffres du bilan. */
+const GENRES_BILAN = new Set([
+  'entree_univers', 'solde', 'lieu', 'contrat_accepte', 'mission_terminee', 'plan_recu', 'quantum_arrivee',
+  'vente_marchandise', 'achat_marchandise', 'achat_boutique',
+]);
+
+/**
+ * Le journal se lit par lots bornés, un par genre. Rend l'instant depuis lequel tout ce qui compte
+ * pour le bilan a été lu, ou null si rien ne manque.
+ */
+export function lectureComplete(lots: { genre: string; total: number; lus: Ev[] }[]): number | null {
+  let depuis: number | null = null;
+  for (const l of lots) {
+    if (!GENRES_BILAN.has(l.genre) || l.total <= l.lus.length || !l.lus.length) continue;
+    const plusAncien = l.lus.reduce((m, e) => Math.min(m, e.ts_ms), Infinity);
+    depuis = Math.max(depuis ?? plusAncien, plusAncien);
+  }
+  return depuis;
+}
+
+/** Ajoute les événements pas encore connus ; rend la même liste s'il n'y a rien de neuf. */
+export function fusionner(connus: Ev[], lus: Ev[]): Ev[] {
+  const vus = new Set(connus.map((e) => e.id));
+  const neufs = lus.filter((e) => !vus.has(e.id) && vus.add(e.id));
+  return neufs.length ? [...connus, ...neufs] : connus;
 }
 
 /** Écart de temps toléré entre un changement de solde et l'événement qui l'explique. */
@@ -173,6 +239,7 @@ export function bilan(session: SessionJeu, maintenant: number): Bilan {
     plans: evs.filter((e) => e.genre === 'plan_recu').map((e) => texte(e.donnees.nom) ?? '').filter(Boolean),
     lieux: [...new Set(lieux)],
     sauts: evs.filter((e) => e.genre === 'quantum_arrivee').length,
+    tronquee: !!session.tronquee,
   };
 }
 
@@ -184,6 +251,7 @@ const duree = (s: number) => (s < 3600 ? `${Math.round(s / 60)} min` : `${Math.f
 export function resumeTexte(b: Bilan): string {
   const jour = new Date(b.debut).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
   const lignes = [`Session Star Citizen du ${jour} : ${duree(b.dureeS)} de jeu`];
+  if (b.tronquee) lignes.push('Début de session non lu : chiffres partiels');
   lignes.push(`Résultat : ${signe(b.net)} aUEC` + (b.parHeure !== null ? ` (${signe(b.parHeure)} par heure)` : ''));
   if (b.recettes || b.depenses) lignes.push(`Recettes ${milliers(b.recettes)} aUEC, dépenses ${milliers(b.depenses)} aUEC`);
   if (b.missions.reussies) lignes.push(`Missions réussies : ${b.missions.reussies}` + (b.missions.titres.length ? ` (${[...new Set(b.missions.titres)].slice(0, 5).join(', ')})` : ''));

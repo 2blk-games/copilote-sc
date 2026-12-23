@@ -4,7 +4,7 @@
   import { onMount } from 'svelte';
   import { openUrl } from '@tauri-apps/plugin-opener';
   import { Pastille } from '@copilote/ui';
-  import { coutEstime, coutLisible, MODELES, type Modele } from '@copilote/assistant';
+  import { coutEstime, coutLisible, coutMaximal, MODELES, type Modele } from '@copilote/assistant';
   import { api, type ReglagesIa } from '../lib/api';
   import { chargerIa, ia } from '../lib/assistant.svelte';
 
@@ -66,7 +66,7 @@
         </button>
       {/each}
     </div>
-    <p class="doux">Les coûts sont des ordres de grandeur ; le coût réel de chaque réponse est affiché sous elle.</p>
+    <p class="doux">Les coûts sont des ordres de grandeur ; le coût réel de chaque réponse est affiché sous elle. Une question s'arrête d'elle-même à {coutMaximal(Infinity)}. Arrêtée ou en erreur, elle peut quand même être comptée : Anthropic facture ce qui a été traité.</p>
 
     <h3>Garde-fous</h3>
     <label class="case">Plafond par mois
@@ -82,7 +82,9 @@
         {/each}
       </ul>
     {/if}
-    <p class="doux">Ce qui part chez Anthropic quand tu cliques : ta question, et les fiches du jeu que l'IA consulte. Ta position, ton solde, ton journal et ta télémétrie ne sont jamais envoyés.</p>
+    <h3>Ce qui part chez Anthropic</h3>
+    <p class="doux"><b>Quand tu cliques :</b> ta question (avec les échanges qui précèdent si tu poses une suite), les fiches de données du jeu que l'IA consulte{v.reglages.web ? ', et ses recherches avec les pages des sites autorisés ci-dessus' : ''}.</p>
+    <p class="doux"><b>Jamais :</b> ta position, ton vaisseau, ton solde, ton pseudo, tes touches, tes rangs de réputation, Game.log. L'IA ne peut donc pas dire ce qui est le plus proche de toi : la recherche gratuite (Ctrl+K) le fait sur ton PC.</p>
     {#if message}<p class="message">{message}</p>{/if}
   </section>
 {/if}

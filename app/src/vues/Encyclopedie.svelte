@@ -20,6 +20,14 @@
     champ?.focus();
   });
 
+  // La saisie est immédiate, le calcul attend une courte pause : une recherche floue coûte cher.
+  let cherchee = $state(vue.recherche);
+  $effect(() => {
+    const texte = vue.recherche;
+    const t = setTimeout(() => (cherchee = texte), texte.trim() ? 120 : 0);
+    return () => clearTimeout(t);
+  });
+
   const index = $derived(lIndex());
   const GENRES: { id: GenreFiche | ''; nom: string }[] = [
     { id: '', nom: 'Tout' }, { id: 'objet', nom: 'Objets' }, { id: 'vaisseau', nom: 'Vaisseaux' }, { id: 'materiau', nom: 'Matériaux' },
@@ -32,11 +40,11 @@
   const liste = $derived.by((): Fiche[] => {
     if (!index) return [];
     const genres = vue.genre ? [vue.genre] : undefined;
-    if (vue.recherche.trim()) return chercher(index, vue.recherche, { genres, max: 400 }).map((r) => r.fiche);
+    if (cherchee.trim()) return chercher(index, cherchee, { genres, max: 400 }).map((r) => r.fiche);
     // Sans recherche : on feuillette le genre choisi, par ordre alphabétique.
     return vue.genre ? index.fiches.filter((f) => f.genre === vue.genre).sort((a, b) => collator.compare(a.nom_fr ?? a.nom, b.nom_fr ?? b.nom)) : [];
   });
-  $effect(() => { void vue.recherche; void vue.genre; limite = 80; });
+  $effect(() => { void cherchee; void vue.genre; limite = 80; });
 
   const fiche = $derived(index ? (index.parId.get(vue.choisie ?? '')?.fiche ?? liste[0] ?? null) : null);
   const detail = $derived.by(() => { void prix.revision; return index && fiche ? lireFiche(index, fiche.id, { complet: true }) : null; });
@@ -100,7 +108,7 @@
       <section class="c-plaque gauche" aria-label="Recherche">
         <input type="search" bind:this={champ} placeholder="Un objet, un vaisseau, un minerai, un lieu…" aria-label="Chercher dans l'encyclopédie"
           bind:value={vue.recherche} oninput={() => (vue.choisie = null)} />
-        {#if vue.recherche.trim() || vue.genre}
+        {#if cherchee.trim() || vue.genre}
           <p class="c-legende compte" role="status">{liste.length >= 400 ? 'Plus de 400 fiches, précise ta recherche' : `${liste.length.toLocaleString('fr-FR')} fiche${liste.length > 1 ? 's' : ''}`}</p>
         {/if}
         <ul class="liste">
@@ -112,8 +120,8 @@
               </button>
             </li>
           {:else}
-            {#if vue.recherche.trim()}
-              <li class="c-vide rien">Rien ne correspond à « {vue.recherche.trim()} ». Essaie un autre mot, en français ou en anglais.</li>
+            {#if cherchee.trim()}
+              <li class="c-vide rien">Rien ne correspond à « {cherchee.trim()} ». Essaie un autre mot, en français ou en anglais.</li>
             {:else}
               <li class="rien">
                 <p class="c-vide">Tape un nom, en français ou en anglais. Par exemple :</p>
@@ -143,7 +151,7 @@
                     <table class="c-tableau">
                       <thead><tr><th>Boutique</th><th>Lieu</th><th class="nombre">Prix</th></tr></thead>
                       <tbody>
-                        {#each achats.slice(0, toutAchat ? 999 : 8) as t (t.lieuId + t.prix)}
+                        {#each achats.slice(0, toutAchat ? 999 : 8) as t, i (i)}
                           <tr><td>{t.nom}</td><td class="doux">{t.detail}</td><td class="nombre">{aUEC(t.prix!)}</td></tr>
                         {/each}
                       </tbody>
@@ -158,7 +166,7 @@
                   <Tuile etiquette="Où le louer" icone="horloge" note={`à partir de ${aUEC(locations[0].prix_location!)} par jour`}>
                     <table class="c-tableau">
                       <thead><tr><th>Loueur</th><th>Lieu</th><th class="nombre">Un jour</th></tr></thead>
-                      <tbody>{#each locations.slice(0, 10) as t (t.lieuId + t.prix_location)}<tr><td>{t.nom}</td><td class="doux">{t.detail?.replace(/^location · /, '')}</td><td class="nombre">{aUEC(t.prix_location!)}</td></tr>{/each}</tbody>
+                      <tbody>{#each locations.slice(0, 10) as t, i (i)}<tr><td>{t.nom}</td><td class="doux">{t.detail?.replace(/^location · /, '')}</td><td class="nombre">{aUEC(t.prix_location!)}</td></tr>{/each}</tbody>
                     </table>
                   </Tuile>
                 {/if}
@@ -168,7 +176,7 @@
                 <Tuile etiquette="Où le ramasser" icone="lieu" note={`${butin.length} source${butin.length > 1 ? 's' : ''}`}>
                   <table class="c-tableau">
                     <thead><tr><th>Caisse ou adversaire</th><th class="nombre">Chance par tirage</th></tr></thead>
-                    <tbody>{#each butin.slice(0, toutButin ? 999 : 8) as t (t.lieuId)}<tr><td>{t.nom}</td><td class="nombre">{pct(t.chance_pct)}</td></tr>{/each}</tbody>
+                    <tbody>{#each butin.slice(0, toutButin ? 999 : 8) as t, i (i)}<tr><td>{t.nom}</td><td class="nombre">{pct(t.chance_pct)}</td></tr>{/each}</tbody>
                   </table>
                   {#if butin.length > 8 && !toutButin}<button type="button" class="petit suite" onclick={() => (toutButin = true)}>Les {butin.length} sources</button>{/if}
                   <p class="c-legende">Chance estimée d'après les tables de butin du jeu. Le jeu ne nomme pas ses tables et les fichiers ne disent pas dans quel lieu précis chacune sert.</p>
@@ -181,7 +189,7 @@
                     <table class="c-tableau">
                       <thead><tr><th>Astre ou champ</th><th class="nombre">Part des gisements</th></tr></thead>
                       <tbody>
-                        {#each gisements.filter((g) => g.detail === mode) as t (t.lieuId)}
+                        {#each gisements.filter((g) => g.detail === mode) as t, i (i)}
                           <tr>
                             <td>{#if existe(t.lieuId)}<button type="button" class="lien" onclick={() => ouvrir(t.lieuId)}>{t.nom}</button>{:else}{t.nom}{/if}</td>
                             <td class="nombre">{pct(t.chance_pct)}</td>
@@ -201,7 +209,7 @@
                   {#each Object.entries(gisementsLieu) as [mode, parts] (mode)}
                     <h3>{mode}</h3>
                     <ul class="parts">
-                      {#each parts as p (p.id)}
+                      {#each parts as p, i (i)}
                         <li><button type="button" class="lien" onclick={() => ouvrir(p.id)}>{p.materiau}</button><b>{pct(p.part_pct)}</b></li>
                       {/each}
                     </ul>
@@ -211,13 +219,13 @@
 
               {#if Array.isArray(detail.recompenses)}
                 <Tuile etiquette="Récompenses" icone="contrat">
-                  <ul class="simple">{#each detail.recompenses as r (r)}<li>{r}</li>{/each}</ul>
+                  <ul class="simple">{#each detail.recompenses as r, i (i)}<li>{r}</li>{/each}</ul>
                   <p class="c-legende">{detail.remarque}</p>
                 </Tuile>
               {/if}
               {#if Array.isArray(detail.recette)}
                 <Tuile etiquette="Recette" icone="plan">
-                  <ul class="simple">{#each detail.recette as r (r)}<li>{r}</li>{/each}</ul>
+                  <ul class="simple">{#each detail.recette as r, i (i)}<li>{r}</li>{/each}</ul>
                   <p class="c-legende">Le détail (contrats qui donnent le plan, effet de la qualité) est dans l'écran Plans.</p>
                 </Tuile>
               {/if}

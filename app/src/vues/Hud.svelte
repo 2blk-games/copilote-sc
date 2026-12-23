@@ -8,6 +8,7 @@
   import { etat, horloge } from '../lib/etat.svelte';
   import { reglages } from '../lib/reglages.svelte';
   import { carnet } from '../lib/session.svelte';
+  import { chargerLieux, distanceLieux } from '../lib/lieux.svelte';
   import { ALERTES } from '../lib/voix.svelte';
   import { hudVisible, lignesHud, suiviAlertes } from '../lib/hud';
 
@@ -16,8 +17,11 @@
   // Un minuteur qui vient de finir s'annonce comme une alerte, une demi-minute.
   const minuteurFini = $derived(carnet.minuteurs.find((m) => m.fin <= horloge.maintenant && horloge.maintenant - m.fin < 30_000) ?? null);
   const alerte = $derived(suivre(etat, visible, horloge.maintenant) ?? (minuteurFini ? phraseFin(minuteurFini) : null));
-  // Sans carte chargée ici : l'ordre de la tournée se fait sans distances, c'est le premier arrêt utile.
-  const arret = $derived(planifier(carnet.contrats, { depart: etat.lieu?.chemin[etat.lieu.chemin.length - 1] ?? null, capacite: carnet.capacite }).arrets[0]?.lieu ?? null);
+  // La carte ne se charge que s'il y a une tournée : le même ordre des arrêts que l'écran Session.
+  $effect(() => { if (carnet.contrats.length) chargerLieux().catch(() => {}); });
+  // À part : la tournée n'est recalculée que si le nom du lieu change, pas à chaque état reçu.
+  const ici = $derived(etat.lieu?.chemin[etat.lieu.chemin.length - 1] ?? null);
+  const arret = $derived(planifier(carnet.contrats, { depart: ici, capacite: carnet.capacite, distance: distanceLieux }).arrets[0]?.lieu ?? null);
   const lignes = $derived(lignesHud(carnet.minuteurs, arret, horloge.maintenant));
   const enVoyage = $derived(etat.quantum?.etat === 'voyage' && etat.quantum.etaS != null);
   const quelqueChose = $derived(!!alerte || enVoyage || !!etat.mission || !!etat.lieu?.juridiction || !!etat.lieu?.armistice || lignes.length > 0);

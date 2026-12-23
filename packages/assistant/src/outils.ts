@@ -1,9 +1,10 @@
 // Les outils que l'IA peut appeler. Tous lisent les données du patch, aucun n'écrit ni n'agit dans le jeu.
 // Ce sont les mêmes calculs que la recherche gratuite : l'IA n'a aucun chiffre que l'app ne puisse montrer.
-import { BESOINS, lieuxPour, parDistance } from '@copilote/carte';
+// Elle en a moins : rien de ce qui vient du joueur (position, touches, rangs) n'entre ici, voir `creerOutilsIa`.
+import { BESOINS, lieuxPour } from '@copilote/carte';
 import { filAriane, type Contexte } from './contexte';
 import type { GenreFiche, Source } from './fiches';
-import { gisementsDe } from './sources';
+import { creerSources, gisementsDe } from './sources';
 
 export interface DefOutil {
   nom: string;
@@ -30,13 +31,13 @@ export const OUTILS: DefOutil[] = [
   {
     nom: 'lire_fiche',
     description:
-      'Lit le détail d\'une fiche par son identifiant (donné par « chercher »). Selon le genre : services et position d\'un lieu, zones où trouver un matériau, recette d\'un plan et contrats qui le donnent, ce que demande un échange Wikelo, touches attribuées à une commande, boutiques et prix d\'un objet quand ils sont connus.',
+      'Lit le détail d\'une fiche par son identifiant (donné par « chercher »). Selon le genre : services et position d\'un lieu, zones où trouver un matériau, recette d\'un plan et contrats qui le donnent, ce que demande un échange Wikelo, touche par défaut d\'une commande (pas celles que le joueur a réglées), boutiques et prix d\'un objet quand ils sont connus.',
     schema: { type: 'object', properties: { id: { type: 'string', description: 'Par exemple « materiau:ouratite ».' } }, required: ['id'] },
   },
   {
     nom: 'ou_trouver_materiau',
     description:
-      'Zones (planètes, lunes, champs d\'astéroïdes) où récolter un matériau, triées par part décroissante puis par distance depuis le joueur. La distance est calculée par l\'app ; elle est absente si la position du joueur est inconnue.',
+      'Zones (planètes, lunes, champs d\'astéroïdes) où récolter un matériau, triées par part décroissante. La position du joueur n\'est pas transmise : l\'ordre ne dit rien de ce qui est proche de lui.',
     schema: {
       type: 'object',
       properties: {
@@ -48,7 +49,7 @@ export const OUTILS: DefOutil[] = [
   },
   {
     nom: 'lieux_avec_service',
-    description: 'Lieux qui offrent un service, du plus proche au plus lointain depuis le joueur quand sa position est connue.',
+    description: 'Lieux qui offrent un service, rangés par système et par astre. La position du joueur n\'est pas transmise : aucun de ces lieux ne peut être dit « le plus proche ».',
     schema: {
       type: 'object',
       properties: { service: { type: 'string', enum: BESOINS.map((b) => b.id), description: BESOINS.map((b) => `${b.id} = ${b.titre}`).join(' ; ') } },
@@ -62,7 +63,27 @@ export const OUTILS: DefOutil[] = [
   },
 ];
 
+/** Le moteur coupe un résultat d'outil à 12 000 octets. */
+const LIEUX_MAX = 130;
+
 const texte = (v: unknown): string => (typeof v === 'string' ? v : '');
+
+/** Ce que l'IA sait du joueur : rien. */
+export const contextePourIa = (c: Contexte): Contexte => ({ ...c, ici: null, liaisons: [], mesRangs: {} });
+
+/**
+ * Les outils tels que l'IA les appelle, sur un contexte et des sources sans aucune donnée du joueur.
+ * À créer une fois : ils ne suivent ni la position, ni les touches, ni les rangs, c'est voulu.
+ */
+export function creerOutilsIa(contexte: Contexte): (nom: string, entree: Record<string, unknown>) => string {
+  const c = contextePourIa(contexte);
+  const source = creerSources(c);
+  return (nom, entree) => executerOutil(nom, entree, c, source);
+}
+
+/** Champs calculés pour le joueur : même vides ou faux, ils n'ont rien à faire dans une réponse d'outil. */
+const CHAMPS_DU_JOUEUR = new Set(['distance_km', 'tes_touches', 'acces']);
+const ecrire = (v: unknown): string => JSON.stringify(v, (cle, x) => (CHAMPS_DU_JOUEUR.has(cle) ? undefined : x));
 
 /** Exécute un outil et renvoie son résultat en JSON compact. Lève une erreur lisible par le modèle. */
 export function executerOutil(nom: string, entree: Record<string, unknown>, c: Contexte, source: Source): string {
@@ -70,12 +91,12 @@ export function executerOutil(nom: string, entree: Record<string, unknown>, c: C
     case 'chercher': {
       const genres = Array.isArray(entree.genres) ? (entree.genres.filter((g) => GENRES.includes(g as GenreFiche)) as GenreFiche[]) : undefined;
       const r = source.chercher(texte(entree.texte), { genres: genres?.length ? genres : undefined, max: 12 });
-      return JSON.stringify(r.length ? r.map((t) => ({ ...t.fiche, note: Math.round(t.note * 100) / 100 })) : { resultat: 'aucune fiche', conseil: 'essaie un autre nom, en anglais ou en français' });
+      return ecrire(r.length ? r.map((t) => ({ ...t.fiche, note: Math.round(t.note * 100) / 100 })) : { resultat: 'aucune fiche', conseil: 'essaie un autre nom, en anglais ou en français' });
     }
     case 'lire_fiche': {
       const d = source.lire(texte(entree.id));
       if (!d) throw new Error(`fiche inconnue : ${texte(entree.id)} (utilise « chercher » pour trouver l'identifiant)`);
-      return JSON.stringify(d);
+      return ecrire(d);
     }
     case 'ou_trouver_materiau': {
       const demande = texte(entree.id).replace(/^materiau:/, '');
@@ -91,9 +112,8 @@ export function executerOutil(nom: string, entree: Record<string, unknown>, c: C
         }
       }
       if (!lignes.length) throw new Error(`aucun gisement connu pour « ${id} » dans les données ${c.gisements.version_jeu}`);
-      return JSON.stringify({
+      return ecrire({
         materiau: id,
-        position_du_joueur_connue: !!c.ici,
         zones: lignes.slice(0, 12).map(({ lieu: _lieu, ...l }) => l),
         remarque: 'part_pct = part du matériau parmi les gisements de la zone pour ce mode ; ni densité ni chance par roche.',
       });
@@ -101,15 +121,13 @@ export function executerOutil(nom: string, entree: Record<string, unknown>, c: C
     case 'lieux_avec_service': {
       const besoin = BESOINS.find((b) => b.id === entree.service);
       if (!besoin) throw new Error(`service inconnu : ${texte(entree.service)}`);
-      const tous = lieuxPour(c.atlas, besoin);
-      const tries = c.ici ? parDistance(c.atlas, c.ici, tous) : tous.map((o) => ({ o, km: Infinity }));
-      return JSON.stringify({
-        service: besoin.titre, position_du_joueur_connue: !!c.ici, note: besoin.note,
-        lieux: tries.slice(0, 10).map(({ o, km }) => ({ nom: o.nom, ou: filAriane(o), distance_km: Number.isFinite(km) ? Math.round(km) : undefined })),
-      });
+      const tous = lieuxPour(c.atlas, besoin)
+        .map((o) => ({ nom: o.nom, ou: filAriane(o) }))
+        .sort((a, b) => a.ou.localeCompare(b.ou) || a.nom.localeCompare(b.nom));
+      return ecrire({ service: besoin.titre, note: besoin.note, total: tous.length, lieux: tous.slice(0, LIEUX_MAX) });
     }
     case 'etat_donnees':
-      return JSON.stringify({
+      return ecrire({
         version_du_jeu: c.versionJeu,
         paquets: {
           carte: { lu_le: c.atlas.paquet.lu_le, confiance: c.atlas.paquet.confiance },
@@ -130,7 +148,7 @@ export function libelleEtape(nom: string, entree: Record<string, unknown>): stri
     case 'chercher': return `Je cherche « ${texte(entree.texte)} » dans les données du jeu`;
     case 'lire_fiche': return `Je lis la fiche ${texte(entree.id).replace(/^[a-z]+:/, '')}`;
     case 'ou_trouver_materiau': return 'Je classe les zones de récolte';
-    case 'lieux_avec_service': return 'Je classe les lieux par distance';
+    case 'lieux_avec_service': return 'Je liste les lieux qui offrent ce service';
     case 'etat_donnees': return 'Je vérifie la version des données';
     default: return `Outil ${nom}`;
   }

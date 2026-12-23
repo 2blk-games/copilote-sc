@@ -127,6 +127,7 @@ export function repondre(question: string, c: Contexte, source: Source): Reponse
       if (r) return r;
     }
     if (intention === 'acheter') {
+      if (t) return voulaisTuDire(trouvees, origine);
       return {
         forme: 'acheter', titre: `Où acheter « ${a.sujet} »`, lignes: [], origine, incomplet: true,
         note: 'Les boutiques et leurs prix ne sont pas dans les données de l\'app pour cet objet. Les fichiers du jeu ne contiennent ni prix ni stocks : l\'IA peut chercher sur les sites vérifiés.',
@@ -136,6 +137,16 @@ export function repondre(question: string, c: Contexte, source: Source): Reponse
   const meilleur: Trouvee | undefined = source.chercher(a.sujet, { max: 3 })[0];
   if (meilleur && meilleur.note >= (a.intentions.length ? 0.6 : 0.9)) return repondreFiche(meilleur.fiche, null, c, source, origine);
   return null;
+}
+
+/** Des noms approchants, trop peu sûrs pour répondre à leur place : le joueur choisit. */
+function voulaisTuDire(trouvees: Trouvee[], origine: string): Reponse {
+  const nom = (f: Fiche) => f.nom_fr ?? f.nom;
+  const lignes = trouvees
+    .filter((x, i) => trouvees.findIndex((y) => nom(y.fiche) === nom(x.fiche)) === i)
+    .slice(0, 3)
+    .map(({ fiche: f }) => ({ texte: nom(f), detail: f.sous_titre, cible: { module: 'encyclopedie' as const, fiche: f.id } }));
+  return { forme: 'acheter', titre: `Tu voulais dire ${lignes[0].texte} ?`, lignes, origine, incomplet: true };
 }
 
 function repondreService(id: string, c: Contexte, origine: string): Reponse | null {

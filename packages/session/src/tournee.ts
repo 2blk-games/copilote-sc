@@ -103,12 +103,12 @@ export function planifier(contrats: Contrat[], options: OptionsTournee = {}): To
     }
     if (!utiles.size) break; // soute pleine sans rien à livrer : ne peut pas arriver, garde-fou
     let choix: string | null = null;
-    let meilleur = Infinity;
+    let meilleur = { d: Infinity, poids: 0 };
     for (const [cle, u] of utiles) {
-      const d = ici ? (cleLieu(ici) === cle ? 0 : distance(ici, noms.get(cle)!)) : null;
       // Distance inconnue : après les lieux connus ; à égalité, là où il y a le plus à faire.
-      const note = (d ?? 1e15) - (u.livraisons * 2 + u.charges) * 1e-3;
-      if (note < meilleur) { meilleur = note; choix = cle; }
+      const d = (ici ? (cleLieu(ici) === cle ? 0 : distance(ici, noms.get(cle)!)) : null) ?? Number.MAX_VALUE;
+      const poids = u.livraisons * 2 + u.charges;
+      if (d < meilleur.d || (d === meilleur.d && poids > meilleur.poids)) { meilleur = { d, poids }; choix = cle; }
     }
     const lieu = noms.get(choix!)!;
     const d = ici ? (cleLieu(ici) === choix ? 0 : distance(ici, lieu)) : null;

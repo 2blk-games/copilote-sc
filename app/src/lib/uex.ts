@@ -58,10 +58,19 @@ export function versReleves(r: Reponses): Releve[] {
   return sortie;
 }
 
+/** Au-delà, on arrête d'attendre UEX (téléchargement compris). */
+export const DELAI_MS = 20_000;
+
 async function demander(chemin: string): Promise<Ligne[]> {
-  const r = await fetch(`${API}/${chemin}`, { headers: { accept: 'application/json' } });
-  if (!r.ok) throw new Error(`UEX a répondu ${r.status}`);
-  const corps = (await r.json()) as { data?: Ligne[] };
+  let corps: { data?: Ligne[] };
+  try {
+    const r = await fetch(`${API}/${chemin}`, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(DELAI_MS) });
+    if (!r.ok) throw new Error(`UEX a répondu ${r.status}`);
+    corps = (await r.json()) as { data?: Ligne[] };
+  } catch (e) {
+    if (e instanceof DOMException && e.name === 'TimeoutError') throw new Error(`UEX n'a pas répondu en ${DELAI_MS / 1000} secondes, réessaie plus tard`);
+    throw e;
+  }
   if (!Array.isArray(corps.data)) throw new Error('réponse inattendue de UEX');
   return corps.data;
 }

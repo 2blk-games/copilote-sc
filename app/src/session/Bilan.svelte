@@ -1,7 +1,7 @@
 <script lang="ts">
   // Le bilan d'une session : résultat, gain par heure, livre de comptes, ce qui a été fait.
   import { Tuile, formatDuree, formatEcart, formatNombre } from '@copilote/ui';
-  import { avancementObjectif, bilan, resumeTexte, type Motif, type SessionJeu } from '@copilote/session';
+  import { avancementObjectif, bilan, lireMontant, resumeTexte, type Motif, type SessionJeu } from '@copilote/session';
   import { lisible } from '../lib/journal';
   import { etat, horloge } from '../lib/etat.svelte';
   import { carnet, enregistrerCarnet } from '../lib/session.svelte';
@@ -41,7 +41,7 @@
   const objectif = $derived(carnet.objectif ? avancementObjectif(carnet.objectif.montant, soldeActuel, b?.parHeure ?? null) : null);
   function validerObjectif(e: SubmitEvent) {
     e.preventDefault();
-    const montant = Math.round(Number(montantObjectif.replace(/[^\d]/g, '')) || 0);
+    const montant = lireMontant(montantObjectif);
     carnet.objectif = montant > 0 ? { nom: nomObjectif.trim(), montant } : null;
     enregistrerCarnet();
     reglerObjectif = false;
@@ -82,6 +82,7 @@
     <button type="button" class="petit" onclick={copier} title="Copie un résumé en texte, à coller où tu veux">{copie ? 'Résumé copié' : 'Copier le résumé'}</button>
   </div>
 
+  {#if b.tronquee}<p class="partiel" role="status">Session incomplète : le journal est trop long pour être relu en entier et son début manque. Les chiffres ci-dessous sont partiels.</p>{/if}
   <div class="chiffres">
     <Tuile etiquette="Résultat" icone="solde" ton={courante ? 'voix' : 'neutre'}>
       <div><span class={['c-n1', ton(b.net)]}>{formatEcart(b.net)}</span><span class="c-unite">aUEC</span></div>
@@ -169,6 +170,7 @@
 
 <style>
   .vide { max-width: 720px; }
+  .partiel { margin: 0 0 var(--e-3); color: var(--c-attention-texte); }
   .haut { display: flex; align-items: end; justify-content: space-between; gap: var(--e-4); margin-bottom: var(--e-3); }
   .choix { display: flex; align-items: center; gap: var(--e-3); }
   .chiffres { display: grid; grid-template-columns: 1.5fr repeat(4, 1fr); gap: var(--e-3); }

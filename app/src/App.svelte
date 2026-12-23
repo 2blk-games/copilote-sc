@@ -27,6 +27,7 @@
   import AnnoncesMinuteurs from './composants/AnnoncesMinuteurs.svelte';
   import { ecouterMinuteurs } from './lib/session.svelte';
   import { appliquerHud } from './lib/hud-fenetre';
+  import { enregistrer as enregistrerReglages, reglages } from './lib/reglages.svelte';
   import VueHud from './vues/Hud.svelte';
   import Encyclopedie from './vues/Encyclopedie.svelte';
   import Palette from './composants/Palette.svelte';
@@ -65,7 +66,12 @@
     if (principale) {
       ecouterAlertes();
       ecouterMinuteurs();
-      appliquerHud().catch(() => {});
+      appliquerHud().catch((e) => {
+        // Le réglage dit ce qui est à l'écran : pas de HUD, case décochée dans Paramètres.
+        console.error('HUD', e);
+        reglages.hud.actif = false;
+        enregistrerReglages();
+      });
       const { config } = await api.lireConfig();
       if (config.masquerCaptures) await getCurrentWindow().setContentProtected(true);
       if (!config.assistantFait) {

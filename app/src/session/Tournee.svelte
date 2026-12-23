@@ -3,7 +3,7 @@
   // Le jeu ne donne ni les lots ni le trajet d'un contrat : le joueur les recopie du contrat.
   import { onMount } from 'svelte';
   import { Tuile, formatDistance, formatNombre } from '@copilote/ui';
-  import { contratFini, planifier, type Arret, type Contrat, type Lot } from '@copilote/session';
+  import { contratFini, lireMontant, planifier, type Arret, type Contrat, type Lot } from '@copilote/session';
   import { etat } from '../lib/etat.svelte';
   import { carnet, enregistrerCarnet, nouvelId } from '../lib/session.svelte';
   import { chargerLieux, distanceLieux, lieuConnu, lieuxPrets, nomsDeLieux } from '../lib/lieux.svelte';
@@ -16,7 +16,8 @@
   const enCours = $derived(carnet.contrats.filter((c) => !contratFini(c)));
   const finis = $derived(carnet.contrats.length - enCours.length);
   // Contrats acceptés dans le jeu et pas encore dans la tournée : proposés pour ne pas retaper le titre.
-  const proposes = $derived(etat.contrats.map((c) => c.titre).filter((t): t is string => !!t && !carnet.contrats.some((c) => c.nom === t)));
+  // Deux contrats de transport ont souvent le même titre : il n'est proposé qu'une fois.
+  const proposes = $derived([...new Set(etat.contrats.map((c) => c.titre).filter((t): t is string => !!t && !carnet.contrats.some((c) => c.nom === t)))]);
 
   const lotVide = (): Lot => ({ id: nouvelId(), marchandise: '', scu: 0, de: '', vers: '', charge: false, livre: false });
   function ajouterContrat(nom = '') {
@@ -49,6 +50,7 @@
     enregistrerCarnet();
   }
   const nomContrat = (id: string) => { const c = carnet.contrats.find((x) => x.id === id); return c?.nom || `Contrat ${carnet.contrats.indexOf(c!) + 1}`; };
+  /** Un nombre de SCU : la virgule et le point sont des décimales. */
   const nombre = (v: string) => Math.max(0, Number(v.replace(',', '.').replace(/[^\d.]/g, '')) || 0);
   const scu = (n: number) => String(Math.round(n * 100) / 100).replace('.', ',');
   const inconnu = (nom: string) => lieuxPrets() && nom.trim() !== '' && !lieuConnu(nom);
@@ -70,7 +72,7 @@
         {#snippet outils()}<button type="button" class="petit" onclick={() => retirerContrat(c)}>Retirer</button>{/snippet}
         <div class="entete">
           <label class="large"><span>Nom du contrat</span><input type="text" bind:value={c.nom} onchange={enregistrerCarnet} placeholder="Comme dans le jeu" maxlength="80" /></label>
-          <label><span>Récompense (aUEC)</span><input type="text" inputmode="numeric" value={c.recompense ? formatNombre(c.recompense) : ''} onchange={(e) => { c.recompense = Math.round(nombre(e.currentTarget.value)); enregistrerCarnet(); }} placeholder="0" /></label>
+          <label><span>Récompense (aUEC)</span><input type="text" inputmode="numeric" value={c.recompense ? formatNombre(c.recompense) : ''} onchange={(e) => { c.recompense = lireMontant(e.currentTarget.value); enregistrerCarnet(); }} placeholder="0" /></label>
         </div>
         <table>
           <thead><tr><th>Marchandise</th><th class="n">SCU</th><th>À prendre à</th><th>À livrer à</th><th title="Le lot est dans la soute">Chargé</th><th>Livré</th><th></th></tr></thead>

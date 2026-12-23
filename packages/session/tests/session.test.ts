@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   aAnnoncer, bilan, creerMinuteur, decouperSessions, etatMinuteur, lireDuree, mouvements, partager, phraseFin,
-  planifier, resumeTexte, trierMinuteurs, avancementObjectif, depotsParLieu, nomVaisseau, vaisseauxVus, type Contrat, type Ev,
+  planifier, resumeTexte, COUPURE_MS, dernierEvenement, enPartie, fusionner, lectureComplete, lireMontant, trierMinuteurs, avancementObjectif, depotsParLieu, nomVaisseau, vaisseauxVus, type Contrat, type Ev,
 } from '../src/index';
 
 let n = 0;
@@ -28,10 +28,10 @@ const journal: Ev[] = [
 ];
 
 describe('sessions et livre de comptes', () => {
-  const sessions = decouperSessions([...journal].reverse());
+  const sessions = decouperSessions([...journal].reverse(), { enCours: true });
   it('coupe à chaque arrivée dans l’univers, dans l’ordre du temps', () => {
     expect(sessions.length).toBe(2);
-    expect(sessions[0].fin).toBe(sessions[1].debut);
+    expect(sessions[0].fin).toBe(sessions[0].debut);
     expect(sessions[1].fin).toBeNull();
     expect(sessions[1].evenements[0].genre).toBe('entree_univers');
   });
@@ -62,9 +62,63 @@ describe('sessions et livre de comptes', () => {
     expect(texte).toContain('+43 100 aUEC');
     expect(texte).toContain('Cease and Desist');
   });
-  it('une session finie s’arrête au début de la suivante, sans gain horaire si elle est trop courte', () => {
+  it('le temps jeu fermé n’est pas du temps de jeu', () => {
+    const H = 60;
+    const lundi = [ev(0, 'entree_univers'), ev(1, 'solde', { aUEC: 1000, ecart: null }), ev(60, 'solde', { aUEC: 61_000, ecart: 60_000 })];
+    const mercredi = [
+      ev(48 * H, 'version_jeu', { version: '5.0.0' }), ev(48 * H, 'branche_jeu', { branche: 'x' }, 1), ev(48 * H + 2, 'entree_univers'),
+      ev(48 * H + 12, 'solde', { aUEC: 62_000, ecart: 1000 }), ev(50 * H, 'version_jeu'),
+    ];
+    const s = decouperSessions([...lundi, ...mercredi]);
+    expect(s.length).toBe(2);
+    const demain = lundi[0].ts_ms + 72 * 3600_000;
+    expect(bilan(s[0], demain)).toMatchObject({ dureeS: 3600, parHeure: 60_000 });
+    // Jeu fermé : la dernière session finit à son dernier événement, pas à l’heure qu’il est ni au lancement suivant.
+    expect(bilan(s[1], demain)).toMatchObject({ dureeS: 600, net: 1000 });
+    expect(bilan(decouperSessions([...lundi, ...mercredi], { enCours: true })[1], mercredi[2].ts_ms + 1800_000).dureeS).toBe(1800);
+    expect(dernierEvenement([...lundi, ...mercredi])).toBe(mercredi[3].ts_ms);
+    expect(dernierEvenement([mercredi[0]])).toBeNull();
+    expect(decouperSessions([])).toEqual([]);
+  });
+  it('coupe après plus de deux heures sans événement, même sans arrivée dans l’univers', () => {
+    expect(decouperSessions([ev(0, 'solde'), ev(120, 'solde')]).length).toBe(1);
+    const s = decouperSessions([ev(0, 'solde'), ev(10, 'lieu'), ev(131, 'solde')]);
+    expect(s.map((x) => x.evenements.length)).toEqual([2, 1]);
+    expect(s[0].fin! - s[0].debut).toBe(600_000);
+  });
+  it('sait si la partie est en cours, avec un repli sans télémétrie', () => {
+    const MIN = 60_000;
+    expect(enPartie('pilote', 'connectee', 0, 60 * MIN)).toBe(true);
+    expect(enPartie('pilote', 'connectee', 0, COUPURE_MS + 1)).toBe(false);
+    expect(enPartie(null, 'connectee', 0, MIN)).toBe(false);
+    expect(enPartie(null, 'deconnectee', 0, MIN)).toBe(false);
+    expect(enPartie(null, 'inactive', 0, 29 * MIN)).toBe(true);
+    expect(enPartie(null, 'connexion', 0, 30 * MIN)).toBe(false);
+    expect(enPartie('pilote', 'connectee', null, 0)).toBe(false);
+  });
+  it('dit quand une session n’a pas été lue en entier', () => {
+    const evs = [ev(0, 'entree_univers'), ev(5, 'solde', { aUEC: 5, ecart: 5 }), ev(10, 'entree_univers'), ev(11, 'solde', { aUEC: 6, ecart: 1 })];
+    const depuis = lectureComplete([
+      { genre: 'solde', total: 900, lus: [evs[3], evs[1]] },
+      { genre: 'mission_suivie', total: 9000, lus: [evs[3]] }, // sans effet sur le bilan
+      { genre: 'entree_univers', total: 2, lus: [evs[0], evs[2]] },
+    ]);
+    expect(depuis).toBe(evs[1].ts_ms);
+    const s = decouperSessions(evs, { completDepuis: depuis });
+    expect(s.map((x) => x.tronquee)).toEqual([true, false]);
+    expect(resumeTexte(bilan(s[0], 0))).toContain('partiels');
+    expect(resumeTexte(bilan(s[1], 0))).not.toContain('partiels');
+    expect(lectureComplete([{ genre: 'solde', total: 1, lus: [evs[1]] }])).toBeNull();
+  });
+  it('réunit les lectures du journal sans doublon', () => {
+    const [a, b, c] = [ev(0, 'solde'), ev(1, 'solde'), ev(2, 'solde')];
+    expect(fusionner([a, b], [b, c, c])).toEqual([a, b, c]);
+    const connus = [a, b];
+    expect(fusionner(connus, [b])).toBe(connus);
+  });
+  it('une session finie s’arrête à son dernier événement, sans gain horaire si elle est trop courte', () => {
     const b = bilan(sessions[0], Date.now());
-    expect(b.fin).toBe(sessions[1].debut);
+    expect(b.fin).toBe(sessions[0].debut);
     expect(b.net).toBe(0);
     expect(bilan({ debut: 0, fin: 60_000, evenements: [] }, 0).parHeure).toBeNull();
   });
@@ -86,6 +140,19 @@ describe('partage d’équipage', () => {
     expect(partager(500, 900, [{ nom: 'A', parts: 1 }]).aPartager).toBe(0);
     expect(partager(500, 0, [{ nom: 'A', parts: 0 }]).lignes[0].montant).toBe(0);
     expect(partager(500, 0, []).lignes).toEqual([]);
+  });
+});
+
+describe('montants en aUEC', () => {
+  it('lit les milliers, les abréviations et ignore les décimales', () => {
+    for (const s of ['1.500.000', '1 500 000', '1\u00a0500\u202f000', "1'500’000", '1500000', '1,5M', '1.5 m', '1,5 million', '1,500,000', '1 500 000 aUEC', '1.500.000,75', '1500k'])
+      expect(lireMontant(s), s).toBe(1_500_000);
+    expect(lireMontant('48.000')).toBe(48_000);
+    expect(lireMontant('48.50')).toBe(48);
+    expect(lireMontant('1500,99')).toBe(1500);
+    expect(lireMontant('250k')).toBe(250_000);
+    expect(lireMontant('2 mille')).toBe(2000);
+    for (const s of ['', 'abc', ',', 'k', '.']) expect(lireMontant(s), s).toBe(0);
   });
 });
 
@@ -135,6 +202,12 @@ describe('tournée de transport', () => {
     expect(t.arrets[1].charger.map((l) => l.lot)).toEqual(['l3']);
     expect(t.arrets.map((a) => a.scuApres)).toEqual([12, 10, 0]);
     expect([t.scuMax, t.km, t.recompense, t.lotsRestants]).toEqual([12, 35, 65_000, 3]);
+  });
+  it('à distance inconnue, va d’abord là où il y a le plus à faire ; une distance connue passe devant', () => {
+    const c: Contrat[] = [{ id: 'c', nom: '', recompense: 0, lots: [lot('a', 1, 'X', 'Z'), lot('b', 1, 'Y', 'Z'), lot('c', 1, 'Y', 'Z')] }];
+    expect(planifier(c, { depart: 'D', distance }).arrets[0].lieu).toBe('Y');
+    expect(planifier(c, { depart: 'D', distance: (_, v) => (v === 'X' ? 1e14 : null) }).arrets[0].lieu).toBe('X');
+    expect(planifier(c, { depart: 'D', distance: () => 7 }).arrets[0].lieu).toBe('Y');
   });
   it('respecte la capacité de la soute, quitte à repasser', () => {
     const t = planifier(contrats, { depart: 'A', capacite: 8, distance });

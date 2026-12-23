@@ -97,7 +97,6 @@ export interface QuestionIa {
   consignes: string;
   outils: { nom: string; description: string; schema: unknown }[];
   web: boolean;
-  webOuvert: boolean;
 }
 export interface ReponseIa {
   texte: string;

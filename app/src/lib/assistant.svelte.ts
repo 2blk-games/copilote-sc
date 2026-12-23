@@ -1,9 +1,10 @@
 // L'assistant côté app : il réunit les paquets du patch pour la recherche et les questions
 // reconnues (gratuites, sur ce PC), puis parle au moteur Rust pour les questions à l'IA.
-// La position du joueur sert aux tris par distance ici même ; elle n'est jamais envoyée.
+// La position du joueur sert aux tris par distance ici même ; elle n'est jamais envoyée, pas plus que
+// ses touches et ses rangs : les outils de l'IA travaillent sur un contexte à part, sans rien du joueur.
 import { listen } from '@tauri-apps/api/event';
 import {
-  cleQuestion, consignes, creerSources, executerOutil, libelleEtape, OUTILS,
+  cleQuestion, consignes, creerOutilsIa, creerSources, libelleEtape, OUTILS,
   type Contexte, type Modele, type Source,
 } from '@copilote/assistant';
 import { Atlas, trouverLieu, type PaquetCarte } from '@copilote/carte';
@@ -122,14 +123,15 @@ export function dejaRepondu(question: string, p: Pret): Gardee | null {
 }
 
 let ecoute: Promise<unknown> | null = null;
-let courant: Pret | null = null;
+/** Les outils de l'IA, créés à la première question payante. */
+let outilsIa: ReturnType<typeof creerOutilsIa> | null = null;
 function ecouter() {
   ecoute ??= Promise.all([
     // Claude demande une donnée : elle est lue ici, dans les paquets de l'app, et renvoyée au moteur.
     listen<{ id: number; nom: string; entree: Record<string, unknown> }>('ia-outil', ({ payload }) => {
-      if (!courant) return void api.iaResultatOutil(payload.id, null, 'Aucune question en cours.');
+      if (!ia.enCours || !outilsIa) return void api.iaResultatOutil(payload.id, null, 'Aucune question en cours.');
       try {
-        void api.iaResultatOutil(payload.id, executerOutil(payload.nom, payload.entree, courant.contexte, courant.source), null);
+        void api.iaResultatOutil(payload.id, outilsIa(payload.nom, payload.entree), null);
       } catch (e) {
         void api.iaResultatOutil(payload.id, null, e instanceof Error ? e.message : String(e));
       }
@@ -149,8 +151,7 @@ function ecouter() {
 export async function demander(question: string, p: Pret, precedents: { question: string; reponse: string }[]): Promise<Gardee> {
   const reglages = ia.vue!.reglages;
   await ecouter();
-  await rafraichir(p);
-  courant = p;
+  outilsIa ??= creerOutilsIa(p.contexte);
   ia.enCours = true;
   ia.etapes = [];
   try {
@@ -159,7 +160,6 @@ export async function demander(question: string, p: Pret, precedents: { question
       consignes: consignes(p.contexte.versionJeu, reglages.web),
       outils: OUTILS,
       web: reglages.web,
-      webOuvert: false,
     });
     ia.vue = r.etat;
     const gardee: Gardee = { texte: r.texte, sources: r.sources, coutUsd: r.coutUsd, modele: r.modele, le: new Date().toISOString(), fin: r.fin };
@@ -171,7 +171,6 @@ export async function demander(question: string, p: Pret, precedents: { question
     return gardee;
   } finally {
     ia.enCours = false;
-    courant = null;
   }
 }
 

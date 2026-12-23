@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Atlas, trouverNom, type PaquetCarte } from '@copilote/carte';
+import { Atlas, BESOINS, trouverNom, type PaquetCarte } from '@copilote/carte';
 import type { PaquetCommandes } from '@copilote/commandes';
 import type { PaquetGisements } from '@copilote/minage';
 import { creerCatalogue, type PaquetMissions } from '@copilote/missions';
@@ -8,7 +8,7 @@ import commandes from '../../../donnees/patchs/5.0.0/commandes.json';
 import gisements from '../../../donnees/patchs/5.0.0/gisements.json';
 import missions from '../../../donnees/patchs/5.0.0/missions.json';
 import {
-  analyser, consignes, coutEstime, coutLisible, creerSources, distance, executerOutil, Index, noteMot, OUTILS, repondre, type Contexte,
+  analyser, consignes, coutEstime, coutLisible, coutMaximal, creerOutilsIa, creerSources, distance, executerOutil, Index, noteMot, OUTILS, repondre, type Contexte,
 } from '../src';
 
 const atlas = new Atlas(carte as unknown as PaquetCarte);
@@ -107,6 +107,16 @@ describe('questions reconnues', () => {
     const r = repondre('ou acheter un zzzobjetinconnu', base, source)!;
     expect(r).toMatchObject({ forme: 'acheter', incomplet: true, lignes: [] });
   });
+  it('acheter avec une faute de frappe : propose les noms proches au lieu d’une affirmation fausse', () => {
+    const fiches = ['Drake Cutlass Black', 'Drake Cutlass Black', 'Drake Cutlass Blue', 'Drake Cutlass Red', 'Drake Cutlass Steel'].map((nom, i) => ({ id: `vaisseau:${i}`, genre: 'vaisseau' as const, nom, nom_fr: null, sous_titre: 'Vaisseau' }));
+    const encyclopedie = { chercher: () => fiches.map((fiche) => ({ fiche, note: 0.2 })), lire: () => null };
+    const c = { ...base, sources: [encyclopedie] };
+    const r = repondre('acheter cutlass blak', c, creerSources(c))!;
+    expect(r.titre).toBe('Tu voulais dire Drake Cutlass Black ?');
+    expect(r.lignes.map((l) => l.texte)).toEqual(['Drake Cutlass Black', 'Drake Cutlass Blue', 'Drake Cutlass Red']);
+    expect(r.lignes[0].cible).toEqual({ module: 'encyclopedie', fiche: 'vaisseau:0' });
+    expect(r.note).toBeUndefined();
+  });
   it('ne répond pas à une phrase sans sujet connu', () => {
     expect(repondre('bonjour comment vas tu', base, source)).toBeNull();
     expect(repondre('', base, source)).toBeNull();
@@ -122,17 +132,42 @@ describe('outils de l\'IA', () => {
     const trouve = JSON.parse(executerOutil('chercher', { texte: 'ouratite' }, base, source));
     expect(trouve[0].id).toMatch(/^materiau:/);
     const zones = JSON.parse(executerOutil('ou_trouver_materiau', { id: trouve[0].id }, base, source));
-    expect(zones.position_du_joueur_connue).toBe(false);
     expect(zones.zones[0]).not.toHaveProperty('lieu');
-    expect(zones.zones[0].distance_km).toBeNull();
   });
-  it('ne renvoie jamais la position du joueur, seulement des distances', () => {
-    const c = { ...base, ici: lorville };
-    for (const [nom, entree] of [['ou_trouver_materiau', { id: 'materiau:ouratite' }], ['lieux_avec_service', { service: 'raffinerie' }], ['etat_donnees', {}]] as const) {
-      const r = executerOutil(nom, entree, c, creerSources(c));
-      expect(r, nom).not.toContain('Lorville');
-      expect(r.length).toBeLessThan(12_000);
+  /** Tous les outils, sur un joueur donné. */
+  const reponses = (c: Contexte) => {
+    const outil = creerOutilsIa(c);
+    const plan = base.catalogue.paquet.plans.find((p) => (source.lire(`plan:${p.id}`)?.contrats_qui_le_donnent as unknown[] | undefined)?.length)!;
+    const touche = base.commandes.actions[0];
+    return [
+      outil('chercher', { texte: 'ouratite' }), outil('ou_trouver_materiau', { id: 'materiau:ouratite' }), outil('etat_donnees', {}),
+      ...BESOINS.map((b) => outil('lieux_avec_service', { service: b.id })),
+      ...['materiau:ouratite', `lieu:${lorville!.id}`, `plan:${plan.id}`, `commande:${touche.carte}/${touche.id}`].map((id) => outil('lire_fiche', { id })),
+    ];
+  };
+  it('ne dépendent pas de la position du joueur et ne donnent aucune distance', () => {
+    const ailleurs = trouverNom(atlas, 'New Babbage');
+    expect(lorville && ailleurs).toBeTruthy();
+    const sans = reponses(base);
+    expect(reponses({ ...base, ici: lorville })).toEqual(sans);
+    expect(reponses({ ...base, ici: ailleurs })).toEqual(sans);
+    for (const r of sans) {
+      expect(r).not.toMatch(/distance|position_du_joueur/);
+      expect(r.length).toBeLessThan(11_000);
     }
+  });
+  it('ne donnent ni les touches réglées ni l’accès selon les rangs du joueur', () => {
+    const a = base.commandes.actions[0];
+    const rangs = Object.fromEntries(Object.keys(base.catalogue.paquet.factions).map((f) => [f, 3])) as unknown as Contexte['mesRangs'];
+    const joueur: Contexte = { ...base, mesRangs: rangs, liaisons: [{ carte: a.carte, action: a.id, entree: 'kb1_f13' }] as Contexte['liaisons'] };
+    expect(creerSources(joueur).lire(`commande:${a.carte}/${a.id}`), 'la fiche locale les garde').toHaveProperty('tes_touches');
+    const r = reponses(joueur);
+    expect(r).toEqual(reponses(base));
+    expect(r.join()).not.toMatch(/tes_touches|actionmaps|"acces"|ton rang/);
+  });
+  it('les consignes n’annoncent aucun lieu « le plus proche »', () => {
+    expect(consignes('5.0.0', false)).toContain('Ctrl+K');
+    expect(consignes('5.0.0', false) + JSON.stringify(OUTILS)).not.toMatch(/déjà triées|puis par distance/);
   });
   it('refuse proprement une fiche ou un outil inconnu', () => {
     expect(() => executerOutil('lire_fiche', { id: 'objet:rien' }, base, source)).toThrow(/fiche inconnue/);
@@ -151,6 +186,7 @@ describe('consignes et coût', () => {
     expect(coutLisible(0.0016)).toBe('0,2 centime');
     expect(coutLisible(0.062)).toBe('6,2 centimes');
     expect(coutLisible(1.2)).toBe('1,20 $');
+    expect([coutMaximal(5), coutMaximal(0.123), coutMaximal(-1)]).toEqual(['0,50 $', '0,13 $', '0,00 $']);
   });
 
   it('un outil retrouve un matériau donné par son nom courant', () => {

@@ -2,7 +2,7 @@
   // Partage des gains entre équipiers. Tout est saisi ici et reste sur ce PC : l'app ne connaît
   // pas tes équipiers, ne leur envoie rien et ne fait aucun virement. Tu fais les virements en jeu.
   import { Tuile, formatEcart, formatNombre } from '@copilote/ui';
-  import { bilan, partager, type SessionJeu } from '@copilote/session';
+  import { bilan, lireMontant, partager, type SessionJeu } from '@copilote/session';
   import { horloge } from '../lib/etat.svelte';
   import { carnet, enregistrerCarnet } from '../lib/session.svelte';
 
@@ -27,7 +27,6 @@
     carnet.equipage[i].parts = Math.max(0, Math.round((carnet.equipage[i].parts + delta) * 2) / 2);
     enregistrerCarnet();
   }
-  const entier = (v: string) => Math.max(0, Math.round(Number(v.replace(/[^\d.]/g, '')) || 0));
 
   async function copier() {
     const lignes = [`Partage de ${formatNombre(resultat.aPartager)} aUEC` + (carnet.frais ? ` (frais de ${formatNombre(carnet.frais)} aUEC déjà remboursés)` : '')];
@@ -41,13 +40,13 @@
 <div class="grille">
   <Tuile etiquette="À partager" icone="solde">
     <label><span>Gains de la sortie</span>
-      <span class="champ"><input type="text" inputmode="numeric" value={formatNombre(carnet.gains)} onchange={(e) => { carnet.gains = entier(e.currentTarget.value); enregistrerCarnet(); }} /><span class="c-unite">aUEC</span></span>
+      <span class="champ"><input type="text" inputmode="numeric" value={formatNombre(carnet.gains)} onchange={(e) => { carnet.gains = lireMontant(e.currentTarget.value); enregistrerCarnet(); }} /><span class="c-unite">aUEC</span></span>
     </label>
     {#if netSession !== null && netSession > 0 && netSession !== carnet.gains}
-      <button type="button" class="lien" onclick={() => { carnet.gains = netSession; enregistrerCarnet(); }}>Reprendre le résultat de la session ({formatEcart(netSession)})</button>
+      <button type="button" class="lien" onclick={() => { carnet.gains = netSession; enregistrerCarnet(); }}>Reprendre le résultat {derniere?.tronquee ? 'partiel ' : ''}de la session ({formatEcart(netSession)})</button>
     {/if}
     <label><span>Frais à rembourser d'abord</span>
-      <span class="champ"><input type="text" inputmode="numeric" value={formatNombre(carnet.frais)} onchange={(e) => { carnet.frais = entier(e.currentTarget.value); enregistrerCarnet(); }} /><span class="c-unite">aUEC</span></span>
+      <span class="champ"><input type="text" inputmode="numeric" value={formatNombre(carnet.frais)} onchange={(e) => { carnet.frais = lireMontant(e.currentTarget.value); enregistrerCarnet(); }} /><span class="c-unite">aUEC</span></span>
     </label>
     <span class="c-legende">Carburant, réparations, mise de départ : remboursés à celui qui tient la caisse avant le partage.</span>
     <div class="total"><span class="c-legende">Reste à partager</span><span><b class="c-n2">{formatNombre(resultat.aPartager)}</b><span class="c-unite">aUEC</span></span></div>

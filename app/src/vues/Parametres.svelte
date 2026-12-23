@@ -81,7 +81,15 @@
   let erreurHud = $state('');
   async function reglerHud() {
     enregistrerReglages();
-    try { await appliquerHud(); erreurHud = ''; } catch (e) { erreurHud = `Le HUD n'a pas pu s'ouvrir : ${e}`; }
+    try {
+      await appliquerHud();
+      erreurHud = '';
+    } catch (e) {
+      // La case ne reste pas cochée pour un HUD qui n'est pas là.
+      reglages.hud.actif = false;
+      enregistrerReglages();
+      erreurHud = `Le HUD n'a pas pu s'ouvrir : ${e}`;
+    }
   }
 </script>
 

@@ -16,6 +16,16 @@ export function coutEstime(modele: Modele, web: boolean): number {
   return (lus * m.entree + ecrits * m.sortie) / 1e6 + (web ? 0.02 : 0);
 }
 
+/** Une question s'arrête à ce montant (`PLAFOND_QUESTION_USD` dans crates/ia/src/lib.rs). */
+export const PLAFOND_QUESTION_USD = 0.5;
+
+/** Le plus qu'une question puisse coûter, vu ce qu'il reste du mois : « 0,50 $ ». */
+export function coutMaximal(resteUsd: number): string {
+  const max = Math.max(0, Math.min(PLAFOND_QUESTION_USD, resteUsd));
+  // Arrondi au centime du dessus : l'annonce ne doit jamais être dépassée.
+  return `${(Math.max(0, Math.ceil(max * 100 - 1e-9)) / 100).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} $`;
+}
+
 /** « 0,2 centime », « 6 centimes », « 1,20 $ ». */
 export function coutLisible(usd: number): string {
   const fr = (n: number, d: number) => n.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });

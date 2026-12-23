@@ -1,6 +1,6 @@
 // La mise en forme des réponses d'UEX : lignes inventées à la forme de l'API 2.0 (aucun vrai prix ici).
-import { describe, expect, it } from 'vitest';
-import { lieuTerminal, versReleves } from '../src/lib/uex';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { demanderPrix, lieuTerminal, versReleves } from '../src/lib/uex';
 
 const terminaux = [
   { id: 1, star_system_name: 'Stanton', planet_name: 'ArcCorp', city_name: 'Area 18' },
@@ -35,5 +35,19 @@ describe('relevés UEX', () => {
       vehicules: [{ id: 5, uuid: 'v-5' }],
     });
     expect(r.map((x) => [x.uuid, x.prix_achat, x.prix_location])).toEqual([['v-5', 1000, undefined], ['v-5', undefined, 50]]);
+  });
+});
+
+describe('demande à UEX', () => {
+  afterEach(() => void vi.unstubAllGlobals());
+  it('n’attend pas sans fin et le dit clairement', async () => {
+    const fetch = vi.fn((_url: string, _options: RequestInit) => Promise.reject(new DOMException('signal timed out', 'TimeoutError')));
+    vi.stubGlobal('fetch', fetch);
+    await expect(demanderPrix()).rejects.toThrow(/pas répondu en 20 secondes/);
+    expect(fetch.mock.calls[0][1].signal).toBeInstanceOf(AbortSignal);
+  });
+  it('laisse passer les autres erreurs', async () => {
+    vi.stubGlobal('fetch', () => Promise.resolve(new Response('', { status: 503 })));
+    await expect(demanderPrix()).rejects.toThrow('UEX a répondu 503');
   });
 });

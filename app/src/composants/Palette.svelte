@@ -4,7 +4,7 @@
   import { onMount } from 'svelte';
   import { openUrl } from '@tauri-apps/plugin-opener';
   import {
-    aplatir, coutEstime, coutLisible, distanceLisible, EXEMPLES, MODELES, NOMS_GENRES, repondre,
+    aplatir, coutEstime, coutLisible, coutMaximal, distanceLisible, EXEMPLES, MODELES, NOMS_GENRES, repondre,
     type Cible, type Fiche, type Reponse, type Trouvee,
   } from '@copilote/assistant';
   import { annuler, chargerIa, dejaRepondu, demander, ia, preparer, rafraichir, type Gardee, type Pret } from '../lib/assistant.svelte';
@@ -32,12 +32,19 @@
   let fil: { question: string; reponse: string }[] = $state([]);
 
   const question = $derived(texte.trim());
-  const fiches: Trouvee[] = $derived(pret && question.length >= 2 ? pret.source.chercher(question, { max: 8 }) : []);
+  /** Ce qui est cherché : la saisie, après une courte pause (une recherche floue coûte cher). */
+  let cherchee = $state('');
+  $effect(() => {
+    const q = question;
+    const t = setTimeout(() => (cherchee = q), q ? 120 : 0);
+    return () => clearTimeout(t);
+  });
+  const fiches: Trouvee[] = $derived(pret && cherchee.length >= 2 ? pret.source.chercher(cherchee, { max: 8 }) : []);
   const reponse: Reponse | null = $derived.by(() => {
     void version;
-    if (!pret || question.length < 3) return null;
+    if (!pret || cherchee.length < 3) return null;
     try {
-      return repondre(question, pret.contexte, pret.source);
+      return repondre(cherchee, pret.contexte, pret.source);
     } catch (e) {
       console.error(e);
       return null;
@@ -79,7 +86,7 @@
   });
 
   $effect(() => {
-    void question;
+    void cherchee;
     choisi = 0;
   });
   // Le lieu du joueur change pendant que la palette est ouverte : les distances suivent.
@@ -105,11 +112,15 @@
     if (module) aller({ module, fiche: f.id });
   }
 
+  /** Où que soit le focus dans la palette ; l'écran dessous ne doit pas recevoir cette touche. */
+  function echap(e: KeyboardEvent) {
+    if (e.key !== 'Escape') return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (ia.enCours) void annuler(); else fermer();
+  }
   function clavier(e: KeyboardEvent) {
-    if (e.key === 'Escape') {
-      e.preventDefault();
-      if (ia.enCours) void annuler(); else fermer();
-    } else if (e.key === 'ArrowDown' && fiches.length) {
+    if (e.key === 'ArrowDown' && fiches.length) {
       e.preventDefault();
       choisi = (choisi + 1) % fiches.length;
     } else if (e.key === 'ArrowUp' && fiches.length) {
@@ -118,11 +129,16 @@
     } else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
       e.preventDefault();
       void poser();
-    } else if (e.key === 'Enter' && fiche) {
+    } else if (e.key === 'Enter') {
+      // Entrée avant la fin de la pause : chercher ce qui est écrit, pas ouvrir la fiche d'avant.
+      if (cherchee !== question) { cherchee = question; choisi = 0; }
+      if (!fiche) return;
       e.preventDefault();
       ouvrirFiche(fiche);
     }
   }
+
+  const ceQuiPart = $derived(`Envoie à Claude, avec ta clé : ta question${reponseIa && !deMemoire && questionIa !== question ? ' et les échanges qui la précèdent' : ''}, les fiches du jeu que l'IA consulte${reglages?.web ? ' et, si elle cherche sur le web, les pages des sites autorisés' : ''}. Ne partent pas : ta position, ton vaisseau, ton solde, ton pseudo, tes touches, tes rangs et Game.log.`);
 
   /** Le seul endroit qui dépense : un clic sur « Demander à l'IA » (ou Ctrl+Entrée). */
   async function poser(refaire = false) {
@@ -143,6 +159,8 @@
       fil = [...suite, { question: q, reponse: r.texte }].slice(-4);
     } catch (e) {
       erreurIa = typeof e === 'string' ? e : e instanceof Error ? e.message : String(e);
+      // Une question arrêtée ou en erreur peut avoir été facturée : relire la dépense du mois.
+      void chargerIa();
     }
   }
   function nouvelleQuestion() {
@@ -212,7 +230,7 @@
 </script>
 
 {#if ouvert}
-  <div class="voile" role="presentation" onclick={(e) => { if (e.target === e.currentTarget) fermer(); }}>
+  <div class="voile" role="presentation" onkeydown={echap} onclick={(e) => { if (e.target === e.currentTarget) fermer(); }}>
     <div class="palette" role="dialog" aria-modal="true" aria-label="Recherche et assistant">
       <div class="saisie">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>
@@ -234,7 +252,7 @@
               {#each EXEMPLES as e (e)}<button type="button" onclick={() => { texte = e; champ?.focus(); }}>{e}</button>{/each}
             </div>
             <p class="doux">La recherche et ces réponses sont calculées sur ton PC à partir des données du jeu {pret.contexte.versionJeu} : elles ne coûtent rien et marchent sans Internet.
-              {#if ia.vue?.cle}L'IA ne répond que si tu cliques sur « Demander à l'IA ».{:else if ia.vue}Pour les questions plus libres, ajoute ta clé API Claude dans <button type="button" class="lien" onclick={() => aller({ module: 'parametres' })}>Paramètres</button>.{/if}</p>
+              {#if ia.vue?.cle}L'IA ne répond que si tu cliques sur « Demander à l'IA » : partent alors ta question, les fiches du jeu qu'elle consulte{ia.vue.reglages.web ? ' et les pages des sites autorisés' : ''}, jamais ta position, ton vaisseau, ton solde, ton pseudo, tes touches, tes rangs ni Game.log.{:else if ia.vue}Pour les questions plus libres, ajoute ta clé API Claude dans <button type="button" class="lien" onclick={() => aller({ module: 'parametres' })}>Paramètres</button>.{/if}</p>
           </div>
         {:else}
           {#if reponseIa || ia.enCours || erreurIa}
@@ -272,7 +290,7 @@
                   <span>{MODELES[reponseIa.modele].nom}</span>
                   {#if deMemoire}
                     <span>gardée du {dateCourte(reponseIa.le)}, gratuite</span>
-                    <button type="button" class="lien" onclick={() => poser(true)}>Redemander ({coutLisible(coutEstime(reglages!.modele, reglages!.web))} environ)</button>
+                    <button type="button" class="lien" onclick={() => poser(true)}>Redemander (environ {coutLisible(coutEstime(reglages!.modele, reglages!.web))}, au plus {coutMaximal(ia.vue!.resteUsd)})</button>
                   {:else}
                     <span>a coûté {coutLisible(reponseIa.coutUsd)}</span>
                     {#if ia.vue}<span>{coutLisible(ia.vue.depenseUsd)} ce mois-ci sur {coutLisible(ia.vue.reglages.plafondUsd)}</span>{/if}
@@ -345,7 +363,7 @@
                 </article>
               {/if}
             </div>
-          {:else if !reponse && !reponseIa && !ia.enCours && !erreurIa}
+          {:else if cherchee === question && !reponse && !reponseIa && !ia.enCours && !erreurIa}
             <p class="vide">Rien dans les données du Copilote pour « {question} ».{#if question.length < 3} Continue à écrire.{/if}</p>
           {/if}
         {/if}
@@ -361,10 +379,10 @@
           {:else}
             <span class="doux">
               {MODELES[ia.vue.reglages.modele].nom}{ia.vue.reglages.web ? ', avec recherche web sur les sites vérifiés' : ', sans recherche web'} ·
-              environ {coutLisible(coutEstime(ia.vue.reglages.modele, ia.vue.reglages.web))} · {coutLisible(ia.vue.depenseUsd)} dépensés ce mois-ci
+              environ {coutLisible(coutEstime(ia.vue.reglages.modele, ia.vue.reglages.web))}, au plus {coutMaximal(ia.vue.resteUsd)} · {coutLisible(ia.vue.depenseUsd)} dépensés ce mois-ci
             </span>
             <button type="button" class="principal" disabled={!pourIa || ia.enCours} onclick={() => poser()}
-              title={pourIa ? 'Envoie la question à Claude avec ta clé. Ta position et ta partie ne sont pas envoyées.' : 'Écris une question complète'}>
+              title={pourIa ? ceQuiPart : 'Écris une question complète'}>
               {reponseIa && !deMemoire && questionIa !== question ? 'Poser la suite à l\'IA' : 'Demander à l\'IA'} <kbd>Ctrl ↵</kbd>
             </button>
           {/if}

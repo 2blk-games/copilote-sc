@@ -1,5 +1,6 @@
 // Ce dont l'assistant a besoin pour répondre : les paquets du patch déjà chargés par l'app,
-// et où se trouve le joueur. La position sert aux tris par distance, sur ce PC seulement.
+// et où se trouve le joueur. La position, les touches et les rangs servent sur ce PC
+// seulement : l'IA reçoit un contexte qui en est vidé (`contextePourIa`).
 import { type Atlas, type Objet, trajet } from '@copilote/carte';
 import type { Liaison, PaquetCommandes } from '@copilote/commandes';
 import type { PaquetGisements, ZoneGisements } from '@copilote/minage';
