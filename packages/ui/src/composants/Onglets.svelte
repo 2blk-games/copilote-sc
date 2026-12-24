@@ -1,6 +1,7 @@
 <script lang="ts">
   // Choix unique dans une rangée. Deux formes :
-  // - `segments` (défaut) : des cases accolées, la case active en glacier plein (modes, filtres) ;
+  // - `segments` (défaut) : des cases accolées ; la case active s'éclaire (teinte, texte clair, seuil
+  //   lumineux), l'aplat glacier restant réservé au bouton principal de l'écran ;
   // - `onglets` : la barre du haut d'un écran, capitales et trait lumineux sous l'onglet actif.
   let { choix, actif, onchoisir, nom, forme = 'segments' }: {
     choix: { id: string; nom: string }[];
@@ -38,7 +39,7 @@
   .segments button:last-child { border-radius: 0 var(--r-moyen) var(--r-moyen) 0; }
   .segments button:only-child { border-radius: var(--r-moyen); }
   .segments button:hover:not(.actif) { background: var(--c-voile); color: var(--c-texte-fort); }
-  .segments button.actif { background: var(--c-accent); box-shadow: none; color: var(--c-sur-accent); font-weight: 600; }
+  .segments button.actif { position: relative; z-index: 1; background: linear-gradient(180deg, rgba(127, 208, 255, 0.07), rgba(127, 208, 255, 0.2)); box-shadow: inset 0 0 0 1px rgba(127, 208, 255, 0.5), inset 0 -2px 0 var(--c-accent); color: var(--c-texte-fort); font-weight: 600; }
 
   .onglets { flex-wrap: nowrap; align-self: stretch; }
   .onglets button {

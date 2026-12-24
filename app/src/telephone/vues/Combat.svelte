@@ -47,7 +47,9 @@
       {const n = $derived(reste(d.genre))}
       <div class="grosse"><Touche nom={d.nom} icone={d.icone} action={RACCOURCIS.defense[d.genre]} mot={n == null ? null : n === 0 ? 'Vide' : `Reste ${n}`} alerte={missile.ton === 'danger' && d.genre === 'leurre' && commande.deverrouille} /></div>
     {/each}
-    {#each touches as t (t.action)}<Touche {...t} />{/each}
+    {#each touches as t, i (t.action)}
+      {#if i === touches.length - 1 && touches.length % 2 === 1}<div class="large"><Touche {...t} /></div>{:else}<Touche {...t} />{/if}
+    {/each}
     {#if liaison.actions && etat.actionsDisponibles && leurresFermes}<p class="avis doux">Leurres à larguer avec tes touches : le jeu ne les ouvre pas aux applis. Ici, ce qu'il en reste.</p>{/if}
   </section>
 </div>
@@ -67,6 +69,8 @@
   dd.bas { color: var(--c-danger); }
   .touches { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(3.4rem, auto); gap: 8px; min-height: 0; }
   .grosse { display: grid; min-height: 7.6rem; }
+  /* Nombre impair de touches : la dernière prend la rangée, pas de case vide à côté. */
+  .large { grid-column: 1 / -1; display: grid; }
   .grosse :global(.touche) { flex-direction: column; justify-content: center; gap: 0.5rem; text-align: center; }
   .grosse :global(.textes) { max-width: 100%; }
   .grosse :global(svg) { width: 34px; height: 34px; }

@@ -1,6 +1,8 @@
 <script lang="ts">
   // Une grosse touche : ce qu'elle commande, l'état lu dans le jeu, et l'action envoyée d'un appui.
-  // Verrou fermé, un cadenas le montre, l'appui n'envoie rien et le verrou se signale (lib/commande).
+  // Verrou fermé, la touche est posée à plat : l'appui n'envoie rien et le verrou se signale (lib/commande).
+  // Verrou ouvert, toutes les touches prennent leur relief d'un coup : c'est ce qui dit « armé », pas
+  // un cadenas répété sur chacune. L'état lu dans le jeu se montre par un voyant à gauche.
   // Une action que le jeu ne propose pas n'est pas un bouton éteint : elle devient une simple lecture.
   import { Icone, type NomIcone } from '@copilote/ui';
   import { commande, envoyer, proposee } from '../lib/commande.svelte';
@@ -29,28 +31,38 @@
 <button type="button" class={['touche', { allume: allume === true && !alerte, alerte, ferme: !commande.deverrouille, refus: retour && !retour.ok }]} aria-pressed={allume ?? undefined} onclick={appuyer}>
   {#if icone}<Icone nom={icone} taille={24} />{/if}
   <span class="textes"><b>{nom}</b>{#if retour}<small class={retour.ok ? 'c-ton-ok' : 'c-ton-attention'}>{retour.texte}</small>{:else if mot}<small>{mot}</small>{/if}</span>
-  {#if !commande.deverrouille}<i class="cadenas" aria-hidden="true"><Icone nom="verrou" taille={16} /></i>{/if}
 </button>
 {/if}
 
 <style>
-  .touche { position: relative; box-sizing: border-box; display: flex; align-items: center; gap: 0.7rem; width: 100%; min-width: 0; min-height: 3.4rem; padding: 0.3rem 0.8rem; text-align: left; line-height: 1.15; color: var(--c-texte-doux); }
+  .touche { position: relative; box-sizing: border-box; display: flex; align-items: center; gap: 0.7rem; width: 100%; min-width: 0; min-height: 3.4rem; padding: 0.3rem 0.8rem 0.3rem 0.95rem; text-align: left; line-height: 1.15; color: var(--c-texte-doux);
+    transition: background-color 0.2s, box-shadow 0.2s; }
   .textes { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
   b { overflow-wrap: anywhere; font-size: 1.08rem; font-weight: 600; color: var(--c-texte-fort); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
   small { font-size: 0.92rem; font-weight: 500; color: var(--c-texte-doux); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   /* Petit téléphone couché : la place va aux mots. */
-  @media (orientation: landscape) and (max-width: 740px) { .touche { gap: 0.4rem; padding: 0.2rem 0.4rem; } .touche :global(svg) { width: 20px; height: 20px; } b { font-size: 1rem; } small { font-size: 0.88rem; } }
-  .allume { background: rgba(111, 227, 176, 0.1); box-shadow: inset 0 0 0 1.5px rgba(111, 227, 176, 0.55); color: var(--c-ok); }
-  .alerte { background: var(--c-attention-fond); box-shadow: inset 0 0 0 1.5px var(--c-attention); color: var(--c-attention); }
-  .refus { box-shadow: inset 0 0 0 1.5px var(--c-attention); }
+  @media (orientation: landscape) and (max-width: 740px) { .touche { gap: 0.4rem; padding: 0.2rem 0.4rem 0.2rem 0.6rem; } .touche :global(svg) { width: 20px; height: 20px; } b { font-size: 1rem; } small { font-size: 0.88rem; } }
+
+  /* Le voyant : un trait à gauche, allumé quand le jeu dit que c'est en marche. */
+  button.touche::before { content: ''; position: absolute; left: 0; top: 22%; bottom: 22%; width: 3px; border-radius: 0 2px 2px 0; background: transparent; transition: background-color 0.2s, box-shadow 0.2s; }
+  .allume { color: var(--c-ok); }
+  .allume small { color: var(--c-ok-texte); }
+  button.allume::before { background: var(--c-ok); box-shadow: 0 0 10px rgba(111, 227, 176, 0.7); }
+
+  /* Verrou fermé : à plat, un filet, rien qui invite à appuyer. */
+  .ferme { background: transparent; box-shadow: inset 0 0 0 1px rgba(140, 185, 255, 0.1); }
+  .ferme b { font-weight: 550; color: var(--c-texte); }
+  /* Verrou ouvert : le relief d'un bouton, et le vert de ce qui tourne. */
+  button.touche:not(.ferme) { background: linear-gradient(180deg, rgba(140, 185, 255, 0.16), rgba(140, 185, 255, 0.08)); box-shadow: inset 0 0 0 1px var(--c-trait-fort), inset 0 1px 0 rgba(255, 255, 255, 0.07); }
+  button.allume:not(.ferme) { background: linear-gradient(180deg, rgba(111, 227, 176, 0.17), rgba(111, 227, 176, 0.07)); box-shadow: inset 0 0 0 1px rgba(111, 227, 176, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.07); }
+
+  .touche.alerte { background: var(--c-attention-fond); box-shadow: inset 0 0 0 1.5px var(--c-attention); color: var(--c-attention); }
+  button.alerte::before { background: var(--c-attention); box-shadow: none; }
+  .touche.refus { box-shadow: inset 0 0 0 1.5px var(--c-attention); }
   /* Une lecture : posée à plat, sans cadre de bouton, aussi lisible que le reste. */
   .lecture { border-radius: var(--r-moyen); box-shadow: inset 0 0 0 1px rgba(140, 185, 255, 0.1); }
   .lecture b { font-weight: 550; color: var(--c-texte); }
   .lecture small { white-space: normal; }
   .lecture.alerte { box-shadow: none; }
-  /* Le nom s'arrête avant le cadenas. */
-  .ferme .textes { padding-right: 0.7rem; }
-  .cadenas { position: absolute; top: 6px; right: 7px; display: grid; color: var(--c-texte-doux); }
-  .cadenas :global(svg) { width: 15px !important; height: 15px !important; }
-  .touche:active:not(:disabled) { background: rgba(127, 208, 255, 0.3); }
+  button.touche:active:not(:disabled) { background: rgba(127, 208, 255, 0.3); }
 </style>

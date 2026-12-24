@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Copilote SC",
-  "version": "0.11.7",
+  "version": "0.11.8",
   "identifier": "fr.nathan2blk.copilote-sc",
   "build": {
     "beforeDevCommand": "npm run dev",
@@ -14,6 +14,7 @@
       {
         "label": "principale",
         "title": "Copilote SC",
+        "theme": "Dark",
         "width": 1600,
         "height": 900,
         "maximized": true,

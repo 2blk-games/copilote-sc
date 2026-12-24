@@ -164,6 +164,10 @@
     .avec-trajet > :global(.trajet + .t-vue .marche .reserve) { row-gap: 0.1rem; }
   }
   main.perime { opacity: 0.4; filter: grayscale(1); }
+  /* La page change parfois seule, selon la situation : un fondu court montre que ça vient de changer. */
+  main > :global(*) { animation: t-entree 0.2s ease-out; }
+  @keyframes -global-t-entree { from { opacity: 0; transform: translateY(4px); } }
+  @media (prefers-reduced-motion: reduce) { main > :global(*) { animation: none; } }
 
   header { display: flex; align-items: center; gap: 0.6rem; min-width: 0; height: 2.3rem; padding: 0 0.8rem; border-radius: var(--r-moyen); font-size: var(--t-legende); white-space: nowrap; background: var(--c-voile); --ton: var(--c-texte-doux); }
   header.ok { --ton: var(--c-ok); }
@@ -182,11 +186,14 @@
   em.recherche { color: var(--c-danger-texte); font-weight: 600; }
   time { flex: none; font-variant-numeric: tabular-nums; font-weight: 600; }
   .eteint { flex: none; display: flex; align-items: center; gap: 0.4rem; min-height: 0; height: 1.9rem; padding: 0 0.7rem; background: var(--c-attention); color: var(--c-sur-attention); box-shadow: none; font-weight: 600; }
-  .plein { flex: none; min-width: 40px; display: grid; place-items: center; width: 2.6rem; min-height: 0; height: 100%; padding: 0; background: none; box-shadow: none; color: inherit; }
+  .plein { flex: none; min-width: 48px; display: grid; place-items: center; width: 3.2rem; margin-inline: -0.3rem; min-height: 0; height: 100%; padding: 0; background: none; box-shadow: none; color: inherit; }
 
   nav { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
   nav > :global(button) { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 3.6rem; padding: 0 2px; font-size: 0.92rem; font-weight: 550; line-height: 1.1; color: var(--c-texte-doux); }
-  nav > button.actif { background: var(--c-accent-fond); box-shadow: inset 0 0 0 1.5px var(--c-accent); color: var(--c-accent-texte); }
+  /* La page ouverte : une teinte et un voyant glacier, comme l'écran actif dans le menu de l'app. */
+  nav > :global(button) { position: relative; }
+  nav > button.actif { background: var(--c-accent-fond); box-shadow: inset 0 0 0 1px rgba(127, 208, 255, 0.3); color: var(--c-accent-texte); }
+  nav > button.actif::before { content: ''; position: absolute; left: 22%; right: 22%; top: 0; height: 3px; border-radius: 0 0 2px 2px; background: var(--c-accent); box-shadow: 0 0 10px var(--c-accent); }
 
   /* Le point du premier onglet : plein quand la page suit la situation, creux quand elle est figée. */
   nav .direct { position: relative; }
@@ -223,6 +230,7 @@
     header { grid-column: 1 / -1; }
     nav { grid-row: 2; grid-column: 1; grid-auto-flow: row; grid-auto-rows: minmax(0, 1fr); grid-auto-columns: auto; }
     nav > :global(button) { min-height: 0; }
+    nav > button.actif::before { left: 0; right: auto; top: 22%; bottom: 22%; width: 3px; height: auto; border-radius: 0 2px 2px 0; }
     main { grid-row: 2; grid-column: 2; }
     .rappel { bottom: max(12px, env(safe-area-inset-bottom)); left: calc(50% + 2.7rem); }
   }

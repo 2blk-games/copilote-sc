@@ -92,7 +92,8 @@
 </div>
 
 {#if !v || !b || !origine}
-  <div class="c-plaque vide">
+  <div class="c-ecran-vide">
+    <h2>Aucun vaisseau choisi</h2>
     <p>Cherche un vaisseau pour voir ses armes, ses boucliers et ses dégâts par seconde, puis essaie d'autres armes à la place.</p>
     <p class="c-legende">Quand tu es assis dans un vaisseau, l'écran s'ouvre sur lui.</p>
   </div>
@@ -197,7 +198,6 @@
 
 <style>
   .haut { display: grid; grid-template-columns: minmax(280px, 520px) auto; gap: var(--e-3); align-items: center; justify-content: start; margin-bottom: var(--e-3); }
-  .vide { padding: var(--e-5); max-width: 640px; }
   .titre { display: flex; justify-content: space-between; align-items: end; gap: var(--e-4); margin-bottom: var(--e-3); flex-wrap: wrap; }
   h2 { margin: 0; font-size: var(--t-titre); color: var(--c-texte-fort); }
   h2 .c-legende { margin-left: 8px; }

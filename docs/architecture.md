@@ -178,6 +178,17 @@ Limite constatée le 21 décembre : l’API Star Citizen Wiki est encore en 4.10
 
 Douze écrans en quatre groupes (ADR 0014) : **En jeu** (Lancement, Tableau de bord, Missions, Session avec le Journal), **Métiers** (Trading avec les Livraisons par trajet, Minage avec le minage à pied et au ROC, Plans), **Vaisseau** (Hangar, Commandes), **Savoir** (Carte, Encyclopédie), puis Paramètres (avec la Traduction du jeu). Un écran ouvre une vue par `aller(module, vue)` (`app/src/lib/navigation.svelte.ts`) ; les anciens noms (`journal`, `traduction`, `livraisons`) y sont renvoyés. Les marges d'une page sont des jetons (`--page-haut`, `--page-cote`, `--page-bas`, `--tuile-marge`) : une page ne les écrit plus en dur.
 
+### Règles de finition de l'interface (24 décembre 2026)
+
+Dans l'identité Verrière (ADR 0011), sans la changer :
+
+- **Un seul aplat glacier par écran** : le bouton principal. Un onglet ou un filtre choisi s'éclaire (teinte, texte clair, seuil lumineux, `Onglets.svelte`) sans aplat.
+- **Le voyant** : un trait lumineux dit ce qui est actif ou en marche. Glacier à gauche de l'écran ouvert dans le menu et de la page ouverte sur le téléphone, glacier sous l'onglet choisi, vert à gauche d'une touche du téléphone dont le jeu dit qu'elle est en marche.
+- **Téléphone, verrou des actions** (ADR 0006, inchangé) : il se montre une fois, sur sa case. Fermé, les touches sont à plat ; ouvert, elles prennent leur relief (`app/src/telephone/Touche.svelte`).
+- **Écran vide** : classe `.c-ecran-vide` (titre court, puis ce qu'il faut faire), au milieu de la place libre et sans carte. `.c-vide` reste pour une ligne vide dans une liste.
+- **Nombres** : `formatNombre` écrit le vrai signe moins (U+2212) ; les champs de saisie relisent des montants positifs.
+- **Mouvement** : un fondu de 0,16 s à l'arrivée d'un écran, 0,2 s sur le téléphone, coupé si le système demande moins de mouvement. Rien d'autre ne bouge seul.
+
 ## Module mappings HOSAS SOL-R 2
 
 Le module lit tes bindings réels, les montre sur tes deux SOL-R 2 modélisés en volume par l'app (ADR 0014 : on tourne le stick à la souris, chaque commande est une pièce cliquable) et propose des corrections, sans jamais écrire dans le jeu pendant qu’il tourne. Ton installation actuelle est la base : preset Subliminal « \[4.8.1\]\[LIVE\]\[ENH\] TM SOL-R 2 », Joystick Gremlin R15, vJoy 1 = stick gauche, vJoy 2 = stick droit.

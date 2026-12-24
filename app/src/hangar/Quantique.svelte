@@ -60,7 +60,8 @@
 </div>
 
 {#if !v}
-  <div class="c-plaque vide">
+  <div class="c-ecran-vide">
+    <h2>Aucun vaisseau choisi</h2>
     <p>Cherche un vaisseau pour voir son moteur quantique, la distance qu'il franchit avec un plein, et combien de temps et de carburant demande un trajet.</p>
     <p class="c-legende">Quand tu es assis dans un vaisseau, la vue s'ouvre sur lui.</p>
   </div>

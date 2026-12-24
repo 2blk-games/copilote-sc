@@ -51,7 +51,7 @@
     </Tuile>
   </div>
 {:else}
-  <section class="c-plaque vide">
+  <section class="c-ecran-vide">
     <h2>Rien en chasse pour l'instant</h2>
     <p>Ouvre un plan ou un échange de Wikelo et clique « Ajouter à ma chasse ». L'app additionne ici tout ce qu'il te reste à trouver, et où le miner.</p>
   </section>
@@ -72,7 +72,4 @@
   li + li { border-top: 1px solid rgba(140, 185, 255, 0.1); }
   .quoi { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
   .quoi b { font-weight: 550; color: var(--c-texte-fort); }
-  .vide { max-width: 640px; }
-  .vide h2 { margin: 0 0 var(--e-2); }
-  .vide p { margin: 0; color: var(--c-texte-doux); line-height: 1.5; }
 </style>
