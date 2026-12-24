@@ -46,6 +46,13 @@ describe('séquence de lancement', () => {
     const e = etape('h', 1, 'a_faire', { preparer: async () => { throw 'HidHide a refusé'; } });
     expect(await preparerEtape(e, { attendre })).toMatchObject({ statut: 'probleme', resume: 'HidHide a refusé' });
   });
+  it('sur un clic, remet devant le lanceur déjà ouvert', async () => {
+    const e = etape('jeu', 100, 'pret', { memePrete: true });
+    await derouler([e], { attendre, auto: true, suivre: () => {} });
+    expect(e.preparer).not.toHaveBeenCalled();
+    await derouler([etape('a', 1, 'pret'), e], { attendre, suivre: () => {} });
+    expect(e.preparer).toHaveBeenCalledOnce();
+  });
   it('ne touche pas aux réglages du jeu sans clic', async () => {
     const e = etape('visage', 60, 'a_faire', { surClicSeulement: true });
     await derouler([e], { attendre, auto: true, suivre: () => {} });
@@ -101,8 +108,12 @@ describe('constats', () => {
     expect(constatCommandes(true, 1, 2, 0).statut).toBe('attention');
     expect(constatCommandes(true, 2, 2, 3).resume).toBe('3 points à voir dans tes commandes');
     expect(constatCommandes(true, 2, 2, 0).statut).toBe('pret');
-    expect(constatJeu({ lance: true, lanceur: null, lanceurOuvert: false }, true).statut).toBe('attention');
-    expect(constatJeu({ lance: false, lanceur: 'x', lanceurOuvert: false }, false).statut).toBe('a_faire');
+    expect(constatJeu({ lance: true, lanceur: null, lanceurOuvert: false, lanceurVisible: false }, true).statut).toBe('attention');
+    const ferme = { lance: false, lanceur: 'x', lanceurOuvert: false, lanceurVisible: false };
+    expect(constatJeu(ferme, false).statut).toBe('a_faire');
+    // Le lanceur reste souvent près de l'horloge, sans fenêtre : il faut le rouvrir (Nate, 24/12).
+    expect(constatJeu({ ...ferme, lanceurOuvert: true }, false).statut).toBe('a_faire');
+    expect(constatJeu({ ...ferme, lanceurOuvert: true, lanceurVisible: true }, false).statut).toBe('pret');
   });
   it('un vrai geste confirme le stick, pas le saut d\'activation de Gremlin', () => {
     const m = (index: number, x: number, vjoy = true): Manette => ({ index, vjoy, axes: [x, 0, 0, 0, 0, 0], boutons: 0, chapeau: 65535 });

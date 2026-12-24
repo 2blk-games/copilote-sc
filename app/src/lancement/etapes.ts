@@ -111,12 +111,13 @@ const lien: Etape = {
 };
 
 const jeu: Etape = {
-  id: 'jeu', nom: 'Star Citizen', ordre: 100, bloquante: false, delaiMs: 20_000,
+  id: 'jeu', nom: 'Star Citizen', ordre: 100, bloquante: false, memePrete: true, delaiMs: 20_000,
   pourquoi: 'Ouvre le lanceur RSI. Le bouton « Launch Game » reste à toi.',
   async verifier() {
     const j = await l.lireJeu();
     if (!j.lance) l.jeuARelancer = false;
     const c = constatJeu(j, l.jeuARelancer);
+    if (j.lanceurVisible && !j.lance) return { ...c, corrections: [{ nom: 'Remettre le lanceur devant', faire: () => api.lancementOuvrirLanceur() }] };
     return c.statut === 'probleme' ? { ...c, corrections: [{ nom: 'Choisir RSI Launcher.exe', faire: () => choisirExe('Lanceur RSI', 'lanceurRsi') }] } : c;
   },
   preparer: () => api.lancementOuvrirLanceur(),

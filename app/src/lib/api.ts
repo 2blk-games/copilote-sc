@@ -91,7 +91,7 @@ export interface EtatGremlin {
 }
 export interface AppareilHid { cle: string; nom: string; vjoy: boolean; cache: boolean; visible: boolean | null }
 export interface EtatHidHide { installe: boolean; actif: boolean; inverse: boolean; applis: string[]; appareils: AppareilHid[]; erreur: string | null }
-export interface EtatJeu { lance: boolean; lanceur: string | null; lanceurOuvert: boolean }
+export interface EtatJeu { lance: boolean; lanceur: string | null; lanceurOuvert: boolean; lanceurVisible: boolean }
 export interface Manette { index: number; vjoy: boolean; axes: number[]; boutons: number; chapeau: number }
 
 export interface FichierTexte { nom: string; chemin: string; xml: string }
