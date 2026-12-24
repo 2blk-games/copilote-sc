@@ -17,11 +17,32 @@ use telemetrie::{Apercu, EtatConnexion};
 use tokio::sync::mpsc;
 
 use crate::config::{dossier_donnees_defaut, Config};
-use crate::etat::{EtatDirect, Fusion};
+use crate::etat::{EtatDirect, Fusion, PiecePortee};
 use crate::secret;
 
 pub const EVENEMENT_ETAT: &str = "etat-direct";
 const REVEIL: Duration = Duration::from_millis(250);
+
+/// Tours sans changement avant de générer le modèle d'une tenue : 3 s.
+const TOURS_TENUE_STABLE: u32 = 12;
+
+/// La tenue de la partie simulée : une armure moyenne avec un casque léger.
+fn tenue_demo(fusion: &mut Fusion) {
+    for (emplacement, classe) in [
+        ("combinaison", "rsi_odyssey_undersuit_01_01_01"),
+        ("casque", "outlaw_legacy_armor_light_helmet_01_04_04"),
+        ("torse", "cds_combat_medium_core_04_01_01"),
+        ("bras", "cds_combat_medium_arms_04_01_01"),
+        ("jambes", "cds_combat_medium_legs_04_01_01"),
+        ("sac", "cds_combat_medium_backpack_02_01_01"),
+    ] {
+        fusion.appliquer_log(&gamelog::Evenement::ArmurePortee {
+            emplacement,
+            classe: classe.into(),
+            objet: classe.into(),
+        });
+    }
+}
 
 pub enum Commande {
     /// La config a changé : on relance les connecteurs.
@@ -294,6 +315,7 @@ pub async fn boucle(app: AppHandle, p: Arc<Partage>, mut rx: mpsc::UnboundedRece
         if config.demo {
             fusion.statut_tele = EtatConnexion::Connectee;
             fusion.actions_disponibles = true;
+            tenue_demo(&mut fusion);
         } else if config.telemetrie {
             let mdp = config
                 .dossier_jeu
@@ -310,6 +332,8 @@ pub async fn boucle(app: AppHandle, p: Arc<Partage>, mut rx: mpsc::UnboundedRece
         let mut saut: Option<Saut> = None;
         let mut dernier_emis: Option<EtatDirect> = None;
         let mut derniere_classe = String::new();
+        // La tenue vue au dernier tour, depuis combien de tours, et si son modèle a été demandé.
+        let mut tenue_vue: (Option<Vec<PiecePortee>>, u32) = (None, 0);
         let mut tour: u64 = 0;
         let mut minuterie = tokio::time::interval(REVEIL);
         minuterie.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
@@ -427,6 +451,22 @@ pub async fn boucle(app: AppHandle, p: Arc<Partage>, mut rx: mpsc::UnboundedRece
                 }
             }
             derniere_classe = classe;
+            // Tenue : le jeu annonce les pièces une par une, on attend qu'elle ne bouge plus.
+            if tenue_vue.0 == etat.tenue {
+                tenue_vue.1 = tenue_vue.1.saturating_add(1);
+            } else {
+                tenue_vue = (etat.tenue.clone(), 0);
+            }
+            if etat.mode == "live" && tenue_vue.1 == TOURS_TENUE_STABLE {
+                let config = p.config.lock().unwrap().clone();
+                let outils = crate::hologrammes::Outils::depuis(&config, &p.dossier_donnees());
+                if let (Some(outils), Some(t)) = (outils, etat.tenue.as_ref()) {
+                    crate::hologrammes::assurer_tenue(
+                        outils,
+                        t.iter().map(|p| p.classe.clone()).collect(),
+                    );
+                }
+            }
             if dernier_emis.as_ref() != Some(&etat) {
                 let _ = app.emit(EVENEMENT_ETAT, &etat);
                 *p.etat.lock().unwrap() = etat.clone();

@@ -2,7 +2,7 @@
 // aux événements et aux plugins. `reponses()` prépare les données côté Node, `poserFauxTauri()` tourne dans la page.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { SCENES, carnet, evenements, trajet } from './scenes.mjs';
+import { CLE_TENUE, SCENES, carnet, evenements, trajet } from './scenes.mjs';
 import { mannequin, vaisseau } from './modele.mjs';
 
 let catalogue = null;
@@ -158,7 +158,7 @@ export function reponses(racine, scene, options = {}) {
       stats_journal: vide ? { total: 0, parGenre: [], fichier: 'C:\\Users\\joueur\\AppData\\Local\\CopiloteSC\\journal.sqlite' } : { total: 18_432, parGenre, fichier: 'C:\\Users\\joueur\\AppData\\Local\\CopiloteSC\\journal.sqlite' },
       importer_historique: { fichiers: 12, evenements: 3480 },
       lire_scan: null, regler_hud: null, ...assistantIa(options.ia ?? 'sans'),
-      hologrammes_index: options.sansModele ? null : { version_jeu: '5.0.0', vaisseaux: { rsi_hermes: { nom: 'RSI Hermes', fichier: 'rsi_hermes.glb', genre: 'vaisseau' }, misc_prospector: { nom: 'MISC Prospector', fichier: 'misc_prospector.glb', genre: 'vaisseau' } } },
+      hologrammes_index: options.sansModele ? null : { version_jeu: '5.0.0', tenues: options.tenue ? [{ cle: CLE_TENUE, fichier: 'tenue-apercu.glb' }] : [], vaisseaux: { rsi_hermes: { nom: 'RSI Hermes', fichier: 'rsi_hermes.glb', genre: 'vaisseau' }, misc_prospector: { nom: 'MISC Prospector', fichier: 'misc_prospector.glb', genre: 'vaisseau' } } },
       generer_hologramme: null,
       modele_stick_present: !!options.modeleStick, telecharger_modele_stick: null,
       etat_commandes: options.sansCommandes ? { fichier: null, erreur: 'Dossier du jeu non choisi', profil: { peripheriques: [], liaisons: [] }, materiel: { sticksThrustmaster: null, gremlin: null }, actuel: null, profils: [], gremlin: null } : commandes(racine),
@@ -194,6 +194,7 @@ export function poserFauxTauri({ commandes, binaires, etiquette, stockage = {}, 
       if (commande === 'plugin:event|unlisten') { ecoutes.delete(args.eventId); return null; }
       if (commande === 'modele_stick') return (await fetch('/__modele-stick')).arrayBuffer();
       if (commande === 'hologramme') {
+        if (args.fichier === 'tenue-apercu.glb') return (await fetch('/__tenue')).arrayBuffer();
         const b = binaires[args.fichier];
         if (!b) throw 'fichier absent';
         return Uint8Array.from(atob(b), (c) => c.charCodeAt(0)).buffer;

@@ -9,10 +9,12 @@
   import { reglages } from '../lib/reglages.svelte';
   import { carnet } from '../lib/session.svelte';
   import { chargerLieux, distanceLieux } from '../lib/lieux.svelte';
+  import { chargerTenue } from '../lib/tenue.svelte';
   import { ALERTES } from '../lib/voix.svelte';
   import { lectureGuidage } from '../lib/guidage.svelte';
   import { hudVisible, lignesHud, suiviAlertes } from '../lib/hud';
 
+  chargerTenue();
   const suivre = suiviAlertes(ALERTES);
   const visible = $derived(hudVisible(etat));
   // Un minuteur qui vient de finir s'annonce comme une alerte, une demi-minute.

@@ -68,6 +68,17 @@
     donnees: [patchs/5.0.0/armurerie.json]
   tests: [packages/equipement/tests/pied.test.ts]
   notes: "480 pièces lues dans les fiches du jeu 5.0.0, regroupées en ensembles par leur nom de série. Protection = fiche de la classe (légère 20 %, moyenne 30 %, lourde 40 % de dégâts en moins). La plage d'un ensemble est la plus étroite de ses pièces ; la façon dont le jeu combine armure et sous-combinaison n'est pas dans les fiches. À vérifier en jeu : comparer la plage affichée par le casque avec celle de l'écran pour une armure que l'on porte."
+- id: equipement.tenue
+  nom: Bilan de la tenue portée (plage de température par zone, radiations, protection) et verdict de climat
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-24
+  verifie_par: [tests]
+  depend_de:
+    donnees: [patchs/5.0.0/armurerie.json, patchs/5.0.0/climats.json]
+  tests: [packages/equipement/tests/tenue.test.ts]
+  notes: "Les plages et les radiations des fiches sont les mêmes que dans la description des objets en jeu. Hypothèses à vérifier en jeu : par zone, la plus large de l'armure et de la combinaison ; rayonnement de la télémétrie en REM par seconde. Températures des astres : une valeur par astre dans les fichiers, estimation peu fiable."
 - id: equipement.comparer
   nom: Comparateur de vaisseaux (jusqu'à quatre côte à côte, équipement d'origine)
   cycle: experimental

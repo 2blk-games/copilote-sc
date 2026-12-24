@@ -42,6 +42,9 @@ Validée pour le jeu : 5.0.0 par tests et en images. Pas encore essayée en jeu.
 - Trading, nouvelle vue « Loi » : là où tu es, ce qu'il est interdit de transporter, les substances contrôlées et leur seuil, ce que coûte la fourrière, et la liste des infractions du jeu avec leurs mérites de prison. Les montants des amendes ne sont pas montrés, les fichiers du jeu ne les donnent pas de façon sûre.
 - Hangar, nouvelle vue « Soins » : quel stylo médical pour quel symptôme, le taux de drogue que chacun ajoute, et un compteur pour savoir combien tu peux encore en prendre avant la surdose. Le Copilote ne voit pas ton état, c'est toi qui comptes.
 - Hangar, nouvelle vue « Vivres » : ce qui se mange et se boit, avec la faim et la soif rendues, les effets et leur durée, pour choisir quoi emporter. Un bouton écarte ce qui a un effet gênant ou de l'alcool.
+- À pied : l'hologramme montre l'armure que tu portes vraiment, pièce par pièce, et change quand tu te changes. Le premier affichage d'une tenue demande quelques secondes ; en attendant, l'écran dit qu'il montre une armure d'exemple.
+- À pied et téléphone : ce que ta tenue supporte (froid, chaleur, radiations) et la part des dégâts qu'elle arrête, avec son point faible.
+- Alerte de climat : sur place, quand la température mesurée dépasse ce que ta tenue supporte ; et avant d'arriver sur une planète trop chaude ou trop froide. Avant l'arrivée, le chiffre est une estimation, remplacée par tes propres relevés dès que tu y as marché.
 
 ## 0.11.0 · Le Trading et le minage à pied refaits dans l'app
 

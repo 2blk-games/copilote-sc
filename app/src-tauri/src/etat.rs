@@ -3,6 +3,8 @@
 //! - celle du Game.log, toujours disponible mais pauvre ;
 //! - celle de la télémétrie, riche, qui gagne dès qu'elle est connectée et en jeu.
 
+use std::collections::HashMap;
+
 use gamelog::{Evenement, LigneLue};
 use serde::Serialize;
 use telemetrie::{Alarmes, Apercu, Armes, EtatConnexion, Pied, Vol};
@@ -29,6 +31,8 @@ pub struct EtatDirect {
     pub quantum: Option<Quantum>,
     pub vaisseau: Option<Vaisseau>,
     pub pied: Option<Pied>,
+    /// Les pièces d'armure portées (Game.log) ; `None` tant que le jeu n'a pas annoncé le personnage.
+    pub tenue: Option<Vec<PiecePortee>>,
     pub vol: Option<Vol>,
     pub alarmes: Option<Alarmes>,
     /// Armes, groupe actif et leurres (télémétrie, quand le joueur a les commandes de tir).
@@ -49,6 +53,17 @@ pub struct Commerce {
     /// Heure de la dernière transaction (ms depuis l'époque Unix, heure du Game.log).
     pub dernier_le: i64,
 }
+
+/// Une pièce portée : où elle est, et sa classe dans le jeu (couleur comprise).
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct PiecePortee {
+    /// `combinaison`, `casque`, `torse`, `bras`, `jambes` ou `sac`.
+    pub emplacement: &'static str,
+    pub classe: String,
+}
+
+/// Du casque aux jambes : l'ordre de la tenue ne dépend pas de celui du journal.
+const EMPLACEMENTS: [&str; 6] = ["casque", "torse", "bras", "jambes", "sac", "combinaison"];
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct Connexions {
@@ -198,6 +213,8 @@ struct VueLog {
     contrats: Vec<ContratEnCours>,
     vaisseau: Option<String>,
     commerce: Option<Commerce>,
+    /// Emplacement -> (classe, identifiant de l'objet).
+    tenue: Option<HashMap<&'static str, (String, String)>>,
 }
 
 #[derive(Debug)]
@@ -246,9 +263,15 @@ impl VueLog {
 
 impl Fusion {
     /// Faux si la ligne n'apprend rien au journal : le jeu réécrit le type d'un contrat à chaque repère
-    /// affiché (des dizaines de fois), et l'état de chaque objectif, même caché. À demander avant
-    /// `appliquer_ligne`, qui, lui, reçoit toutes les lignes.
+    /// affiché (des dizaines de fois), l'état de chaque objectif, même caché, et annonce chaque objet
+    /// pris en main, armes comprises. À demander avant `appliquer_ligne`, qui, lui, reçoit toutes les lignes.
     pub fn a_journaliser(&self, l: &LigneLue) -> bool {
+        let porte = |id: &String| {
+            self.log
+                .tenue
+                .as_ref()
+                .is_some_and(|t| t.values().any(|(_, o)| o == id))
+        };
         match &l.evenement {
             Evenement::ContratIdentifie {
                 mission_id,
@@ -260,6 +283,8 @@ impl Fusion {
                 })
             }
             Evenement::ObjectifEtat { .. } => false,
+            Evenement::ArmurePortee { objet, .. } => !porte(objet),
+            Evenement::ObjetDetache { objet } => porte(objet),
             _ => true,
         }
     }
@@ -377,6 +402,21 @@ impl Fusion {
                     v.mission = None;
                 }
             }
+            Evenement::CorpsRecree => v.tenue = Some(HashMap::new()),
+            Evenement::ArmurePortee {
+                emplacement,
+                classe,
+                objet,
+            } => {
+                v.tenue
+                    .get_or_insert_default()
+                    .insert(emplacement, (classe.clone(), objet.clone()));
+            }
+            Evenement::ObjetDetache { objet } => {
+                if let Some(t) = v.tenue.as_mut() {
+                    t.retain(|_, (_, o)| o != objet);
+                }
+            }
             Evenement::VaisseauQuitte { .. } => {
                 v.vaisseau = None;
                 v.quantum = None;
@@ -473,6 +513,17 @@ impl Fusion {
             operateur: t.and_then(|t| t.operateur),
             menu_ouvert: t.is_some_and(|t| t.menu_ouvert),
             pied: t.and_then(|t| t.pied.clone()),
+            tenue: l.tenue.as_ref().map(|t| {
+                EMPLACEMENTS
+                    .iter()
+                    .filter_map(|e| {
+                        t.get(e).map(|(classe, _)| PiecePortee {
+                            emplacement: e,
+                            classe: classe.clone(),
+                        })
+                    })
+                    .collect()
+            }),
             vol: t.and_then(|t| t.vol.clone()),
             alarmes: t.and_then(|t| t.alarmes.clone()),
             armes: t.and_then(|t| t.armes.clone()),
@@ -627,6 +678,75 @@ mod tests {
                 quantite: 1
             }]
         );
+    }
+
+    #[test]
+    fn la_tenue_suit_le_journal() {
+        // Suite de lignes réelles (pseudo et identifiants retirés) : menu, entrée en jeu, casque en main.
+        let ligne = |classe: &str, id: &str, etat: &str, port: &str| {
+            format!("<2026-12-23T21:29:14.775Z> [Notice] <AttachmentReceived> Player[Joueur] Attachment[{classe}_{id}, {classe}, {id}] Status[{etat}] Port[{port}] Elapsed[0.0] [Team_CoreGameplayFeatures][Inventory]")
+        };
+        let casque = "outlaw_legacy_armor_light_helmet_01_04_04";
+        let torse = "cds_combat_medium_core_04_01_01";
+        let mut f = Fusion::default();
+        let mut lire = |l: &str| {
+            if let Some(l) = gamelog::analyser_ligne(l) {
+                f.appliquer_ligne(&l);
+            }
+            f.etat()
+                .tenue
+                .map(|t| t.iter().map(|p| p.emplacement).collect::<Vec<_>>())
+        };
+        let p = "persistent";
+        // Le personnage du menu ne compte pas.
+        assert_eq!(
+            lire(&ligne(
+                "body_01_noMagicPocket",
+                "200000000218",
+                p,
+                "Body_ItemPort"
+            )),
+            None
+        );
+        assert_eq!(
+            lire(&ligne(
+                "rsi_odyssey_undersuit_01_01_01",
+                "200000000221",
+                p,
+                "Armor_Undersuit"
+            )),
+            None
+        );
+        let corps = ligne("body_01_noMagicPocket", "1000000000001", p, "Body_ItemPort");
+        assert_eq!(lire(&corps), Some(vec![]));
+        lire(&ligne(torse, "1000000000002", p, "Armor_Torso"));
+        let casque_mis = ligne(casque, "1000000000003", p, "Armor_Helmet");
+        assert_eq!(lire(&casque_mis), Some(vec!["casque", "torse"]));
+        // Un aperçu ne change rien, une arme en main non plus.
+        lire(&ligne("Default", "1000000000009", "local", "Armor_Torso"));
+        lire(&ligne(
+            "behr_rifle_ballistic_01",
+            "1000000000008",
+            p,
+            "weapon_attach_hand_right",
+        ));
+        assert_eq!(lire(&casque_mis), Some(vec!["casque", "torse"]));
+        assert_eq!(
+            lire(&ligne(
+                casque,
+                "1000000000003",
+                p,
+                "weapon_attach_hand_left"
+            )),
+            Some(vec!["torse"])
+        );
+        assert_eq!(lire(&casque_mis), Some(vec!["casque", "torse"]));
+        assert_eq!(
+            lire(&format!("<2026-12-20T20:10:36.382Z> [Notice] <Add Inventory Management Move> New Request[91] Player[Joueur] Type[Store] SourceInventory[1:Container:0] TargetInventory[2:Container:0] ItemClass[{torse}] StoredEntity[{torse}_1000000000002] LocallyDetached[Yes] LocalAttached[NULL, ] PendingMoves[1, ]")),
+            Some(vec!["casque"])
+        );
+        // Réapparition : tout repart de zéro.
+        assert_eq!(lire(&corps), Some(vec![]));
     }
 
     #[test]

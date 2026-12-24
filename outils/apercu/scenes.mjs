@@ -6,6 +6,10 @@ const NOMINAL = { pwr: 'normal', wpn: 'normal', thr: 'normal', shld: 'normal', c
 const ENERGIE = { centrales: true, moteurs: true, armes: true, refroidissement: true, supportVie: true, gravite: true, capteurs: true, generateursBoucliers: true, emetteursBoucliers: true };
 
 const pied = (p = {}) => ({ sante: 1, oxygene: 0.96, faim: 0.74, soif: 0.58, temperatureC: 37, poulsBpm: 74, intoxication: 0, graviteG: 1, exterieurC: 31, radiation: 0.1, respirable: true, ...p });
+/** Une armure moyenne avec un casque léger : les classes que le Game.log annonce, du casque à la combinaison. */
+const TENUE = [['casque', 'outlaw_legacy_armor_light_helmet_01_04_04'], ['torse', 'cds_combat_medium_core_04_01_01'], ['bras', 'cds_combat_medium_arms_04_01_01'],
+  ['jambes', 'cds_combat_medium_legs_04_01_01'], ['sac', 'cds_combat_medium_backpack_02_01_01'], ['combinaison', 'rsi_odyssey_undersuit_01_01_01']].map(([emplacement, classe]) => ({ emplacement, classe }));
+export const CLE_TENUE = TENUE.map((p) => p.classe).join('+');
 const vol = (v = {}) => ({
   vitesseMs: 236, altitudeM: null, altitudeRadarM: 0, vitesseVerticaleMs: 0, cap: 128, g: 1.1, gMax: 1.8, hydrogene: 0.81, quantumCarburant: 0.68,
   boostReserves: 1, boostEngage: false, boostCritique: false, atterri: false, train: 'rentre', decouple: false, croisiere: false, ...v,
@@ -34,13 +38,13 @@ const base = (maintenant, contratId) => ({
   mission: { titre: 'Livraison : composants médicaux', donneur: 'Covalex Shipping', objectif: 'Livrer 4 caisses à Area18', faits: 1, total: 3, finLe: maintenant + 42 * MIN },
   contrats: contrats(contratId),
   quantum: { etat: 'pret', destination: null, etaS: null, distanceM: null, armement: 1, calibrage: null },
-  vaisseau: vaisseau(), pied: pied(), vol: vol(), alarmes: { ...NOMINAL }, armes: null,
+  vaisseau: vaisseau(), pied: pied(), tenue: TENUE, vol: vol(), alarmes: { ...NOMINAL }, armes: null,
   actionsDisponibles: true, commerce: null,
 });
 
 export const SCENES = {
   vide: () => ({
-    mode: 'live', contexte: null, operateur: null, menuOuvert: false, pied: null, vol: null, alarmes: null, armes: null, actionsDisponibles: false, commerce: null,
+    mode: 'live', contexte: null, operateur: null, menuOuvert: false, pied: null, tenue: null, vol: null, alarmes: null, armes: null, actionsDisponibles: false, commerce: null,
     connexions: { telemetrie: 'connexion', gamelog: 'introuvable' }, versionJeu: null, lieu: null, solde: null, mission: null, contrats: [], quantum: null, vaisseau: null,
   }),
   croisiere: (m, c) => ({ ...base(m, c), vol: vol({ vitesseMs: 912, croisiere: true, altitudeM: 18_400, altitudeRadarM: 17_900, vitesseVerticaleMs: 42 }) }),
@@ -64,6 +68,17 @@ export const SCENES = {
     ...base(m, c), contexte: 'pied', operateur: null, vaisseau: null, vol: null, alarmes: null, quantum: null, pied: pied({ sante: 0.86, faim: 0.44, soif: 0.21, poulsBpm: 92 }),
     lieu: { chemin: ['Stanton', 'ArcCorp', 'Area18'], juridiction: 'ArcCorp', armistice: true, crimeStat: 0, source: 'telemetrie' },
   }),
+  // Dehors, sur microTech : le casque lâche avant le reste.
+  froid: (m, c) => ({
+    ...SCENES.pied(m, c), pied: pied({ sante: 0.94, poulsBpm: 104, exterieurC: -44, temperatureC: 36, respirable: true }),
+    lieu: { chemin: ['Stanton', 'microTech'], juridiction: 'microTech', armistice: false, crimeStat: 0, source: 'telemetrie' },
+  }),
+  fournaise: (m, c) => ({
+    ...SCENES.froid(m, c), pied: pied({ sante: 0.71, poulsBpm: 131, exterieurC: 164, temperatureC: 38.6, radiation: 210, respirable: false }),
+    lieu: { chemin: ['Stanton', 'Hurston', 'Aberdeen'], juridiction: null, armistice: false, crimeStat: 0, source: 'telemetrie' },
+  }),
+  // En saut vers une lune trop chaude pour la tenue portée.
+  hostile: (m, c) => ({ ...SCENES.quantum(m, c), quantum: { etat: 'voyage', destination: 'Daymar', etaS: 94, distanceM: 24_600_000_000, armement: 1, calibrage: 1 } }),
   minage: (m, c) => ({
     ...base(m, c), operateur: 'minage', vaisseau: vaisseau({ nom: 'MISC Prospector', classe: 'MISC_Prospector', constructeur: 'Musashi Industrial and Starflight Concern', boucliers: { niveau: 1, faces: [1] } }),
     lieu: { chemin: ['Stanton', 'Hurston', 'Aberdeen'], juridiction: 'Hurston Dynamics', armistice: false, crimeStat: 0, source: 'telemetrie' }, vol: vol({ vitesseMs: 3, altitudeM: 240, altitudeRadarM: 34 }),

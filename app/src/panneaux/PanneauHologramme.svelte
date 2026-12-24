@@ -7,6 +7,7 @@
   import { Icone, formatDistance, formatDuree, type NomIcone } from '@copilote/ui';
   import { boucliersCoupes, conseilCopilote, faceFaible, tonNiveau, FACES } from '@copilote/domaine';
   import { etat } from '../lib/etat.svelte';
+  import { alerteTenue, chargerTenue } from '../lib/tenue.svelte';
   import { api, type IndexHologrammes } from '../lib/api';
   import { Hologramme, trouverVaisseau } from '../lib/hologramme';
 
@@ -102,7 +103,8 @@
 
   const MODES = { nav: 'NAV', scm: 'SCM', furtif: 'Furtif' } as const;
   const TRAIN = { rentre: 'Train rentré', sortie: 'Train en sortie', sorti: 'Train sorti', rentree: 'Train en rentrée' } as const;
-  const conseil = $derived(conseilCopilote(etat));
+  chargerTenue();
+  const conseil = $derived(conseilCopilote(etat, alerteTenue()));
   const missile = $derived(etat.alarmes?.misl === 'majeur');
   const faible = $derived(faceFaible(v?.boucliers ?? null));
   const coupes = $derived(boucliersCoupes(v));

@@ -29,6 +29,7 @@
   import AnnoncesMinuteurs from './composants/AnnoncesMinuteurs.svelte';
   import { ecouterMinuteurs } from './lib/session.svelte';
   import { tenirGuidage } from './lib/guidage.svelte';
+  import { releverClimats } from './lib/tenue.svelte';
   import { partagerAvecTelephone } from './lib/telephone.svelte';
   import { appliquerHud } from './lib/hud-fenetre';
   import { enregistrer as enregistrerReglages, reglages } from './lib/reglages.svelte';
@@ -80,6 +81,7 @@
       ecouterAlertes();
       ecouterMinuteurs();
       tenirGuidage();
+      releverClimats();
       partagerAvecTelephone();
       appliquerHud().catch((e) => {
         // Le réglage dit ce qui est à l'écran : pas de HUD, case décochée dans Paramètres.

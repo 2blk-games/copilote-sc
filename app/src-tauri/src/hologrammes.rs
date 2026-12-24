@@ -2,6 +2,9 @@
 //! ADR 0009) : StarBreaker exporte le modèle depuis le Data.p4k du joueur, sur son PC, dans
 //! `<données>/hologrammes/<classe>.glb`, et l'index est mis à jour. Rien ne sort du PC, aucun
 //! fichier du jeu n'est modifié. Une génération à la fois, en fond.
+//!
+//! La tenue portée suit le même chemin (ADR 0024) : `armour export` habille le personnage avec les
+//! classes lues dans le Game.log. Un modèle pèse environ 50 Mo : on garde les dernières tenues seulement.
 
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
@@ -29,6 +32,16 @@ fn lire_index(f: &Path) -> Value {
         .and_then(|t| serde_json::from_str(&t).ok())
         .filter(|v: &Value| v.get("vaisseaux").is_some_and(Value::is_object))
         .unwrap_or_else(|| json!({ "source": "datacore-local", "vaisseaux": {} }))
+}
+
+/// Une seule lecture-écriture de l'index à la fois : un vaisseau et une tenue peuvent se générer ensemble.
+static VERROU_INDEX: Mutex<()> = Mutex::new(());
+
+fn modifier_index(f: &Path, modifier: impl FnOnce(&mut Value)) {
+    let _verrou = VERROU_INDEX.lock().unwrap();
+    let mut index = lire_index(f);
+    modifier(&mut index);
+    ecrire_index(f, &index);
 }
 
 fn ecrire_index(f: &Path, v: &Value) {
@@ -99,16 +112,16 @@ fn generer(o: &Outils, classe: &str, cle: &str, nom: &str) {
     let _ = std::fs::create_dir_all(&o.dossier);
     let f_index = o.dossier.join("index.json");
     let maj = |f: &dyn Fn(&mut serde_json::Map<String, Value>)| {
-        let mut index = lire_index(&f_index);
-        let entree = index["vaisseaux"]
-            .as_object_mut()
-            .unwrap()
-            .entry(cle.to_string())
-            .or_insert_with(|| json!({ "nom": nom }));
-        if let Some(m) = entree.as_object_mut() {
-            f(m);
-        }
-        ecrire_index(&f_index, &index);
+        modifier_index(&f_index, |index| {
+            let entree = index["vaisseaux"]
+                .as_object_mut()
+                .unwrap()
+                .entry(cle.to_string())
+                .or_insert_with(|| json!({ "nom": nom }));
+            if let Some(m) = entree.as_object_mut() {
+                f(m);
+            }
+        });
     };
     maj(&|m| {
         m.insert("en_cours".into(), json!(true));
@@ -130,34 +143,129 @@ fn generer(o: &Outils, classe: &str, cle: &str, nom: &str) {
             "--no-interior",
             "--no-lights",
         ]);
+    let resultat = exporter(cmd, &cible);
+    let aujourdhui = chrono::Local::now().format("%Y-%m-%d").to_string();
+    maj(&|m| {
+        m.remove("en_cours");
+        match &resultat {
+            Ok(()) => {
+                m.insert("fichier".into(), json!(fichier));
+                m.insert("genere_le".into(), json!(aujourdhui));
+            }
+            Err(erreur) => {
+                m.insert("echec".into(), json!(erreur));
+            }
+        }
+    });
+}
+
+/// Lance StarBreaker et attend le modèle ; en cas d'échec, la fin de son message d'erreur.
+fn exporter(mut cmd: std::process::Command, cible: &Path) -> Result<(), String> {
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
         cmd.creation_flags(0x0800_0000);
     }
-    let resultat = cmd.output();
-    let ok = resultat.as_ref().is_ok_and(|s| s.status.success()) && cible.exists();
-    let erreur = match &resultat {
-        Err(e) => e.to_string(),
-        Ok(s) => String::from_utf8_lossy(&s.stderr)
-            .chars()
-            .rev()
-            .take(300)
-            .collect::<String>()
-            .chars()
-            .rev()
-            .collect(),
-    };
-    let aujourdhui = chrono::Local::now().format("%Y-%m-%d").to_string();
-    maj(&|m| {
-        m.remove("en_cours");
-        if ok {
-            m.insert("fichier".into(), json!(fichier));
-            m.insert("genere_le".into(), json!(aujourdhui));
-        } else {
-            m.insert("echec".into(), json!(erreur));
+    let s = cmd.output().map_err(|e| e.to_string())?;
+    if s.status.success() && cible.exists() {
+        return Ok(());
+    }
+    let erreur = String::from_utf8_lossy(&s.stderr);
+    let debut = erreur.chars().count().saturating_sub(300);
+    Err(erreur.chars().skip(debut).collect())
+}
+
+/// Tenues gardées sur le disque (environ 50 Mo chacune) : la dernière et les précédentes.
+const TENUES_GARDEES: usize = 4;
+
+/// Ce qui désigne une tenue dans l'index : ses classes, dans l'ordre de `EtatDirect::tenue`.
+/// L'interface calcule la même clé (`cleTenue` dans packages/equipement).
+pub fn cle_tenue(classes: &[String]) -> String {
+    classes.join("+")
+}
+
+fn fichier_tenue(cle: &str) -> String {
+    // FNV-1a : un nom court et stable d'une version à l'autre de l'app.
+    let h = cle.bytes().fold(0xcbf2_9ce4_8422_2325_u64, |h, o| {
+        (h ^ u64::from(o)).wrapping_mul(0x0100_0000_01b3)
+    });
+    format!("tenue-{h:016x}.glb")
+}
+
+/// Note l'état d'une tenue dans l'index, en tête de liste, et rend les fichiers des tenues à oublier.
+fn noter_tenue(index: &mut Value, cle: &str, entree: Value) -> Vec<String> {
+    let mut l: Vec<Value> = index["tenues"].as_array().cloned().unwrap_or_default();
+    l.retain(|t| t["cle"] != cle);
+    l.insert(0, entree);
+    let oubliees = l.split_off(l.len().min(TENUES_GARDEES));
+    index["tenues"] = json!(l);
+    oubliees
+        .iter()
+        .filter_map(|t| t["fichier"].as_str().map(str::to_owned))
+        .collect()
+}
+
+/// Génère en fond le modèle de la tenue portée s'il manque. `classes` : les pièces, dans l'ordre de l'état.
+pub fn assurer_tenue(outils: Outils, classes: Vec<String>) {
+    if classes.is_empty() || !classes.iter().all(|c| classe_valide(c)) || outils.manque().is_some()
+    {
+        return;
+    }
+    let cle = cle_tenue(&classes);
+    let fichier = fichier_tenue(&cle);
+    let index = lire_index(&outils.dossier.join("index.json"));
+    let connue = index["tenues"].as_array().is_some_and(|l| {
+        l.iter()
+            .any(|t| t["cle"] == *cle && t["fichier"].is_string())
+    });
+    if connue && outils.dossier.join(&fichier).exists() {
+        return;
+    }
+    // Une tenue oubliée puis remise se régénère ; seul un échec n'est pas retenté dans la session.
+    if !tentees().lock().unwrap().insert(cle.clone()) {
+        return;
+    }
+    std::thread::spawn(move || {
+        if generer_tenue(&outils, &classes, &cle, &fichier) {
+            tentees().lock().unwrap().remove(&cle);
         }
     });
+}
+
+fn generer_tenue(o: &Outils, classes: &[String], cle: &str, fichier: &str) -> bool {
+    let _ = std::fs::create_dir_all(&o.dossier);
+    let f_index = o.dossier.join("index.json");
+    let noter = |entree: Value| {
+        modifier_index(&f_index, |index| {
+            for f in noter_tenue(index, cle, entree) {
+                let _ = std::fs::remove_file(o.dossier.join(f));
+            }
+        });
+    };
+    noter(json!({ "cle": cle, "en_cours": true }));
+    let cible = o.dossier.join(fichier);
+    let mut cmd = std::process::Command::new(&o.starbreaker);
+    cmd.args(["armour", "export"])
+        .arg(&cible)
+        .arg("--p4k")
+        .arg(&o.p4k);
+    for c in classes {
+        cmd.args(["--wear", c]);
+    }
+    // La pose de l'écran de création du personnage ; sans elle, les bras en croix.
+    cmd.args([
+        "--body-anim",
+        r"Data\Animations\Characters\Human\male_v7\character_select_screen.dba",
+        "--body-anim-clip",
+        "char_customizer_stand_idle_01",
+    ]);
+    let resultat = exporter(cmd, &cible);
+    let aujourdhui = chrono::Local::now().format("%Y-%m-%d").to_string();
+    noter(match &resultat {
+        Ok(()) => json!({ "cle": cle, "fichier": fichier, "genere_le": aujourdhui }),
+        Err(e) => json!({ "cle": cle, "echec": e }),
+    });
+    resultat.is_ok()
 }
 
 #[cfg(test)]
@@ -171,6 +279,24 @@ mod tests {
         assert!(!classe_valide("a b"));
         assert!(!classe_valide("..\\x"));
         assert!(!classe_valide("--p4k"));
+    }
+
+    #[test]
+    fn les_vieilles_tenues_sont_oubliees() {
+        let mut index = json!({ "vaisseaux": {} });
+        for i in 0..TENUES_GARDEES {
+            let e = json!({ "cle": format!("t{i}"), "fichier": format!("{i}.glb") });
+            assert!(noter_tenue(&mut index, &format!("t{i}"), e).is_empty());
+        }
+        // Reprendre une tenue connue ne chasse personne et la remet en tête.
+        let e = json!({ "cle": "t1", "fichier": "1.glb" });
+        assert!(noter_tenue(&mut index, "t1", e).is_empty());
+        assert_eq!(index["tenues"][0]["cle"], "t1");
+        let e = json!({ "cle": "n", "en_cours": true });
+        assert_eq!(noter_tenue(&mut index, "n", e), ["0.glb"]);
+        assert_eq!(index["tenues"].as_array().unwrap().len(), TENUES_GARDEES);
+        assert_eq!(cle_tenue(&["a".into(), "b".into()]), "a+b");
+        assert_ne!(fichier_tenue("a+b"), fichier_tenue("a+c"));
     }
 
     #[test]

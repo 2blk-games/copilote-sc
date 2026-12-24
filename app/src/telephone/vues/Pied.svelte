@@ -3,8 +3,13 @@
   import { Icone, type NomIcone } from '@copilote/ui';
   import { etat } from '../../lib/etat.svelte';
 
+  import { carnet } from '../liaison.svelte';
+
   const p = $derived(etat.pied);
-  const nombre = (x: number, d = 0) => x.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
+  // Calculé par le PC, qui a les fiches des armures.
+  const t = $derived(carnet.tenue);
+  const deg = (x: number) => String(Math.round(x)).replace('-', '−');
+  const nombre = (x: number, d = 0) => x.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }).replace('-', '−');
   const ton = (x: number) => (x < 0.25 ? 'danger' : x < 0.5 ? 'attention' : 'ok');
   const constantes = $derived<{ nom: string; icone: NomIcone; part: number | null }[]>(p ? [
     { nom: 'Santé', icone: 'coeur', part: p.sante }, { nom: 'Oxygène', icone: 'oxygene', part: p.oxygene },
@@ -24,9 +29,11 @@
     <section class="t-bloc autour">
       <div><span>Pouls</span><b>{p.poulsBpm > 0 ? `${Math.round(p.poulsBpm)} bpm` : '—'}</b></div>
       <div><span>Air</span><b class={p.respirable ? 'c-ton-ok' : 'c-ton-attention'}>{p.respirable ? 'Respirable' : 'Casque'}</b></div>
-      <div><span>Dehors</span><b>{nombre(p.exterieurC)} °C</b></div>
-      <div><span>Gravité</span><b>{nombre(p.graviteG, 2)} G</b></div>
-      {#if p.radiation >= 1}<div><span>Radiations</span><b class="c-ton-danger">{nombre(p.radiation)}</b></div>{/if}
+      <div><span>Dehors</span><b class={t?.alerte?.origine === 'mesure' && t.alerte.genre !== 'radiation' ? `c-ton-${t.alerte.ton}` : ''}>{nombre(p.exterieurC)} °C</b></div>
+      {#if !t?.plage}<div><span>Gravité</span><b>{nombre(p.graviteG, 2)} G</b></div>{/if}
+      {#if p.radiation >= 1}<div><span>Radiations</span><b class={t && t.alerte?.genre !== 'radiation' ? '' : 'c-ton-danger'}>{nombre(p.radiation)}</b></div>{/if}
+      {#if t?.plage}<div><span>Tenue</span><b>{deg(t.plage.min)} à {deg(t.plage.max)} °C</b></div>{/if}
+      {#if t?.arret}<div><span>Protection</span><b>{t.arret[0] === t.arret[1] ? '' : `${Math.round(t.arret[0] * 100)} à `}{Math.round(t.arret[1] * 100)} %</b></div>{/if}
     </section>
   </div>
 {/if}

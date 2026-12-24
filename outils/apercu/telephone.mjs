@@ -22,19 +22,24 @@ const { chromium } = createRequire(join(execSync('npm root -g').toString().trim(
 // Le résumé que l'app calcule (app/src/lib/minage-bilan.ts), figé pour les captures.
 const ROCHE = { verdict: 'cassable', titre: 'Cassable', conseil: '', gaz: 0.62, masse: 5240, resistance: 18, instabilite: 0, vaisseau: 'MOLE', lectureAuto: true,
   lasers: [{ nom: 'Arbor MH2', gaz: 0.62, choisi: true }, { nom: 'Arbor MH2', gaz: 0.62, choisi: false }, { nom: 'Helix II', gaz: 0.48, choisi: false }] };
+// La tenue de la scène, telle que l'app la résume (app/src/lib/telephone.svelte.ts).
+const TENUE = { plage: { min: -31, max: 61 }, arret: [0.2, 0.3], radiation: { capacite: 26000, dissipation: 145.8 }, alerte: null };
+const FROID = { ton: 'attention', origine: 'mesure', genre: 'froid', court: 'trop froid pour ta tenue', titre: 'Trop froid pour ta tenue', texte: '' };
 const tmp = mkdtempSync(join(tmpdir(), 'vitrine-'));
 const fichiers = ['scene', 'carnet', 'actions'].map((n) => join(tmp, `${n}.json`));
 // Écrit à côté puis renomme : le serveur ne lit jamais un fichier à moitié écrit.
-const poserScene = (nom) => { writeFileSync(`${fichiers[0]}.neuf`, JSON.stringify(SCENES[nom](Date.now(), 'x'))); renameSync(`${fichiers[0]}.neuf`, fichiers[0]); };
+const poserScene = (nom) => { poserCarnet(nom); writeFileSync(`${fichiers[0]}.neuf`, JSON.stringify(SCENES[nom](Date.now(), 'x'))); renameSync(`${fichiers[0]}.neuf`, fichiers[0]); };
 const { commandes } = reponses(RACINE, 'croisiere', {});
 // Ce que le jeu 5.0 ouvre vraiment aux applis (lu le 23/12/2026) : ni leurres, ni répartition d'énergie.
 const actions = commandes.actions_jeu.filter((a) => !/^v_(weapon_countermeasure|engineering)/.test(a.nom));
-poserScene('croisiere');
 // La fiche courte de « Très faim » (Wikelo), telle que le PC la prépare ; lieux et boutiques inventés.
 const FICHES = [{ missionId: 'w1', titre: 'Très faim', etapes: [{ texte: 'Réunir ce que la mission demande', encours: true }, { texte: "Tout livrer dans l'un des 3 lieux", encours: false }],
   demandes: [{ texte: 'Smoothie aux fruits rouges', etat: 'a_trouver', ou: 'Boutique Area18, Area18' }, { texte: 'Glace légère d’Ermer Family Farms', etat: 'reuni', ou: null }], objectifs: [] }];
-const poserCarnet = (plus) => { writeFileSync(`${fichiers[1]}.neuf`, JSON.stringify({ minuteurs: carnet(Date.now()).minuteurs, favoris: actions.slice(0, 9).map((a) => a.nom), roche: ROCHE, fiches: FICHES, ...plus })); renameSync(`${fichiers[1]}.neuf`, fichiers[1]); };
-poserCarnet({});
+const poserCarnet = (nom, plus) => {
+  writeFileSync(`${fichiers[1]}.neuf`, JSON.stringify({ minuteurs: carnet(Date.now()).minuteurs, favoris: actions.slice(0, 9).map((a) => a.nom), roche: ROCHE, fiches: FICHES, tenue: { ...TENUE, alerte: nom === 'froid' ? FROID : null }, ...plus }));
+  renameSync(`${fichiers[1]}.neuf`, fichiers[1]);
+};
+poserScene('croisiere');
 writeFileSync(fichiers[2], JSON.stringify(actions));
 
 const serveur = spawn(join(RACINE, 'target/debug/examples/vitrine'), [join(RACINE, 'app/dist'), ...fichiers]);
@@ -118,7 +123,7 @@ verifier(await page.getByRole('button', { name: /écran peut s'éteindre/ }).cou
 // Chromium ne redimensionne pas une page en plein écran.
 await page.evaluate(() => document.exitFullscreen());
 
-const VUES = [['vol', 'croisiere', 'Vol'], ['trajet', 'croisiere', 'Vol'], ['combat', 'combat', 'Combat'], ['missile', 'missile', 'Combat'], ['saut', 'quantum', 'Vol'], ['pose', 'pose', 'Vol'], ['pied', 'pied', 'À pied'], ['ferme', 'vide', 'Vol'],
+const VUES = [['vol', 'croisiere', 'Vol'], ['trajet', 'croisiere', 'Vol'], ['combat', 'combat', 'Combat'], ['missile', 'missile', 'Combat'], ['saut', 'quantum', 'Vol'], ['pose', 'pose', 'Vol'], ['pied', 'pied', 'À pied'], ['froid', 'froid', 'À pied'], ['ferme', 'vide', 'Vol'],
   ['minage', 'minage', 'Minage'], ['cargaison', 'cargaison', 'Cargaison'], ['menu', 'croisiere', null],
   ['actions', 'croisiere', 'Actions'], ['mission', 'croisiere', 'Mission'], ['fiche', 'wikelo', 'Mission'], ['minuteurs', 'croisiere', 'Minuteurs']];
 for (const [t, taille] of Object.entries(TAILLES)) {
@@ -127,7 +132,7 @@ for (const [t, taille] of Object.entries(TAILLES)) {
     const titre = `${nom}-${t}`;
     if (o.filtre && !new RegExp(o.filtre).test(titre)) continue;
     poserScene(scene);
-    poserCarnet(nom === 'trajet' ? { trajet: trajet() } : {});
+    poserCarnet(scene, nom === 'trajet' ? { trajet: trajet() } : {});
     if (['Actions', 'Mission', 'Minuteurs'].includes(ong)) await onglet(ong);
     else if (ong) await ouvrir(ong);
     else if (await nav.locator('button.direct').getAttribute('aria-expanded') !== 'true') await nav.locator('button.direct').tap();

@@ -8,3 +8,4 @@ export * from './pied';
 export * from './comparer';
 export * from './soins';
 export * from './vivres';
+export * from './tenue';

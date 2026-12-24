@@ -8,7 +8,7 @@
   import { ecouter } from '../lib/pont';
   import { etat, horloge, remplacer } from '../lib/etat.svelte';
   import { commande } from '../lib/commande.svelte';
-  import { liaison, relier } from './liaison.svelte';
+  import { carnet, liaison, relier } from './liaison.svelte';
   import { ouvrirPage, pageDe, pages, PAGES, suivrePages } from './pages.svelte';
   import { auRepos, direRefus, garderAllume, veille } from './veille.svelte';
   import CaseVerrou from './CaseVerrou.svelte';
@@ -73,7 +73,7 @@
     if (peutPleinEcran && !document.fullscreenElement) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
   }
 
-  const phrase = $derived(phraseEtat(etat));
+  const phrase = $derived(phraseEtat(etat, carnet.tenue?.alerte ?? null));
   const perdu = $derived(liaison.phase !== 'relie');
   const lieu = $derived(etat.lieu?.chemin.at(-1) ?? null);
   const heure = $derived(new Date(horloge.maintenant).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }));
