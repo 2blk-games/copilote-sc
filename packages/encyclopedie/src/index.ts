@@ -148,6 +148,21 @@ export interface Releve {
   /** Date du relevé (ISO). */
   lu_le?: string;
   source: string;
+  /** Le relevé est celui d'un vaisseau ou d'un véhicule : il ne se rapproche que d'un véhicule. */
+  vehicule?: boolean;
+}
+
+/** Une boutique qui vend (ou un loueur qui loue) un article, prête à afficher. */
+export interface Vente {
+  /** La fiche de l'article : un même modèle se vend sous plusieurs habillages. */
+  ficheId: string;
+  article: string;
+  terminal: string;
+  lieu?: string;
+  /** aUEC : prix d'achat, ou prix d'un jour de location. */
+  prix: number;
+  /** Date du relevé (ISO). */
+  lu_le?: string;
 }
 
 export interface Trouvaille {
@@ -184,6 +199,10 @@ export interface Index {
   /** uuid du jeu → id de fiche (les doublons de même nom mènent à la même fiche). */
   parUuid: Map<string, string>;
   parNom: Map<string, string>;
+  /** Les vaisseaux et véhicules, avec et sans leur marque : le Shiv est aussi un couteau. */
+  vehiculesParNom: Map<string, string>;
+  /** Nom de fichier de l'objet dans le jeu, en minuscules → id de fiche. */
+  parClasse: Map<string, string>;
   boutiques: Map<string, Releve[]>;
   sources: Sources;
   butinParObjet: Map<string, { table: string; contexte: string; chance: number }[]> | null;
@@ -252,6 +271,8 @@ export function creerIndex(sources: Sources): Index {
   const entrees: Entree[] = [];
   const parUuid = new Map<string, string>();
   const parNom = new Map<string, string>();
+  const vehiculesParNom = new Map<string, string>();
+  const parClasse = new Map<string, string>();
   const ajouter = (fiche: Fiche, brut: unknown, autres: (string | null | undefined)[] = []) => {
     const cles = [...new Set([fiche.nom, fiche.nom_fr, ...autres].filter((x): x is string => !!x).map(normaliser))].filter(Boolean);
     entrees.push({ fiche, cles, brut });
@@ -267,15 +288,18 @@ export function creerIndex(sources: Sources): Index {
     const deja = vus.get(cle);
     if (deja) {
       parUuid.set(o.id, deja);
+      parClasse.set(o.classe.toLowerCase(), deja);
       continue;
     }
     const id = `${genre}:${o.id}`;
     vus.set(cle, id);
     parUuid.set(o.id, id);
+    parClasse.set(o.classe.toLowerCase(), id);
     if (!parNom.has(normaliser(o.nom))) parNom.set(normaliser(o.nom), id);
     // Les sources externes nomment un vaisseau sans sa marque (« Cutlass Black »).
     const sansMarque = vehicule ? normaliser(o.nom.split(' ').slice(1).join(' ')) : '';
     if (sansMarque && !parNom.has(sansMarque)) parNom.set(sansMarque, id);
+    if (vehicule) for (const n of [normaliser(o.nom), sansMarque]) if (n && !vehiculesParNom.has(n)) vehiculesParNom.set(n, id);
     const taille = o.taille && !vehicule && o.genre !== 'armure' && o.genre !== 'vetement' && o.genre !== 'peinture' ? `taille ${o.taille}` : null;
     const sous_titre = vehicule
       ? joindre(GENRE_OBJET[o.genre], o.fabricant, roleDe(o))
@@ -344,6 +368,8 @@ export function creerIndex(sources: Sources): Index {
     parId: new Map(entrees.map((e) => [e.fiche.id, e])),
     parUuid,
     parNom,
+    vehiculesParNom,
+    parClasse,
     boutiques: new Map(),
     sources,
     butinParObjet: null,
@@ -447,11 +473,19 @@ export function chercher(index: Index, texte: string, options: OptionsRecherche 
 
 // ── Boutiques (relevés externes) ──────────────────────────────────────────────
 
-/** Range des relevés de prix sous les fiches qu'ils concernent, par identifiant du jeu puis par nom. Rend le nombre de relevés rangés. */
+/** La fiche d'un relevé. Un vaisseau se reconnaît d'abord à son nom : UEX donne parfois l'identifiant d'un modèle voisin. */
+function ficheDuReleve(index: Index, r: Releve): string | undefined {
+  const nom = normaliser(r.nom), parUuid = r.uuid ? index.parUuid.get(r.uuid) : undefined;
+  // UEX ajoute parfois le genre au nom : « Nova Tank » pour le Nova.
+  if (r.vehicule) return index.vehiculesParNom.get(nom) ?? parUuid ?? index.vehiculesParNom.get(nom.replace(/ tank$/, ''));
+  return parUuid ?? index.parNom.get(nom);
+}
+
+/** Range des relevés de prix sous les fiches qu'ils concernent, par identifiant du jeu et par nom. Rend le nombre de relevés rangés. */
 export function ajouterBoutiques(index: Index, releves: Releve[]): number {
   let ranges = 0;
   for (const r of releves) {
-    const id = (r.uuid && index.parUuid.get(r.uuid)) || index.parNom.get(normaliser(r.nom));
+    const id = ficheDuReleve(index, r);
     if (!id) continue;
     const liste = index.boutiques.get(id) ?? [];
     liste.push(r);
@@ -463,6 +497,51 @@ export function ajouterBoutiques(index: Index, releves: Releve[]): number {
 
 /** Oublie les relevés (avant d'en charger de plus récents). */
 export const viderBoutiques = (index: Index) => index.boutiques.clear();
+
+const PREFIXES = new WeakMap<Index, Map<string, { genre: string; ficheId: string }[]>>();
+/** Les objets rangés sous leur nom de fichier et sous chacun de ses débuts : « a_b_01_red » se trouve aussi par « a_b_01 ». */
+function parPrefixe(index: Index) {
+  let m = PREFIXES.get(index);
+  if (m) return m;
+  m = new Map();
+  for (const o of index.sources.catalogue?.objets ?? []) {
+    const ficheId = index.parUuid.get(o.id);
+    if (!ficheId) continue;
+    const classe = o.classe.toLowerCase();
+    for (let fin = classe.length; fin > 0; fin = classe.lastIndexOf('_', fin - 1)) {
+      const cle = classe.slice(0, fin), liste = m.get(cle);
+      if (liste) liste.push({ genre: o.genre, ficheId });
+      else m.set(cle, [{ genre: o.genre, ficheId }]);
+    }
+  }
+  PREFIXES.set(index, m);
+  return m;
+}
+
+/**
+ * Les fiches d'un objet désigné par son nom de fichier dans le jeu (« behr_rifle_ballistic_01 »).
+ * `habillages` : le genre voulu, pour réunir aussi les couleurs et éditions du modèle, sans ses chargeurs ni ses accessoires.
+ */
+export function fichesDeClasse(index: Index, classe: string, habillages?: string): string[] {
+  const cle = classe.toLowerCase();
+  if (habillages) return [...new Set((parPrefixe(index).get(cle) ?? []).filter((x) => x.genre === habillages).map((x) => x.ficheId))];
+  const id = index.parClasse.get(cle);
+  return id ? [id] : [];
+}
+
+/** Où acheter (ou louer) ces articles : le moins cher d'abord, puis le relevé le plus récent. */
+export function ventes(index: Index, ficheIds: string[], quoi: 'achat' | 'location' = 'achat'): Vente[] {
+  const sortie: Vente[] = [];
+  for (const ficheId of new Set(ficheIds)) {
+    const fiche = index.parId.get(ficheId)?.fiche;
+    if (!fiche) continue;
+    for (const r of index.boutiques.get(ficheId) ?? []) {
+      const prix = quoi === 'achat' ? r.prix_achat : r.prix_location;
+      if (prix) sortie.push({ ficheId, article: fiche.nom_fr ?? fiche.nom, terminal: r.terminal, lieu: r.lieu, prix, lu_le: r.lu_le });
+    }
+  }
+  return sortie.sort((a, b) => a.prix - b.prix || (b.lu_le ?? '').localeCompare(a.lu_le ?? ''));
+}
 
 // ── Butin ─────────────────────────────────────────────────────────────────────
 

@@ -11,6 +11,9 @@
   import { regard } from '../lib/hangar.svelte';
   import { chargerLieux, lieuConnu, lieuxPrets, nomsDeLieux, trajetLieux } from '../lib/lieux.svelte';
   import ChoixVaisseau from './ChoixVaisseau.svelte';
+  import Prix from '../composants/Prix.svelte';
+  import Achat from '../composants/Achat.svelte';
+  import { ventesDe } from '../lib/ventes.svelte';
 
   let { ars }: { ars: Arsenal } = $props();
   onMount(() => { chargerLieux(); });
@@ -37,6 +40,8 @@
   $effect(() => { if (!deTouche && ici && lieuxPrets() && lieuConnu(ici)) de = ici; });
   const noms = $derived(lieuxPrets() ? nomsDeLieux() : []);
   const route = $derived(lieuxPrets() && de.trim() && vers.trim() ? trajetLieux(de, vers) : null);
+  /** Le moteur dont on regarde les boutiques. */
+  let achete = $state<string | null>(null);
   const metres = $derived(route ? route.km * 1000 : null);
   const b = $derived(q && metres !== null && route ? bilanTrajet(q, metres, reservoir, route.vols) : null);
 
@@ -117,7 +122,7 @@
   <Tuile etiquette="Moteurs de cette taille" icone="quantum" note={`${possibles.length} moteur${possibles.length > 1 ? 's' : ''}`} nue>
     <div class="defile">
       <table class="c-tableau">
-        <thead><tr><th>Moteur</th><th class="nombre">Vitesse</th><th class="nombre">Mise en route</th><th class="nombre">Repos</th><th class="nombre">Carburant</th><th class="nombre">Autonomie</th><th class="nombre">Ce trajet</th><th class="nombre">Carburant du trajet</th><th></th></tr></thead>
+        <thead><tr><th>Moteur</th><th class="nombre">Vitesse</th><th class="nombre">Mise en route</th><th class="nombre">Repos</th><th class="nombre">Carburant</th><th class="nombre">Autonomie</th><th class="nombre">Ce trajet</th><th class="nombre">Carburant du trajet</th><th class="nombre">Prix</th><th></th></tr></thead>
         <tbody>
           {#each possibles as m (m.id)}
             {const bm = $derived(metres !== null && route ? bilanTrajet(m, metres, reservoir, route.vols) : null)}
@@ -130,8 +135,10 @@
               <td class="nombre">{gm(autonomieQuantique(m, reservoir))} Gm</td>
               <td class="nombre">{bm ? formatDuree(bm.duree) : '—'}</td>
               <td class={['nombre', bm && bm.suffisant === false && 'c-ton-alerte']}>{bm ? `${n(bm.carburant, 2)} SCU` : '—'}</td>
+              <td class="nombre"><Prix article={{ classe: m.id }} ouvert={achete === m.id} onclick={() => (achete = achete === m.id ? null : m.id)} /></td>
               <td><button type="button" class="petit" disabled={m.id === q.id} onclick={() => (choisi = m.id)}>Essayer</button></td>
             </tr>
+            {#if achete === m.id}<tr class="detail"><td colspan="10"><Achat ventes={ventesDe({ classe: m.id })} /></td></tr>{/if}
           {/each}
         </tbody>
       </table>
@@ -141,6 +148,7 @@
 {/if}
 
 <style>
+  tr.detail > td { background: var(--c-voile); }
   .haut { display: grid; grid-template-columns: minmax(280px, 520px) auto; gap: var(--e-3); align-items: center; justify-content: start; margin-bottom: var(--e-4); }
   .vide { padding: var(--e-5); max-width: 640px; }
   .titre { display: flex; justify-content: space-between; align-items: end; gap: var(--e-4); margin-bottom: var(--e-4); flex-wrap: wrap; }
