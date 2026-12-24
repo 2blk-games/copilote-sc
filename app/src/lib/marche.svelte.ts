@@ -9,6 +9,7 @@ import {
 } from '@copilote/trading';
 import { api } from './api';
 import { etat } from './etat.svelte';
+import { chargerLieux, lieuDuJoueur, lieuxPrets } from './lieux.svelte';
 
 const API = 'https://api.uexcorp.uk/2.0/';
 const WIKI = 'https://api.star-citizen.wiki/api/';
@@ -20,7 +21,7 @@ const RELIRE_MS = 30 * 60 * 1000;
 const HIST_FRAIS = 3 * 3600 * 1000, HIST_MAX = 24 * 3600 * 1000;
 /** Une vente ou un achat plus vieux que ça n'est plus « en direct » : on ne note pas de prévision après coup. */
 const DIRECT_MS = 15 * 60 * 1000;
-const GENRES = ['achat_marchandise', 'vente_marchandise', 'transaction_refusee', 'lieu_inventaire', 'quantum_route', 'quantum_arrivee'];
+const GENRES = ['achat_marchandise', 'vente_marchandise', 'transaction_refusee', 'lieu_inventaire', 'quantum_route', 'quantum_arrivee', 'lieu'];
 
 function lu<T>(cle: string, defaut: T): T {
   try {
@@ -253,9 +254,41 @@ async function relireJournal() {
   }
 }
 
+/**
+ * Le terminal UEX d'un lieu donné par la télémétrie. Le jeu écrit ses noms dans la langue installée
+ * (« Porte de Terra ») : la carte du patch les ramène au nom d'origine (« Terra Gateway ») qu'UEX connaît.
+ */
+function terminalDuChemin(d: MarketData | null, chemin: readonly string[]) {
+  const direct = terminalFromPlace(d, chemin);
+  if (direct) return direct;
+  const connu = lieuxPrets() ? lieuDuJoueur([...chemin]) : null;
+  return connu && !connu.astre ? terminalFromPlace(d, [...chemin, connu.nom]) : null;
+}
+
+/**
+ * Le lieu de chaque achat et de chaque vente, d'après le dernier lieu que la télémétrie a noté au journal avant
+ * lui : le terminal s'il est connu d'UEX, sinon le nom du lieu. Vaut aussi pour les parties déjà jouées.
+ */
+function lieuxDuJournal(lus: readonly TradeEvent[], d: MarketData | null): { places: Record<string, number>; labels: Record<string, string> } {
+  const places: Record<string, number> = {}, labels: Record<string, string> = {};
+  let ici: { t: number; tid: number | null; nom: string } | null = null;
+  for (const e of [...lus].sort((a, b) => a.ts_ms - b.ts_ms || a.id - b.id)) {
+    if (e.genre === 'lieu') {
+      const chemin = Array.isArray(e.donnees.chemin) ? (e.donnees.chemin as unknown[]).map(String) : [];
+      const t = terminalDuChemin(d, chemin);
+      // Un chemin réduit au système ou à la planète (en vol) ne dit pas où l'on commerce.
+      ici = t ? { t: e.ts_ms, tid: t.id, nom: t.nickname ?? '' } : chemin.length >= 3 ? { t: e.ts_ms, tid: null, nom: chemin[chemin.length - 1] } : null;
+    } else if ((e.genre === 'achat_marchandise' || e.genre === 'vente_marchandise') && ici && e.ts_ms - ici.t < 6 * 3600_000) {
+      if (ici.tid != null) places[e.id] = ici.tid;
+      else labels[e.id] = ici.nom;
+    }
+  }
+  return { places, labels };
+}
+
 /** Un achat ou une vente qui vient d'arriver : on retient le terminal où la télémétrie voit le joueur. */
 function noterLieux(lus: readonly TradeEvent[]) {
-  const ici = etat.lieu ? terminalFromPlace(donnees, etat.lieu.chemin) : null;
+  const ici = etat.lieu ? terminalDuChemin(donnees, etat.lieu.chemin) : null;
   if (!ici) return;
   let change = false;
   for (const e of lus) {
@@ -276,7 +309,7 @@ function noterLieux(lus: readonly TradeEvent[]) {
 function noterEnDirect() {
   const d = donnees;
   if (!d) return;
-  const s = $state.snapshot(reglagesTrading) as Settings, tr = replay(evenements, d, noms.m, { clearedAt: carnet.videeLe, places: carnet.lieux }), maintenant = Date.now();
+  const s = $state.snapshot(reglagesTrading) as Settings, tr = replay(evenements, d, noms.m, { clearedAt: carnet.videeLe, ...optionsLieux(d) }), maintenant = Date.now();
   let change = false;
   for (const p of tr.purchases) {
     // L'achat n'a pas rempli la place libre alors que l'argent ne manquait pas : le stock est vidé.
@@ -326,6 +359,8 @@ export function ouvrirMarche(): () => void {
     if (!donnees || Date.now() - (donnees.at ?? 0) > RELIRE_MS) void chargerMarche();
     void chargerFlotte();
     void chargerNoms();
+    // La carte du patch sert à reconnaître les lieux nommés dans la langue du jeu ; le suivi se refait quand elle arrive.
+    void chargerLieux().catch(() => {});
     void relireJournal();
     tJournal = setInterval(relireJournal, 5000);
     tMarche = setInterval(chargerMarche, RELIRE_MS);
@@ -339,7 +374,12 @@ export function ouvrirMarche(): () => void {
 
 // --- Ce que les écrans lisent : tout se recalcule quand les prix, le journal ou un réglage changent. ---
 
-const suivi = $derived(replay(evenements, donnees, noms.m, { clearedAt: carnet.videeLe, places: carnet.lieux }));
+/** Lieux des achats et des ventes : ceux du journal d'abord, complétés par ceux notés en direct. */
+function optionsLieux(d: MarketData | null) {
+  const j = lieuxDuJournal(evenements, d);
+  return { places: { ...carnet.lieux, ...j.places }, labels: j.labels };
+}
+const suivi = $derived(replay(evenements, donnees, noms.m, { clearedAt: carnet.videeLe, ...optionsLieux(donnees) }));
 /** Les prix d'UEX, corrigés par ce que le joueur a vu lui-même en achetant. */
 const vus = $derived(donnees ? applyStockSeen(donnees, carnet.vides) : null);
 /** Le terminal où est le joueur : celui du lieu en direct, sinon le dernier où il a ouvert l'inventaire. */

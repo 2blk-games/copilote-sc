@@ -193,9 +193,9 @@
   .offre.p-gain::before { background: var(--c-attention); }
   .voir { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; align-items: start; padding: 11px 12px 11px 22px; background: none; box-shadow: none; text-align: left; font-weight: 400; font-size: var(--t-petit); color: var(--c-texte); border-radius: var(--r-grand); }
   .voir:disabled { opacity: 1; cursor: default; }
-  .genre { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+  .genre { grid-column: 1 / -1; display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; min-width: 0; }
   .genre b { font-size: var(--t-mini); letter-spacing: 0.08em; text-transform: uppercase; color: var(--c-texte-fort); white-space: nowrap; }
-  .genre small { font-size: var(--t-mini); color: var(--c-texte-doux); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .genre small { font-size: var(--t-mini); color: var(--c-texte-doux); line-height: 1.3; }
   .quoi { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
   .quoi b { font-size: var(--t-titre); font-weight: 600; font-stretch: var(--etroit); color: var(--c-texte-fort); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .quoi span { color: var(--c-texte-doux); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

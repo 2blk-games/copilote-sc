@@ -24,6 +24,8 @@ Statut : acceptée (24 décembre 2026). Demandes de Nate, le même jour, pendant
 - **Une soute mêlée se vend en entier** : « Tout vendre en un arrêt » classe les terminaux sur toute la cargaison ; les compléments donnent les caisses à demander.
 - L'onglet « Enchaînements » est retiré. `computePlans` reste dans le paquet, pour la parité avec la v1.
 
+- **Le lieu d'un achat se relit dans le journal de l'app** (ajout du 24/12 au soir, après la première partie) : la télémétrie y note chaque changement de lieu, dans la langue du jeu. `lieuxDuJournal` (`app/src/lib/marche.svelte.ts`) donne à chaque achat et à chaque vente le dernier lieu noté avant lui, ramené au terminal d'UEX par la carte du patch (« Porte de Terra » → « Terra Gateway (Stanton) »), par le code d'un point de Lagrange (« HUR-L5 ») ou, à défaut, gardé comme simple nom. Cela vaut pour les parties passées, écran Trading ouvert ou non. Le dernier inventaire ouvert (`lieu_inventaire`) ne sert plus que s'il n'y a aucun lieu de télémétrie : en 5.0 il restait sur « TheCollectorAsteroid_Stanton4 » pendant toute une route.
+
 ## Écarté
 
 - **Écrire un rythme de réapprovisionnement** : pas de source vérifiée pour la 5.0.

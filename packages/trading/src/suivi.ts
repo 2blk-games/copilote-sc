@@ -106,6 +106,12 @@ export interface ReplayOptions {
    * (télémétrie). Il passe avant le dernier inventaire ouvert, qui peut dater d'un autre lieu.
    */
   places?: Readonly<Record<string, number | undefined>>;
+  /**
+   * Par identifiant d'événement d'achat ou de vente : le nom du lieu que la télémétrie donnait à ce moment-là,
+   * quand aucun terminal connu ne lui correspond. Il sert de nom au lieu, et empêche de reprendre à sa place
+   * un vieil inventaire ouvert ailleurs.
+   */
+  labels?: Readonly<Record<string, string | undefined>>;
 }
 
 const norm = (s: unknown) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -150,6 +156,14 @@ export function terminalFromPlace(data: MarketData | null, path: readonly string
     if (n.length < 4) continue;
     const t = ts.find((x) => norm(x.nickname) === n) || ts.find((x) => norm(x.city_name) === n || norm(x.space_station_name) === n) || terminalFromCode(data, part);
     if (t) return t;
+    // UEX range les stations de portail par système : « Terra Gateway (Stanton) » pour « Terra Gateway ».
+    const g = ts.filter((x) => norm(x.nickname) === n + norm(x.star_system_name));
+    const portail = g.find((x) => path.some((p) => norm(p) === norm(x.star_system_name))) ?? (g.length === 1 ? g[0] : undefined);
+    if (portail) return portail;
+    // Une station de point de Lagrange porte son code dans toutes les langues (« Station HUR-L5 High Course ») : UEX la nomme par ce code.
+    const code = /\b([A-Z]{3}-L[1-5])\b/.exec(part)?.[1];
+    const l = code && (ts.find((x) => norm(x.nickname) === norm(code)) || ts.find((x) => norm(x.space_station_name).startsWith(norm(code))));
+    if (l) return l;
     // Un nom de planète ou de système ne désigne aucun terminal précis : on s'arrête au premier nom connu d'UEX.
     if (ts.some((x) => norm(x.orbit_name) === n || norm(x.star_system_name) === n || norm(x.moon_name) === n)) return null;
   }
@@ -234,8 +248,9 @@ export function replay(events: readonly TradeEvent[], data: MarketData | null, n
 
   const placeOf = (id: number): UexTerminal | null => {
     const tid = opts.places?.[id];
-    return (tid != null && data?.terms.get(tid)) || tr.loc;
+    return (tid != null && data?.terms.get(tid)) || (opts.labels?.[id] ? null : tr.loc);
   };
+  const labelOf = (id: number): string => opts.labels?.[id] || tr.locCode;
   const sorted = [...events].sort((a, b) => a.ts_ms - b.ts_ms || a.id - b.id);
   for (const e of sorted) {
     const d = e.donnees, t = e.ts_ms;
@@ -274,7 +289,7 @@ export function replay(events: readonly TradeEvent[], data: MarketData | null, n
         const qty = num(d.quantite_scu), total = num(d.total), unit = qty > 0 ? total / qty : 0, guid = str(d.guid).toLowerCase();
         if (!(qty > 0)) break;
         const term = placeOf(e.id), c = commodityFromGuid(data, names, guid, unit, term);
-        const name = c ? c.name : 'Marchandise inconnue', where = term ? (term.nickname ?? '') : tr.locCode || str(d.boutique);
+        const name = c ? c.name : 'Marchandise inconnue', where = term ? (term.nickname ?? '') : labelOf(e.id) || str(d.boutique);
         tr.purchases.push({ id: e.id, t, guid, cid: c ? c.id : null, name, qty, unit, total, tid: term ? term.id : null, where, usedBefore: tr.cargo.reduce((a, l) => a + l.qty, 0) });
         const boxes = Array.isArray(d.caisses) ? (d.caisses as unknown[]).map((b) => (Array.isArray(b) ? [num(b[0]), num(b[1])] : [0, 0]) as [number, number]).filter(([z, n]) => z > 0 && n > 0) : [];
         if (t > clearedAt) tr.cargo.push({ id: e.id, t, guid, cid: c ? c.id : null, name, qty, unit, total, tid: term ? term.id : null, tname: where, ...(boxes.length ? { boxes } : {}) });
@@ -300,7 +315,7 @@ export function replay(events: readonly TradeEvent[], data: MarketData | null, n
         tr.sales.push({
           id: e.id, t, guid, cid, name, qty, amount,
           cost: known ? cost : null, profit: known && left <= 0.01 ? amount - cost : null,
-          tid: here ? here.id : null, where: here ? (here.nickname ?? '') : tr.locCode || str(d.boutique),
+          tid: here ? here.id : null, where: here ? (here.nickname ?? '') : labelOf(e.id) || str(d.boutique),
           from: src?.tname, fromTid: src?.tid, tBuy: src?.t, sellUnit: Math.round(amount / qty),
         });
         last = { kind: 'sell', t, id: e.id, before };

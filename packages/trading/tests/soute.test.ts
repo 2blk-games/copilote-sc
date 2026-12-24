@@ -1,7 +1,7 @@
 // Rangement de la soute, vérifié sur le paquet du patch et sur la partie du 24 décembre 2026 (Hermes, 288 SCU).
 import { describe, expect, it } from 'vitest';
 import soutes from '../../../donnees/patchs/5.0.0/soutes.json';
-import { advise, boxText, emptyHold, fill, largestFit, loadHold, place, replay, shapesFrom, type HoldGrid } from '../src';
+import { advise, boxText, emptyHold, fill, largestFit, loadHold, place, replay, shapesFrom, terminalFromPlace, type HoldGrid, type MarketData, type UexTerminal } from '../src';
 
 const formes = shapesFrom(soutes.caisses);
 function grillesDe(nom: string): HoldGrid[] {
@@ -65,5 +65,27 @@ describe('caisses lues dans le journal', () => {
   it('un achat garde ses caisses', () => {
     const tr = replay([{ id: 1, ts_ms: 1000, genre: 'achat_marchandise', donnees: { boutique: 'X', total: 1000, guid: 'g', quantite_scu: 120, caisses: [[16, 7], [8, 1]] } }], null, {});
     expect(tr.cargo[0].boxes).toEqual([[16, 7], [8, 1]]);
+  });
+});
+
+describe('lieu d\'un achat', () => {
+  const achat = { id: 2, ts_ms: 2000, genre: 'achat_marchandise', donnees: { boutique: 'SCShop_Admin_lt_base_g', total: 1000, guid: 'g', quantite_scu: 10 } };
+  const vieux = { id: 1, ts_ms: 1000, genre: 'lieu_inventaire', donnees: { code: 'TheCollectorAsteroid_Stanton4' } };
+  it('sans lieu de télémétrie, garde le dernier inventaire ouvert', () => {
+    expect(replay([vieux, achat], null, {}).purchases[0].where).toBe('TheCollectorAsteroid_Stanton4');
+  });
+  it('le lieu donné par la télémétrie passe avant un vieil inventaire', () => {
+    expect(replay([vieux, achat], null, {}, { labels: { 2: 'Porte de Terra' } }).purchases[0].where).toBe('Porte de Terra');
+  });
+  it('reconnaît une station de point de Lagrange à son code, quelle que soit la langue du jeu', () => {
+    const t = { id: 7, nickname: 'HUR-L5', space_station_name: 'HUR-L5 High Course Station', is_available_live: 1 } as unknown as UexTerminal;
+    const data = { terms: new Map([[7, t]]), comms: new Map(), prices: [] } as unknown as MarketData;
+    expect(terminalFromPlace(data, ['Stanton', 'Stanton', 'Station HUR-L5 High Course'])?.id).toBe(7);
+    expect(terminalFromPlace(data, ['Stanton', 'Stanton', 'Porte de Terra'])).toBeNull();
+  });
+  it('reconnaît une station de portail, qu\'UEX range par système', () => {
+    const t = (id: number, sys: string) => ({ id, nickname: `Terra Gateway (${sys})`, space_station_name: `Terra Gateway (${sys})`, star_system_name: sys, is_available_live: 1 }) as unknown as UexTerminal;
+    const data = { terms: new Map([[251, t(251, 'Stanton')], [900, t(900, 'Terra')]]), comms: new Map(), prices: [] } as unknown as MarketData;
+    expect(terminalFromPlace(data, ['Stanton', 'Stanton', 'Porte de Terra', 'Terra Gateway'])?.id).toBe(251);
   });
 });
