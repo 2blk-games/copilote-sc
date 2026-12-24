@@ -13,8 +13,13 @@
   import Armures from '../hangar/Armures.svelte';
   import Soins from '../hangar/Soins.svelte';
   import Vivres from '../hangar/Vivres.svelte';
+  import EtatPrix from '../composants/EtatPrix.svelte';
+  import { suivrePrix } from '../lib/encyclopedie.svelte';
 
-  onMount(() => { chargerArsenal(); });
+  onMount(() => {
+    chargerArsenal();
+    return suivrePrix();
+  });
   const aPied = $derived(regard.vue === 'armes-pied' || regard.vue === 'armures');
   $effect(() => { if (aPied) chargerArmurerie(); });
   $effect(() => { if (regard.vue === 'soins') chargerSoins(); });
@@ -37,9 +42,12 @@
   <header>
     <h1>Hangar</h1>
     <Onglets nom="Vues" choix={onglets} actif={regard.vue} onchoisir={(id: string) => (regard.vue = id)} />
+    <div class="droite">
     {#if hangar.arsenal}
       <span class="c-legende">Fichiers du jeu {hangar.arsenal.paquet.version_jeu}, lus le {formatJour(hangar.arsenal.paquet.lu_le)}</span>
     {/if}
+    <EtatPrix />
+    </div>
   </header>
   <div class="corps">
     {#if regard.vue === 'soins'}
@@ -70,7 +78,7 @@
 <style>
   .ecran { height: calc(100 * var(--vh, 1vh) - var(--page-haut) - var(--page-bas)); display: flex; flex-direction: column; gap: var(--e-4); }
   header { flex: none; display: flex; align-items: center; gap: var(--e-5); flex-wrap: wrap; }
-  header .c-legende { margin-left: auto; }
+  .droite { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
   h1 { margin: 0; }
   .corps { flex: 1; min-height: 0; overflow: auto; container-type: inline-size; }
 </style>

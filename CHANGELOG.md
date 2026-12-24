@@ -5,6 +5,8 @@
 Validée pour le jeu : 5.0.0 par tests et en images. Pas encore essayée en jeu. Les durées et le carburant de la vue Quantique sont des estimations.
 
 - Listes déroulantes : dès qu'une liste est longue (vaisseau et lieu du Trading, vaisseau du minage…), tape un bout de nom au clavier pour la resserrer, avec ou sans accents, puis Entrée. « herm » suffit pour l'Hermes.
+- Hangar : où acheter et à quel prix, directement sur chaque écran. Un vaisseau montre ses vendeurs et ses loueurs ; les armes, armures, moteurs quantiques, stylos et vivres ont une colonne de prix, et un clic ouvre la liste des boutiques avec le lieu, la distance depuis toi et la date du relevé. Tri par prix et filtre « En vente seulement ».
+- Encyclopédie et Hangar : les prix UEX sont redemandés toutes les heures au lieu d'une fois par jour, et chaque prix porte sa date. Un relevé de plus d'un mois est signalé.
 - Session, après relecture de ta partie du 23 décembre : quand le Copilote était ouvert avant le jeu, le solde et le lieu du début de partie n'étaient pas notés. C'est corrigé.
 - Session et Journal : chaque saut quantique est compté, même quand le jeu n'écrit pas l'arrivée, avec sa durée et la part du plein brûlée. Un achat en boutique s'affiche avec le vrai nom de l'article.
 - Journal : les parties jouées avec le Copilote fermé, ou lues par une version qui ne comprenait pas encore le jeu en français, sont complétées toutes seules, sans doublon. Les plus anciennes restent sur le bouton d'import.

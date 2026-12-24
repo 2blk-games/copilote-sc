@@ -4,6 +4,7 @@
   import { comparer, nomAffiche, nomRole, victoires, type Arsenal, type GroupeMesure, type Vaisseau } from '@copilote/equipement';
   import { MAX_COMPARES, ajouterCompare, compares, maFlotte, regard, regarder, retirerCompare } from '../lib/hangar.svelte';
   import ChoixVaisseau from './ChoixVaisseau.svelte';
+  import { aUEC, sansPrix, ventesDe } from '../lib/ventes.svelte';
 
   let { ars }: { ars: Arsenal } = $props();
 
@@ -45,10 +46,15 @@
             <tr>
               <th></th>
               {#each vaisseaux as v, i (v.id)}
+                {const achat = $derived(ventesDe({ classe: v.id })[0])}
+                {const location = $derived(ventesDe({ classe: v.id }, 'location')[0])}
                 <th class="tete">
                   <span class="nom">{nomAffiche(v)}</span>
                   <span class="c-legende">{nomRole(v.role) ?? ''}</span>
                   {#if vaisseaux.length > 1}<span class="c-legende">{gagnees[i]} ligne{gagnees[i] > 1 ? 's' : ''} en tête</span>{/if}
+                  {#if achat}<span class="prix">{aUEC(achat.prix)}</span><span class="c-legende">chez {achat.terminal}</span>
+                  {:else if !sansPrix()}<span class="c-legende">Aucun vendeur en jeu connu</span>{/if}
+                  {#if location}<span class="c-legende">Location dès {aUEC(location.prix)} par jour</span>{/if}
                   <span class="outils">
                     <button class="petit" onclick={() => regarder(v.id)}>Équipement</button>
                     <button class="petit" onclick={() => retirerCompare(v.id)} aria-label={`Retirer ${nomAffiche(v)}`}>Retirer</button>
@@ -92,6 +98,7 @@
   th.tete { text-transform: none; letter-spacing: 0; }
   th.tete span { display: block; }
   th.tete .nom { color: var(--c-texte-fort); font-weight: 600; font-size: 1.05em; }
+  th.tete .prix { margin-top: 6px; color: var(--c-texte-fort); font-weight: 600; font-variant-numeric: tabular-nums; }
   th.tete .outils { display: flex; gap: 6px; margin-top: 8px; }
   tr.groupe th { text-align: left; padding-top: var(--e-4); color: var(--c-accent, var(--c-texte-fort)); }
   td.valeur { font-variant-numeric: tabular-nums; }

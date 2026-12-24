@@ -3,6 +3,9 @@
   import { Tuile, formatNombre } from '@copilote/ui';
   import { GENRES_DEGATS, correspond, degatsADistance, degatsChargeur, dpsArme, genreDominant, meilleurMode, porteeMax, tirsParChargeur,
     type ArmePied, type ModeTir, type PaquetArmurerie } from '@copilote/equipement';
+  import Prix from '../composants/Prix.svelte';
+  import Achat from '../composants/Achat.svelte';
+  import { prixMini, ventesDe, type Article } from '../lib/ventes.svelte';
 
   let { paquet }: { paquet: PaquetArmurerie } = $props();
 
@@ -10,9 +13,13 @@
   let famille = $state('');
   let texte = $state('');
   let distance = $state(0);
-  let tri = $state<'dps' | 'tir' | 'chargeur' | 'portee' | 'vitesse'>('dps');
+  let enVente = $state(false);
+  let ouvert = $state<string | null>(null);
+  /** Le modèle et ses habillages : mêmes chiffres, mais chacun a son prix. */
+  const article = (a: ArmePied): Article => ({ classe: a.id, habillages: 'arme' });
+  let tri = $state<'dps' | 'tir' | 'chargeur' | 'portee' | 'vitesse' | 'prix'>('dps');
 
-  const TRIS = { dps: 'Dégâts par seconde', tir: 'Dégâts par tir', chargeur: 'Dégâts par chargeur', portee: 'Portée', vitesse: 'Vitesse du projectile' };
+  const TRIS = { dps: 'Dégâts par seconde', tir: 'Dégâts par tir', chargeur: 'Dégâts par chargeur', portee: 'Portée', vitesse: 'Vitesse du projectile', prix: 'Prix, le moins cher d’abord' };
   const MODES = { coup: 'Coup par coup', rafale: 'Rafale', charge: 'À charge', faisceau: 'Faisceau', salve: 'Salve' };
   const maj = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -26,13 +33,13 @@
   };
   type Ligne = ReturnType<typeof ligne>;
   const valeur = (l: Ligne) =>
-    (tri === 'dps' ? l.dps : tri === 'tir' ? l.parTir : tri === 'chargeur' ? l.chargeur : tri === 'portee' ? l.portee : l.a.vitesse_m_s) ?? -1;
+    (tri === 'prix' ? -(prixMini(article(l.a)) ?? Infinity) : tri === 'dps' ? l.dps : tri === 'tir' ? l.parTir : tri === 'chargeur' ? l.chargeur : tri === 'portee' ? l.portee : l.a.vitesse_m_s) ?? -1;
   const liste = $derived(
     armes
-      .filter((a) => (genre === '' || a.genre === genre) && (famille === '' || a.famille === famille)
+      .filter((a) => (genre === '' || a.genre === genre) && (famille === '' || a.famille === famille) && (!enVente || prixMini(article(a)) !== null)
         && correspond(`${a.nom} ${a.nom_fr ?? ''} ${a.fabricant} ${a.genre}`, texte))
       .map(ligne)
-      .sort((x, y) => valeur(y) - valeur(x)));
+      .sort((x, y) => valeur(y) - valeur(x) || 0)); // deux armes sans prix : Infinity − Infinity n'est pas un nombre
   const maxi = $derived(Math.max(1, ...liste.map((l) => l.dps ?? 0)));
   const n = (x: number | null | undefined, chiffres = 0) =>
     x === null || x === undefined ? '—' : chiffres ? x.toLocaleString('fr-FR', { maximumFractionDigits: chiffres }) : formatNombre(Math.round(x));
@@ -56,13 +63,14 @@
   <label class="large"><span class="c-legende">Nom ou fabricant</span>
     <input type="search" bind:value={texte} placeholder="Ex. : p4, gemini, sniper" />
   </label>
+  <label class="case"><input type="checkbox" bind:checked={enVente} /> En vente seulement</label>
 </div>
 
 <div class="tableau">
 <Tuile etiquette="Armes à pied" icone="armes" note={`${liste.length} arme${liste.length > 1 ? 's' : ''}${distance ? `, dégâts à ${distance} m` : ''}`} nue>
   <div class="defile">
     <table class="c-tableau">
-      <thead><tr><th>Arme</th><th>Genre</th><th>Tir</th><th>Dégâts</th><th class="nombre">Dég./s</th><th class="barre"></th><th class="nombre">Par tir</th><th class="nombre">Cadence</th><th class="nombre">Chargeur</th><th class="nombre">Dég./chargeur</th><th class="nombre">Portée</th><th class="nombre">Vitesse</th></tr></thead>
+      <thead><tr><th>Arme</th><th>Genre</th><th>Tir</th><th>Dégâts</th><th class="nombre">Dég./s</th><th class="barre"></th><th class="nombre">Par tir</th><th class="nombre">Cadence</th><th class="nombre">Chargeur</th><th class="nombre">Dég./chargeur</th><th class="nombre">Portée</th><th class="nombre">Vitesse</th><th class="nombre">Prix dès</th></tr></thead>
       <tbody>
         {#each liste as l (l.a.id)}
           {const g = $derived(genreDominant(l.m.mode === 'faisceau' ? l.m.degats_s : l.m.degats_tir))}
@@ -79,9 +87,11 @@
             <td class="nombre">{n(l.chargeur)}</td>
             <td class="nombre">{l.portee ? `${n(l.portee)} m` : '—'}</td>
             <td class="nombre">{l.a.vitesse_m_s && l.m.mode !== 'faisceau' ? `${n(l.a.vitesse_m_s)} m/s` : '—'}</td>
+            <td class="nombre"><Prix article={article(l.a)} ouvert={ouvert === l.a.id} onclick={() => (ouvert = ouvert === l.a.id ? null : l.a.id)} /></td>
           </tr>
+          {#if ouvert === l.a.id}<tr class="detail"><td colspan="13"><Achat ventes={ventesDe(article(l.a))} /></td></tr>{/if}
         {:else}
-          <tr><td colspan="12" class="c-vide">Aucune arme ne correspond à ces filtres.</td></tr>
+          <tr><td colspan="13" class="c-vide">Aucune arme ne correspond à ces filtres.</td></tr>
         {/each}
       </tbody>
     </table>
@@ -98,6 +108,7 @@
   .filtres, .note { flex: none; }
   .filtres { display: flex; gap: var(--e-3); align-items: end; margin-bottom: var(--e-3); flex-wrap: wrap; }
   label { display: flex; flex-direction: column; gap: 4px; }
+  label.case { flex-direction: row; align-items: center; gap: 8px; min-height: 36px; }
   label.large { flex: 1; min-width: 220px; max-width: 420px; }
   label.distance { min-width: 260px; }
   /* Le curseur occupe la hauteur d'un champ : son libellé s'aligne sur ceux des listes voisines. */
@@ -110,5 +121,6 @@
   td .c-legende { margin-left: 8px; }
   td .c-legende.sous { display: block; margin-left: 0; }
   .barre { width: 120px; }
+  tr.detail > td { background: var(--c-voile); }
   .note { margin: var(--e-3) 0 0; max-width: 1500px; }
 </style>

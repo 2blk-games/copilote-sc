@@ -4,8 +4,10 @@ import catalogue from '../../../donnees/patchs/5.0.0/catalogue.json';
 import butin from '../../../donnees/patchs/5.0.0/butin.json';
 import gisements from '../../../donnees/patchs/5.0.0/gisements.json';
 import carte from '../../../donnees/patchs/5.0.0/carte.json';
+import armurerie from '../../../donnees/patchs/5.0.0/armurerie.json';
+import equipement from '../../../donnees/patchs/5.0.0/equipement.json';
 import missions from '../../../donnees/patchs/5.0.0/missions.json';
-import { ajouterBoutiques, chercher, creerIndex, lireDescription, lireFiche, traduireLigne, nomTable, nomZone, normaliser, ouTrouver, ouTrouverObjet, aDesHomonymes, type Sources } from '../src/index';
+import { ajouterBoutiques, chercher, creerIndex, lireDescription, lireFiche, traduireLigne, nomTable, nomZone, normaliser, ouTrouver, ouTrouverObjet, aDesHomonymes, fichesDeClasse, ventes, viderBoutiques, type Sources } from '../src/index';
 
 const index = creerIndex({ catalogue, butin, gisements, carte, missions } as unknown as Sources);
 const premier = (texte: string, genres?: Parameters<typeof chercher>[2]) => chercher(index, texte, genres)[0]?.fiche;
@@ -167,5 +169,58 @@ describe('ouTrouverObjet', () => {
   it('ne rend rien pour un objet inconnu', () => {
     expect(ouTrouverObjet(index, 'inconnu')).toEqual([]);
     expect(aDesHomonymes(index, 'inconnu')).toBe(false);
+  });
+});
+
+describe('ventes', () => {
+  // Prix inventés ; noms et identifiants tels qu'UEX les donne (lu le 24/12/2026).
+  const i = creerIndex({ catalogue } as unknown as Sources);
+  const r = (nom: string, prix_achat: number, plus = {}) => ({ nom, prix_achat, terminal: 'Boutique', source: 'UEX', ...plus });
+  const noms = (classe: string, h?: string) => ventes(i, fichesDeClasse(i, classe, h)).map((v) => [v.article, v.prix]);
+
+  it('ne confond pas un vaisseau et un objet du même nom', () => {
+    viderBoutiques(i);
+    ajouterBoutiques(i, [r('Shiv', 900_000, { vehicule: true }), r('Shiv', 50)]);
+    expect(ventes(i, fichesDeClasse(i, 'none_melee_01')).map((v) => v.prix)).toEqual([50]);
+    const vaisseau = i.vehiculesParNom.get('shiv')!;
+    expect(ventes(i, [vaisseau]).map((v) => v.prix)).toEqual([900_000]);
+  });
+  it('croit le nom d’un vaisseau plutôt que son identifiant, que UEX donne parfois en double', () => {
+    viderBoutiques(i);
+    const uuid = '087b2253-2fc7-4fae-9f9d-97f64b7c43db';
+    ajouterBoutiques(i, [r('Prowler', 100, { uuid, vehicule: true }), r('Prowler Utility', 200, { uuid, vehicule: true })]);
+    expect(noms('ESPR_Prowler')).toEqual([['Esperia Prowler', 100]]);
+    expect(noms('ESPR_Prowler_Utility')).toEqual([['Esperia Prowler Utility', 200]]);
+  });
+  it('retrouve un vaisseau sans identifiant, ou nommé autrement', () => {
+    viderBoutiques(i);
+    ajouterBoutiques(i, [r('Hermes', 7, { vehicule: true }), r('Nova Tank', 8, { uuid: null, vehicule: true }), r('600i Explorer', 9, { uuid: 'f8ac4c26-8f4d-4cb3-9be2-7d867a95a877', vehicule: true })]);
+    expect([noms('RSI_Hermes'), noms('TMBL_Nova'), noms('ORIG_600i')].map((l) => l[0]?.[1])).toEqual([7, 8, 9]);
+  });
+  it('réunit les habillages d’un modèle, sans ses chargeurs', () => {
+    viderBoutiques(i);
+    ajouterBoutiques(i, [r('P4-AR Rifle', 300), r('P4-AR "Warhawk" Rifle', 200), r('P4-AR Magazine (40 Cap)', 5)]);
+    expect(ventes(i, fichesDeClasse(i, 'behr_rifle_ballistic_01', 'arme')).map((v) => v.prix)).toEqual([200, 300]);
+    expect(ventes(i, fichesDeClasse(i, 'behr_rifle_ballistic_01')).map((v) => v.prix)).toEqual([300]);
+  });
+  it('sépare achat et location, et met le relevé le plus récent d’abord à prix égal', () => {
+    viderBoutiques(i);
+    ajouterBoutiques(i, [
+      r('Cutlass Black', 10, { vehicule: true, lu_le: '2026-10-01', terminal: 'A' }), r('Cutlass Black', 10, { vehicule: true, lu_le: '2026-12-01', terminal: 'B' }),
+      { nom: 'Cutlass Black', prix_location: 3, vehicule: true, terminal: 'C', source: 'UEX' },
+    ]);
+    const f = fichesDeClasse(i, 'DRAK_Cutlass_Black');
+    expect(ventes(i, f).map((v) => v.terminal)).toEqual(['B', 'A']);
+    expect(ventes(i, f, 'location').map((v) => [v.terminal, v.prix])).toEqual([['C', 3]]);
+  });
+  it('connaît chaque arme, pièce d’armure et vaisseau que le Hangar montre', () => {
+    const perdues = [
+      ...Object.keys(armurerie.armes).filter((c) => !fichesDeClasse(i, c, 'arme').length),
+      ...Object.keys(armurerie.armures).filter((c) => !fichesDeClasse(i, c, 'armure').length),
+      ...[...equipement.armes, ...equipement.quantiques].map((x) => x.id).filter((c) => !fichesDeClasse(i, c).length),
+    ];
+    expect(perdues).toEqual([]);
+    // Cinq éditions de vaisseaux n'ont pas de fiche au catalogue : elles s'afficheront sans vendeur.
+    expect(equipement.vaisseaux.filter((v) => !fichesDeClasse(i, v.id).length).length).toBeLessThanOrEqual(5);
   });
 });

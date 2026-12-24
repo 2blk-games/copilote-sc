@@ -3,6 +3,9 @@
   // pour ne pas tomber en surdose. Tout se compte ici, à la main : la télémétrie ne donne ni les blessures ni le BDL.
   import { Tuile, formatNombre } from '@copilote/ui';
   import { PALIERS_FR, attente, bdlApres, palier, pourSymptome, resteAvantSurdose, soulage, symptomes, type PaquetSoins } from '@copilote/equipement';
+  import Prix from '../composants/Prix.svelte';
+  import Achat from '../composants/Achat.svelte';
+  import { ventesDe } from '../lib/ventes.svelte';
 
   let { paquet }: { paquet: PaquetSoins } = $props();
 
@@ -62,7 +65,7 @@
 <Tuile etiquette="Stylos" icone="coque" note={symptome ? `${liste.length} pour « ${symptome} », le plus léger pour le sang d'abord` : `${liste.length} stylos`} nue>
   <div class="defile">
     <table class="c-tableau">
-      <thead><tr><th>Stylo</th><th>Soulage</th><th class="nombre">Taux ajouté</th><th class="nombre">Encore possible</th><th class="nombre">Pris</th><th></th></tr></thead>
+      <thead><tr><th>Stylo</th><th>Soulage</th><th class="nombre">Taux ajouté</th><th class="nombre">Encore possible</th><th class="nombre">Pris</th><th class="nombre">Prix</th><th></th></tr></thead>
       <tbody>
         {#each liste as i (i.id)}
           {const reste = $derived(resteAvantSurdose(paquet, bdl, i))}
@@ -76,10 +79,12 @@
               <span>{prises[i.id] ?? 0}</span>
               <button class="petit" aria-label={`Compter un ${i.nom}`} onclick={() => prendre(i.id, 1)}>+</button>
             </td>
+            <td class="nombre"><Prix article={{ classe: i.id }} ouvert={ouvert === i.id} onclick={() => (ouvert = ouvert === i.id ? null : i.id)} /></td>
             <td><button class="petit" onclick={() => (ouvert = ouvert === i.id ? null : i.id)}>{ouvert === i.id ? 'Fermer' : 'Détail'}</button></td>
           </tr>
           {#if ouvert === i.id}
-            <tr class="detail"><td colspan="6">
+            <tr class="detail"><td colspan="7">
+              <Achat ventes={ventesDe({ classe: i.id })} court={4} />
               <p>{i.description_fr ?? i.description ?? 'Pas de texte dans le jeu.'}</p>
               <p class="c-legende">
                 {#if i.soin > 0}Rend {nombre(i.soin)} points de vie d'après la fiche. {/if}
@@ -90,7 +95,7 @@
             </td></tr>
           {/if}
         {:else}
-          <tr><td colspan="6" class="c-vide">Aucun stylo pour ce symptôme.</td></tr>
+          <tr><td colspan="7" class="c-vide">Aucun stylo pour ce symptôme.</td></tr>
         {/each}
       </tbody>
     </table>
