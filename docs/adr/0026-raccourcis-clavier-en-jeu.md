@@ -1,6 +1,6 @@
 # 0026 · Raccourcis clavier en jeu : touches confiées à Windows, qui ne pilotent que les fenêtres de l'app
 
-Statut : acceptée, 24 décembre 2026 (pas encore essayée sous Windows ni en jeu)
+Statut : acceptée, 24 décembre 2026 ; complétée le même jour après le premier essai en jeu de Nate (voir « Le jeu coupe les raccourcis de Windows »)
 
 ## Contexte
 
@@ -18,6 +18,16 @@ Nate veut des raccourcis clavier pour poser l'interface sur le jeu ou ouvrir l'a
 ## Conséquences
 
 - Tant que l'app est ouverte, ces touches ne servent plus aux autres programmes, même hors du jeu.
-- Le jeu reçoit peut-être aussi la touche : d'où le choix de touches libres.
+- Le jeu reçoit aussi la touche : d'où le choix de touches libres.
 - En plein écran exclusif, le jeu se réduit quand l'app passe devant ; le retour le rétablit.
 - Un bouton de stick peut servir de raccourci si Joystick Gremlin y pose la même touche.
+
+## Le jeu coupe les raccourcis de Windows (24 décembre 2026)
+
+Premier essai de Nate (0.11.9) : rien ne se passe en jeu. Relevé sur son PC, jeu ouvert : les trois touches sont bien réservées par l'app auprès de Windows (erreur 1409 pour tout autre programme), et ni le jeu ni l'app ne tournent en administrateur. D'autres apps pour Star Citizen décrivent le même blocage ([Subliminal](https://subliminal.gg/blueprints/changelog), version 0.1.25 ; [Quartermaster](https://github.com/NickHolmes-de/quartermaster/issues/639)). Windows offre ce réglage aux jeux (`RIDEV_NOHOTKEYS`) : tant qu'ils ont le clavier, `RegisterHotKey` ne remet plus rien.
+
+- **Un guet en plus** (crate `raccourcis`) : toutes les 15 ms, l'app demande à Windows l'état des touches choisies (`GetAsyncKeyState`), et d'elles seules. Le premier chemin reste : il sert hors du jeu et dit quand une touche est prise. Un appui arrivé par les deux ne compte qu'une fois.
+- **Écartés** : le crochet clavier global (`WH_KEYBOARD_LL`) et la lecture brute en arrière-plan (`RIDEV_INPUTSINK`), qui font passer toute la frappe du joueur par l'app.
+- **Passer devant** : sans `WM_HOTKEY`, Windows peut refuser le clavier à l'app. Elle se rattache alors un instant à la file du programme de devant (`AttachThreadInput`) ; en dernier recours, elle se pose par-dessus le jeu sans le clavier. Toujours aucune touche simulée.
+- **Trace** : chaque appui va au journal (genre `raccourci` : par quel chemin, clavier obtenu ou non).
+- **Vérification** : `crates/raccourcis/examples/faux_jeu.rs`, lancé par la CI sur un vrai Windows, joue un faux jeu qui coupe les raccourcis. À confirmer dans Star Citizen.

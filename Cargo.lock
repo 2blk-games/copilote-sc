@@ -766,6 +766,7 @@ dependencies = [
  "ia",
  "journal",
  "keyring",
+ "raccourcis",
  "roxmltree",
  "sc-telemetry-client",
  "scanner",

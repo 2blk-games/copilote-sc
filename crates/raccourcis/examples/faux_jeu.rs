@@ -175,6 +175,15 @@ mod essai {
             Some("jeu-qui-coupe") => jeu(true),
             Some("presser") => presser(),
             _ => {
+                // La CI laisse n'importe qui passer devant ; un vrai PC, non (200 s, réglage d'origine).
+                unsafe {
+                    SystemParametersInfoW(
+                        SPI_SETFOREGROUNDLOCKTIMEOUT,
+                        0,
+                        200_000 as *mut _,
+                        SPIF_SENDCHANGE,
+                    );
+                }
                 assert_eq!(partie("jeu"), (1, 1));
                 // Le défaut vu chez Nate le 24/12/2026 : Windows ne remet rien, l'état des touches si.
                 assert_eq!(partie("jeu-qui-coupe"), (0, 1));
