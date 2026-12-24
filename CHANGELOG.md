@@ -1,6 +1,6 @@
 # Journal des versions
 
-## À paraître · Lancement centralisé, webcam et suivi de la tête, panneau sur téléphone, Hangar étendu
+## À paraître · Lancement centralisé, webcam, panneau sur téléphone, Hangar étendu avec prix, écran Missions, trajet sur la Carte
 
 Validée pour le jeu : 5.0.0 par tests et en images. Pas encore essayée en jeu. Les durées et le carburant de la vue Quantique sont des estimations.
 
