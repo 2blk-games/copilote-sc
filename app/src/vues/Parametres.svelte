@@ -16,6 +16,7 @@
   import Traduction from './Traduction.svelte';
   import SuiviVisage from './SuiviVisage.svelte';
   import Telephone from './Telephone.svelte';
+  import Controle from './Controle.svelte';
 
   function basculerVoix(id: string) {
     reglages.voixCoupees = reglages.voixCoupees.includes(id) ? reglages.voixCoupees.filter((x) => x !== id) : [...reglages.voixCoupees, id];
@@ -23,7 +24,7 @@
   }
 
   let { assistant = false, ontermine }: { assistant?: boolean; ontermine: () => void } = $props();
-  const VUES = [{ id: 'reglages', nom: 'Réglages' }, { id: 'visage', nom: 'Webcam et tête' }, { id: 'telephone', nom: 'Téléphone' }, { id: 'traduction', nom: 'Traduction du jeu' }];
+  const VUES = [{ id: 'reglages', nom: 'Réglages' }, { id: 'visage', nom: 'Webcam et tête' }, { id: 'telephone', nom: 'Téléphone' }, { id: 'traduction', nom: 'Traduction du jeu' }, { id: 'controle', nom: 'Après une mise à jour' }];
   const vues = $derived(VUES.filter((v) => disponible(v.id)));
   const vue = $derived(assistant ? 'reglages' : (vues.find((v) => v.id === nav.vues.parametres)?.id ?? 'reglages'));
 
@@ -116,6 +117,8 @@
   <SuiviVisage />
 {:else if vue === 'telephone'}
   <Telephone />
+{:else if vue === 'controle'}
+  <Controle />
 {:else}
 {#if assistant}
   <p class="intro">Trois réglages et c'est prêt. Rien ne quitte ton PC : l'app lit les fichiers du jeu et la télémétrie locale, et garde tout dans une base sur ton disque.</p>
@@ -231,6 +234,7 @@
   <h2>Ce que l'app fait de tes données</h2>
   <ul>
     <li>Elle lit Game.log, les anciens journaux, user.cfg et le mot de passe de télémétrie du profil du jeu. Elle n'écrit dans le dossier du jeu que si tu cliques : « L'activer pour moi » ci-dessus, « Préparer » dans l'écran Lancement, les boutons de l'écran Traduction, un nouveau profil de commandes, ou « Enregistrer dans le jeu » de l'écran Webcam et tête (avec retour en arrière).</li>
+    <li>Après une mise à jour du jeu, elle lit quatre fichiers du jeu pour voir s'ils ont changé, puis efface sa copie. Elle ne modifie rien.</li>
     <li>L'image de ta webcam s'affiche seulement dans l'écran Webcam et tête, quand tu l'allumes. Elle n'est ni enregistrée ni envoyée.</li>
     <li>Tout est gardé sur ton PC, dans le dossier de données ci-dessus. La télémétrie ne part jamais sur Internet. Si tu relies un téléphone (vue Téléphone, éteinte par défaut), il la reçoit chiffrée, par ton réseau local.</li>
     <li>Ce qui contacte Internet : les prix publics de UEX (Trading, Encyclopédie et recherche), Star Citizen Wiki (Trading), le téléchargement d'une traduction quand tu cliques, et la recherche d'une nouvelle version sur GitHub au lancement.</li>

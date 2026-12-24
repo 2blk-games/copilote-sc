@@ -10,6 +10,7 @@ const RACCOURCIS: Record<string, [string, string]> = {
   traduction: ['parametres', 'traduction'],
   visage: ['parametres', 'visage'],
   telephone: ['parametres', 'telephone'],
+  controle: ['parametres', 'controle'],
   livraisons: ['trading', 'livraisons'],
 };
 

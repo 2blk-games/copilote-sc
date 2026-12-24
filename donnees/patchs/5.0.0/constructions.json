@@ -1,0 +1,17 @@
+{
+ "version_jeu": "5.0.0",
+ "lu_le": "2026-12-24T12:33:00Z",
+ "source": "datacore-local",
+ "confiance": "haute",
+ "remarque": "Les versions exactes du jeu (FileVersion du Game.log, Version de build_manifest.id) pour lesquelles les fiches de ce dossier sont bonnes, et l'empreinte SHA-256 des fichiers du jeu dont elles sont tirées. Le contrôle après mise à jour (ADR 0025) compare ces empreintes à celles du jeu installé. 5.0.205.51942 : fichiers extraits avant (21/12) et après le correctif, identiques à l'octet.",
+ "verifiees": [
+  "5.0.205.33738",
+  "5.0.205.51942"
+ ],
+ "empreintes": {
+  "Data/Game2.dcb": "21d5f1964e916ad37468c256735278e60e255dbd4ef3c0ca6f7eb96f0450f507",
+  "Data/Libs/Config/defaultProfile.xml": "b0fbd5b347a68a3143a29b1994d2642c7459e166e6df8b9a37599180c9010e19",
+  "Data/Localization/english/global.ini": "2f95fad1bad4e2607015d470a1aebd1a8f724d815cab890e3a93be056d914424",
+  "Data/Localization/french_(france)/global.ini": "8e13d429d297aa8a340b442400e458862497d57f174467d6242079c2c9bc61e4"
+ }
+}

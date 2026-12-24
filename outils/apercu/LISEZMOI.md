@@ -16,10 +16,10 @@ Ce relevé aide, il ne remplace pas de regarder les images.
   gamelog (journal seul, sans télémétrie), demo, menu (jeu lancé, au menu). Elles sont dans `scenes.mjs`.
 - **Routes** : `#/tableau/<general|vol|pied|minage|trading|carte|actions|session>`, `#/trading/<routes|plans|livraisons|loi|journal|doc>`,
   `#/carte`, `#/plans/<plans|wikelo|chasse|rangs>`, `#/minage/<casse|pied>`, `#/commandes`, `#/lancement`,
-  `#/parametres/<reglages|traduction>`, `#/session/<bilan|partage|minuteurs|tournee|affaires|depart|journal>`, `#/missions` (scène `wikelo`), `#/encyclopedie`,
+  `#/parametres/<reglages|traduction|controle>`, `#/session/<bilan|partage|minuteurs|tournee|affaires|depart|journal>`, `#/missions` (scène `wikelo`), `#/encyclopedie`,
   `#/hangar/<equipement|armes|quantique|comparer|flotte|armes-pied|armures|soins|vivres>`,
   `#/palette` (recherche rapide ouverte), `#/hud` (fenêtre posée sur le jeu), `#/ecran` (2e écran) et `#/panneau-<id>` (panneau détaché).
-- **Options** : `--setup <pret|a-faire|double|sans>` (écran Lancement), `--outils <tous|sticks|webcam|aucun|question>` (ce que le joueur utilise ; `question` : premier démarrage), `--telephone <eteint|code|secours|bloque|relie>` (Paramètres › Téléphone), `--session` (carnet rempli : minuteurs dont un échu, tournée, objectif), `--flotte` (Hangar : quatre vaisseaux), `--sans-uex` (UEX
+- **Options** : `--setup <pret|a-faire|double|sans>` (écran Lancement), `--outils <tous|sticks|webcam|aucun|question>` (ce que le joueur utilise ; `question` : premier démarrage), `--telephone <eteint|code|secours|bloque|relie>` (Paramètres › Téléphone), `--controle <rien|installe|casse|fini>` (le jeu vient d'être mis à jour), `--session` (carnet rempli : minuteurs dont un échu, tournée, objectif), `--flotte` (Hangar : quatre vaisseaux), `--sans-uex` (UEX
   injoignable), `--ia <sans|avec|erreur|plafond|lent>`, `--hud <complet|bande>`, `--fond <sombre|clair>`,
   `--maj 0.9.0` (version disponible), `--assistant` (premier lancement), `--sans-modele`
   (pas d'hologramme), `--tenue <fichier.glb>` (la tenue portée, exportée du jeu : hors du dépôt), `--sans-commandes` (pas de profil), `--modele-stick <fichier.glb>` (le modèle 3D du

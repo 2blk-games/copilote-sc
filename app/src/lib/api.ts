@@ -37,6 +37,25 @@ export interface InfoDossierJeu {
   actionsAutorisees: boolean;
 }
 
+/** Contrôle après une mise à jour du jeu (app/src-tauri/src/controle.rs) : des faits, sans conclusion. */
+export interface FaitsControle {
+  installe: { version: string; patch: string | null; construit: string | null } | null;
+  installationEnCours: boolean;
+  /** Dernière version jouée autre que celle installée. */
+  precedente: string | null;
+  /** Premier lancement dans la version installée (ms). */
+  joueLe: number | null;
+  /** Ce que la télémétrie a donné au moins une fois dans cette version. */
+  preuves: { connectee: boolean; enJeuLe: number | null; solde: boolean; lieu: boolean; vaisseau: boolean; vol: boolean; pied: boolean; actions: string[] | null };
+  /** Événements depuis ce premier lancement, et genres rencontrés avant. */
+  vus: [string, number][];
+  avant: string[];
+  /** Fichiers du jeu qui ne sont plus ceux dont viennent les fiches ; null : pas comparés. */
+  fiches: { differents: string[] } | null;
+  /** La comparaison peut se faire sur ce PC (StarBreaker présent). */
+  comparable: boolean;
+}
+
 export interface Traduction {
   id: string;
   nom: string;
@@ -171,6 +190,9 @@ export const api = {
   /** Windows demande l'accord du joueur. */
   telephoneOuvrirPareFeu: () => invoke<PareFeu>('telephone_ouvrir_pare_feu'),
   telephoneCarnet: (carnet: unknown) => invoke<void>('telephone_carnet', { carnet }),
+  lireControle: () => invoke<FaitsControle>('lire_controle'),
+  /** Deux secondes de lecture du Data.p4k ; le résultat est gardé pour cette version du jeu. */
+  comparerFiches: () => invoke<{ differents: string[] }>('comparer_fiches'),
   lireVisage: () => invoke<VueVisage>('lire_visage'),
   /** Jeu fermé seulement. N'écrit que les réglages donnés. */
   enregistrerVisage: (valeurs: Record<string, number>) => invoke<VueVisage>('enregistrer_visage', { valeurs }),

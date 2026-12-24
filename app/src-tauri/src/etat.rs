@@ -224,6 +224,8 @@ pub struct Fusion {
     pub statut_tele: EtatConnexion,
     pub gamelog_lu: bool,
     version: Option<String>,
+    /// Numéro complet du jeu qui a écrit ce journal (`5.0.205.51942`).
+    build: Option<String>,
     solde_debut: Option<i64>,
     pub demo: bool,
     pub actions_disponibles: bool,
@@ -237,6 +239,7 @@ impl Default for Fusion {
             statut_tele: EtatConnexion::Inactive,
             gamelog_lu: false,
             version: None,
+            build: None,
             solde_debut: None,
             demo: false,
             actions_disponibles: false,
@@ -289,6 +292,10 @@ impl Fusion {
         }
     }
 
+    pub fn build(&self) -> Option<&str> {
+        self.build.as_deref()
+    }
+
     pub fn version(&self) -> Option<&str> {
         self.version.as_deref()
     }
@@ -312,6 +319,7 @@ impl Fusion {
     pub fn appliquer_log(&mut self, e: &Evenement) {
         let v = &mut self.log;
         match e {
+            Evenement::VersionJeu { version } => self.build = Some(version.clone()),
             Evenement::BrancheJeu { patch: Some(p), .. } => self.version = Some(p.clone()),
             Evenement::EntreeUnivers => {
                 // Nouvelle session : le gain de session repart de zéro.

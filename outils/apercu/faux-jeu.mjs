@@ -123,6 +123,19 @@ function telephone(cas) {
   return { telephone_etat: vue, telephone_activer: vue, telephone_actions: vue, telephone_retirer: vue, telephone_carnet: null, telephone_inviter: { adresse: 'https://192.168.1.24:29420', directe: cas !== 'secours', qr: { taille, trace } }, telephone_pare_feu: cas === 'bloque' ? 'ferme' : 'ouvert', telephone_ouvrir_pare_feu: 'ouvert' };
 }
 
+/** Après une mise à jour du jeu : `rien` (même version), `installe` (pas encore joué), `casse` (deux pannes en jeu) ou `fini`. */
+function controle(cas, racine) {
+  const actions = JSON.parse(lire(racine, 'donnees/patchs/5.0.0/actions-telemetrie.json')).actions.map((a) => a.id);
+  const joue = cas !== 'rien' && cas !== 'installe';
+  const avant = ['entree_univers', 'contrat_accepte', 'quantum_route', 'armure_portee', 'vente_marchandise'];
+  return {
+    installe: { version: '5.0.205.51942', patch: '5.0.0', construit: 'Tue Dec 22 2026' }, installationEnCours: false,
+    precedente: cas === 'rien' ? null : '5.0.205.33738', joueLe: joue ? Date.now() - 1_800_000 : null,
+    preuves: { connectee: joue, enJeuLe: joue ? Date.now() - 1_500_000 : null, solde: cas === 'fini', lieu: joue, vaisseau: joue, vol: joue, pied: joue, actions: !joue ? null : cas === 'fini' ? actions : actions.filter((a) => a !== 'v_lights') },
+    vus: !joue ? [] : cas === 'fini' ? avant.map((g) => [g, 2]) : [['entree_univers', 1], ['armure_portee', 5]], avant, fiches: null, comparable: false,
+  };
+}
+
 /** Toutes les réponses pour une scène. `options` : maj (version proposée), assistant (premier lancement), sansModele, ia, session, hud. */
 export function reponses(racine, scene, options = {}) {
   const maintenant = Date.now();
@@ -167,6 +180,7 @@ export function reponses(racine, scene, options = {}) {
       actions_jeu: etat.actionsDisponibles ? actions : [],
       declencher_action: 'ok', copier_texte: null, noms_du_jeu: { Stanton_Nyx_JPStation: 'Porte de Nyx', Nyx_Stanton_JPStation: 'Porte de Stanton' },
       // Un vrai profil 5.0 (22 décembre 2026) : image tournée de 90°, FOIP jamais choisie, suivi éteint.
+      comparer_fiches: { differents: [] }, lire_controle: controle(options.controle ?? 'rien', racine),
       lire_visage: { ...VISAGE, jeuOuvert: !vide }, enregistrer_visage: { ...VISAGE, peutRevenir: true }, revenir_visage: VISAGE,
       lire_traductions: { ...TRADUCTIONS, jeuOuvert: !vide && scene !== 'gamelog' }, installer_traduction: TRADUCTIONS, activer_traduction: TRADUCTIONS, desinstaller_traduction: { ...TRADUCTIONS, etat: { ...TRADUCTIONS.etat, installee: null, active: false } },
       'plugin:updater|check': options.maj ? { rid: 7, currentVersion: '0.8.0', version: options.maj, date: null, body: 'Nouvel écran Plans et récompenses.\nÉcran Commandes : tes deux sticks dessinés.\nCorrections de l’écran Vol.', rawJson: {} } : null,

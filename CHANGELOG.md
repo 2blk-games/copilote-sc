@@ -4,6 +4,7 @@
 
 Validée pour le jeu : 5.0.0 par tests et en images. Pas encore essayée en jeu. Les durées et le carburant de la vue Quantique sont des estimations.
 
+- Après une mise à jour de Star Citizen, même un petit correctif, le Copilote le repère et vérifie ses composants : réglages du lien, commandes, traduction, webcam et fiches du jeu dès la fin de l'installation, puis journal, télémétrie, boutons d'action, missions, sauts et armure pendant ta première partie. Une bulle te prévient, le détail est dans Paramètres › Après une mise à jour.
 - Listes déroulantes : dès qu'une liste est longue (vaisseau et lieu du Trading, vaisseau du minage…), tape un bout de nom au clavier pour la resserrer, avec ou sans accents, puis Entrée. « herm » suffit pour l'Hermes.
 - Hangar : où acheter et à quel prix, directement sur chaque écran. Un vaisseau montre ses vendeurs et ses loueurs ; les armes, armures, moteurs quantiques, stylos et vivres ont une colonne de prix, et un clic ouvre la liste des boutiques avec le lieu, la distance depuis toi et la date du relevé. Tri par prix et filtre « En vente seulement ».
 - Encyclopédie et Hangar : les prix UEX sont redemandés toutes les heures au lieu d'une fois par jour, et chaque prix porte sa date. Un relevé de plus d'un mois est signalé.

@@ -206,6 +206,17 @@ impl Journal {
         Ok(v)
     }
 
+    /// Nombre d'événements par genre dans `[debut, fin[` (ms depuis l'époque Unix).
+    pub fn compter_entre(&self, debut: i64, fin: i64) -> Resultat<Vec<(String, i64)>> {
+        let mut st = self.db.prepare_cached(
+            "SELECT genre, COUNT(*) FROM evenements WHERE ts_ms >= ?1 AND ts_ms < ?2 GROUP BY genre",
+        )?;
+        let v = st
+            .query_map([debut, fin], |r| Ok((r.get(0)?, r.get(1)?)))?
+            .collect::<Result<_, _>>()?;
+        Ok(v)
+    }
+
     /// Heure du plus ancien événement ; `None` si le journal est vide.
     pub fn premier_ts(&self) -> Resultat<Option<i64>> {
         Ok(self

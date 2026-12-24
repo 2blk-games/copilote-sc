@@ -402,3 +402,17 @@
     sources: [uex]
   tests: [packages/encyclopedie/tests/encyclopedie.test.ts, app/tests/uex.test.ts]
   notes: "Forme des réponses d'UEX et rapprochement des noms contrôlés le 24/12/2026 sur l'API réelle (24 220 prix d'objets, 308 achats et 339 locations de vaisseaux), écrans vus en images avec des prix inventés. La moitié des relevés d'objets a moins de 23 jours, un quart plus de 100. À vérifier : la demande depuis l'app installée, et quelques prix en boutique. Sans correspondance : ATLS, ATLS GEO et MPUV Tractor."
+- id: app.controle_mise_a_jour
+  nom: Contrôle des composants de l'app après chaque mise à jour du jeu (correctifs compris), dans les fichiers puis pendant la première partie
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-24
+  verifie_par: [tests]
+  depend_de:
+    fichiers_jeu: [build_manifest.id, Data.p4k]
+    gamelog: [version_jeu, entree_univers, contrat_accepte, objectif_nouveau, objectif_termine, quantum_route, quantum_arrivee, vaisseau_quitte, armure_portee]
+    telemetrie: [actor.state.uec_balance, actor.state.location]
+    donnees: [patchs/5.0.0/constructions.json, patchs/5.0.0/actions-telemetrie.json, patchs/5.0.0/raccourcis.json]
+  tests: [app/tests/controle.test.ts, app/src-tauri/src/controle.rs]
+  notes: "ADR 0025. Manifeste, rythme d'écriture de Data.p4k et empreintes relevés pendant le vrai correctif du 24/12/2026 (5.0.205.33738 vers 5.0.205.51942) : fiches identiques. Écran et bulle vus en images. Même jour, première partie en 5.0.205.51942 relue dans le journal et le Game.log d'un vrai PC : télémétrie connectée, solde, lieu, entrée dans l'univers et armure reconnus. À vérifier : ce contrôle lui-même, bulle comprise, dans l'app installée."

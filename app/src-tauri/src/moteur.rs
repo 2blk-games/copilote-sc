@@ -17,6 +17,7 @@ use telemetrie::{Apercu, EtatConnexion};
 use tokio::sync::mpsc;
 
 use crate::config::{dossier_donnees_defaut, Config};
+use crate::controle::{self, Preuves};
 use crate::etat::{EtatDirect, Fusion, PiecePortee};
 use crate::secret;
 
@@ -103,6 +104,37 @@ fn ecrire(p: &Partage, lot: &[NouvelEvenement]) {
         if let Err(e) = j.ajouter(lot) {
             eprintln!("écriture du journal : {e}");
         }
+    }
+}
+
+/// Complète les preuves de la version en cours ; n'écrit que si l'une d'elles est nouvelle.
+fn noter_preuves(
+    p: &Partage,
+    preuves: &mut Option<(String, Preuves)>,
+    build: Option<&str>,
+    apercu: Option<&Apercu>,
+    actions: Option<Vec<telemetrie::ActionJeu>>,
+) {
+    let Some(build) = build else { return };
+    let j = p.journal.lock().unwrap();
+    let Some(j) = j.as_ref() else { return };
+    if preuves.as_ref().is_none_or(|(v, _)| v != build) {
+        *preuves = Some((build.to_owned(), controle::lire_preuves(j, build)));
+    }
+    let Some((_, connues)) = preuves.as_mut() else {
+        return;
+    };
+    let mut neuves = connues.clone();
+    neuves.connectee = true;
+    if let Some(a) = apercu {
+        neuves.noter(a, maintenant_ms());
+    }
+    if let Some(liste) = actions.filter(|l| !l.is_empty()) {
+        neuves.actions = Some(liste.into_iter().map(|a| a.nom).collect());
+    }
+    if neuves != *connues {
+        controle::garder_preuves(j, build, &neuves);
+        *connues = neuves;
     }
 }
 
@@ -330,6 +362,8 @@ pub async fn boucle(app: AppHandle, p: Arc<Partage>, mut rx: mpsc::UnboundedRece
 
         let mut dernier_apercu: Option<Apercu> = None;
         let mut saut: Option<Saut> = None;
+        // Ce que la télémétrie a déjà prouvé, et pour quelle version du jeu.
+        let mut preuves: Option<(String, Preuves)> = None;
         let mut dernier_emis: Option<EtatDirect> = None;
         let mut derniere_classe = String::new();
         // La tenue vue au dernier tour, depuis combien de tours, et si son modèle a été demandé.
@@ -425,6 +459,17 @@ pub async fn boucle(app: AppHandle, p: Arc<Partage>, mut rx: mpsc::UnboundedRece
                     }
                     fusion.appliquer_tele(apercu.clone());
                     dernier_apercu = apercu;
+                }
+                // Chaque seconde suffit pour le contrôle après une mise à jour du jeu.
+                if tour.is_multiple_of(4) && fusion.statut_tele == EtatConnexion::Connectee {
+                    let actions = telemetrie::actions_disponibles(r);
+                    noter_preuves(
+                        &p,
+                        &mut preuves,
+                        fusion.build(),
+                        dernier_apercu.as_ref(),
+                        actions,
+                    );
                 }
             }
 

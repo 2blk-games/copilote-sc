@@ -26,6 +26,7 @@
   import PremierDemarrage from './vues/PremierDemarrage.svelte';
   import Parametres from './vues/Parametres.svelte';
   import MiseAJour from './composants/MiseAJour.svelte';
+  import BulleControle from './composants/BulleControle.svelte';
   import AnnoncesMinuteurs from './composants/AnnoncesMinuteurs.svelte';
   import { ecouterMinuteurs } from './lib/session.svelte';
   import { tenirGuidage } from './lib/guidage.svelte';
@@ -151,6 +152,7 @@
     </main>
   </div>
   <MiseAJour />
+  <BulleControle />
   <AnnoncesMinuteurs />
   <Palette bind:this={palette} onaller={(id) => aller(id)} />
 {/if}

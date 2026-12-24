@@ -2,6 +2,7 @@
 
 mod commandes;
 mod config;
+mod controle;
 mod etat;
 mod hidhide;
 mod hologrammes;
@@ -525,6 +526,8 @@ pub fn run() {
             actions_jeu,
             declencher_action,
             copier_texte,
+            controle::lire_controle,
+            controle::comparer_fiches,
             ia_app::ia_etat,
             ia_app::ia_enregistrer_cle,
             ia_app::ia_enregistrer_reglages,
