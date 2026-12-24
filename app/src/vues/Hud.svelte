@@ -11,8 +11,9 @@
   import { chargerLieux, distanceLieux } from '../lib/lieux.svelte';
   import { chargerTenue } from '../lib/tenue.svelte';
   import { ALERTES } from '../lib/voix.svelte';
+  import { nomRaccourci, toucheRaccourci } from '../lib/raccourcis';
   import { lectureGuidage } from '../lib/guidage.svelte';
-  import { hudVisible, lignesHud, suiviAlertes } from '../lib/hud';
+  import { confirmationHud, hudVisible, lignesHud, suiviAlertes } from '../lib/hud';
 
   chargerTenue();
   const suivre = suiviAlertes(ALERTES);
@@ -27,10 +28,15 @@
   const arret = $derived(planifier(carnet.contrats, { depart: ici, capacite: carnet.capacite, distance: distanceLieux }).arrets[0]?.lieu ?? null);
   const lignes = $derived(lignesHud(carnet.minuteurs, arret, horloge.maintenant, lectureGuidage()));
   const enVoyage = $derived(etat.quantum?.etat === 'voyage' && etat.quantum.etaS != null);
+  const confirmation = $derived(confirmationHud(reglages.hud.confirmeLe, nomRaccourci(toucheRaccourci('hud', reglages.raccourcis)), horloge.maintenant));
   const quelqueChose = $derived(!!alerte || enVoyage || !!etat.mission || !!etat.lieu?.juridiction || !!etat.lieu?.armistice || lignes.length > 0);
 </script>
 
-{#if visible && quelqueChose}
+{#if confirmation && !alerte}
+  <div class={['hud-fenetre', reglages.hud.ancre]}>
+    <Hud forme={reglages.hud.forme} lieu={null} mission={null} quantum={null} lignes={[confirmation]} />
+  </div>
+{:else if visible && quelqueChose}
   <div class={['hud-fenetre', reglages.hud.ancre]}>
     <Hud forme={reglages.hud.forme} lieu={etat.lieu} mission={etat.mission} quantum={etat.quantum} {alerte} {lignes} />
   </div>

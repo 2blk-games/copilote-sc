@@ -58,7 +58,7 @@
   /** Une vraie question (plusieurs mots) : c'est là que l'IA peut aider. */
   const pourIa = $derived(question.split(/\s+/).length >= 2 && question.length >= 8);
 
-  async function ouvrir() {
+  export async function ouvrir() {
     ouvert = true;
     queueMicrotask(() => champ?.select());
     void chargerIa();
@@ -71,7 +71,8 @@
       echec = 'Les données du patch n\'ont pas pu être chargées.';
     }
   }
-  const fermer = () => (ouvert = false);
+  export function fermer() { ouvert = false; }
+  export const estOuverte = () => ouvert;
   /** Ouvre la palette, ou la ferme si elle est ouverte (Ctrl+K, bouton du menu). */
   export function basculer() { if (ouvert) fermer(); else void ouvrir(); }
 

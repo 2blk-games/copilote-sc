@@ -12,6 +12,7 @@
   import { ANCRES_HUD, appliquerHud } from '../lib/hud-fenetre';
   import ReglagesIa from '../composants/ReglagesIa.svelte';
   import { Onglets } from '@copilote/ui';
+  import RaccourcisJeu from '../composants/RaccourcisJeu.svelte';
   import { disponible, nav } from '../lib/navigation.svelte';
   import Traduction from './Traduction.svelte';
   import SuiviVisage from './SuiviVisage.svelte';
@@ -224,6 +225,7 @@
   {#if erreurHud}<p class="c-ton-danger" role="alert">{erreurHud}</p>{/if}
   <p class="doux">Rien n'est injecté dans le jeu : c'est une fenêtre de Windows comme une autre. Si tu ne la vois pas en « Plein écran », passe le jeu en « Fenêtré sans bordure » dans ses options graphiques.</p>
 </section>
+<RaccourcisJeu />
 {/if}
 
 

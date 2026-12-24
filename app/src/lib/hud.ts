@@ -25,6 +25,13 @@ export function lignesHud(minuteurs: Minuteur[], prochainArret: string | null, m
   return lignes;
 }
 
+/** Après un appui sur le raccourci, le HUD dit qu'il est là, même s'il n'a rien d'autre à montrer. */
+export const DUREE_CONFIRMATION_HUD_MS = 4000;
+export function confirmationHud(appuyeLe: number | undefined, touche: string, maintenant: number): LigneHud | null {
+  if (!appuyeLe || maintenant - appuyeLe >= DUREE_CONFIRMATION_HUD_MS) return null;
+  return { cle: 'HUD', texte: touche ? `affiché, ${touche} pour le masquer` : 'affiché' };
+}
+
 /** Durée d'affichage d'une alerte sur le HUD, à partir du moment où elle se déclenche. */
 export const DUREE_ALERTE_HUD_MS = 5000;
 

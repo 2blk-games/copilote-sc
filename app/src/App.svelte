@@ -32,6 +32,7 @@
   import { releverClimats } from './lib/tenue.svelte';
   import { partagerAvecTelephone } from './lib/telephone.svelte';
   import { appliquerHud } from './lib/hud-fenetre';
+  import { suivreRaccourcis, type Recherche } from './lib/raccourcis.svelte';
   import { enregistrer as enregistrerReglages, reglages } from './lib/reglages.svelte';
   import VueHud from './vues/Hud.svelte';
   import Encyclopedie from './vues/Encyclopedie.svelte';
@@ -66,7 +67,7 @@
   /** La question du premier démarrage passe avant tout ; elle est posée une fois, aussi après une mise à jour. */
   let demander = $state(principale && !choixFait(reglages.outils));
   let assistant = $state(false);
-  let palette: { basculer: () => void } | undefined = $state();
+  let palette: (Recherche & { basculer: () => void }) | undefined = $state();
 
   onMount(() => {
     // Une fiche demandée d'ailleurs (palette, assistant) ouvre l'écran Encyclopédie.
@@ -89,6 +90,7 @@
         reglages.hud.actif = false;
         enregistrerReglages();
       });
+      suivreRaccourcis(() => palette).catch((e) => console.error('raccourcis', e));
       const { config } = await api.lireConfig();
       if (config.masquerCaptures) await getCurrentWindow().setContentProtected(true);
       assistant = !config.assistantFait;

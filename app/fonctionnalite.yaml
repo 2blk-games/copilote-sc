@@ -402,3 +402,14 @@
     sources: [uex]
   tests: [packages/encyclopedie/tests/encyclopedie.test.ts, app/tests/uex.test.ts]
   notes: "Forme des réponses d'UEX et rapprochement des noms contrôlés le 24/12/2026 sur l'API réelle (24 220 prix d'objets, 308 achats et 339 locations de vaisseaux), écrans vus en images avec des prix inventés. La moitié des relevés d'objets a moins de 23 jours, un quart plus de 100. À vérifier : la demande depuis l'app installée, et quelques prix en boutique. Sans correspondance : ATLS, ATLS GEO et MPUV Tractor."
+- id: app.raccourcis_jeu
+  nom: Raccourcis clavier pendant le jeu (Copilote devant et retour au jeu, HUD, recherche, carte), touches réglables
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-24
+  verifie_par: [tests]
+  depend_de:
+    donnees: [patchs/5.0.0/commandes.json]
+  tests: [app/tests/raccourcisJeu.test.ts, app/src-tauri/src/raccourcis.rs]
+  notes: "ADR 0026. Touches d'origine absentes des 745 commandes de la 5.0 (test) et des touches de Nate (relevé du 24/12/2026). Réglage vu en images. À vérifier sous Windows et en jeu : passage devant et retour au jeu en Plein écran et en Fenêtré sans bordure, HUD affiché par la touche."

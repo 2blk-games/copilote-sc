@@ -10,6 +10,7 @@ mod ia_app;
 mod lancement;
 mod modele_stick;
 mod moteur;
+mod raccourcis;
 mod secret;
 mod telephone_app;
 mod traduction;
@@ -502,7 +503,10 @@ fn commande_permise(fenetre: &str, commande: &str) -> bool {
                 && !commande.starts_with("lancement_")
                 && !commande.starts_with("telephone_")
                 && !commande.ends_with("_visage")
-                && commande != "regler_hud"
+                && !matches!(
+                    commande,
+                    "regler_hud" | "regler_raccourcis" | "revenir_au_jeu"
+                )
         }
     }
 }
@@ -549,6 +553,8 @@ pub fn run() {
             modele_stick::telecharger_modele_stick,
             modele_stick::modele_stick,
             hud::regler_hud,
+            raccourcis::regler_raccourcis,
+            raccourcis::revenir_au_jeu,
             lancement::lancement_gremlin,
             lancement::lancement_ouvrir_gremlin,
             lancement::lancement_fermer_gremlin,
@@ -578,6 +584,8 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
+        // Aucun droit donné aux fenêtres : seul `raccourcis.rs` s'en sert.
+        .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         // Fermer la fenêtre principale quitte l'app, même si une fenêtre détachée est ouverte :
         // sinon le processus survit et single_instance empêche de rouvrir l'app.
         .on_window_event(|fenetre, evenement| {
@@ -672,6 +680,8 @@ mod tests {
             "declencher_action",
             "copier_texte",
             "regler_hud",
+            "regler_raccourcis",
+            "revenir_au_jeu",
             "lancement_masquer",
             "telephone_inviter",
         ] {
@@ -682,6 +692,7 @@ mod tests {
         assert!(!commande_permise("f-ecran", "lancement_ouvrir_gremlin"));
         assert!(!commande_permise("f-ecran", "enregistrer_visage"));
         assert!(!commande_permise("f-ecran", "telephone_inviter"));
+        assert!(!commande_permise("f-ecran", "regler_raccourcis"));
         assert!(commande_permise("f-ecran", "fenetre_focusable"));
         assert!(commande_permise("f-panneau-actions", "declencher_action"));
     }

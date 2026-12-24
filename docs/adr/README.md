@@ -29,3 +29,4 @@ Modèle : Contexte, Décision, Conséquences, Statut (proposée, acceptée, remp
 | [0022](0022-trajet-suivi-pas-a-pas.md) | Un trajet tracé se suit étape par étape (Carte, tableau de bord, HUD, téléphone) avec les noms de la traduction installée ; le joueur trace la route lui-même, le jeu n'accepte aucune destination | Acceptée |
 | [0023](0023-fiches-de-mission.md) | Une fiche par mission : étapes d'avance lues dans les fichiers du jeu, où trouver chaque objet, suivi par Game.log | Acceptée |
 | [0024](0024-tenue-portee-et-alerte-de-climat.md) | La tenue portée vient du Game.log ; son hologramme est généré sur le PC ; alerte de climat sur place (mesure) et avant l'arrivée (relevés du joueur, sinon estimation) | Acceptée |
+| [0026](0026-raccourcis-clavier-en-jeu.md) | Raccourcis clavier en jeu : touches confiées à Windows, libres dans le jeu, qui ne pilotent que les fenêtres de l'app | Acceptée |
