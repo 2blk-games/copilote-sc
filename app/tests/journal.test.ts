@@ -20,4 +20,18 @@ describe('journal en français', () => {
     expect(detailJournal({ genre: 'action_envoyee', donnees: { action: 'toggle_flashlight', statut: 'ok' } })).toBe('Lampe torche (ON/OFF)');
     expect(detailJournal({ genre: 'action_envoyee', donnees: { action: 'v_lights', statut: 'carte_inactive' } })).toBe('Phares (ON/OFF), carte inactive');
   });
+  it('dit quand une action reçue par le jeu n\'a rien changé, seulement si le jeu transmet cet état', () => {
+    const detail = (action: string, change: object) => detailJournal({ genre: 'action_envoyee', donnees: { action, statut: 'ok', change } });
+    expect(detail('v_lights', {})).toBe('Phares (ON/OFF), aucun changement vu');
+    expect(detail('v_lights', { feux: true })).toBe('Phares (ON/OFF)');
+    expect(detail('v_vtol_toggle', {})).not.toContain('aucun changement');
+    expect(detail('mobiglas', {})).not.toContain('aucun changement');
+  });
+  it('écrit un achat avec le nom de l\'article et un saut avec son trajet', () => {
+    const achat = { genre: 'achat_boutique', donnees: { boutique: 'SCShop_JuiceBar_Food_RestStop', objet: '0794', article: 'Drink_bottle_smoothie_01_a', prix: 7, quantite: 2 } };
+    expect(detailJournal(achat)).toBe('2 × Drink bottle smoothie 01 a, 7 aUEC');
+    expect(detailJournal(achat, () => 'Smoothie aux fruits rouges')).toBe('2 × Smoothie aux fruits rouges, 7 aUEC');
+    expect(detailJournal({ genre: 'saut_quantique', donnees: { vaisseau: 'DRAK_Clipper', depart: 'New Babbage', destination: 'MIC-L1', duree_s: 29, part_du_plein: 0.04 } })).toBe('New Babbage vers MIC-L1, 29 s, 4 % du plein');
+    expect(detailJournal({ genre: 'saut_quantique', donnees: { depart: null, destination: null, duree_s: 29, part_du_plein: null } })).toBe('29 s');
+  });
 });

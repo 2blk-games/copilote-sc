@@ -35,7 +35,7 @@
   "feux": "v_lights",
   "train": "v_toggle_landing_system",
   "vtol": "v_vtol_toggle",
-  "couple": "v_ifcs_vector_decoupling_toggle",
+  "couple": { "decoupler": "v_ifcs_vector_decoupling_on", "coupler": "v_ifcs_vector_decoupling_off", "basculer": "v_ifcs_vector_decoupling_toggle" },
   "portes": { "ouvrir": "v_open_all_doors", "fermer": "v_close_all_doors", "basculer": "v_toggle_all_doors" },
   "verrou": { "mettre": "v_lock_all_doors", "retirer": "v_unlock_all_doors", "basculer": "v_toggle_all_doorlocks" },
   "pret": "v_flightready",

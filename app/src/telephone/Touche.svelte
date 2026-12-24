@@ -6,14 +6,16 @@
   import { commande, envoyer, proposee } from '../lib/commande.svelte';
   import { etat } from '../lib/etat.svelte';
 
-  let { nom, icone, action, mot = null, allume = null, alerte = false, maintienMs }: {
+  let { nom, icone, action, mot = null, allume = null, alerte = false, maintienMs, suivi = allume != null }: {
     nom: string; icone?: NomIcone; action: string; mot?: string | null; allume?: boolean | null; alerte?: boolean; maintienMs?: number;
+    /** `mot` est un état lu dans le jeu, que l'appui doit changer : s'il ne bouge pas, la touche le dit. */
+    suivi?: boolean;
   } = $props();
   const retour = $derived(commande.retours[action]);
   const dispo = $derived(proposee(action));
 
   async function appuyer() {
-    const r = await envoyer(action, maintienMs);
+    const r = await envoyer(action, maintienMs, nom, suivi ? () => mot ?? '' : undefined);
     if (r) navigator.vibrate?.(r.ok ? 25 : [30, 60, 30]);
   }
 </script>

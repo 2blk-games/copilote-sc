@@ -12,7 +12,7 @@
 mod regles;
 mod suiveur;
 
-pub use regles::{analyser_ligne, ids_regles};
+pub use regles::{analyser_ligne, ids_regles, VERSION_REGLES};
 pub use suiveur::{lire_fichier_entier, Suiveur};
 
 use serde::Serialize;

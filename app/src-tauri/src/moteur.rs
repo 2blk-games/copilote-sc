@@ -106,6 +106,9 @@ fn evenements_tele(
     if !apres.en_jeu {
         return v;
     }
+    // Pendant le chargement, la trame porte déjà le solde et le lieu sans être « en jeu » : comparer
+    // avec elle ferait passer la première trame jouée pour du déjà-vu, et rien ne serait noté.
+    let avant = avant.filter(|a| a.en_jeu);
     let avant_solde = avant.and_then(|a| a.solde);
     if let (Some(s), true) = (apres.solde, apres.solde != avant_solde) {
         v.push(ev(
@@ -126,10 +129,157 @@ fn evenements_tele(
     v
 }
 
+/// Un saut quantique vu par la télémétrie. Le Game.log n'écrit pas toujours l'arrivée.
+struct Saut {
+    debut_ms: i64,
+    depart: Option<String>,
+    destination: Option<String>,
+    carburant: Option<f32>,
+    vaisseau: Option<String>,
+}
+
+/// Suit le saut en cours ; rend l'événement `saut_quantique` quand le vaisseau sort du voyage.
+/// Une trame sans vaisseau (chargement, mort, jeu quitté) annule le saut : on ne sait pas s'il a abouti.
+fn suivre_saut(
+    saut: &mut Option<Saut>,
+    avant: Option<&Apercu>,
+    a: &Apercu,
+    ts_ms: i64,
+    version: Option<&str>,
+) -> Option<NouvelEvenement> {
+    let Some(q) = a.quantum.as_ref().filter(|_| a.en_jeu) else {
+        *saut = None;
+        return None;
+    };
+    let carburant = a.vol.as_ref().and_then(|v| v.quantum_carburant);
+    if q.etat == "voyage" {
+        let s = saut.get_or_insert_with(|| Saut {
+            debut_ms: ts_ms,
+            depart: avant
+                .and_then(|a| a.lieu.as_ref())
+                .and_then(|l| l.chemin.last().cloned()),
+            destination: None,
+            carburant,
+            vaisseau: a.vaisseau.as_ref().map(|v| v.classe.clone()),
+        });
+        if q.destination.is_some() {
+            s.destination = q.destination.clone();
+        }
+        return None;
+    }
+    let s = saut.take()?;
+    let centiemes = |x: f32| (f64::from(x) * 100.0).round() / 100.0;
+    Some(NouvelEvenement {
+        ts_ms,
+        source: "telemetrie".into(),
+        genre: "saut_quantique".into(),
+        version_jeu: version.map(str::to_owned),
+        donnees: json!({
+            "vaisseau": s.vaisseau,
+            "depart": s.depart,
+            "destination": s.destination,
+            "duree_s": (ts_ms - s.debut_ms) / 1000,
+            "part_du_plein": s.carburant.zip(carburant).map(|(d, f)| centiemes((d - f).max(0.0))),
+        }),
+    })
+}
+
+/// Lit les anciennes parties (`logbackups`) que cette version ne connaît pas encore, en remontant
+/// jusqu'au premier événement du journal. Une partie jouée app fermée, ou lue avec d'anciennes
+/// règles, se complète ainsi toute seule. Plus loin dans le passé, c'est le bouton « importer ».
+fn rattraper(p: &Partage) {
+    let Some(debut) = p
+        .journal
+        .lock()
+        .unwrap()
+        .as_ref()
+        .and_then(|j| j.premier_ts().ok().flatten())
+    else {
+        return;
+    };
+    if let Err(e) = importer(p, Some(debut)) {
+        eprintln!("anciens journaux : {e}");
+    }
+}
+
+#[derive(serde::Serialize)]
+pub struct BilanImport {
+    pub fichiers: usize,
+    pub evenements: usize,
+}
+
+/// Importe les anciens journaux du jeu pas encore lus avec les règles actuelles, sans doublon.
+/// `depuis` : seulement les fichiers écrits après cet instant.
+pub fn importer(p: &Partage, depuis: Option<i64>) -> Result<BilanImport, String> {
+    let dossier = p
+        .config
+        .lock()
+        .unwrap()
+        .dossier_jeu
+        .clone()
+        .ok_or("dossier du jeu non réglé")?;
+    let mut fichiers: Vec<_> = std::fs::read_dir(dossier.join("logbackups"))
+        .map_err(|e| e.to_string())?
+        .flatten()
+        .map(|e| e.path())
+        .filter(|f| f.extension().is_some_and(|x| x == "log"))
+        .filter(|f| depuis.is_none_or(|d| ecrit_apres(f, d)))
+        .collect();
+    fichiers.sort();
+    let mut bilan = BilanImport {
+        fichiers: 0,
+        evenements: 0,
+    };
+    for f in fichiers {
+        let cle = format!(
+            "import:{}:{}",
+            gamelog::VERSION_REGLES,
+            f.file_name().unwrap_or_default().to_string_lossy()
+        );
+        let deja = p
+            .journal
+            .lock()
+            .unwrap()
+            .as_ref()
+            .and_then(|j| j.meta(&cle).ok().flatten())
+            .is_some();
+        if deja {
+            continue;
+        }
+        let lignes = gamelog::lire_fichier_entier(&f).map_err(|e| e.to_string())?;
+        let mut fusion = Fusion::default();
+        let lot: Vec<_> = lignes
+            .iter()
+            .filter_map(|l| {
+                let garder = fusion.a_journaliser(l);
+                fusion.appliquer_ligne(l);
+                garder.then(|| evenement_journal(l, fusion.version()))
+            })
+            .collect();
+        let mut j = p.journal.lock().unwrap();
+        let j = j.as_mut().ok_or("journal indisponible")?;
+        bilan.evenements += j.ajouter(&lot).map_err(|e| e.to_string())?;
+        j.ecrire_meta(&cle, &chrono::Utc::now().to_rfc3339())
+            .map_err(|e| e.to_string())?;
+        bilan.fichiers += 1;
+    }
+    Ok(bilan)
+}
+
+fn ecrit_apres(fichier: &std::path::Path, ts_ms: i64) -> bool {
+    std::fs::metadata(fichier)
+        .and_then(|m| m.modified())
+        .is_ok_and(|t| chrono::DateTime::<chrono::Utc>::from(t).timestamp_millis() >= ts_ms)
+}
+
 pub async fn boucle(app: AppHandle, p: Arc<Partage>, mut rx: mpsc::UnboundedReceiver<Commande>) {
     loop {
         let config = p.config.lock().unwrap().clone();
         ouvrir_journal(&p);
+        if !config.demo {
+            let p = Arc::clone(&p);
+            tauri::async_runtime::spawn_blocking(move || rattraper(&p));
+        }
         let mut fusion = Fusion::default();
         let mut suiveur = config.game_log().map(|f| Suiveur::nouveau(f, true));
 
@@ -157,6 +307,7 @@ pub async fn boucle(app: AppHandle, p: Arc<Partage>, mut rx: mpsc::UnboundedRece
         *p.tele.lock().unwrap() = tele.as_ref().map(|(_, r)| r.clone());
 
         let mut dernier_apercu: Option<Apercu> = None;
+        let mut saut: Option<Saut> = None;
         let mut dernier_emis: Option<EtatDirect> = None;
         let mut derniere_classe = String::new();
         let mut tour: u64 = 0;
@@ -238,10 +389,15 @@ pub async fn boucle(app: AppHandle, p: Arc<Partage>, mut rx: mpsc::UnboundedRece
                     .map(|t| Apercu::depuis_trame(t, &r.contract.borrow()));
                 if apercu != dernier_apercu {
                     if let Some(a) = apercu.as_ref() {
-                        ecrire(
-                            &p,
-                            &evenements_tele(dernier_apercu.as_ref(), a, fusion.version()),
-                        );
+                        let mut lot = evenements_tele(dernier_apercu.as_ref(), a, fusion.version());
+                        lot.extend(suivre_saut(
+                            &mut saut,
+                            dernier_apercu.as_ref(),
+                            a,
+                            maintenant_ms(),
+                            fusion.version(),
+                        ));
+                        ecrire(&p, &lot);
                     }
                     fusion.appliquer_tele(apercu.clone());
                     dernier_apercu = apercu;
@@ -282,5 +438,74 @@ pub async fn boucle(app: AppHandle, p: Arc<Partage>, mut rx: mpsc::UnboundedRece
         if let Some((tache, _)) = tele.take() {
             tache.abort();
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use telemetrie::{Lieu, Quantum};
+
+    fn apercu(en_jeu: bool, solde: i64, quantum: &'static str) -> Apercu {
+        Apercu {
+            en_jeu,
+            solde: Some(solde),
+            lieu: Some(Lieu {
+                chemin: vec!["Stanton".into(), "New Babbage".into()],
+                ..Default::default()
+            }),
+            quantum: Some(Quantum {
+                etat: quantum,
+                destination: (quantum == "voyage").then(|| "MIC-L1".into()),
+                eta_s: None,
+                distance_km: None,
+                armement: 0.0,
+                calibrage: 0.0,
+            }),
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn la_premiere_trame_jouee_note_le_solde_et_le_lieu() {
+        // Le 23 décembre, app ouverte avant le jeu : 21 minutes de partie sans solde ni lieu.
+        let chargement = apercu(false, 1000, "pret");
+        let genres = |v: Vec<NouvelEvenement>| v.into_iter().map(|e| e.genre).collect::<Vec<_>>();
+        assert!(evenements_tele(None, &chargement, None).is_empty());
+        let jeu = apercu(true, 1000, "pret");
+        assert_eq!(
+            genres(evenements_tele(Some(&chargement), &jeu, None)),
+            ["solde", "lieu"]
+        );
+        assert!(evenements_tele(Some(&jeu), &jeu, None).is_empty());
+        let v = evenements_tele(Some(&jeu), &apercu(true, 993, "pret"), None);
+        assert_eq!(v[0].donnees, json!({ "aUEC": 993, "ecart": -7 }));
+    }
+
+    #[test]
+    fn un_saut_se_compte_sans_la_ligne_d_arrivee_du_jeu() {
+        let mut saut = None;
+        let (avant, voyage) = (apercu(true, 1, "alignement"), apercu(true, 1, "voyage"));
+        assert!(suivre_saut(&mut saut, None, &avant, 0, None).is_none());
+        assert!(suivre_saut(&mut saut, Some(&avant), &voyage, 1_000, None).is_none());
+        assert!(suivre_saut(&mut saut, Some(&voyage), &voyage, 20_000, None).is_none());
+        let fin = apercu(true, 1, "refroidissement");
+        let e = suivre_saut(&mut saut, Some(&voyage), &fin, 30_500, None).unwrap();
+        assert_eq!(e.genre, "saut_quantique");
+        assert_eq!(e.donnees["duree_s"], 29);
+        assert_eq!(e.donnees["depart"], "New Babbage");
+        assert_eq!(e.donnees["destination"], "MIC-L1");
+        assert!(suivre_saut(&mut saut, Some(&fin), &fin, 31_000, None).is_none());
+        // Jeu quitté en plein saut : rien n'est compté.
+        suivre_saut(&mut saut, Some(&avant), &voyage, 40_000, None);
+        assert!(suivre_saut(
+            &mut saut,
+            Some(&voyage),
+            &apercu(false, 1, "pret"),
+            41_000,
+            None
+        )
+        .is_none());
+        assert!(suivre_saut(&mut saut, None, &avant, 42_000, None).is_none());
     }
 }

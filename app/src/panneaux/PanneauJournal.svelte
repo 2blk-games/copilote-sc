@@ -7,6 +7,7 @@
   import type { EvenementJournal } from '@copilote/domaine';
   import { api } from '../lib/api';
   import { horloge } from '../lib/etat.svelte';
+  import { nomArticle } from '../lib/articles.svelte';
   import { detailJournal, genreJournal } from '../lib/journal';
 
   let { lignes = 5 }: { lignes?: number } = $props();
@@ -56,7 +57,7 @@
     <ul class={{ etroit }} bind:clientHeight={hauteur} bind:clientWidth={largeur} style:flex-basis="{lignes * PAS - 4}px">
       {#each visibles as e (e.id)}
         {const g = $derived(genreJournal(e.genre))}
-        {const detail = $derived(detailJournal(e))}
+        {const detail = $derived(detailJournal(e, nomArticle))}
         <li class={g.ton}>
           <time>{e.ts_ms ? depuis(e.ts_ms, horloge.maintenant) : ''}</time>
           <span title={detail ? `${g.nom} : ${detail}` : g.nom}><b>{g.nom}</b>{#if detail}<em>{detail}</em>{/if}</span>

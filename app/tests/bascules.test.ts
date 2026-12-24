@@ -36,4 +36,10 @@ describe('bascules du vaisseau (PC et téléphone)', () => {
     const inconnu = lire({ vaisseau: null, vol: null });
     expect([inconnu.portes.action, inconnu.verrou.action]).toEqual(['v_toggle_all_doors', 'v_toggle_all_doorlocks']);
   });
+  it('demande un vol couplé ou découplé précis, et ne dit pas « Découplé » moteurs coupés', () => {
+    const avec = (moteurs: boolean, decouple: boolean) => lire({ vaisseau: { lumieres: false, portes: null, energie: { centrales: true, moteurs } }, vol: { train: 'rentre', decouple, atterri: false } }).couple;
+    expect([avec(true, false).action, avec(true, true).action]).toEqual(['v_ifcs_vector_decoupling_on', 'v_ifcs_vector_decoupling_off']);
+    expect(avec(true, true)).toMatchObject({ mot: 'Découplé', alerte: true });
+    expect(avec(false, true)).toMatchObject({ mot: 'Moteurs éteints', allume: null, alerte: false });
+  });
 });

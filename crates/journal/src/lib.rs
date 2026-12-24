@@ -1,8 +1,8 @@
 //! Journal d'événements unique (ADR 0002), dans un fichier SQLite local.
 //!
 //! - Chaque source (Game.log, télémétrie…) écrit des [`NouvelEvenement`] datés.
-//! - Un événement déjà connu (même `cle`) est ignoré : relire un journal ou réimporter
-//!   `logbackups` ne crée pas de doublon.
+//! - Un événement déjà connu est ignoré : relire un journal ou réimporter `logbackups` ne crée pas
+//!   de doublon. Si une règle plus récente en dit plus sur la même ligne, il est complété sur place.
 //! - Les trackers (livre de comptes, missions, sessions) sont des lectures de ce journal.
 
 use std::path::Path;
@@ -71,6 +71,17 @@ CREATE INDEX evenements_genre ON evenements (genre, ts_ms);
 CREATE TABLE meta (cle TEXT PRIMARY KEY, valeur TEXT NOT NULL);
 "#];
 
+/// Vrai si `a` dit tout ce que dit `b` (mêmes champs, mêmes valeurs, dans n'importe quel ordre).
+fn contient(a: &serde_json::Value, b: &serde_json::Value) -> bool {
+    match (a.as_object(), b.as_object()) {
+        // Un objet vide ne prouve rien : deux événements sans contenu sont le même, sinon non.
+        (Some(a), Some(b)) => {
+            b.is_empty() == a.is_empty() && b.iter().all(|(cle, v)| a.get(cle) == Some(v))
+        }
+        _ => a == b,
+    }
+}
+
 pub struct Journal {
     db: Connection,
 }
@@ -92,6 +103,9 @@ impl Journal {
         db.pragma_update(None, "synchronous", "NORMAL")?;
         db.pragma_update(None, "foreign_keys", "ON")?;
         db.busy_timeout(std::time::Duration::from_secs(5))?;
+        // L'app se ferme sans passer par la fermeture de SQLite : sans ceci, tout resterait dans le
+        // fichier `-wal`, et une copie de `journal.sqlite` seul serait vide.
+        let _ = db.query_row("PRAGMA wal_checkpoint(PASSIVE)", [], |_| Ok(()));
         let faites: usize = db.pragma_query_value(None, "user_version", |r| r.get(0))?;
         for (i, sql) in MIGRATIONS.iter().enumerate().skip(faites) {
             db.execute_batch(&format!(
@@ -102,7 +116,8 @@ impl Journal {
         Ok(Self { db })
     }
 
-    /// Ajoute des événements en une transaction. Renvoie le nombre de nouveaux (les doublons sont ignorés).
+    /// Ajoute des événements en une transaction. Renvoie le nombre de nouveaux : les doublons sont
+    /// ignorés, et un événement relu avec des champs en plus complète celui qui est déjà là.
     pub fn ajouter(&mut self, evenements: &[NouvelEvenement]) -> Resultat<usize> {
         if evenements.is_empty() {
             return Ok(0);
@@ -114,7 +129,27 @@ impl Journal {
                 "INSERT OR IGNORE INTO evenements (ts_ms, source, genre, version_jeu, donnees, cle)
                  VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
             )?;
-            for e in evenements {
+            let mut meme_instant = tx.prepare_cached(
+                "SELECT id, donnees FROM evenements WHERE ts_ms = ?1 AND source = ?2 AND genre = ?3",
+            )?;
+            let mut completer =
+                tx.prepare_cached("UPDATE evenements SET donnees = ?1, cle = ?2 WHERE id = ?3")?;
+            'evenements: for e in evenements {
+                let connus = meme_instant
+                    .query_map(params![e.ts_ms, e.source, e.genre], |r| {
+                        Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?))
+                    })?
+                    .collect::<Result<Vec<_>, _>>()?;
+                for (id, donnees) in connus {
+                    let connu: serde_json::Value = serde_json::from_str(&donnees)?;
+                    if contient(&connu, &e.donnees) {
+                        continue 'evenements;
+                    }
+                    if contient(&e.donnees, &connu) {
+                        completer.execute(params![e.donnees.to_string(), e.cle(), id])?;
+                        continue 'evenements;
+                    }
+                }
                 ajoutes += st.execute(params![
                     e.ts_ms,
                     e.source,
@@ -169,6 +204,13 @@ impl Journal {
             .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?
             .collect::<Result<_, _>>()?;
         Ok(v)
+    }
+
+    /// Heure du plus ancien événement ; `None` si le journal est vide.
+    pub fn premier_ts(&self) -> Resultat<Option<i64>> {
+        Ok(self
+            .db
+            .query_row("SELECT MIN(ts_ms) FROM evenements", [], |r| r.get(0))?)
     }
 
     pub fn total(&self) -> Resultat<i64> {
@@ -227,6 +269,32 @@ mod tests {
         assert_eq!(j.derniers(10, Some("lieu_inventaire")).unwrap().len(), 1);
         assert_eq!(j.total().unwrap(), 2);
         assert_eq!(j.compter_par_genre().unwrap().len(), 2);
+    }
+
+    #[test]
+    fn relire_avec_une_regle_plus_riche_complete_sans_doubler() {
+        let mut j = Journal::en_memoire().unwrap();
+        let ancien = ev(
+            1,
+            "achat_boutique",
+            json!({"article": "smoothie", "prix": 7.0}),
+        );
+        let riche = ev(
+            1,
+            "achat_boutique",
+            json!({"prix": 7.0, "objet": "0794", "article": "smoothie"}),
+        );
+        assert_eq!(j.ajouter(std::slice::from_ref(&ancien)).unwrap(), 1);
+        assert_eq!(j.ajouter(std::slice::from_ref(&riche)).unwrap(), 0);
+        assert_eq!(j.ajouter(&[ancien, riche.clone()]).unwrap(), 0);
+        assert_eq!(j.derniers(10, None).unwrap()[0].donnees, riche.donnees);
+        // Au même instant, un autre contenu reste un autre événement.
+        let autre = ev(
+            1,
+            "achat_boutique",
+            json!({"article": "glace", "prix": 7.0}),
+        );
+        assert_eq!(j.ajouter(&[autre]).unwrap(), 1);
     }
 
     #[test]

@@ -80,7 +80,7 @@
             <span class="c-legende tout">toute l'alimentation</span>
           {/if}
           <button type="button" class="inter" disabled={!proposee(b)} aria-pressed={allume} aria-label="{allume ? 'Couper' : 'Allumer'} : {s.nom}"
-            title={aide(b, s.cle === 'centrales' ? "Coupe ou rallume toute l'alimentation du vaisseau." : `Coupe ou rallume : ${s.nom.toLowerCase()}.`)} onclick={() => envoyer(b!)}>
+            title={aide(b, s.cle === 'centrales' ? "Coupe ou rallume toute l'alimentation du vaisseau." : `Coupe ou rallume : ${s.nom.toLowerCase()}.`)} onclick={() => envoyer(b!, undefined, s.cle, () => String(etat.vaisseau?.energie?.[s.cle]))}>
             <span class={['c-inter', { allume }]}></span>
           </button>
         </li>

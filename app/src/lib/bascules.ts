@@ -26,12 +26,16 @@ export function bascules({ vaisseau: v, vol }: Pick<EtatDirect, 'vaisseau' | 'vo
   const c = raccourcis.commandes;
   const p = v?.portes;
   const pret = v?.energie ? v.energie.centrales && v.energie.moteurs : null;
+  const eteint = pret === false && !!vol?.decouple;
   return [
     { id: 'feux', nom: 'Feux', icone: 'feux', action: c.feux, allume: v ? v.lumieres : null, mot: !v ? INCONNU : v.lumieres ? 'Allumés' : 'Éteints' },
     { id: 'train', nom: 'Train', icone: 'train', action: c.train, allume: vol?.train ? vol.train !== 'rentre' : null, mot: vol?.train ? TRAIN[vol.train] : INCONNU },
     // Le VTOL n'a pas d'état dans la télémétrie : sa case ne montre que le bouton.
     { id: 'vtol', nom: 'VTOL', icone: 'vtol', action: c.vtol, allume: null, mot: INCONNU },
-    { id: 'couple', nom: 'Vol couplé', icone: 'couple', action: c.couple, allume: vol ? !vol.decouple : null, mot: !vol ? INCONNU : vol.decouple ? 'Découplé' : 'Couplé', alerte: !!vol?.decouple },
+    // Moteurs coupés, le jeu transmet « pas couplé » alors que le pilote n'a rien changé : la case le dit
+    // au lieu d'annoncer « Découplé ». Comme pour les portes, l'appui demande un état précis.
+    { id: 'couple', nom: 'Vol couplé', icone: 'couple', action: !vol || eteint ? c.couple.basculer : vol.decouple ? c.couple.coupler : c.couple.decoupler,
+      allume: vol && !eteint ? !vol.decouple : null, mot: !vol ? INCONNU : eteint ? 'Moteurs éteints' : vol.decouple ? 'Découplé' : 'Couplé', alerte: !!vol?.decouple && !eteint },
     // Ouvrir et verrouiller sont deux actions du jeu. État connu : l'action exacte, pas la bascule, pour
     // que l'appui fasse toujours ce que la case annonce.
     { id: 'portes', nom: 'Portes', icone: 'portes', action: !p ? c.portes.basculer : p.ouvertes ? c.portes.fermer : c.portes.ouvrir, allume: p ? p.ouvertes : null,

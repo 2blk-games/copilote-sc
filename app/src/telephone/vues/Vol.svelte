@@ -74,7 +74,7 @@
     {#each basculesTelephone(etat) as b (b.id)}
       <Touche nom={b.nom} icone={b.icone} action={b.action} allume={b.allume} alerte={b.alerte} mot={b.allume == null ? null : b.mot} />
     {/each}
-    <Touche nom="NAV / SCM" icone="vitesse" action={RACCOURCIS.commandes.mode} mot={v?.modeMaitre ? MODES[v.modeMaitre] : null} />
+    <Touche nom="NAV / SCM" icone="vitesse" action={RACCOURCIS.commandes.mode} mot={v?.modeMaitre ? MODES[v.modeMaitre] : null} suivi={!!v?.modeMaitre} />
     <!-- Ni proposé par le jeu, ni compté : la touche n'apprendrait rien, sa place va aux autres. -->
     {#if proposee(RACCOURCIS.defense.leurre) || leurres('leurre')}<Touche nom="Leurre" icone="leurre" action={RACCOURCIS.defense.leurre} mot={leurres('leurre')} alerte={etat.alarmes?.misl === 'majeur' && commande.deverrouille} />{/if}
     {#if proposee(RACCOURCIS.defense.brouillage) || leurres('brouillage')}<Touche nom="Brouillage" icone="brouilleur" action={RACCOURCIS.defense.brouillage} mot={leurres('brouillage')} />{/if}

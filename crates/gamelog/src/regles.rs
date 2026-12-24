@@ -8,6 +8,10 @@ use regex::{Captures, Regex};
 
 use crate::{Evenement, LigneLue};
 
+/// À augmenter quand une règle apprend à lire des lignes qu'elle manquait : l'app relit alors les
+/// anciennes parties. 2 : jeu en français, achats en boutique, objectifs (23 décembre 2026).
+pub const VERSION_REGLES: u32 = 2;
+
 struct Regle {
     id: &'static str,
     /// Texte qui doit figurer dans la ligne avant d'essayer la regex (bien plus rapide).

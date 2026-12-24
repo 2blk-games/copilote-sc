@@ -20,7 +20,7 @@
       {const retour = $derived(commande.retours[c.action])}
       <button type="button" class={['c-bascule', { allume: c.allume === true && !c.alerte, alerte: c.alerte }]} disabled={!proposee(c.action)} aria-pressed={c.allume ?? undefined}
         title={!proposee(c.action) ? raisonRefus() : commande.deverrouille ? '' : "Ouvre d'abord le verrou pour envoyer la commande."}
-        onclick={() => envoyer(c.action)}>
+        onclick={() => envoyer(c.action, undefined, c.id, c.allume == null ? undefined : () => liste.find((x) => x.id === c.id)?.mot ?? '')}>
         <Icone nom={c.icone} />
         <span class="texte"><b>{c.nom}</b><small class={retour ? (retour.ok ? 'c-ton-ok' : 'c-ton-attention') : ''}>{retour ? retour.texte : c.mot}</small></span>
         {#if c.allume != null && !c.sensUnique}<span class={['c-inter', { allume: c.allume }]}></span>{/if}

@@ -4,6 +4,11 @@
 
 Validée pour le jeu : 5.0.0 par tests et en images. Pas encore essayée en jeu. Les durées et le carburant de la vue Quantique sont des estimations.
 
+- Session, après relecture de ta partie du 23 décembre : quand le Copilote était ouvert avant le jeu, le solde et le lieu du début de partie n'étaient pas notés. C'est corrigé.
+- Session et Journal : chaque saut quantique est compté, même quand le jeu n'écrit pas l'arrivée, avec sa durée et la part du plein brûlée. Un achat en boutique s'affiche avec le vrai nom de l'article.
+- Journal : les parties jouées avec le Copilote fermé, ou lues par une version qui ne comprenait pas encore le jeu en français, sont complétées toutes seules, sans doublon. Les plus anciennes restent sur le bouton d'import.
+- Commandes et énergie (PC et téléphone) : si le jeu accepte un appui mais que rien ne bouge en 5 secondes, le bouton le dit. Avant, il affichait « Envoyée » dans tous les cas.
+- « Vol couplé » demande précisément couplé ou découplé, et affiche « Moteurs éteints » au lieu de « Découplé » quand les moteurs sont coupés.
 - Vol, Énergie : les boutons − / + / Max restaient gris parce que Star Citizen ne laisse pas les applications régler la priorité d'énergie. À leur place, l'app montre ta propre commande, sur tes sticks ou au clavier. Les interrupteurs (tout, moteurs, boucliers, armes) restent utilisables. Même chose pour les leurres et les brouilleurs.
 - Commandes du vaisseau (PC et téléphone) : « Portes » ouvre et ferme vraiment les portes. Avant, ce bouton ne faisait que les verrouiller ; le verrou a maintenant sa propre touche.
 - Lancement : « Lien avec le jeu » prévient quand l'option « Game Telemetry Actions » est éteinte dans le jeu. Un bouton gris dit pourquoi il l'est.
