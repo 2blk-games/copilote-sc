@@ -2,23 +2,34 @@
   // « Routes » : les meilleurs trajets achat puis vente pour ton vaisseau, ta position et ta mise.
   // À gauche la liste, courte et comparable d'un coup d'œil ; à droite la fiche de la route choisie.
   import { ListeDeroulante } from '@copilote/ui';
-  import { followUp, pastOf, type Route } from '@copilote/trading';
+  import { pastOf, routeKey, type Route } from '@copilote/trading';
   import { analyserHistorique, enregistrerTrading, marche, reglagesTrading as r, trading } from '../lib/marche.svelte';
+  import { ecarter, estPrise, prendreRoute, session, valeurSession } from '../lib/session-trading.svelte';
   import EnSoute from './EnSoute.svelte';
   import FicheRoute from './FicheRoute.svelte';
+  import MaSession from './MaSession.svelte';
   import { court, duree, pc, tonChance } from './format';
 
-  const cle = (x: Route) => `${x.cid}|${x.tb.id}|${x.tv.id}`;
+  const cle = routeKey;
   const chance = (x: Route) => (x.mix ? { nom: 'Remplissage', part: x.fillE ?? x.conf } : x.pFull != null ? { nom: 'Stock', part: x.pFull } : { nom: 'Fiabilité', part: x.conf });
   let choisie = $state<string | null>(null);
-  const routes = $derived(trading.classement?.routes ?? []);
-  const lignes = $derived(routes.map((x) => ({ x, c: chance(x) })));
-  const courante = $derived(routes.find((x) => cle(x) === choisie) ?? routes[0] ?? null);
-  const suivante = $derived(courante ? followUp(courante, trading.suite) : null);
-  const suivanteListee = $derived(suivante && routes.some((x) => cle(x) === cle(suivante)));
+  /** Une route montrée depuis « Ma session » qui n'est pas dans les quinze de la liste. */
+  let invitee = $state.raw<Route | null>(null);
+  const parSession = $derived(r.sort === 'session');
+  // « Sur ma session » : les trente meilleures par heure, reclassées par ce qu'elles rapportent avec la suite qu'elles ouvrent.
+  const routes = $derived.by(() => {
+    const base = trading.classement?.routes ?? [];
+    if (!parSession) return base;
+    return base.map((x) => ({ x, v: valeurSession(x).score })).sort((a, b) => b.v - a.v).slice(0, 15).map((e) => e.x);
+  });
+  const lignes = $derived(routes.map((x) => ({ x, c: chance(x), prise: estPrise(x) })));
+  const courante = $derived(routes.find((x) => cle(x) === choisie) ?? (invitee && cle(invitee) === choisie ? (trading.calcul?.all.find((x) => cle(x) === choisie) ?? null) : null) ?? (session.vive && !session.route?.finie ? session.vive : null) ?? routes[0] ?? null);
+  const plan = $derived(courante ? valeurSession(courante) : null);
   $effect(() => { if (trading.classement) void analyserHistorique(trading.classement.head); });
+  function voir(x: Route) { invitee = x; choisie = cle(x); }
 
   const TRIS = [
+    { id: 'session', nom: 'Profit sur ma session, suite comprise' },
     { id: 'eph', nom: 'Profit attendu par heure' },
     { id: 'exp', nom: 'Profit attendu par trajet' },
     { id: 'profit', nom: 'Profit prudent si le stock est complet' },
@@ -27,7 +38,8 @@
   ];
 </script>
 
-<EnSoute />
+<MaSession onvoir={voir} />
+<EnSoute replie />
 
 {#if !trading.donnees}
   <p class="c-vide etat" role="status">
@@ -47,12 +59,12 @@
         <div class="tri"><span class="c-legende">Classer par</span><ListeDeroulante nom="Classer par" choix={TRIS} value={r.sort ?? 'eph'} onchange={(id) => { r.sort = id; enregistrerTrading(); }} /></div>
       </div>
       <ol>
-        {#each lignes as { x, c }, i (cle(x))}
+        {#each lignes as { x, c, prise }, i (cle(x))}
           <li>
-            <button type="button" class={['route', tonChance(x.conf), { choisie: courante === x }]} aria-pressed={courante === x} onclick={() => (choisie = cle(x))}>
+            <button type="button" class={['route', tonChance(x.conf), { choisie: courante === x, prise }]} aria-pressed={courante === x} onclick={() => (choisie = cle(x))}>
               <span class="rang">{i + 1}</span>
               <span class="quoi">
-                <b>{x.name}{#if x.mix}<small> + {x.mix.map((m) => m.name).join(' + ')}</small>{/if}</b>
+                <b>{x.name}{#if x.mix}<small> + {x.mix.map((m) => m.name).join(' + ')}</small>{/if}{#if prise}<em>en cours</em>{/if}</b>
                 <span class="chemin">{x.tb.nickname} <span class="fleche">→</span> {x.tv.nickname}</span>
               </span>
               <span class="chance">
@@ -68,7 +80,8 @@
       </ol>
     </section>
     {#if courante}
-      <FicheRoute route={courante} suite={suivante} deja={pastOf(trading.ventes, courante)} onsuite={suivanteListee ? () => (choisie = cle(suivante!)) : undefined} />
+      <FicheRoute route={courante} {plan} minutes={session.minutes} prise={estPrise(courante)} deja={pastOf(trading.ventes, courante)}
+        onprendre={() => prendreRoute(courante)} onvoir={voir} onecarter={(quoi, id) => ecarter(quoi, id)} />
     {/if}
   </div>
 {/if}
@@ -96,6 +109,7 @@
   .choisie .rang { color: var(--c-accent); }
   .quoi { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
   .quoi b { font-size: var(--t-titre); font-weight: 600; font-stretch: var(--etroit); color: var(--c-texte-fort); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .quoi em { margin-left: 8px; padding: 1px 7px; border-radius: var(--r-petit); background: var(--c-accent-fond); color: var(--c-accent-texte); font-style: normal; font-size: var(--t-mini); font-weight: 600; font-stretch: normal; vertical-align: 2px; }
   .quoi small { font-size: var(--t-petit); font-weight: 500; color: var(--c-texte-doux); }
   .chemin { color: var(--c-texte-doux); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .fleche { color: var(--c-accent); margin: 0 3px; }

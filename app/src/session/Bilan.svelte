@@ -2,6 +2,7 @@
   // Le bilan d'une session : résultat, gain par heure, livre de comptes, ce qui a été fait.
   import { Tuile, formatDuree, formatEcart, formatNombre } from '@copilote/ui';
   import { avancementObjectif, bilan, lireMontant, resumeTexte, type Motif, type SessionJeu } from '@copilote/session';
+  import { nomArticle } from '../lib/articles.svelte';
   import { lisible } from '../lib/journal';
   import { etat, horloge } from '../lib/etat.svelte';
   import { carnet, enregistrerCarnet } from '../lib/session.svelte';
@@ -61,11 +62,11 @@
 </script>
 
 {#if !b}
-  <div class="c-plaque vide">
-    {#if erreur}<p>Journal illisible : {erreur}</p>
+  <div class="c-ecran-vide">
+    {#if erreur}<h2>Journal illisible</h2><p>{erreur}</p>
     {:else}
-      <p><strong>Pas encore de session dans le journal.</strong></p>
-      <p class="c-legende">Le bilan se remplit tout seul quand tu joues : l'app note chaque changement de ton solde, chaque mission et chaque achat. Il faut la télémétrie du jeu pour le solde.</p>
+      <h2>Pas encore de session dans le journal</h2>
+      <p>Le bilan se remplit tout seul quand tu joues : l'app note chaque changement de ton solde, chaque mission et chaque achat. Il faut la télémétrie du jeu pour le solde.</p>
       {#if direct !== null}<p>Depuis le lancement : <b class={['c-n3', ton(direct)]}>{formatEcart(direct)}</b> <span class="c-unite">aUEC</span></p>{/if}
     {/if}
   </div>
@@ -115,7 +116,7 @@
             <tbody>
               {#each [...b.mouvements].reverse() as m (m.ts_ms + ':' + m.solde)}
                 <tr>
-                  <td>{heure(m.ts_ms)}</td><td>{MOTIF_LIGNE[m.motif]}</td><td class="detail">{lisible(m.detail ?? '')}</td>
+                  <td>{heure(m.ts_ms)}</td><td>{MOTIF_LIGNE[m.motif]}</td><td class="detail">{m.motif === 'boutique' && m.detail ? nomArticle(m.detail) : lisible(m.detail ?? '')}</td>
                   <td class={['nombre', ton(m.ecart)]}>{formatEcart(m.ecart)}</td><td class="nombre">{formatNombre(m.solde)}</td>
                 </tr>
               {/each}
@@ -169,7 +170,6 @@
 {/if}
 
 <style>
-  .vide { max-width: 720px; }
   .partiel { margin: 0 0 var(--e-3); color: var(--c-attention-texte); }
   .haut { display: flex; align-items: end; justify-content: space-between; gap: var(--e-4); margin-bottom: var(--e-3); }
   .choix { display: flex; align-items: center; gap: var(--e-3); }

@@ -9,9 +9,13 @@
   import { reglages } from '../lib/reglages.svelte';
   import { carnet } from '../lib/session.svelte';
   import { chargerLieux, distanceLieux } from '../lib/lieux.svelte';
+  import { chargerTenue } from '../lib/tenue.svelte';
   import { ALERTES } from '../lib/voix.svelte';
-  import { hudVisible, lignesHud, suiviAlertes } from '../lib/hud';
+  import { nomRaccourci, toucheRaccourci } from '../lib/raccourcis';
+  import { lectureGuidage } from '../lib/guidage.svelte';
+  import { confirmationHud, hudVisible, lignesHud, suiviAlertes } from '../lib/hud';
 
+  chargerTenue();
   const suivre = suiviAlertes(ALERTES);
   const visible = $derived(hudVisible(etat));
   // Un minuteur qui vient de finir s'annonce comme une alerte, une demi-minute.
@@ -22,12 +26,17 @@
   // À part : la tournée n'est recalculée que si le nom du lieu change, pas à chaque état reçu.
   const ici = $derived(etat.lieu?.chemin[etat.lieu.chemin.length - 1] ?? null);
   const arret = $derived(planifier(carnet.contrats, { depart: ici, capacite: carnet.capacite, distance: distanceLieux }).arrets[0]?.lieu ?? null);
-  const lignes = $derived(lignesHud(carnet.minuteurs, arret, horloge.maintenant));
+  const lignes = $derived(lignesHud(carnet.minuteurs, arret, horloge.maintenant, lectureGuidage()));
   const enVoyage = $derived(etat.quantum?.etat === 'voyage' && etat.quantum.etaS != null);
+  const confirmation = $derived(confirmationHud(reglages.hud.confirmeLe, nomRaccourci(toucheRaccourci('hud', reglages.raccourcis)), horloge.maintenant));
   const quelqueChose = $derived(!!alerte || enVoyage || !!etat.mission || !!etat.lieu?.juridiction || !!etat.lieu?.armistice || lignes.length > 0);
 </script>
 
-{#if visible && quelqueChose}
+{#if confirmation && !alerte}
+  <div class={['hud-fenetre', reglages.hud.ancre]}>
+    <Hud forme={reglages.hud.forme} lieu={null} mission={null} quantum={null} lignes={[confirmation]} />
+  </div>
+{:else if visible && quelqueChose}
   <div class={['hud-fenetre', reglages.hud.ancre]}>
     <Hud forme={reglages.hud.forme} lieu={etat.lieu} mission={etat.mission} quantum={etat.quantum} {alerte} {lignes} />
   </div>

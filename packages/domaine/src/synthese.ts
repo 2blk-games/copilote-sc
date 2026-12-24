@@ -64,8 +64,11 @@ export interface PhraseEtat {
   urgent: boolean;
 }
 
+/** Ce que la tenue portée ne supporte pas, calculé ailleurs (packages/equipement) : seuls les mots servent ici. */
+export interface AvisTenue { ton: 'attention' | 'danger'; court: string; titre: string; texte: string }
+
 /** La phrase du pied d'écran : le pire d'abord. */
-export function phraseEtat(e: Pick<EtatDirect, 'mode' | 'contexte' | 'connexions' | 'alarmes' | 'vaisseau' | 'vol' | 'pied'>): PhraseEtat {
+export function phraseEtat(e: Pick<EtatDirect, 'mode' | 'contexte' | 'connexions' | 'alarmes' | 'vaisseau' | 'vol' | 'pied'>, tenue: AvisTenue | null = null): PhraseEtat {
   const a = e.alarmes;
   if (a?.misl === 'majeur') return { ton: 'danger', mot: 'Alerte', texte: 'missile en approche', urgent: true };
   const majeur = a ? pire(a, 'majeur') : null;
@@ -86,9 +89,11 @@ export function phraseEtat(e: Pick<EtatDirect, 'mode' | 'contexte' | 'connexions
   if (!e.vaisseau && p) {
     if (p.sante != null && p.sante < SEUIL_BAS) return { ton: 'danger', mot: 'Alerte', texte: `santé à ${pc(p.sante)}`, urgent: false };
     if (p.oxygene != null && p.oxygene < SEUIL_BAS) return { ton: 'danger', mot: 'Alerte', texte: `oxygène à ${pc(p.oxygene)}`, urgent: false };
+    if (tenue) return { ton: tenue.ton, mot: tenue.ton === 'danger' ? 'Alerte' : 'Attention', texte: tenue.court, urgent: false };
     if ((p.faim != null && p.faim < 0.25) || (p.soif != null && p.soif < 0.25)) return { ton: 'attention', mot: 'Attention', texte: p.soif != null && p.soif < 0.25 ? 'soif' : 'faim', urgent: false };
     return { ton: 'ok', mot: 'Nominal', texte: 'vitaux stables', urgent: false };
   }
+  if (e.vaisseau && tenue) return { ton: tenue.ton, mot: 'Attention', texte: tenue.court, urgent: false };
   if (e.vaisseau) return { ton: 'ok', mot: 'Nominal', texte: coupes ? 'vaisseau posé, boucliers coupés' : 'tous les systèmes répondent', urgent: false };
   if (e.mode !== 'demo' && e.connexions.telemetrie !== 'connectee')
     return { ton: 'neutre', mot: 'En attente', texte: e.connexions.gamelog === 'lecture' ? 'journal du jeu lu, télémétrie absente' : 'le jeu ne tourne pas', urgent: false };
@@ -107,7 +112,7 @@ const duree = (s: number) => {
 };
 
 /** Le conseil du copilote aux commandes : une seule chose à la fois, la plus pressante. */
-export function conseilCopilote(e: Pick<EtatDirect, 'alarmes' | 'vaisseau' | 'vol' | 'armes' | 'quantum' | 'mission'>): Conseil | null {
+export function conseilCopilote(e: Pick<EtatDirect, 'alarmes' | 'vaisseau' | 'vol' | 'armes' | 'quantum' | 'mission'>, tenue: AvisTenue | null = null): Conseil | null {
   const v = e.vaisseau;
   if (!v) return null;
   if (e.alarmes?.misl === 'majeur') {
@@ -126,6 +131,7 @@ export function conseilCopilote(e: Pick<EtatDirect, 'alarmes' | 'vaisseau' | 'vo
   if (e.vol?.boostCritique) return { ton: 'attention', titre: 'Réserve de boost à plat', texte: 'Relâche le boost pour qu\'elle se recharge.' };
   if (e.vol && e.vol.hydrogene < 0.2) return { ton: 'attention', titre: `Hydrogène à ${pc(e.vol.hydrogene)}`, texte: 'Ravitaille avant de repartir loin.' };
   if (e.vol?.quantumCarburant != null && e.vol.quantumCarburant < 0.2) return { ton: 'attention', titre: `Carburant quantique à ${pc(e.vol.quantumCarburant)}`, texte: 'Ravitaille avant le prochain saut.' };
+  if (tenue) return { ton: tenue.ton, titre: tenue.titre, texte: tenue.texte };
   const q = e.quantum;
   if (q?.etat === 'voyage') return { ton: 'info', titre: q.destination ? `Saut vers ${q.destination}` : 'Saut quantique en cours', texte: q.etaS != null ? `Arrivée dans ${duree(q.etaS)}.` : 'Arrivée en cours de calcul.' };
   if (q?.etat === 'alignement') return { ton: 'info', titre: q.destination ? `Alignement sur ${q.destination}` : 'Alignement du saut', texte: 'Garde le nez sur le repère jusqu\'au départ.' };

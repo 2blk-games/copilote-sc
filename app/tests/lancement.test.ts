@@ -46,6 +46,13 @@ describe('séquence de lancement', () => {
     const e = etape('h', 1, 'a_faire', { preparer: async () => { throw 'HidHide a refusé'; } });
     expect(await preparerEtape(e, { attendre })).toMatchObject({ statut: 'probleme', resume: 'HidHide a refusé' });
   });
+  it('sur un clic, remet devant le lanceur déjà ouvert', async () => {
+    const e = etape('jeu', 100, 'pret', { memePrete: true });
+    await derouler([e], { attendre, auto: true, suivre: () => {} });
+    expect(e.preparer).not.toHaveBeenCalled();
+    await derouler([etape('a', 1, 'pret'), e], { attendre, suivre: () => {} });
+    expect(e.preparer).toHaveBeenCalledOnce();
+  });
   it('ne touche pas aux réglages du jeu sans clic', async () => {
     const e = etape('visage', 60, 'a_faire', { surClicSeulement: true });
     await derouler([e], { attendre, auto: true, suivre: () => {} });
@@ -87,14 +94,26 @@ describe('constats', () => {
     expect(constatGremlin(gremlin({ exe: null, profils: [] }), false).statut).toBe('absent');
   });
   it('sticks, commandes et jeu', () => {
-    expect(constatSticks(1, 2)).toMatchObject({ statut: 'probleme', resume: '1 stick branché sur 2' });
-    expect(constatSticks(2, 2).statut).toBe('pret');
-    expect(constatSticks(0, 0).statut).toBe('absent');
+    const deux = ['Stick [L]', 'Stick [R]'];
+    expect(constatSticks([], deux).statut).toBe('probleme');
+    expect(constatSticks(deux, deux).statut).toBe('pret');
+    expect(constatSticks([], []).statut).toBe('absent');
+    // Un stick en trop dans le profil (cas de Nate, 23/12) : signalé par son nom, sans rien bloquer.
+    const c = constatSticks(['stick [l] ', 'Stick [R]'], [...deux, 'Palonnier']);
+    expect(c).toMatchObject({ statut: 'attention', resume: '2 sticks branchés, ton profil en utilise 3' });
+    expect(c.detail).toContain('Palonnier');
+    expect(c.detail).not.toContain('Stick [L]');
+    // Des noms différents entre HidHide et Gremlin ne font pas une alerte.
+    expect(constatSticks(['SOL-R G', 'SOL-R D'], deux).statut).toBe('pret');
     expect(constatCommandes(true, 1, 2, 0).statut).toBe('attention');
     expect(constatCommandes(true, 2, 2, 3).resume).toBe('3 points à voir dans tes commandes');
     expect(constatCommandes(true, 2, 2, 0).statut).toBe('pret');
-    expect(constatJeu({ lance: true, lanceur: null, lanceurOuvert: false }, true).statut).toBe('attention');
-    expect(constatJeu({ lance: false, lanceur: 'x', lanceurOuvert: false }, false).statut).toBe('a_faire');
+    expect(constatJeu({ lance: true, lanceur: null, lanceurOuvert: false, lanceurVisible: false }, true).statut).toBe('attention');
+    const ferme = { lance: false, lanceur: 'x', lanceurOuvert: false, lanceurVisible: false };
+    expect(constatJeu(ferme, false).statut).toBe('a_faire');
+    // Le lanceur reste souvent près de l'horloge, sans fenêtre : il faut le rouvrir (Nate, 24/12).
+    expect(constatJeu({ ...ferme, lanceurOuvert: true }, false).statut).toBe('a_faire');
+    expect(constatJeu({ ...ferme, lanceurOuvert: true, lanceurVisible: true }, false).statut).toBe('pret');
   });
   it('un vrai geste confirme le stick, pas le saut d\'activation de Gremlin', () => {
     const m = (index: number, x: number, vjoy = true): Manette => ({ index, vjoy, axes: [x, 0, 0, 0, 0, 0], boutons: 0, chapeau: 65535 });
@@ -105,5 +124,9 @@ describe('constats', () => {
     expect([...essai.bouges]).toEqual([0]);
     expect(constatEssai([m(0, 0), m(1, 0)], 2, 2).resume).toBe('Les 2 sticks répondent');
     expect(constatEssai([m(0, 0)], 2, 0).statut).toBe('attention');
+    // Des vJoy visibles ne prouvent rien : il faut un geste, et Gremlin ouvert.
+    expect(constatEssai([m(0, 0), m(1, 0)], 2, 0)).toMatchObject({ statut: 'attention', resume: 'Bouge tes sticks pour confirmer' });
+    expect(constatEssai([m(0, 0), m(1, 0)], 2, 1).resume).toBe('1 stick sur 2 répond : bouge l\'autre');
+    expect(constatEssai([m(0, 0), m(1, 0)], 2, 2, true)).toMatchObject({ statut: 'attention', resume: expect.stringContaining('fermé') });
   });
 });

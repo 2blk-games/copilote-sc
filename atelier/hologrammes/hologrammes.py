@@ -9,7 +9,8 @@
 ou toutes celles de l'index qui manquent, et note le fichier dans l'index.
 `pilote` exporte la silhouette en armure, debout (pose de l'écran de sélection), sous
 <sortie>/pilote.glb : premier nom que l'app essaie pour l'écran À pied.
-Le Copilote lit seulement ce dossier.
+Le Copilote lit seulement ce dossier. Les modèles de `generer` sont nus (sans couleurs) : l'app les montre,
+puis les refait elle-même en vraies couleurs à la montée à bord (ADR 0029).
 """
 import datetime, json, os, re, subprocess, sys, time
 

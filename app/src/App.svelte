@@ -19,16 +19,21 @@
   import Plans from './vues/Plans.svelte';
   import Lancement from './vues/Lancement.svelte';
   import { preparerAOuverture } from './lancement/deroule.svelte';
+  import Missions from './vues/Missions.svelte';
   import Session from './vues/Session.svelte';
   import Hangar from './vues/Hangar.svelte';
   import Commandes from './vues/Commandes.svelte';
   import PremierDemarrage from './vues/PremierDemarrage.svelte';
   import Parametres from './vues/Parametres.svelte';
   import MiseAJour from './composants/MiseAJour.svelte';
+  import BulleControle from './composants/BulleControle.svelte';
   import AnnoncesMinuteurs from './composants/AnnoncesMinuteurs.svelte';
   import { ecouterMinuteurs } from './lib/session.svelte';
+  import { tenirGuidage } from './lib/guidage.svelte';
+  import { releverClimats } from './lib/tenue.svelte';
   import { partagerAvecTelephone } from './lib/telephone.svelte';
   import { appliquerHud } from './lib/hud-fenetre';
+  import { suivreRaccourcis, type Recherche } from './lib/raccourcis.svelte';
   import { enregistrer as enregistrerReglages, reglages } from './lib/reglages.svelte';
   import VueHud from './vues/Hud.svelte';
   import Encyclopedie from './vues/Encyclopedie.svelte';
@@ -47,6 +52,7 @@
   const modules = [
     { id: 'lancement', groupe: 'En jeu', nom: 'Lancement', icone: 'M12 3c4 3 5.5 7 5 12l-2.5 2h-5L7 15c-.5-5 1-9 5-12zM12 9v3M7 15l-3 4M17 15l3 4M12 19v2' },
     { id: 'tableau', groupe: 'En jeu', nom: 'Tableau de bord', icone: 'M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z' },
+    { id: 'missions', groupe: 'En jeu', nom: 'Missions', icone: 'M9 4h6v3H9zM9 5.5H5V21h14V5.5h-4M8.5 12l1.5 1.5 2.5-3M8.5 17h7M14.5 12h1.5' },
     { id: 'session', groupe: 'En jeu', nom: 'Session', icone: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3.5 2' },
     { id: 'trading', groupe: 'Métiers', nom: 'Trading', icone: 'M4 17l5-5 4 4 7-8M15 8h5v5' },
     { id: 'minage', groupe: 'Métiers', nom: 'Minage', icone: 'M4 20l7-7M13 11l3-3M14 4l6 6-4 4-6-6zM3 21h6' },
@@ -62,7 +68,7 @@
   /** La question du premier démarrage passe avant tout ; elle est posée une fois, aussi après une mise à jour. */
   let demander = $state(principale && !choixFait(reglages.outils));
   let assistant = $state(false);
-  let palette: { basculer: () => void } | undefined = $state();
+  let palette: (Recherche & { basculer: () => void }) | undefined = $state();
 
   onMount(() => {
     // Une fiche demandée d'ailleurs (palette, assistant) ouvre l'écran Encyclopédie.
@@ -76,6 +82,8 @@
       void chargerVersion();
       ecouterAlertes();
       ecouterMinuteurs();
+      tenirGuidage();
+      releverClimats();
       partagerAvecTelephone();
       appliquerHud().catch((e) => {
         // Le réglage dit ce qui est à l'écran : pas de HUD, case décochée dans Paramètres.
@@ -83,6 +91,7 @@
         reglages.hud.actif = false;
         enregistrerReglages();
       });
+      suivreRaccourcis(() => palette).catch((e) => console.error('raccourcis', e));
       const { config } = await api.lireConfig();
       if (config.masquerCaptures) await getCurrentWindow().setContentProtected(true);
       assistant = !config.assistantFait;
@@ -131,6 +140,7 @@
     <main class={{ bord: actif === 'tableau' }}>
       {#if actif === 'tableau'}<TableauDeBord />
       {:else if actif === 'lancement'}<Lancement />
+      {:else if actif === 'missions'}<Missions />
       {:else if actif === 'session'}<Session />
       {:else if actif === 'hangar'}<Hangar />
       {:else if actif === 'trading'}<Trading />
@@ -144,6 +154,7 @@
     </main>
   </div>
   <MiseAJour />
+  <BulleControle />
   <AnnoncesMinuteurs />
   <Palette bind:this={palette} onaller={(id) => aller(id)} />
 {/if}
@@ -158,6 +169,10 @@
   .mot.attention { color: var(--c-attention); }
   .mot.neutre { color: var(--c-texte-discret); }
   .cadre { display: grid; grid-template-columns: auto 1fr; height: calc(100 * var(--vh, 1vh)); }
+  /* Changer d'écran ou de vue : un fondu bref, pour que le contenu n'apparaisse pas d'un bloc. */
+  main:not(.seul) > :global(*) { animation: ecran-entree 0.16s ease-out; }
+  @keyframes -global-ecran-entree { from { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { main > :global(*) { animation: none; } }
   main { overflow: auto; padding: var(--page-haut) var(--page-cote) var(--page-bas); min-width: 0; }
   /* Dans une page, les tuiles respirent ; le tableau de bord et les panneaux gardent leur gabarit serré. */
   main:not(.bord, .seul, .panneau) { --tuile-marge: 18px 22px 20px; --tuile-tete: 18px 22px 0; --tuile-ecart: var(--e-3); --tuile-bord: 22px; line-height: 1.45; }

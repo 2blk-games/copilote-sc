@@ -1,0 +1,7 @@
+id: objet_range
+nom: "Un objet porté est rangé dans un inventaire"
+cree_pour: 5.0.0
+vu_en: [5.0.0]
+verifie_pour: 5.0.0
+verifie_le: 2026-12-24
+exemple: "<2026-12-20T20:10:36.382Z> [Notice] <Add Inventory Management Move> New Request[91] Player[Joueur] Type[Store] SourceInventory[1000000000004:Container:0] TargetInventory[1000000000005:Container:0] ItemClass[srvl_undersuit_01_02_01] StoredEntity[srvl_undersuit_01_02_01_1000000000006] LocallyDetached[Yes] LocalAttached[NULL, ] PendingMoves[1, ] Caller[CSCLocalPlayerPersonalThoughtComponent::StoreItem] [Team_CoreGameplayFeatures][Inventory]"

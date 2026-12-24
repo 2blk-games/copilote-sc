@@ -73,6 +73,14 @@ fn verifier_minuteur(d: DemandeMinuteur) -> Result<DemandeMinuteur, String> {
     }
 }
 
+/// Le nom de l'étape en cours, dans le carnet partagé par la fenêtre principale.
+fn nom_etape(carnet: &str) -> Option<String> {
+    let c: Value = serde_json::from_str(carnet).ok()?;
+    let t = c.get("trajet")?;
+    let i = usize::try_from(t.get("index")?.as_u64()?).ok()?;
+    Some(t.get("etapes")?.get(i)?.get("nom")?.as_str()?.to_owned())
+}
+
 impl Moteur for Pont {
     fn fichier(&self, chemin: &str) -> Option<Fichier> {
         let a = self.0.asset_resolver().get(chemin.to_owned())?;
@@ -107,6 +115,20 @@ impl Moteur for Pont {
                     crate::envoyer_action(&p, a.nom, a.maintien_ms, "telephone")
                         .await
                         .map(Value::from)
+                }
+                // Le nom à chercher dans la carte du jeu. Il vient du trajet tenu par le PC, jamais du
+                // téléphone : un téléphone ne choisit pas ce qui entre dans le presse-papiers.
+                "copier_etape" => {
+                    let central = app.state::<Arc<Central>>();
+                    if !central.registre.actions() {
+                        return Err(
+                            "Les actions depuis le téléphone sont coupées sur le PC.".into()
+                        );
+                    }
+                    let nom = nom_etape(&central.diffusion.carnet.borrow())
+                        .ok_or("Aucun trajet en cours sur le PC.")?;
+                    crate::copier(nom).await?;
+                    Ok(Value::Null)
                 }
                 "minuteur" => {
                     let d = serde_json::from_value(arguments).map_err(illisible)?;
@@ -335,6 +357,20 @@ mod tests {
     fn lire(v: Value) -> Result<Value, String> {
         let d = serde_json::from_value(v).map_err(|e| e.to_string())?;
         verifier_minuteur(d).map(|d| serde_json::to_value(d).unwrap())
+    }
+
+    #[test]
+    fn l_etape_a_copier_vient_du_trajet_du_pc() {
+        let c = json!({ "trajet": { "index": 1, "etapes": [{ "nom": "Porte de Nyx" }, { "nom": "Levski" }] } });
+        assert_eq!(nom_etape(&c.to_string()).as_deref(), Some("Levski"));
+        for sans in [
+            "null",
+            "{}",
+            r#"{"trajet":null}"#,
+            r#"{"trajet":{"index":3,"etapes":[]}}"#,
+        ] {
+            assert_eq!(nom_etape(sans), None, "{sans}");
+        }
     }
 
     #[test]

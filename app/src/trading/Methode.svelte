@@ -19,8 +19,12 @@
       <dd>Kiosque, chargement, décollage, quantum, arrivée, déchargement. Le chargement à la main dépend du nombre de caisses : seules comptent les tailles acceptées à la fois par le vendeur, par l'acheteur et par ton vaisseau, à environ 12 secondes par caisse plus 0,6 seconde par SCU. Une ville coûte plus de temps qu'une station, qui coûte un peu plus qu'un avant-poste.</dd>
       <dt>Risque</dt>
       <dd>Faible à Stanton sur les terminaux de l'UEE, moyen aux stations de portail, élevé à Nyx et à Pyro.</dd>
-      <dt>Enchaînements</dt>
-      <dd>Les trajets sont assemblés deux par deux puis trois par trois, trajets à vide comptés, et l'app garde ceux qui rapportent le plus par heure.</dd>
+      <dt>La suite sur ta session</dt>
+      <dd>Tu dis combien de temps tu joues encore. L'app cherche alors la suite de trajets qui rapporte le plus dans ce temps, trajets à vide comptés, sans jamais compter deux fois le même stock. Chaque arrivée est notée aussi par ce qu'elle permet ensuite, deux trajets à l'avance : une route qui paie bien mais te laisse loin de tout passe derrière une route un peu moins bonne qui te pose devant la suivante.</dd>
+      <dt>Sûr, Équilibré, Gros gain</dt>
+      <dd>Le risque que tu acceptes décide des routes qui entrent dans la suite. Sûr : 70 % de chances au moins à chaque trajet, lieux sans risque. Équilibré : une chance sur deux au moins. Gros gain : tout ce que tes zones autorisent à partir de 30 %, pour un profit attendu plus haut et plus de trajets qui tournent court.</dd>
+      <dt>Recalcul</dt>
+      <dd>Rien n'est figé : à chaque vente, la suite est refaite avec les prix du moment, ta position et le temps qu'il reste. Un stock que tu viens de vider n'est plus proposé pendant une heure et demie, par prudence : l'app ne sait pas à quel rythme le jeu le regarnit.</dd>
     </dl>
   </article>
 

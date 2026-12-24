@@ -23,6 +23,8 @@ tauri-plugin-process = "2"
 gamelog.workspace = true
 ia.workspace = true
 journal.workspace = true
+modele3d.workspace = true
+raccourcis.workspace = true
 scanner.workspace = true
 telemetrie.workspace = true
 telephone.workspace = true
@@ -35,6 +37,8 @@ chrono.workspace = true
 sha2.workspace = true
 ureq.workspace = true
 roxmltree = "0.20"
+arboard = { version = "3.7", default-features = false }
+tauri-plugin-global-shortcut = "2"
 
 [target.'cfg(windows)'.dependencies]
 keyring = { version = "3", features = ["windows-native"] }

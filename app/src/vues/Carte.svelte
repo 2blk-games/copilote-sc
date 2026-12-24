@@ -4,16 +4,17 @@
   import { onMount, untrack } from 'svelte';
   import {
     astresAvec, Atlas, BESOINS, chercherNom, lieuDansTexte, lieuxPour, parDistance, SORTIR_VEHICULE, sortirVaisseau, stationDuPortail,
-    portailVers, TAILLES, titre, trajet, trouverDestination, trouverLieu, type Besoin, type Genre, type Objet, type PaquetCarte, type Trajet,
+    portailVers, TAILLES, titre, trajet, trajetRestant, trouverDestination, trouverLieu, type Besoin, type Genre, type Objet, type PaquetCarte,
   } from '@copilote/carte';
   import paquet from '../../../donnees/patchs/5.0.0/carte.json';
   import paquetCeintures from '../../../donnees/patchs/5.0.0/ceintures.json';
   import { GLYPHES, Moteur, type Ceinture } from '../carte/moteur';
   import { distanceEtoile, FILTRES, GENRES, graduation, ICONE_BESOIN, ICONES, km, MODES, ressource, service } from '../carte/libelles';
-  import BoutonMaintien from '../composants/BoutonMaintien.svelte';
-  import { api } from '../lib/api';
+  import SuiteTrajet from '../composants/SuiteTrajet.svelte';
   import { prendreFiche } from '../lib/demande.svelte';
   import { etat } from '../lib/etat.svelte';
+  import { effacerTrajet, guidage, poserTrajet } from '../lib/guidage.svelte';
+  import { appliquerNoms } from '../lib/noms-jeu';
 
   type Filtre = { type: 'besoin'; besoin: Besoin } | { type: 'ressource'; nom: string } | { type: 'texte' } | null;
 
@@ -32,7 +33,8 @@
   let moteur = $state.raw<Moteur | null>(null);
 
   let choisi = $state.raw<Objet | null>(null);
-  let route = $state.raw<{ t: Trajet; vers: Objet } | null>(null);
+  /** Trajet au départ d'un lieu choisi alors que le jeu donne la position : pour voir, sans guidage. */
+  let essai = $state.raw<{ de: Objet; vers: Objet } | null>(null);
   let filtre = $state.raw<Filtre>(null);
   let texte = $state('');
   let ressourcesOuvertes = $state(false);
@@ -43,38 +45,32 @@
   let verse = $state(false);
   let echelle = $state({ texte: '', px: 0 });
   let largeur = $state(0), hauteur = $state(0);
-  let retour = $state('');
-  let carteDuJeu = $state(false);
+  /** Avance quand la traduction installée a donné ses noms aux lieux. */
+  let noms = $state(0);
 
   // ---- ce que le jeu annonce
   /** Départ choisi à la main, utile tant que le jeu ne donne pas de position. */
   let departChoisi = $state.raw<Objet | null>(null);
   const cleLieu = $derived(etat.lieu?.chemin.join('\n') ?? '');
-  const ici = $derived(cleLieu ? trouverLieu(atlas, cleLieu.split('\n')) : null);
+  const ici = $derived((void noms, cleLieu) ? trouverLieu(atlas, cleLieu.split('\n')) : null);
   const depart = $derived(departChoisi ?? ici);
   const nomDestination = $derived(etat.quantum?.destination ?? '');
-  const destination = $derived(nomDestination ? trouverDestination(atlas, nomDestination, (ici ?? depart)?.systeme) : null);
+  const destination = $derived((void noms, nomDestination) ? trouverDestination(atlas, nomDestination, (ici ?? depart)?.systeme) : null);
   const texteMission = $derived(etat.mission ? `${etat.mission.objectif ?? ''} ${etat.mission.titre}` : '');
-  const lieuMission = $derived(texteMission ? lieuDansTexte(atlas, texteMission) : null);
+  const lieuMission = $derived((void noms, texteMission) ? lieuDansTexte(atlas, texteMission) : null);
   const enVoyage = $derived(etat.quantum?.etat === 'alignement' || etat.quantum?.etat === 'voyage');
-  /** Le prochain point à viser dans le jeu : la destination, ou la station du portail. */
-  const prochain = $derived(route?.t.etapes.find((e) => e.type === 'vol')?.b ?? null);
-  const routeReglee = $derived(!!prochain && !!destination && (destination === prochain || destination === prochain.parent));
+  /** Le trajet en cours, tenu par lib/guidage : il survit à un changement d'écran. Il repart de la position du joueur. */
+  const route = $derived.by(() => {
+    const de = essai?.de ?? atlas.objets.get(guidage.plan?.de ?? ''), vers = essai?.vers ?? atlas.objets.get(guidage.plan?.vers ?? '');
+    if (!de || !vers || (!essai && ici === vers)) return null;
+    const t = trajetRestant(atlas, de, vers, essai ? null : ici);
+    return t && { t, vers };
+  });
 
   $effect(() => { if (moteur) { moteur.ici = ici; moteur.redessiner(); } });
-  // Le trajet repart de la nouvelle position quand le joueur avance.
-  $effect(() => {
-    if (!route || !depart || route.t.etapes[0].type !== 'vol' || route.t.etapes[0].a === depart) return;
-    if (depart === route.vers) return effacerRoute();
-    const t = trajet(atlas, depart, route.vers);
-    if (t) { route = { t, vers: route.vers }; moteur?.tracer(t); }
-  });
-  // Le message de copie ne vaut que pour l'étape en cours.
-  $effect(() => { void prochain; retour = ''; });
-  $effect(() => {
-    if (etat.actionsDisponibles) api.actionsJeu().then((l) => (carteDuJeu = l.some((a) => a.nom === 'v_starmap'))).catch(() => (carteDuJeu = false));
-    else carteDuJeu = false;
-  });
+  $effect(() => moteur?.tracer(route?.t ?? null));
+  // Une traduction peut arriver entre deux lancements du jeu : on relit ses noms à chaque liaison.
+  $effect(() => { void etat.connexions.telemetrie; appliquerNoms(atlas).then((change) => { if (change) noms++; }); });
 
   // ---- recherche
   const trouves = $derived(
@@ -106,7 +102,6 @@
   }
   /** Cadre le système du résultat le plus proche, ou les trois s'il faut changer de système. */
   function montrerResultats() {
-    effacerRoute();
     choisi = null;
     if (!moteur) return;
     moteur.choisi = null;
@@ -118,10 +113,8 @@
 
   // ---- choix et trajet
   function choisir(o: Objet | null, options?: { vite?: boolean }) {
-    if (route && route.vers !== o) effacerRoute();
     choisi = o;
     suite = false;
-    retour = '';
     panneauOuvert = false;
     if (!moteur) return;
     moteur.choisi = o;
@@ -129,37 +122,22 @@
     else moteur.redessiner();
     if (fiche) fiche.scrollTop = 0;
   }
-  function effacerRoute() { route = null; moteur?.tracer(null); }
+  function effacerRoute() { essai = null; effacerTrajet(); }
   function tracer(o: Objet) {
     if (!depart) return;
     const t = trajet(atlas, depart, o);
     if (!t) return;
     if (choisi !== o) choisir(o);
-    route = { t, vers: o };
-    moteur?.tracer(t);
+    if (departChoisi && ici && departChoisi !== ici) essai = { de: departChoisi, vers: o };
+    else { essai = null; poserTrajet(atlas, depart, o); }
     if (t.sauts) moteur?.allerVerse();
     else if (t.km > 1e6) moteur?.aller(atlas.etoile(o.systeme));
   }
 
-  async function copier(nom: string): Promise<boolean> {
-    try { await navigator.clipboard.writeText(nom); return true; } catch { return false; }
-  }
-  async function ouvrirCarteDuJeu(o: Objet) {
-    const copie = await copier(o.nom);
-    const suiteTexte = copie ? `« ${o.nom} » est copié : colle-le dans la recherche.` : `Cherche « ${o.nom} ».`;
-    try {
-      const statut = await api.declencherAction('v_starmap');
-      retour = statut === 'ok' ? `Carte du jeu demandée. ${suiteTexte}` : `Le jeu a refusé d'ouvrir sa carte ici. ${suiteTexte}`;
-    } catch {
-      retour = `Le jeu n'a pas répondu. ${suiteTexte}`;
-    }
-  }
-  async function copierNom(o: Objet) { retour = (await copier(o.nom)) ? `« ${o.nom} » est copié.` : `La copie n'a pas marché. Cherche « ${o.nom} ».`; }
-
   // ---- la voix du copilote : ce qui se passe dans le jeu d'abord, la recherche ensuite
   const voix = $derived.by((): { texte: string; action?: string; fait?: () => void } | null => {
     if (enVoyage && destination) return { texte: `Voyage quantum vers ${titre(destination)}${etat.quantum?.distanceM ? `, encore ${km(etat.quantum.distanceM / 1000)}` : ''}.`, action: 'Voir l’arrivée', fait: () => choisir(destination) };
-    if (route) return { texte: `${titre(route.vers)} est à ${km(route.t.km)} de vol${route.t.sauts ? `, avec ${route.t.sauts > 1 ? 'deux sauts' : 'un saut'}` : ''}.`, action: 'Voir l’arrivée', fait: () => moteur?.aller(route!.vers) };
+    if (route) return { texte: `${titre(route.vers)} est à ${km(route.t.km)} de vol${route.t.sauts ? `, avec ${route.t.sauts > 1 ? 'deux sauts' : 'un saut'}` : ''}.`, action: 'Voir le trajet', fait: () => choisir(route!.vers) };
     if (filtre && filtre.type !== 'texte' && resultats.length) {
       const { o, km: d } = resultats[0];
       if (d === 0) return { texte: `C'est possible là où tu es, à ${titre(o)}.` };
@@ -199,7 +177,7 @@
   onMount(() => {
     const m = new Moteur({
       fond, globes, traits, balise, atlas, ceintures: paquetCeintures.ceintures as Ceinture[],
-      surChoix: (o) => { if (o) choisir(o); else if (!route) choisir(null); panneauOuvert = false; },
+      surChoix: (o) => { choisir(o); panneauOuvert = false; },
       surVue: majVue,
       surEchelle: (k) => (echelle = graduation(k)),
     });
@@ -217,7 +195,7 @@
     if (o) untrack(() => choisir(o));
   });
 
-  function remonter() { effacerRoute(); choisi = null; if (moteur) { moteur.choisi = null; moteur.remonter(); } }
+  function remonter() { choisi = null; if (moteur) { moteur.choisi = null; moteur.remonter(); } }
   function clavier(e: KeyboardEvent) {
     if (e.key !== 'Escape') return;
     e.stopPropagation();
@@ -346,7 +324,7 @@
       {#if route?.vers === o}
         <button type="button" class="aller on" onclick={effacerRoute}>Effacer le trajet</button>
         <ul class="etapes">
-          <li>{titre(depart!)}<small>Départ</small></li>
+          <li>{titre(route.t.etapes[0].type === 'vol' ? route.t.etapes[0].a : depart!)}<small>Départ</small></li>
           {#each route.t.etapes as e, i (i)}
             {#if e.type === 'vol'}
               <li class={{ saut: route.t.etapes[i + 1]?.type === 'saut' }}>{titre(e.b)}<small>{km(e.km)}{#if route.t.etapes[i + 1]?.type === 'saut'}, puis saut{/if}</small></li>
@@ -355,24 +333,15 @@
             {/if}
           {/each}
         </ul>
-        {#if prochain}
-          <div class="jeu">
-            {#if routeReglee}
-              <p class="ok">C'est réglé : ton vaisseau vise {nomDestination}.</p>
-            {:else}
-              <p>Dans le jeu, choisis <b>{prochain.nom}</b> sur la carte.</p>
-              {#if carteDuJeu}<BoutonMaintien onaction={() => ouvrirCarteDuJeu(prochain)}>Ouvrir la carte du jeu (garder appuyé)</BoutonMaintien>{:else}<button type="button" class="lien" onclick={() => copierNom(prochain)}>Copier le nom</button>{/if}
-            {/if}
-            {#if retour && !routeReglee}<p role="status">{retour}</p>{/if}
-          </div>
-        {/if}
+        {#if essai}<p class="note">Trajet pour voir : il part de {titre(essai.de)}, pas de ta position.</p>
+        {:else}<div class="jeu"><SuiteTrajet /></div>{/if}
       {:else if versChoisi}
         <button type="button" class="aller" onclick={() => tracer(o)}>Tracer le trajet</button>
       {/if}
       {#if o === departChoisi}
-        <button type="button" class="lien" onclick={() => (departChoisi = null)}>{ici ? 'Repartir de ma position' : 'Oublier ce départ'}</button>
+        <button type="button" class="lien" onclick={() => { departChoisi = null; essai = null; }}>{ici ? 'Repartir de ma position' : 'Oublier ce départ'}</button>
       {:else if o !== ici && o.genre !== 'etoile'}
-        <button type="button" class="lien" onclick={() => { effacerRoute(); departChoisi = o; }}>Partir d'ici</button>
+        <button type="button" class="lien" onclick={() => (departChoisi = o)}>Partir d'ici</button>
       {/if}
 
       {#if o.genre === 'portail' && !o.vers}<p class="texte">Ce système n'est pas encore ouvert dans le jeu.</p>{/if}
@@ -533,8 +502,7 @@
   .etapes li:last-child { padding-bottom: 0; }
   .etapes li:last-child::before { background: var(--laiton); }
   .etapes small { display: block; margin-top: 2px; font-size: 14px; color: var(--sourdine); }
-  .jeu { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin-top: 16px; padding: 14px 16px; border-radius: 6px; background: rgba(140, 185, 255, 0.05); font-size: 15.5px; line-height: 1.35; }
-  .jeu .ok { color: var(--lichen); }
+  .jeu { margin-top: 16px; padding: 14px 16px; border-radius: 6px; background: rgba(140, 185, 255, 0.05); font-size: 15.5px; line-height: 1.35; }
 
   .voix { position: absolute; left: 24px; bottom: 24px; width: 336px; display: grid; grid-template-columns: 30px 1fr; gap: 4px 14px; padding: 16px 20px; border-radius: 8px; background: linear-gradient(180deg, #13304af2, #0e2238f2); box-shadow: inset 0 0 0 1px rgba(127, 208, 255, 0.28), 0 18px 40px rgba(0, 0, 0, 0.32); }
   .voix p { line-height: 1.4; }

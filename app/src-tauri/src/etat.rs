@@ -3,6 +3,8 @@
 //! - celle du Game.log, toujours disponible mais pauvre ;
 //! - celle de la télémétrie, riche, qui gagne dès qu'elle est connectée et en jeu.
 
+use std::collections::HashMap;
+
 use gamelog::{Evenement, LigneLue};
 use serde::Serialize;
 use telemetrie::{Alarmes, Apercu, Armes, EtatConnexion, Pied, Vol};
@@ -29,6 +31,8 @@ pub struct EtatDirect {
     pub quantum: Option<Quantum>,
     pub vaisseau: Option<Vaisseau>,
     pub pied: Option<Pied>,
+    /// Les pièces d'armure portées (Game.log) ; `None` tant que le jeu n'a pas annoncé le personnage.
+    pub tenue: Option<Vec<PiecePortee>>,
     pub vol: Option<Vol>,
     pub alarmes: Option<Alarmes>,
     /// Armes, groupe actif et leurres (télémétrie, quand le joueur a les commandes de tir).
@@ -49,6 +53,17 @@ pub struct Commerce {
     /// Heure de la dernière transaction (ms depuis l'époque Unix, heure du Game.log).
     pub dernier_le: i64,
 }
+
+/// Une pièce portée : où elle est, et sa classe dans le jeu (couleur comprise).
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct PiecePortee {
+    /// `combinaison`, `casque`, `torse`, `bras`, `jambes` ou `sac`.
+    pub emplacement: &'static str,
+    pub classe: String,
+}
+
+/// Du casque aux jambes : l'ordre de la tenue ne dépend pas de celui du journal.
+const EMPLACEMENTS: [&str; 6] = ["casque", "torse", "bras", "jambes", "sac", "combinaison"];
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct Connexions {
@@ -97,6 +112,82 @@ pub struct ContratEnCours {
     pub titre: Option<String>,
     pub donneur: Option<String>,
     pub objectif: Option<String>,
+    /// Tous les objectifs annoncés par le jeu, dans l'ordre.
+    pub objectifs: Vec<Objectif>,
+    /// Où le jeu a posé des repères pour ce contrat, sans doublon.
+    pub reperes: Vec<Repere>,
+    /// Articles achetés en boutique depuis que le contrat est suivi (identifiant du jeu, quantité).
+    pub achats: Vec<Achat>,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Objectif {
+    pub id: Option<String>,
+    pub texte: String,
+    pub fait: bool,
+}
+
+/// Position en mètres : repère du système pour une station, de l'astre pour un lieu au sol.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Repere {
+    pub objectif_id: String,
+    pub position: [f64; 3],
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Achat {
+    pub objet: String,
+    pub quantite: u32,
+}
+
+/// Au-delà, le jeu pose un repère par cible ou par caisse : la liste n'aiderait plus.
+const MAX_REPERES: usize = 24;
+
+impl ContratEnCours {
+    fn annoncer(&mut self, texte: &str, id: Option<&String>) {
+        self.objectif = Some(texte.to_owned());
+        let connu = self.objectifs.iter_mut().find(|o| match id {
+            Some(_) => o.id.as_ref() == id,
+            None => o.texte == texte,
+        });
+        match connu {
+            // Le jeu réannonce un objectif quand son compteur ou son lieu change.
+            Some(o) => o.texte = texte.to_owned(),
+            None => self.objectifs.push(Objectif {
+                id: id.cloned(),
+                texte: texte.to_owned(),
+                fait: false,
+            }),
+        }
+    }
+
+    fn terminer(&mut self, quel: impl Fn(&Objectif) -> bool) {
+        for o in self.objectifs.iter_mut().filter(|o| quel(o)) {
+            o.fait = true;
+        }
+        if let Some(o) = self.objectifs.iter().find(|o| !o.fait) {
+            self.objectif = Some(o.texte.clone());
+        }
+    }
+
+    fn reperer(&mut self, objectif_id: &str, position: [f64; 3]) {
+        let connu = self.reperes.iter().any(|r| {
+            r.objectif_id == objectif_id
+                && r.position
+                    .iter()
+                    .zip(position)
+                    .all(|(a, b)| (a - b).abs() < 100.0)
+        });
+        if !connu && self.reperes.len() < MAX_REPERES {
+            self.reperes.push(Repere {
+                objectif_id: objectif_id.to_owned(),
+                position,
+            });
+        }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -122,6 +213,8 @@ struct VueLog {
     contrats: Vec<ContratEnCours>,
     vaisseau: Option<String>,
     commerce: Option<Commerce>,
+    /// Emplacement -> (classe, identifiant de l'objet).
+    tenue: Option<HashMap<&'static str, (String, String)>>,
 }
 
 #[derive(Debug)]
@@ -131,6 +224,8 @@ pub struct Fusion {
     pub statut_tele: EtatConnexion,
     pub gamelog_lu: bool,
     version: Option<String>,
+    /// Numéro complet du jeu qui a écrit ce journal (`5.0.205.51942`).
+    build: Option<String>,
     solde_debut: Option<i64>,
     pub demo: bool,
     pub actions_disponibles: bool,
@@ -144,6 +239,7 @@ impl Default for Fusion {
             statut_tele: EtatConnexion::Inactive,
             gamelog_lu: false,
             version: None,
+            build: None,
             solde_debut: None,
             demo: false,
             actions_disponibles: false,
@@ -169,13 +265,35 @@ impl VueLog {
 }
 
 impl Fusion {
-    /// Vrai si la ligne répète ce qu'on sait déjà : le jeu réécrit le type d'un contrat à chaque
-    /// repère affiché (des dizaines de fois). À demander avant `appliquer_ligne`.
-    pub fn deja_connu(&self, l: &LigneLue) -> bool {
-        matches!(&l.evenement, Evenement::ContratIdentifie { mission_id, contrat_id, .. }
-        if self.log.contrats.iter().any(|c| {
-            c.mission_id == *mission_id && c.contrat_id.as_ref() == Some(contrat_id)
-        }))
+    /// Faux si la ligne n'apprend rien au journal : le jeu réécrit le type d'un contrat à chaque repère
+    /// affiché (des dizaines de fois), l'état de chaque objectif, même caché, et annonce chaque objet
+    /// pris en main, armes comprises. À demander avant `appliquer_ligne`, qui, lui, reçoit toutes les lignes.
+    pub fn a_journaliser(&self, l: &LigneLue) -> bool {
+        let porte = |id: &String| {
+            self.log
+                .tenue
+                .as_ref()
+                .is_some_and(|t| t.values().any(|(_, o)| o == id))
+        };
+        match &l.evenement {
+            Evenement::ContratIdentifie {
+                mission_id,
+                contrat_id,
+                ..
+            } => {
+                !self.log.contrats.iter().any(|c| {
+                    c.mission_id == *mission_id && c.contrat_id.as_ref() == Some(contrat_id)
+                })
+            }
+            Evenement::ObjectifEtat { .. } => false,
+            Evenement::ArmurePortee { objet, .. } => !porte(objet),
+            Evenement::ObjetDetache { objet } => porte(objet),
+            _ => true,
+        }
+    }
+
+    pub fn build(&self) -> Option<&str> {
+        self.build.as_deref()
     }
 
     pub fn version(&self) -> Option<&str> {
@@ -201,6 +319,7 @@ impl Fusion {
     pub fn appliquer_log(&mut self, e: &Evenement) {
         let v = &mut self.log;
         match e {
+            Evenement::VersionJeu { version } => self.build = Some(version.clone()),
             Evenement::BrancheJeu { patch: Some(p), .. } => self.version = Some(p.clone()),
             Evenement::EntreeUnivers => {
                 // Nouvelle session : le gain de session repart de zéro.
@@ -233,11 +352,53 @@ impl Fusion {
             Evenement::ContratIdentifie {
                 mission_id,
                 contrat_id,
+                objectif_id,
+                position,
                 ..
-            } => v.contrat(mission_id).contrat_id = Some(contrat_id.clone()),
-            Evenement::ObjectifNouveau { mission_id, texte } => {
+            } => {
+                let c = v.contrat(mission_id);
+                c.contrat_id = Some(contrat_id.clone());
+                if let Some((id, p)) = objectif_id.as_ref().zip(*position) {
+                    c.reperer(id, p);
+                }
+            }
+            Evenement::ObjectifEtat {
+                mission_id,
+                objectif_id,
+                etat,
+            } => {
+                if etat == "completed" {
+                    if let Some(c) = v.contrats.iter_mut().find(|c| c.mission_id == *mission_id) {
+                        c.terminer(|o| o.id.as_ref() == Some(objectif_id));
+                    }
+                }
+            }
+            // Cette notification ne donne pas la mission sur sa ligne : le texte suffit à la retrouver.
+            Evenement::ObjectifTermine { texte } => {
+                for c in &mut v.contrats {
+                    c.terminer(|o| o.texte == *texte);
+                }
+            }
+            Evenement::AchatBoutique {
+                objet, quantite, ..
+            } => {
+                for c in &mut v.contrats {
+                    match c.achats.iter_mut().find(|a| a.objet == *objet) {
+                        Some(a) => a.quantite += quantite,
+                        None => c.achats.push(Achat {
+                            objet: objet.clone(),
+                            quantite: *quantite,
+                        }),
+                    }
+                }
+            }
+            Evenement::ObjectifNouveau {
+                mission_id,
+                texte,
+                objectif_id,
+            } => {
                 if let Some(c) = v.contrats.iter_mut().find(|c| c.mission_id == *mission_id) {
-                    c.objectif = Some(texte.clone());
+                    c.annoncer(texte, objectif_id.as_ref());
                 }
                 if let Some((_, m)) = v.mission.as_mut().filter(|(id, _)| id == mission_id) {
                     m.objectif = Some(texte.clone());
@@ -247,6 +408,21 @@ impl Fusion {
                 v.contrats.retain(|c| c.mission_id != *mission_id);
                 if v.mission.as_ref().is_some_and(|(id, _)| id == mission_id) {
                     v.mission = None;
+                }
+            }
+            Evenement::CorpsRecree => v.tenue = Some(HashMap::new()),
+            Evenement::ArmurePortee {
+                emplacement,
+                classe,
+                objet,
+            } => {
+                v.tenue
+                    .get_or_insert_default()
+                    .insert(emplacement, (classe.clone(), objet.clone()));
+            }
+            Evenement::ObjetDetache { objet } => {
+                if let Some(t) = v.tenue.as_mut() {
+                    t.retain(|_, (_, o)| o != objet);
                 }
             }
             Evenement::VaisseauQuitte { .. } => {
@@ -345,6 +521,17 @@ impl Fusion {
             operateur: t.and_then(|t| t.operateur),
             menu_ouvert: t.is_some_and(|t| t.menu_ouvert),
             pied: t.and_then(|t| t.pied.clone()),
+            tenue: l.tenue.as_ref().map(|t| {
+                EMPLACEMENTS
+                    .iter()
+                    .filter_map(|e| {
+                        t.get(e).map(|(classe, _)| PiecePortee {
+                            emplacement: e,
+                            classe: classe.clone(),
+                        })
+                    })
+                    .collect()
+            }),
             vol: t.and_then(|t| t.vol.clone()),
             alarmes: t.and_then(|t| t.alarmes.clone()),
             armes: t.and_then(|t| t.armes.clone()),
@@ -400,6 +587,7 @@ mod tests {
         f.appliquer_log(&Evenement::ObjectifNouveau {
             mission_id: "m1".into(),
             texte: "Aller à A".into(),
+            objectif_id: None,
         });
         let e = f.etat();
         assert_eq!(e.version_jeu.as_deref(), Some("5.0.0"));
@@ -433,14 +621,16 @@ mod tests {
                 generateur: "G".into(),
                 contrat: "C".into(),
                 contrat_id: "def".into(),
+                objectif_id: None,
+                position: None,
             })
         };
         let mut f = Fusion::default();
         // Le repère arrive quelques millisecondes avant « Contract Accepted ».
-        assert!(!f.deja_connu(&repere("m1")));
+        assert!(f.a_journaliser(&repere("m1")));
         f.appliquer_ligne(&repere("m1"));
-        assert!(f.deja_connu(&repere("m1")));
-        assert!(!f.deja_connu(&repere("m2")));
+        assert!(!f.a_journaliser(&repere("m1")));
+        assert!(f.a_journaliser(&repere("m2")));
         for m in ["m1", "m2"] {
             f.appliquer_log(&Evenement::ContratAccepte {
                 mission_id: m.into(),
@@ -459,6 +649,112 @@ mod tests {
             raison: String::new(),
         });
         assert_eq!(f.etat().contrats.len(), 1);
+    }
+
+    #[test]
+    fn un_contrat_garde_tous_ses_objectifs_ses_reperes_et_les_achats() {
+        let mut f = Fusion::default();
+        let mut journalisees = Vec::new();
+        for l in include_str!("../../../fixtures/gamelog/5.0.0-mission-fr.log").lines() {
+            let l = gamelog::analyser_ligne(l).expect("ligne connue");
+            if matches!(l.evenement, Evenement::MissionTerminee { .. }) {
+                break;
+            }
+            if f.a_journaliser(&l) {
+                journalisees.push(l.regle);
+            }
+            f.appliquer_ligne(&l);
+            if matches!(l.evenement, Evenement::ContratIdentifie { .. }) {
+                f.appliquer_ligne(&l);
+            }
+        }
+        assert!(!journalisees.contains(&"objectif_etat"));
+        let c = &f.etat().contrats[0];
+        assert_eq!(c.titre.as_deref(), Some("Très Faim"));
+        let faits: Vec<_> = c.objectifs.iter().map(|o| o.fait).collect();
+        assert_eq!(faits, [false, true]);
+        // L'objectif affiché est le premier qui reste à faire.
+        assert_eq!(
+            c.objectif.as_deref(),
+            Some("Besoin de 0/1 Smoothie Fruits rouges")
+        );
+        assert_eq!(c.reperes.len(), 1, "un repère répété ne compte qu'une fois");
+        assert_eq!(
+            c.achats,
+            [Achat {
+                objet: "0794d4f6-1e8b-4ad4-afea-df58458ef5e9".into(),
+                quantite: 1
+            }]
+        );
+    }
+
+    #[test]
+    fn la_tenue_suit_le_journal() {
+        // Suite de lignes réelles (pseudo et identifiants retirés) : menu, entrée en jeu, casque en main.
+        let ligne = |classe: &str, id: &str, etat: &str, port: &str| {
+            format!("<2026-12-23T21:29:14.775Z> [Notice] <AttachmentReceived> Player[Joueur] Attachment[{classe}_{id}, {classe}, {id}] Status[{etat}] Port[{port}] Elapsed[0.0] [Team_CoreGameplayFeatures][Inventory]")
+        };
+        let casque = "outlaw_legacy_armor_light_helmet_01_04_04";
+        let torse = "cds_combat_medium_core_04_01_01";
+        let mut f = Fusion::default();
+        let mut lire = |l: &str| {
+            if let Some(l) = gamelog::analyser_ligne(l) {
+                f.appliquer_ligne(&l);
+            }
+            f.etat()
+                .tenue
+                .map(|t| t.iter().map(|p| p.emplacement).collect::<Vec<_>>())
+        };
+        let p = "persistent";
+        // Le personnage du menu ne compte pas.
+        assert_eq!(
+            lire(&ligne(
+                "body_01_noMagicPocket",
+                "200000000218",
+                p,
+                "Body_ItemPort"
+            )),
+            None
+        );
+        assert_eq!(
+            lire(&ligne(
+                "rsi_odyssey_undersuit_01_01_01",
+                "200000000221",
+                p,
+                "Armor_Undersuit"
+            )),
+            None
+        );
+        let corps = ligne("body_01_noMagicPocket", "1000000000001", p, "Body_ItemPort");
+        assert_eq!(lire(&corps), Some(vec![]));
+        lire(&ligne(torse, "1000000000002", p, "Armor_Torso"));
+        let casque_mis = ligne(casque, "1000000000003", p, "Armor_Helmet");
+        assert_eq!(lire(&casque_mis), Some(vec!["casque", "torse"]));
+        // Un aperçu ne change rien, une arme en main non plus.
+        lire(&ligne("Default", "1000000000009", "local", "Armor_Torso"));
+        lire(&ligne(
+            "behr_rifle_ballistic_01",
+            "1000000000008",
+            p,
+            "weapon_attach_hand_right",
+        ));
+        assert_eq!(lire(&casque_mis), Some(vec!["casque", "torse"]));
+        assert_eq!(
+            lire(&ligne(
+                casque,
+                "1000000000003",
+                p,
+                "weapon_attach_hand_left"
+            )),
+            Some(vec!["torse"])
+        );
+        assert_eq!(lire(&casque_mis), Some(vec!["casque", "torse"]));
+        assert_eq!(
+            lire(&format!("<2026-12-20T20:10:36.382Z> [Notice] <Add Inventory Management Move> New Request[91] Player[Joueur] Type[Store] SourceInventory[1:Container:0] TargetInventory[2:Container:0] ItemClass[{torse}] StoredEntity[{torse}_1000000000002] LocallyDetached[Yes] LocalAttached[NULL, ] PendingMoves[1, ]")),
+            Some(vec!["casque"])
+        );
+        // Réapparition : tout repart de zéro.
+        assert_eq!(lire(&corps), Some(vec![]));
     }
 
     #[test]

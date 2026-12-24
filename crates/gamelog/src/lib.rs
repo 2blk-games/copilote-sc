@@ -12,7 +12,7 @@
 mod regles;
 mod suiveur;
 
-pub use regles::{analyser_ligne, ids_regles};
+pub use regles::{analyser_ligne, ids_regles, VERSION_REGLES};
 pub use suiveur::{lire_fichier_entier, Suiveur};
 
 use serde::Serialize;
@@ -59,6 +59,9 @@ pub enum Evenement {
         total: f64,
         guid: String,
         quantite_scu: f64,
+        /// Les caisses demandées au kiosque : (taille en SCU, nombre). Vide si la ligne ne les dit pas.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        caisses: Vec<(f64, u32)>,
     },
     VenteMarchandise {
         boutique: String,
@@ -68,8 +71,10 @@ pub enum Evenement {
     },
     /// Le jeu a refusé la dernière transaction de marchandise.
     TransactionRefusee,
+    /// `objet` est l'identifiant de l'article dans les fichiers du jeu.
     AchatBoutique {
         boutique: String,
+        objet: String,
         article: String,
         prix: f64,
         quantite: u32,
@@ -95,6 +100,10 @@ pub enum Evenement {
         generateur: String,
         contrat: String,
         contrat_id: String,
+        /// L'objectif que le repère désigne, et sa position en mètres. Elle est dans le repère du système
+        /// pour une station, dans celui de l'astre pour un lieu au sol.
+        objectif_id: Option<String>,
+        position: Option<[f64; 3]>,
     },
     MissionTerminee {
         mission_id: String,
@@ -104,6 +113,13 @@ pub enum Evenement {
     ObjectifNouveau {
         mission_id: String,
         texte: String,
+        objectif_id: Option<String>,
+    },
+    /// Le serveur donne l'état d'un objectif : `inprogress`, `completed`, `failed`…
+    ObjectifEtat {
+        mission_id: String,
+        objectif_id: String,
+        etat: String,
     },
     ObjectifTermine {
         texte: String,
@@ -123,5 +139,21 @@ pub enum Evenement {
     /// Le joueur quitte les commandes d'un vaisseau (classe interne, ex. `DRAK_Clipper`).
     VaisseauQuitte {
         vaisseau: String,
+    },
+    /// Le personnage du joueur vient d'être recréé (entrée en jeu, réapparition) : le jeu réannonce
+    /// ensuite tout ce qu'il porte.
+    CorpsRecree,
+    /// Une pièce d'armure est en place sur le joueur.
+    ArmurePortee {
+        /// `combinaison`, `casque`, `torse`, `bras`, `jambes` ou `sac`.
+        emplacement: &'static str,
+        /// Classe complète de l'objet, couleur comprise (ex. `cds_combat_medium_core_04_01_01`).
+        classe: String,
+        objet: String,
+    },
+    /// Un objet quitte le corps : pris en main, accroché à la ceinture ou rangé. Le jeu l'écrit
+    /// aussi pour les armes et les accessoires, à croiser avec ce qui est porté.
+    ObjetDetache {
+        objet: String,
     },
 }

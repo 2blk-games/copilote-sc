@@ -48,5 +48,6 @@
   .chiffre.danger { fill: var(--c-danger); }
   .unite { font-size: 20px; fill: var(--c-texte-doux); }
   .sous { font-size: 15px; fill: var(--c-texte); }
-  .nom { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1rem; color: var(--c-texte-doux); }
+  /* Un long nom de vaisseau passe sur deux lignes plutôt que d'être coupé. */
+  .nom { max-width: 100%; font-size: 1rem; line-height: 1.2; text-align: center; text-wrap: balance; color: var(--c-texte-doux); }
 </style>

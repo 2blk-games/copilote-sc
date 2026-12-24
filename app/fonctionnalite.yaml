@@ -7,7 +7,7 @@
   verifie_par: [tests]
   depend_de:
     telemetrie: [actor.state.uec_balance, actor.state.location, actor.state.crime_stat, actor.state.tracked_contract, vehicle.state.quantum_travel, vehicle.state.name, game.state]
-    gamelog: [branche_jeu, entree_univers, lieu_inventaire, juridiction, armistice, quantum_route, quantum_arrivee, contrat_accepte, contrat_identifie, objectif_nouveau, mission_terminee, vaisseau_quitte]
+    gamelog: [branche_jeu, entree_univers, lieu_inventaire, juridiction, armistice, quantum_route, quantum_arrivee, contrat_accepte, contrat_identifie, objectif_nouveau, objectif_termine, objectif_etat, achat_boutique, mission_terminee, vaisseau_quitte]
   tests: [app/src-tauri/src/etat.rs, crates/telemetrie/tests/mock.rs]
   notes: "Télémétrie testée contre le faux jeu du SDK seulement ; à vérifier en jeu."
 - id: journal.evenements
@@ -44,17 +44,17 @@
   tests: [crates/telemetrie/src/demo.rs, packages/domaine/tests/declencheurs.test.ts, packages/domaine/tests/synthese.test.ts]
   notes: "Refait le 22/12 dans l'identité Verrière (ADR 0011). Revérifié par tests (phrase d'état, conseil du copilote, boucliers coupés) et en images avec un état simulé (croisière, combat, saut, posé, à pied, sans jeu) ; à vérifier en jeu. La cargaison vient des règles Game.log de commerce, pas encore revues en 5.0."
 - id: vol.commandes_rapides
-  nom: Commandes rapides de l'écran Vol (feux, train, VTOL, vol couplé, portes, prêt au vol, leurres) et énergie par système avec priorité des moteurs, boucliers et armes
+  nom: Commandes rapides de l'écran Vol (feux, train, VTOL, vol couplé, portes, verrou des portes, prêt au vol, leurres), interrupteurs d'énergie, et commande du joueur pour ce que le jeu n'ouvre pas aux applications
   cycle: experimental
   cree_pour: 5.0.0
   verifie_pour: 5.0.0
-  verifie_le: 2026-12-22
+  verifie_le: 2026-12-23
   verifie_par: [tests]
   depend_de:
     telemetrie: [ListTriggerableActions, TriggerGameAction, vehicle.state.power, vehicle.state.flight, vehicle.state.doors, vehicle.state.lights_enabled, weapons.countermeasures]
-    donnees: [raccourcis.json, commandes.json]
-  tests: [app/tests/raccourcis.test.ts]
-  notes: "Voir ADR 0011 et 0006. Vérifié par tests : chaque identifiant du paquet existe dans commandes.json (fichiers du jeu 5.0.0). Pas encore essayé en jeu : un bouton reste grisé tant que le jeu n'annonce pas son action. Le jeu ne donne de priorité que pour trois groupes et ne renvoie pas le niveau réglé."
+    donnees: [raccourcis.json, commandes.json, actions-telemetrie.json]
+  tests: [app/tests/raccourcis.test.ts, app/tests/touches.test.ts, app/tests/bascules.test.ts]
+  notes: "Voir ADR 0011 et 0006. Liste des actions relevée le 23/12 sur le jeu 5.0 en partie (ListTriggerableActions, 191 actions) : interrupteurs ouverts aux applications, priorités d'énergie et leurres fermés. Vérifié par tests et en images ; le 23/12 le jeu a répondu « ok » aux feux, au train, au VTOL, au vol couplé, au verrou, à prêt au vol et aux boucliers (journal de l'app) ; ouvrir et fermer les portes reste à essayer en jeu. Le jeu ne renvoie pas le niveau réglé."
 - id: actions.jeu
   nom: Actions officielles envoyées au jeu sur appui du joueur (verrou 1 s)
   cycle: experimental
@@ -141,13 +141,13 @@
   cycle: experimental
   cree_pour: 5.0.0
   verifie_pour: 5.0.0
-  verifie_le: 2026-12-22
+  verifie_le: 2026-12-24
   verifie_par: [tests]
   depend_de:
     telemetrie: [vehicle.state.name, vehicle.state.health]
     fichiers_locaux: [hologrammes/index.json]
-  tests: [app/tests/hologramme.test.ts]
-  notes: "Rendu (surface pleine, arêtes vives) vérifié en image le 22/12 avec le Cutlass Black extrait du jeu de Nate. Le modèle se cherche par `vaisseau.classe` puis par le nom ; états « génération en cours » et « échec » vus en image avec un index simulé."
+  tests: [app/tests/matieres.test.ts, crates/modele3d/src/lib.rs, app/tests/hologramme.test.ts]
+  notes: "Rendu (surface pleine, arêtes vives) vérifié en image le 22/12 avec le Cutlass Black extrait du jeu de Nate. Le modèle se cherche par `vaisseau.classe` puis par le nom ; états « génération en cours » et « échec » vus en image avec un index simulé. ADR 0029. Vraies couleurs, revu en images le 24/12 avec l'Hermes et le Cutlass Black extraits du jeu de Nate ; fluidité mesurée avant et après avec outils/apercu/fluidite.mjs. À voir sous Windows et en jeu."
 - id: pied.silhouette
   nom: Écran À pied (silhouette en armure générée sur le PC depuis le jeu, constantes et environnement en relevés)
   cycle: experimental
@@ -159,7 +159,21 @@
     telemetrie: [actor.vitals, actor.environment]
     fichiers_locaux: [hologrammes/pilote.glb, hologrammes/pilote_marine_heavy_pose.glb, hologrammes/pilote_marine_heavy.glb]
   tests: [crates/telemetrie/src/demo.rs]
-  notes: "Rendu vérifié en image le 22/12 avec l'armure lourde extraite du jeu de Nate (pose et articulation). La télémétrie ne dit pas quelle armure est portée : la silhouette est la même pour tous. Pouls en courbe de 2 minutes (1 relevé par seconde). Pas de blessures par membre : ActorVitals 5.0.4 ne les donne pas."
+  notes: "Rendu vérifié en image le 22/12 avec l'armure lourde extraite du jeu de Nate (pose et articulation). Armure d'exemple, montrée seulement tant que la vraie tenue n'est pas connue ou pas générée (voir `pied.tenue`). Pouls en courbe de 2 minutes (1 relevé par seconde). Pas de blessures par membre : ActorVitals 5.0.4 ne les donne pas."
+- id: pied.tenue
+  nom: Vraie tenue portée (hologramme, températures, radiations, protection) et alerte de climat
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-24
+  verifie_par: [tests]
+  depend_de:
+    gamelog: [corps_recree, armure_portee, objet_en_main, objet_range]
+    telemetrie: [actor.environment, actor.state.location, vehicle.state.quantum_travel]
+    donnees: [patchs/5.0.0/armurerie.json, patchs/5.0.0/climats.json]
+    fichiers_locaux: [hologrammes/index.json]
+  tests: [app/tests/matieres.test.ts, app/src-tauri/src/etat.rs, app/src-tauri/src/hologrammes.rs, crates/gamelog/tests/regles.rs, packages/equipement/tests/tenue.test.ts]
+  notes: "Lecture de la tenue rejouée sur 12 vrais Game.log du 20 au 23/12/2026 (changements de tenue et de casque suivis). Modèle généré une fois à la main avec StarBreaker et vu en image ; la génération par l'app et les alertes n'ont pas encore été vues en jeu. Une pièce jetée au sol n'est pas écrite dans le Game.log. ADR 0029. Vraies textures et visage du personnage enregistré, vus en images le 24/12 avec sa tenue et son personnage exportés du jeu ; l'enchaînement par l'app reste à voir."
 - id: minage.cadran
   nom: Cadran de puissance du minage (échelle de gaz, aiguille, roche en hologramme dont la taille suit la masse)
   cycle: experimental
@@ -176,39 +190,40 @@
   cycle: experimental
   cree_pour: 5.0.0
   verifie_pour: 5.0.0
-  verifie_le: 2026-12-23
+  verifie_le: 2026-12-24
   verifie_par: [tests]
   depend_de:
     telemetrie: [vehicle.state.name, actor.state.uec_balance, actor.state.location]
     gamelog: [achat_marchandise, vente_marchandise, transaction_refusee, lieu_inventaire, quantum_route, quantum_arrivee]
+    donnees: [soutes]
     sources: [uex, wiki-api]
-  tests: [packages/trading/tests/suivi.test.ts, packages/trading/tests/parite-v1.test.ts]
-  notes: "ADR 0019. Remplace la page v1 montée dans un cadre et son pont postMessage (page retirée de l'app le 23/12). Vu en images le 23/12 avec des prix et un journal simulés (routes, en soute, enchaînements, carnet, méthode, sans jeu). Rien essayé en jeu ni avec le vrai UEX depuis l'app installée."
+  tests: [packages/trading/tests/suivi.test.ts, packages/trading/tests/parite-v1.test.ts, packages/trading/tests/session.test.ts, packages/trading/tests/soute.test.ts]
+  notes: "ADR 0019, 0027 et 0028. Plan de la soute case par case (grilles du paquet soutes.json, caisses du journal), vu en images le 24/12 avec un journal simulé. Le 24/12 : bande « Ma session » (route prise et suivie, suite dépliée sur le temps de jeu, trois départs par goût du risque), onglet Enchaînements retiré, « Prévu et obtenu » au Carnet, relevés du joueur avant UEX ; revu en images avec des prix et un journal simulés. Remplace la page v1 montée dans un cadre et son pont postMessage (page retirée de l'app le 23/12). Vu en images le 23/12 avec des prix et un journal simulés (routes, en soute, enchaînements, carnet, méthode, sans jeu). Rien essayé en jeu ni avec le vrai UEX depuis l'app installée."
 
 - id: carte.ecran
-  nom: Écran Carte (globes, recherche de services et de ressources, fiche, trajet depuis la position du joueur, ouverture de la carte du jeu)
+  nom: Écran Carte (globes, recherche de services et de ressources, fiche, trajet depuis la position du joueur, suivi étape par étape sur la Carte, le tableau de bord, le HUD et le téléphone, ouverture de la carte du jeu)
   cycle: experimental
   cree_pour: 5.0.0
   verifie_pour: 5.0.0
-  verifie_le: 2026-12-21
+  verifie_le: 2026-12-23
   verifie_par: [tests]
   depend_de:
     telemetrie: [actor.state.location, actor.state.tracked_contract, vehicle.state.quantum_travel, ListTriggerableActions, TriggerGameAction]
     donnees: [patchs/5.0.0/carte.json, patchs/5.0.0/ceintures.json]
-  tests: [app/tests/carte.test.ts, app/tests/globes.test.ts, packages/carte/tests/carte.test.ts]
-  notes: "Vérifié en images avec un état simulé. À essayer en jeu : reconnaissance de la position, action v_starmap, collage du nom dans la recherche de la carte, terminaux des garages."
+  tests: [app/tests/carte.test.ts, app/tests/globes.test.ts, packages/carte/tests/carte.test.ts, packages/carte/tests/guidage.test.ts, app/tests/hud.test.ts, crates/traduction/src/noms.rs, app/src-tauri/src/telephone_app.rs]
+  notes: "ADR 0022. Vérifié en images avec un état simulé (trajet compris, PC et téléphone simulé). À essayer en jeu : reconnaissance de la position, action v_starmap, collage du nom dans la recherche de la carte, terminaux des garages."
 - id: vol.hologramme_auto
   nom: Hologramme généré depuis le jeu à la montée dans un vaisseau inconnu
   cycle: experimental
   cree_pour: 5.0.0
   verifie_pour: 5.0.0
-  verifie_le: 2026-12-22
+  verifie_le: 2026-12-24
   verifie_par: [tests]
   depend_de:
     telemetrie: [vehicle.state.class_name, vehicle.state.name]
     fichiers_jeu: [Data.p4k]
-  tests: [app/src-tauri/src/hologrammes.rs]
-  notes: "StarBreaker non lancé dans les tests (Linux) : à vérifier en jeu, au premier vaisseau inconnu."
+  tests: [crates/modele3d/src/lib.rs, app/src-tauri/src/hologrammes.rs]
+  notes: "StarBreaker non lancé dans les tests (Linux) : à vérifier en jeu, au premier vaisseau inconnu. ADR 0029. Le 24/12, export en couleurs lancé à la main sur le PC de Nate avec les mêmes options (Hermes, Cutlass Black, Prospector, Clipper : 10 à 24 s), puis préparé par crates/modele3d ; l'enchaînement par l'app reste à voir."
 - id: vol.armes_leurres
   nom: Armes, leurres, portes et lancement du quantum dans l'état en direct
   cycle: experimental
@@ -261,6 +276,19 @@
   depend_de: {}
   tests: [app/tests/version.test.ts]
   notes: "ADR 0021. Indépendant du jeu. Vérifié par tests et en images (essai, publiée, mise à jour disponible). À voir sur un vrai installeur : le numéro rendu par Tauri et les variables posées par la CI."
+- id: missions.ecran
+  nom: Écran Missions (étapes d'avance, objets et où les trouver, arrêt groupé, livraison) et version courte sur le téléphone
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-23
+  verifie_par: [tests]
+  depend_de:
+    donnees: [patchs/5.0.0/deroules.json, patchs/5.0.0/missions.json, patchs/5.0.0/catalogue.json, patchs/5.0.0/butin.json, patchs/5.0.0/gisements.json, patchs/5.0.0/carte.json]
+    gamelog: [contrat_identifie, contrat_accepte, objectif_nouveau, objectif_etat, achat_boutique]
+    sources: [uex]
+  tests: [app/tests/ficheMission.test.ts]
+  notes: "ADR 0023. Vu en images avec des prix simulés (PC et téléphone). Rien essayé en jeu ni avec le vrai UEX depuis l'app installée."
 - id: plans.ecran
   nom: Écran Plans et récompenses (plans, Wikelo, liste de chasse, rangs) et panneau « À gagner »
   cycle: experimental
@@ -312,13 +340,13 @@
   cycle: experimental
   cree_pour: 5.0.0
   verifie_pour: 5.0.0
-  verifie_le: 2026-12-23
+  verifie_le: 2026-12-24
   verifie_par: [tests]
   depend_de:
     donnees: [patchs/5.0.0/missions.json, patchs/5.0.0/catalogue.json]
     fichiers_locaux: [hologrammes/index.json]
   tests: [app/tests/hologramme.test.ts]
-  notes: "Vu en image le 23/12 avec un index et un modèle simulés (bouton, attente, modèle affiché). L'export d'un objet par StarBreaker n'a pas été essayé sur un vrai jeu : 1 692 des 1 720 plans ont une classe d'objet au catalogue."
+  notes: "Vu en image le 23/12 avec un index et un modèle simulés (bouton, attente, modèle affiché). L'export d'un objet par StarBreaker n'a pas été essayé sur un vrai jeu : 1 692 des 1 720 plans ont une classe d'objet au catalogue. ADR 0029. Le 24/12, le pistolet Arclight a été exporté du jeu de Nate et vu avec ses textures dans l'écran, comme un plastron porté."
 - id: app.navigation
   nom: Menu en quatre groupes, vues rangées par métier (Journal dans Session, Traduction dans Paramètres, minage à pied dans Minage, Livraisons dans Trading)
   cycle: experimental
@@ -340,7 +368,7 @@
     fichiers_jeu: [user/client/0/Profiles/default/actionmaps.xml]
     donnees: [commandes.json, suivi_visage.json]
   tests: [app/tests/lancement.test.ts, app/src-tauri/src/lancement.rs, app/src-tauri/src/hidhide.rs]
-  notes: "ADR 0017. Options de Joystick Gremlin (R14.3, R15, 16.2) et sortie de HidHideCLI relevées dans leur code source, pas sur un PC. À vérifier chez Nate : HidHide, ouverture de Gremlin, lecture des vJoy, lanceur."
+  notes: "ADR 0017. Options de Joystick Gremlin (R14.3, R15, 16.2) et sortie de HidHideCLI relevées dans leur code source, pas sur un PC. Vu chez Nate le 23/12 (essai 167) : HidHide, vJoy, commandes et lanceur lus correctement ; faux « 2 sticks sur 3 » corrigé ensuite, revérifié par tests. À vérifier : ouverture de Gremlin par l'app et essai en bougeant les sticks."
 - id: app.outils_du_joueur
   nom: Choix du premier démarrage (joysticks, webcam) qui retire de l'app ce qui ne sert pas au joueur
   cycle: experimental
@@ -361,4 +389,42 @@
   depend_de:
     donnees: [patchs/5.0.0/raccourcis.json]
   tests: [crates/telephone/tests/serveur.rs, crates/telephone/tests/direct.rs, packages/domaine/tests/panneau-auto.test.ts, app/tests/bascules.test.ts]
-  notes: "ADR 0020. Vérifié avec un téléphone simulé et le vrai serveur (outils/apercu/telephone.mjs, telephone-direct.mjs, telephone-veille.mjs) : jumelage, liaison directe sans avertissement, secours HTTPS, pages automatiques, écran tenu allumé (verrou refusé, repris, trois heures simulées), verrou des actions, coupure du PC. Règle du pare-feu créée et relue sur un vrai Windows (CI). À vérifier : vrai téléphone, en jeu."
+  notes: "ADR 0020. Vérifié avec un téléphone simulé et le vrai serveur (outils/apercu/telephone.mjs, telephone-direct.mjs, telephone-veille.mjs) : jumelage, liaison directe sans avertissement, secours HTTPS, pages automatiques, écran tenu allumé (verrou refusé, repris, trois heures simulées), verrou des actions, coupure du PC, mise en page dans quatre tailles d'écran par la page publique. Règle du pare-feu créée et relue sur un vrai Windows (CI). Premier vrai téléphone le 23/12/2026 : liaison directe et données de vol reçues en jeu. À vérifier : mise en page corrigée, actions et écran tenu allumé sur ce téléphone."
+- id: hangar.ou_acheter
+  nom: Où acheter ou louer dans le Hangar (vaisseaux, armes, armures, moteurs quantiques, stylos, vivres), prix et date de chaque relevé
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-24
+  verifie_par: [tests]
+  depend_de:
+    donnees: [patchs/5.0.0/catalogue.json, patchs/5.0.0/equipement.json, patchs/5.0.0/armurerie.json]
+    telemetrie: [actor.state.location]
+    sources: [uex]
+  tests: [packages/encyclopedie/tests/encyclopedie.test.ts, app/tests/uex.test.ts]
+  notes: "Forme des réponses d'UEX et rapprochement des noms contrôlés le 24/12/2026 sur l'API réelle (24 220 prix d'objets, 308 achats et 339 locations de vaisseaux), écrans vus en images avec des prix inventés. La moitié des relevés d'objets a moins de 23 jours, un quart plus de 100. À vérifier : la demande depuis l'app installée, et quelques prix en boutique. Sans fiche au catalogue, donc listés sous leur nom UEX : ATLS, ATLS GEO et MPUV Tractor. Vue « Acheter, louer » ajoutée le 24/12/2026 (test offresVehicules, écrans en images) ; ce jour-là UEX ne connaissait un loueur que pour 45 modèles."
+- id: app.controle_mise_a_jour
+  nom: Contrôle des composants de l'app après chaque mise à jour du jeu (correctifs compris), dans les fichiers puis pendant la première partie
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-24
+  verifie_par: [tests]
+  depend_de:
+    fichiers_jeu: [build_manifest.id, Data.p4k]
+    gamelog: [version_jeu, entree_univers, contrat_accepte, objectif_nouveau, objectif_termine, quantum_route, quantum_arrivee, vaisseau_quitte, armure_portee]
+    telemetrie: [actor.state.uec_balance, actor.state.location]
+    donnees: [patchs/5.0.0/constructions.json, patchs/5.0.0/actions-telemetrie.json, patchs/5.0.0/raccourcis.json]
+  tests: [app/tests/controle.test.ts, app/src-tauri/src/controle.rs]
+  notes: "ADR 0025. Manifeste, rythme d'écriture de Data.p4k et empreintes relevés pendant le vrai correctif du 24/12/2026 (5.0.205.33738 vers 5.0.205.51942) : fiches identiques. Écran et bulle vus en images. Même jour, première partie en 5.0.205.51942 relue dans le journal et le Game.log d'un vrai PC : télémétrie connectée, solde, lieu, entrée dans l'univers et armure reconnus. À vérifier : ce contrôle lui-même, bulle comprise, dans l'app installée."
+- id: app.raccourcis_jeu
+  nom: Raccourcis clavier pendant le jeu (Copilote devant et retour au jeu, HUD, recherche, carte), touches réglables
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-24
+  verifie_par: [tests]
+  depend_de:
+    donnees: [patchs/5.0.0/commandes.json]
+  tests: [app/tests/raccourcisJeu.test.ts, app/src-tauri/src/raccourcis.rs, crates/raccourcis/src/lib.rs, crates/raccourcis/examples/faux_jeu.rs]
+  notes: "ADR 0026. Touches d'origine absentes des 745 commandes de la 5.0 (test) et des touches de Nate (relevé du 24/12/2026). Réglage vu en images. Premier essai en jeu le 24/12/2026 (0.11.9) : sans effet, le jeu coupe RegisterHotKey ; un guet de l'état des touches s'y ajoute, essayé sous Windows avec un faux jeu. À vérifier en jeu : passage devant et retour au jeu en Plein écran et en Fenêtré sans bordure, HUD affiché par la touche."

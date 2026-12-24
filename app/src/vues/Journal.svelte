@@ -4,6 +4,7 @@
   import type { EvenementJournal } from '@copilote/domaine';
   import { formatNombre } from '@copilote/ui';
   import { api } from '../lib/api';
+  import { nomArticle } from '../lib/articles.svelte';
   import { detailJournal, genreJournal, sourceJournal } from '../lib/journal';
 
   let evenements: EvenementJournal[] = $state([]);
@@ -60,7 +61,7 @@
   <thead><tr><th>Heure</th><th>Événement</th><th>Détail</th><th>Source</th></tr></thead>
   <tbody>
     {#each evenements as e (e.id)}
-      <tr><td class="heure">{heure(e.ts_ms)}</td><td><span class="genre {genreJournal(e.genre).ton}"><i aria-hidden="true"></i>{genreJournal(e.genre).nom}</span></td><td>{detailJournal(e)}</td><td class="doux">{sourceJournal(e.source)}</td></tr>
+      <tr><td class="heure">{heure(e.ts_ms)}</td><td><span class="genre {genreJournal(e.genre).ton}"><i aria-hidden="true"></i>{genreJournal(e.genre).nom}</span></td><td>{detailJournal(e, nomArticle)}</td><td class="doux">{sourceJournal(e.source)}</td></tr>
     {:else}
       <tr><td colspan="4" class="doux">Aucun événement pour l'instant : lance le jeu ou importe les anciens journaux.</td></tr>
     {/each}

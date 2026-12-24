@@ -1,9 +1,11 @@
 // Les événements du journal, dits en français : le nom de chaque genre, sa couleur et son détail utile.
 // Partagé par la tuile Journal du tableau de bord et par l'écran Journal. Les genres et leurs champs
 // viennent de crates/gamelog (énumération `Evenement`) et du moteur (solde, lieu, mission suivie, action).
-import { formatEcart, formatNombre } from '@copilote/ui';
+import { formatDuree, formatEcart, formatNombre } from '@copilote/ui';
 import type { EvenementJournal } from '@copilote/domaine';
 import { nomAction } from './actions';
+import { RACCOURCIS_JEU } from './raccourcis';
+import raccourcis from '../../../donnees/patchs/5.0.0/raccourcis.json';
 
 export type TonJournal = 'ok' | 'accent' | 'attention' | 'danger' | 'neutre';
 
@@ -19,6 +21,7 @@ const GENRES: Record<string, { nom: string; ton: TonJournal }> = {
   mission_terminee: { nom: 'Fin de mission', ton: 'neutre' },
   quantum_route: { nom: 'Route calculée', ton: 'accent' },
   quantum_arrivee: { nom: 'Fin du saut', ton: 'accent' },
+  saut_quantique: { nom: 'Saut quantique', ton: 'accent' },
   achat_marchandise: { nom: 'Achat de marchandise', ton: 'attention' },
   vente_marchandise: { nom: 'Vente de marchandise', ton: 'ok' },
   achat_boutique: { nom: 'Achat en boutique', ton: 'attention' },
@@ -30,10 +33,17 @@ const GENRES: Record<string, { nom: string; ton: TonJournal }> = {
   plan_recu: { nom: 'Plan reçu', ton: 'ok' },
   entree_univers: { nom: "Entrée dans l'univers", ton: 'accent' },
   action_envoyee: { nom: 'Action envoyée', ton: 'neutre' },
+  raccourci: { nom: 'Raccourci', ton: 'neutre' },
   version_jeu: { nom: 'Version du jeu', ton: 'neutre' },
   camera_foip: { nom: 'Webcam choisie', ton: 'neutre' },
   branche_jeu: { nom: 'Branche du jeu', ton: 'neutre' },
 };
+/** Les actions dont le jeu transmet l'effet (feux, train, portes, énergie…). Le VTOL et « prêt au vol » (déjà allumé) n'en disent rien. */
+const { vtol: _vtol, pret: _pret, ...suivies } = raccourcis.commandes;
+const VISIBLES = new Set([
+  ...Object.values(suivies).flatMap((a) => (typeof a === 'string' ? [a] : Object.values(a))),
+  raccourcis.energie.tout, ...Object.values(raccourcis.energie.groupes).map((g) => g.bascule),
+]);
 const ISSUES: Record<string, string> = { complete: 'Réussie', completed: 'Réussie', success: 'Réussie', abandon: 'Abandonnée', abandoned: 'Abandonnée', fail: 'Échouée', failed: 'Échouée' };
 const SOURCES: Record<string, string> = { gamelog: 'Journal du jeu', telemetrie: 'Télémétrie', app: 'Copilote' };
 
@@ -49,8 +59,8 @@ export const lisible = (x: unknown) => String(x).replaceAll('_', ' ').trim();
 /** Un identifiant (guid, numéro d'objet) ne dit rien au joueur. */
 const estIdentifiant = (cle: string, x: unknown) => /(^|_)(id|guid)$/.test(cle) || (typeof x === 'string' && /^[0-9a-f-]{20,}$/i.test(x));
 
-/** Le détail d'un événement, en une phrase courte ; vide s'il n'y a rien d'utile à dire. */
-export function detailJournal(e: Pick<EvenementJournal, 'genre' | 'donnees'>): string {
+/** Le détail d'un événement, en une phrase courte ; vide s'il n'y a rien d'utile à dire. `nommer` rend le nom d'un article d'après son code. */
+export function detailJournal(e: Pick<EvenementJournal, 'genre' | 'donnees'>, nommer: (code: string) => string = lisible): string {
   const d = e.donnees as Record<string, unknown>;
   const morceaux = (...m: (string | null | false | undefined)[]) => m.filter(Boolean).join(', ');
   const aUEC = (x: unknown) => typeof x === 'number' && `${formatNombre(x)} aUEC`;
@@ -69,11 +79,19 @@ export function detailJournal(e: Pick<EvenementJournal, 'genre' | 'donnees'>): s
       return typeof d.dedans === 'boolean' ? (d.dedans ? 'Entrée' : 'Sortie') : '';
     case 'mission_terminee':
       return ISSUES[String(d.issue).toLowerCase()] ?? lisible(d.issue ?? '');
+    case 'raccourci':
+      return morceaux(RACCOURCIS_JEU.find((r) => r.id === d.raccourci)?.nom, d.clavier === false && 'Windows a refusé le clavier à l\'app');
     case 'action_envoyee': {
       // l'identifiant du jeu (« v_lights ») ne dit rien : on donne le nom du menu Actions ; « ok » va sans dire
       const statut = String(d.statut ?? 'ok');
-      return morceaux(typeof d.action === 'string' && nomAction(d.action), statut !== 'ok' && lisible(statut));
+      // Le jeu a répondu « ok », mais l'état que l'action doit changer n'a pas bougé.
+      const muette = statut === 'ok' && VISIBLES.has(String(d.action)) && !!d.change && typeof d.change === 'object' && !Object.keys(d.change).length;
+      return morceaux(typeof d.action === 'string' && nomAction(d.action), statut !== 'ok' && lisible(statut), muette && 'aucun changement vu', d.depuis === 'telephone' && 'depuis le téléphone');
     }
+    case 'achat_boutique':
+      return morceaux(typeof d.article === 'string' && `${typeof d.quantite === 'number' && d.quantite > 1 ? `${formatNombre(d.quantite)} × ` : ''}${nommer(d.article)}`, aUEC(d.prix));
+    case 'saut_quantique':
+      return morceaux([d.depart, d.destination].filter(Boolean).map(lisible).join(' vers '), typeof d.duree_s === 'number' && formatDuree(d.duree_s), typeof d.part_du_plein === 'number' && `${Math.round(d.part_du_plein * 100)} % du plein`);
     case 'quantum_route':
       return d.depart ? `depuis ${lisible(d.depart)}` : '';
   }

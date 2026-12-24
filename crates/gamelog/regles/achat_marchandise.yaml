@@ -1,8 +1,8 @@
 id: achat_marchandise
 nom: "Achat de marchandise au kiosque"
 cree_pour: 4.10.3
-vu_en: [4.10.3]
-verifie_pour: 4.10.3
-verifie_le: 2026-12-21
-exemple: "<2026-11-30T20:00:00.000Z> [Notice] <CEntityComponentCommodityUIProvider::SendCommodityBuyRequest> Sending SCommodityBuyRequest - playerId[100000000001] shopId[1] shopName[TDD_Area18] kioskId[2] price[31500.000000] shopPricePerCentiSCU[1.050000] resourceGUID[0a1b2c3d-0000-4000-8000-000000000001] autoLoading[1] quantity[3000 cSCU] [Team_CoreGameplayFeatures][Shops][UI]"
-notes: "Exemple reconstitué d'après la règle de la v1 (4.10.3) : aucune ligne d'achat dans les journaux 5.0 de décembre. À revérifier au prochain achat en 5.0."
+vu_en: [4.10.3, 5.0.0]
+verifie_pour: 5.0.0
+verifie_le: 2026-12-24
+exemple: "<2026-12-24T12:52:55.821Z> [Notice] <CEntityComponentCommodityUIProvider::SendCommodityBuyRequest> Sending SShopCommodityBuyRequest - playerId[100000000001] shopId[990654150566] shopName[SCShop_Admin_lt_base_g] kioskId[990654150565] price[87570.000000] shopPricePerCentiSCU[7.818720] resourceGUID[530da47b-c6bb-4d95-a1ee-23a1e4e27b45] autoLoading[1] quantity[11200.000000 cSCU] Cargo Box Data: boxSize[16.000000] | unitAmount[7] [Team_CoreGameplayFeatures][Shops][UI]"
+notes: "Ligne réelle d'une partie en 5.0 (24 décembre 2026, pseudo et identifiant retirés). La 5.0 ajoute les caisses demandées (« Cargo Box Data ») ; la 4.10.3 ne les donnait pas."

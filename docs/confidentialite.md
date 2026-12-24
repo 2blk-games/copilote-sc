@@ -7,6 +7,7 @@ Copilote SC est une app personnelle et locale. Cette page dit ce qu'elle lit, ce
 - La télémétrie officielle du jeu (service local `127.0.0.1:2942`), si elle est activée dans le jeu.
 - Le Game.log du canal choisi et ses anciennes copies (`logbackups`).
 - Les fichiers de profil : `actionmaps.xml`, layouts exportés, `attributes.xml` (seulement le mot de passe de télémétrie et les réglages FOIP et suivi de la tête), `user.cfg`.
+- La version du jeu installé (`build_manifest.id`) et, après une mise à jour, quatre fichiers de `Data.p4k` : copiés un instant dans le dossier de l'app pour voir s'ils ont changé, puis effacés. Lecture seule, jamais pendant une partie.
 - L'image de la webcam, seulement quand tu l'allumes dans l'écran Webcam et tête. Elle reste dans la fenêtre : ni enregistrée, ni envoyée.
 
 ## Ce qu'elle garde
@@ -16,6 +17,7 @@ Copilote SC est une app personnelle et locale. Cette page dit ce qu'elle lit, ce
 - La copie des fichiers de langue et de `user.cfg` d'avant l'installation d'une traduction, dans le dossier de données de l'app (`%APPDATA%`).
 - Tes réglages FOIP et suivi de la tête d'avant le premier changement fait par l'app, au même endroit.
 - Si tu relies un téléphone : son nom, la date et l'empreinte de son jeton (`telephone.json`), et les certificats du PC avec leurs clés (`telephone-direct.json` pour la liaison directe), dans le dossier de configuration de l'app. « Retirer » efface le téléphone.
+- Les températures la plus basse et la plus haute relevées à pied sur chaque astre, pour prévenir avant d'y retourner, et les modèles 3D de tes quatre dernières tenues. Rien de cela ne quitte le PC.
 - Suppression : effacer le dossier de l'app suffit ; un bouton le fait depuis les Paramètres.
 
 ## Ce qui sort du PC

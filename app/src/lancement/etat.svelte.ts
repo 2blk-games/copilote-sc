@@ -8,9 +8,12 @@ interface Reglages {
   auto: boolean;
   /** Finir par ouvrir le lanceur RSI. */
   lanceur: boolean;
+  /** Sticks du profil dont le joueur a dit ne pas se servir. */
+  ignores: string[];
 }
 function lireReglages(): Reglages {
-  try { return { auto: false, lanceur: true, ...JSON.parse(localStorage.getItem(CLE) ?? '{}') }; } catch { return { auto: false, lanceur: true }; }
+  const defaut = { auto: false, lanceur: true, ignores: [] };
+  try { return { ...defaut, ...JSON.parse(localStorage.getItem(CLE) ?? '{}') }; } catch { return defaut; }
 }
 
 class Lancement {

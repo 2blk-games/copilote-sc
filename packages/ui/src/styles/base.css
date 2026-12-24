@@ -243,6 +243,11 @@ a:hover { color: var(--c-accent-texte); }
 .c-etiq.actif { box-shadow: inset 0 0 0 1px rgba(127, 208, 255, 0.5); background: var(--c-accent-fond); color: var(--c-accent-texte); }
 .c-etiq.attention { box-shadow: inset 0 0 0 1px rgba(255, 195, 90, 0.5); background: var(--c-attention-fond); color: var(--c-attention-texte); }
 .c-vide { color: var(--c-texte-discret); font-size: var(--t-petit); }
+/* Un écran qui n'a encore rien à montrer : la phrase se tient au milieu de la place libre, sans carte
+   autour. Un titre court, puis ce qu'il faut faire pour que l'écran se remplisse. */
+.c-ecran-vide { min-height: calc(56 * var(--vh, 1vh)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--e-2); padding: var(--e-5) var(--e-4); text-align: center; text-wrap: balance; color: var(--c-texte-doux); }
+.c-ecran-vide h2 { margin: 0 0 var(--e-1); font-size: 1.375rem; font-weight: 600; line-height: 1.2; letter-spacing: 0; text-transform: none; color: var(--c-texte-fort); }
+.c-ecran-vide p { margin: 0; max-width: 58ch; }
 
 /* Mouvement : rien ne bouge tout seul, sauf ce qui signale un danger. */
 @keyframes c-arrivee { from { opacity: 0; transform: translateY(6px); } }

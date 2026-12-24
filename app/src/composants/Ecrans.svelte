@@ -10,6 +10,7 @@
   import { etat } from '../lib/etat.svelte';
   import { api } from '../lib/api';
   import { ECRANS, PANNEAUX, panneauxDe, type Panneau } from '../lib/ecrans';
+  import { alerteTenue, chargerTenue } from '../lib/tenue.svelte';
   import { ecranAuto, raisonEcranAuto, phraseEtat, VOYANTS } from '@copilote/domaine';
   import { horloge } from '../lib/etat.svelte';
   import { reglages, enregistrer, estMasque, basculerMasque } from '../lib/reglages.svelte';
@@ -47,7 +48,8 @@
   // la répartition voulue de la rangée du bas ne vaut que si tous ses panneaux sont là
   const basColonnes = $derived(ecran.basColonnes && bas.length === (ecran.bas?.length ?? 0) ? ecran.basColonnes : null);
 
-  const phrase = $derived(phraseEtat(etat));
+  chargerTenue();
+  const phrase = $derived(phraseEtat(etat, alerteTenue()));
   const SIEGES = { pied: 'À pied', eva: 'Dans le vide', pilote: 'Pilote', tourelle: 'Tourelle', equipage: 'Équipage', assis: 'Passager' } as const;
   const liaison = $derived(
     etat.mode === 'demo' ? { texte: 'Démo, partie simulée', ton: 'accent' } :

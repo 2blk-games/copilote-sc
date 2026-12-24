@@ -3,14 +3,14 @@
   // bulle de son bouclier. Autour : son nom et ses états, une étiquette par face de bouclier, le bandeau
   // du saut quantique ou du missile, et en bas le conseil du copilote.
   // Les modèles sont générés sur le PC depuis le jeu (atelier/hologrammes) : l'app ne lit que ce dossier local.
-  import { onDestroy } from 'svelte';
   import { Icone, formatDistance, formatDuree, type NomIcone } from '@copilote/ui';
   import { boucliersCoupes, conseilCopilote, faceFaible, tonNiveau, FACES } from '@copilote/domaine';
   import { etat } from '../lib/etat.svelte';
+  import { alerteTenue, chargerTenue } from '../lib/tenue.svelte';
   import { api, type IndexHologrammes } from '../lib/api';
-  import { Hologramme, trouverVaisseau } from '../lib/hologramme';
+  import { emprunter, trouverVaisseau, RENDU, type Hologramme } from '../lib/hologramme';
 
-  let toile = $state<HTMLCanvasElement | null>(null);
+  let toile = $state<HTMLElement | null>(null);
   let index = $state<IndexHologrammes | null>(null);
   let message = $state('');
   let ancres = $state<{ x: number; y: number }[]>([]);
@@ -36,45 +36,56 @@
   const donnees = $derived(entree && index ? index.vaisseaux[entree.classe] : null);
   const sansModele = $derived(!entree?.fichier);
 
-  // Tant que le modèle manque, l'app le génère peut-être en fond (ADR 0009) : on relit l'index toutes les 3 s.
+  // Tant que le modèle manque, ou qu'il date d'avant les vraies couleurs, l'app le génère peut-être en fond
+  // (ADR 0009 et 0029) : on relit l'index toutes les 3 s. L'ancien modèle reste affiché en attendant.
+  const aJour = $derived(!!entree?.fichier && ((donnees?.rendu ?? 1) >= RENDU || !!donnees?.echec));
   $effect(() => {
-    if (!nom || entree?.fichier) return;
+    if (!nom || aJour) return;
     const minuteur = setInterval(lireIndex, 3000);
     return () => clearInterval(minuteur);
   });
 
   $effect(() => {
     if (!toile) return;
+    let pret3d: ReturnType<typeof emprunter>;
     try {
-      rendu = new Hologramme(toile);
+      pret3d = emprunter('vaisseau', toile);
     } catch (e) {
       message = `Affichage 3D indisponible : ${e}`;
       return;
     }
     const cadre = toile;
+    rendu = pret3d.rendu;
     rendu.surCadrage = () => {
       ancres = rendu?.ancres() ?? [];
       taille = { l: cadre.clientWidth, h: cadre.clientHeight };
     };
-    return () => { rendu?.detruire(); rendu = null; charge = null; pret = false; };
+    return () => { pret3d.rendre(); rendu = null; charge = null; pret = false; };
   });
 
   $effect(() => {
     const fichier = entree?.fichier;
-    if (!rendu || !fichier || fichier === charge) return;
-    charge = fichier;
-    pret = false;
-    message = 'Chargement du modèle…';
-    api.hologramme(fichier)
-      .then((o) => rendu?.charger(o, { aretes: 38, cadrage: 'pose' }))
-      .then(() => { message = ''; pret = true; rendu?.bouclier(boucliersCoupes(etat.vaisseau) ? null : etat.vaisseau?.boucliers?.faces ?? null); })
-      .catch((e) => (message = `Modèle illisible : ${e}`));
+    // La même classe a un nouveau fichier quand son rendu change : la clé porte les deux.
+    const cle = `${fichier}#${donnees?.rendu ?? 1}`;
+    const r = rendu;
+    if (!r || !fichier || cle === charge) return;
+    charge = cle;
+    // Un modèle déjà affiché reste en place pendant que le suivant s'ouvre.
+    const attente = setTimeout(() => { if (!pret) message = 'Chargement du modèle…'; }, 150);
+    r.charger(cle, () => api.hologramme(fichier), { aretes: 38, cadrage: 'pose' })
+      .then((fait) => {
+        if (!fait || rendu !== r) return;
+        message = '';
+        pret = true;
+        r.bouclier(boucliersCoupes(etat.vaisseau) ? null : etat.vaisseau?.boucliers?.faces ?? null);
+      })
+      .catch((e) => { if (rendu === r) message = `Modèle illisible : ${e}`; })
+      .finally(() => clearTimeout(attente));
   });
 
   $effect(() => rendu?.etat(v?.coque ?? null));
   // Boucliers éteints : pas de bulle autour du vaisseau.
   $effect(() => { const f = boucliersCoupes(v) ? null : v?.boucliers?.faces ?? null; if (pret) rendu?.bouclier(f); });
-  onDestroy(() => rendu?.detruire());
 
   // Étiquettes des faces : posées vers l'extérieur de la bulle, reliées à leur face par un trait.
   const LARGEUR = 112;
@@ -102,7 +113,8 @@
 
   const MODES = { nav: 'NAV', scm: 'SCM', furtif: 'Furtif' } as const;
   const TRAIN = { rentre: 'Train rentré', sortie: 'Train en sortie', sorti: 'Train sorti', rentree: 'Train en rentrée' } as const;
-  const conseil = $derived(conseilCopilote(etat));
+  chargerTenue();
+  const conseil = $derived(conseilCopilote(etat, alerteTenue()));
   const missile = $derived(etat.alarmes?.misl === 'majeur');
   const faible = $derived(faceFaible(v?.boucliers ?? null));
   const coupes = $derived(boucliersCoupes(v));
@@ -136,7 +148,7 @@
   </header>
 
   <div class="espace">
-    <canvas bind:this={toile} class={{ cache: sansModele || !v }}></canvas>
+    <div bind:this={toile} class={{ toile: true, cache: sansModele || !v || !pret }}></div>
     {#if etiquettes.length}
       <svg class="rappels" viewBox="0 0 {taille.l} {taille.h}" aria-hidden="true">
         {#each etiquettes as e (e.nom)}
@@ -216,8 +228,8 @@
   .etats { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; min-width: 0; }
 
   .espace { position: relative; flex: 1; min-height: 0; }
-  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-  canvas.cache { visibility: hidden; }
+  .toile { position: absolute; inset: 0; }
+  .toile.cache { visibility: hidden; }
   .rappels { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   .rappels line { stroke: rgba(127, 208, 255, 0.4); stroke-width: 1; }
   .rappels circle { fill: var(--c-accent); }

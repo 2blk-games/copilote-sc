@@ -33,6 +33,27 @@ export interface InfoDossierJeu {
   sauvegardes: number;
   motDePasseTrouve: boolean;
   telemetrieUserCfg: boolean;
+  /** Option du jeu « Game Telemetry Actions » : les applications peuvent envoyer des actions. */
+  actionsAutorisees: boolean;
+}
+
+/** Contrôle après une mise à jour du jeu (app/src-tauri/src/controle.rs) : des faits, sans conclusion. */
+export interface FaitsControle {
+  installe: { version: string; patch: string | null; construit: string | null } | null;
+  installationEnCours: boolean;
+  /** Dernière version jouée autre que celle installée. */
+  precedente: string | null;
+  /** Premier lancement dans la version installée (ms). */
+  joueLe: number | null;
+  /** Ce que la télémétrie a donné au moins une fois dans cette version. */
+  preuves: { connectee: boolean; enJeuLe: number | null; solde: boolean; lieu: boolean; vaisseau: boolean; vol: boolean; pied: boolean; actions: string[] | null };
+  /** Événements depuis ce premier lancement, et genres rencontrés avant. */
+  vus: [string, number][];
+  avant: string[];
+  /** Fichiers du jeu qui ne sont plus ceux dont viennent les fiches ; null : pas comparés. */
+  fiches: { differents: string[] } | null;
+  /** La comparaison peut se faire sur ce PC (StarBreaker présent). */
+  comparable: boolean;
 }
 
 export interface Traduction {
@@ -89,15 +110,18 @@ export interface EtatGremlin {
 }
 export interface AppareilHid { cle: string; nom: string; vjoy: boolean; cache: boolean; visible: boolean | null }
 export interface EtatHidHide { installe: boolean; actif: boolean; inverse: boolean; applis: string[]; appareils: AppareilHid[]; erreur: string | null }
-export interface EtatJeu { lance: boolean; lanceur: string | null; lanceurOuvert: boolean }
+export interface EtatJeu { lance: boolean; lanceur: string | null; lanceurOuvert: boolean; lanceurVisible: boolean }
 export interface Manette { index: number; vjoy: boolean; axes: number[]; boutons: number; chapeau: number }
 
 export interface FichierTexte { nom: string; chemin: string; xml: string }
 
 export interface IndexHologrammes {
   version_jeu: string;
-  /** `en_cours` : génération lancée par l'app ; `echec` : son message si elle a raté. */
-  vaisseaux: Record<string, { nom: string; fichier?: string; genre: string; en_cours?: boolean; echec?: string }>;
+  /** `en_cours` : génération lancée par l'app ; `echec` : son message si elle a raté ;
+   *  `rendu` : 2 pour un modèle en vraies couleurs, absent pour un ancien modèle nu. */
+  vaisseaux: Record<string, { nom: string; fichier?: string; genre: string; en_cours?: boolean; echec?: string; rendu?: number }>;
+  /** Les dernières tenues portées, la plus récente d'abord (`cleTenue` de @copilote/equipement). */
+  tenues?: { cle: string; fichier?: string; en_cours?: boolean; echec?: string; rendu?: number }[];
 }
 
 /** Réglages de l'assistant IA (app/src-tauri/src/ia_app.rs). La clé API n'en fait pas partie : elle reste dans le coffre de Windows. */
@@ -167,6 +191,9 @@ export const api = {
   /** Windows demande l'accord du joueur. */
   telephoneOuvrirPareFeu: () => invoke<PareFeu>('telephone_ouvrir_pare_feu'),
   telephoneCarnet: (carnet: unknown) => invoke<void>('telephone_carnet', { carnet }),
+  lireControle: () => invoke<FaitsControle>('lire_controle'),
+  /** Deux secondes de lecture du Data.p4k ; le résultat est gardé pour cette version du jeu. */
+  comparerFiches: () => invoke<{ differents: string[] }>('comparer_fiches'),
   lireVisage: () => invoke<VueVisage>('lire_visage'),
   /** Jeu fermé seulement. N'écrit que les réglages donnés. */
   enregistrerVisage: (valeurs: Record<string, number>) => invoke<VueVisage>('enregistrer_visage', { valeurs }),
@@ -206,6 +233,11 @@ export const api = {
   /** HUD sur le jeu : fenêtre transparente toujours devant, posée dans un coin de l'écran principal. */
   reglerHud: (affiche: boolean, ancre: string, marge: number, largeur: number, hauteur: number) =>
     invoke<void>('regler_hud', { affiche, ancre, marge, largeur, hauteur }),
+  /** Raccourcis clavier qui marchent pendant le jeu : remplace tout, rend ceux que Windows a refusés. */
+  reglerRaccourcis: (raccourcis: { id: string; touche: string }[]) =>
+    invoke<{ id: string; raison: 'prise' | 'refusee' }[]>('regler_raccourcis', { raccourcis }),
+  /** Rend le clavier à la fenêtre d'avant le raccourci (le jeu), sinon réduit l'app. */
+  revenirAuJeu: () => invoke<void>('revenir_au_jeu'),
   etatCommandes: () => invoke<EtatCommandes>('etat_commandes'),
   /** Écrit `layout_<nom>.xml` à côté des exports du jeu ; rend son chemin. N'écrase rien. */
   ecrireProfilCommandes: (nom: string, contenu: string) => invoke<string>('ecrire_profil_commandes', { nom, contenu }),
@@ -224,6 +256,10 @@ export const api = {
   /** Une action par appui du joueur, jamais automatiquement (licence du SDK). */
   declencherAction: (nom: string, maintienMs?: number) =>
     invoke<StatutAction>('declencher_action', { nom, maintienMs: maintienMs ?? null }),
+  /** Les noms que la traduction installée donne à ces clés ; vide sans traduction. */
+  nomsDuJeu: (cles: string[]) => invoke<Record<string, string>>('noms_du_jeu', { cles }),
+  /** Dans le presse-papiers du PC, même quand la fenêtre n'a pas le focus. */
+  copierTexte: (texte: string) => invoke<void>('copier_texte', { texte }),
   lireTraductions: () => invoke<VueTraduction>('lire_traductions'),
   installerTraduction: (id: string) => invoke<VueTraduction>('installer_traduction', { id }),
   activerTraduction: (actif: boolean) => invoke<VueTraduction>('activer_traduction', { actif }),

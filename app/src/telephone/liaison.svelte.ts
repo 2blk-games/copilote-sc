@@ -1,8 +1,11 @@
 // La liaison du téléphone avec le PC : appairage par le code du QR code, flux de l'état en direct
 // et commandes. Le chemin (liaison directe ou HTTPS) est l'affaire de canal.ts.
+import type { FicheCourte } from '../lib/missions.svelte';
 import type { Minuteur } from '@copilote/session';
 import type { BilanRoche } from '../lib/minage-bilan';
+import type { TenueTelephone } from '../lib/telephone.svelte';
 import type { Pont } from '../lib/pont';
+import { guidage } from '../lib/guidage.svelte';
 import { canal, directe, joindre } from './canal';
 
 /** `ouverture` : on demande au PC ; `inconnu` : pas (ou plus) appairé ; `relie` ; `perdu` : le PC ne répond plus. */
@@ -19,7 +22,7 @@ export const liaison = $state({
 });
 
 /** Ce que le PC partage de son carnet. */
-export const carnet = $state({ minuteurs: [] as Minuteur[], favoris: [] as string[], roche: null as BilanRoche | null });
+export const carnet = $state({ minuteurs: [] as Minuteur[], favoris: [] as string[], roche: null as BilanRoche | null, fiches: [] as FicheCourte[], tenue: null as TenueTelephone | null });
 
 const RAISONS: Record<string, string> = {
   code_perime: 'Ce code a déjà servi, ou il a plus de dix minutes. Affiche un nouveau QR code sur le PC.',
@@ -51,6 +54,10 @@ function recevoir(nom: string, donnees: any) {
     carnet.minuteurs = donnees.minuteurs ?? [];
     carnet.favoris = donnees.favoris ?? [];
     carnet.roche = donnees.roche ?? null;
+    guidage.plan = donnees.trajet ?? null;
+    guidage.arriveLe = donnees.arriveLe ?? null;
+    carnet.fiches = donnees.fiches ?? [];
+    carnet.tenue = donnees.tenue ?? null;
   }
   for (const f of abonnes.get(nom) ?? []) f(donnees as never);
 }

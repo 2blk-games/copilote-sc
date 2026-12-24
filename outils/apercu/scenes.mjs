@@ -6,6 +6,10 @@ const NOMINAL = { pwr: 'normal', wpn: 'normal', thr: 'normal', shld: 'normal', c
 const ENERGIE = { centrales: true, moteurs: true, armes: true, refroidissement: true, supportVie: true, gravite: true, capteurs: true, generateursBoucliers: true, emetteursBoucliers: true };
 
 const pied = (p = {}) => ({ sante: 1, oxygene: 0.96, faim: 0.74, soif: 0.58, temperatureC: 37, poulsBpm: 74, intoxication: 0, graviteG: 1, exterieurC: 31, radiation: 0.1, respirable: true, ...p });
+/** Une armure moyenne avec un casque léger : les classes que le Game.log annonce, du casque à la combinaison. */
+const TENUE = [['casque', 'outlaw_legacy_armor_light_helmet_01_04_04'], ['torse', 'cds_combat_medium_core_04_01_01'], ['bras', 'cds_combat_medium_arms_04_01_01'],
+  ['jambes', 'cds_combat_medium_legs_04_01_01'], ['sac', 'cds_combat_medium_backpack_02_01_01'], ['combinaison', 'rsi_odyssey_undersuit_01_01_01']].map(([emplacement, classe]) => ({ emplacement, classe }));
+export const CLE_TENUE = TENUE.map((p) => p.classe).join('+');
 const vol = (v = {}) => ({
   vitesseMs: 236, altitudeM: null, altitudeRadarM: 0, vitesseVerticaleMs: 0, cap: 128, g: 1.1, gMax: 1.8, hydrogene: 0.81, quantumCarburant: 0.68,
   boostReserves: 1, boostEngage: false, boostCritique: false, atterri: false, train: 'rentre', decouple: false, croisiere: false, ...v,
@@ -22,8 +26,8 @@ const armes = (a = {}) => ({
 
 /** Un contrat qui rapporte des plans, choisi dans le paquet missions.json par faux-jeu.mjs. */
 const contrats = (contratId) => [
-  { missionId: 'm1', contratId, titre: 'Cease and Desist (Bill Gallaway)', donneur: 'Foxwell Enforcement', objectif: 'Neutraliser les 6 cibles près de Magda' },
-  { missionId: 'm2', contratId: null, titre: 'Livraison : composants médicaux', donneur: 'Covalex Shipping', objectif: 'Livrer 4 caisses à Area18' },
+  { missionId: 'm1', contratId, titre: 'Cease and Desist (Bill Gallaway)', donneur: 'Foxwell Enforcement', objectif: 'Neutraliser les 6 cibles près de Magda', objectifs: [{ id: 'a', texte: 'Neutraliser les 6 cibles près de Magda', fait: false }], reperes: [], achats: [] },
+  { missionId: 'm2', contratId: null, titre: 'Livraison : composants médicaux', donneur: 'Covalex Shipping', objectif: 'Livrer 4 caisses à Area18', objectifs: [{ id: 'b', texte: 'Livrer 4 caisses à Area18', fait: false }], reperes: [], achats: [] },
 ];
 
 const base = (maintenant, contratId) => ({
@@ -34,13 +38,13 @@ const base = (maintenant, contratId) => ({
   mission: { titre: 'Livraison : composants médicaux', donneur: 'Covalex Shipping', objectif: 'Livrer 4 caisses à Area18', faits: 1, total: 3, finLe: maintenant + 42 * MIN },
   contrats: contrats(contratId),
   quantum: { etat: 'pret', destination: null, etaS: null, distanceM: null, armement: 1, calibrage: null },
-  vaisseau: vaisseau(), pied: pied(), vol: vol(), alarmes: { ...NOMINAL }, armes: null,
+  vaisseau: vaisseau(), pied: pied(), tenue: TENUE, vol: vol(), alarmes: { ...NOMINAL }, armes: null,
   actionsDisponibles: true, commerce: null,
 });
 
 export const SCENES = {
   vide: () => ({
-    mode: 'live', contexte: null, operateur: null, menuOuvert: false, pied: null, vol: null, alarmes: null, armes: null, actionsDisponibles: false, commerce: null,
+    mode: 'live', contexte: null, operateur: null, menuOuvert: false, pied: null, tenue: null, vol: null, alarmes: null, armes: null, actionsDisponibles: false, commerce: null,
     connexions: { telemetrie: 'connexion', gamelog: 'introuvable' }, versionJeu: null, lieu: null, solde: null, mission: null, contrats: [], quantum: null, vaisseau: null,
   }),
   croisiere: (m, c) => ({ ...base(m, c), vol: vol({ vitesseMs: 912, croisiere: true, altitudeM: 18_400, altitudeRadarM: 17_900, vitesseVerticaleMs: 42 }) }),
@@ -64,9 +68,30 @@ export const SCENES = {
     ...base(m, c), contexte: 'pied', operateur: null, vaisseau: null, vol: null, alarmes: null, quantum: null, pied: pied({ sante: 0.86, faim: 0.44, soif: 0.21, poulsBpm: 92 }),
     lieu: { chemin: ['Stanton', 'ArcCorp', 'Area18'], juridiction: 'ArcCorp', armistice: true, crimeStat: 0, source: 'telemetrie' },
   }),
+  // Dehors, sur microTech : le casque lâche avant le reste.
+  froid: (m, c) => ({
+    ...SCENES.pied(m, c), pied: pied({ sante: 0.94, poulsBpm: 104, exterieurC: -44, temperatureC: 36, respirable: true }),
+    lieu: { chemin: ['Stanton', 'microTech'], juridiction: 'microTech', armistice: false, crimeStat: 0, source: 'telemetrie' },
+  }),
+  fournaise: (m, c) => ({
+    ...SCENES.froid(m, c), pied: pied({ sante: 0.71, poulsBpm: 131, exterieurC: 164, temperatureC: 38.6, radiation: 210, respirable: false }),
+    lieu: { chemin: ['Stanton', 'Hurston', 'Aberdeen'], juridiction: null, armistice: false, crimeStat: 0, source: 'telemetrie' },
+  }),
+  // En saut vers une lune trop chaude pour la tenue portée.
+  hostile: (m, c) => ({ ...SCENES.quantum(m, c), quantum: { etat: 'voyage', destination: 'Daymar', etaS: 94, distanceM: 24_600_000_000, armement: 1, calibrage: 1 } }),
   minage: (m, c) => ({
     ...base(m, c), operateur: 'minage', vaisseau: vaisseau({ nom: 'MISC Prospector', classe: 'MISC_Prospector', constructeur: 'Musashi Industrial and Starflight Concern', boucliers: { niveau: 1, faces: [1] } }),
     lieu: { chemin: ['Stanton', 'Hurston', 'Aberdeen'], juridiction: 'Hurston Dynamics', armistice: false, crimeStat: 0, source: 'telemetrie' }, vol: vol({ vitesseMs: 3, altitudeM: 240, altitudeRadarM: 34 }),
+  }),
+  // « Très affamé » de Wikelo, tel que le jeu l'annonce : à la première étape, un objet déjà acheté.
+  wikelo: (m, c) => ({
+    ...SCENES.pied(m, c), lieu: { chemin: ['Stanton', 'microTech', 'Port Tressler'], juridiction: 'microTech', armistice: true, crimeStat: 0, source: 'telemetrie' },
+    mission: { titre: 'Très faim', donneur: 'Wikelo', objectif: 'Livrer 0/1 Smoothie aux fruits rouges à Wikelo', faits: 0, total: 2, finLe: null },
+    contrats: [{
+      missionId: 'w1', contratId: '2597ef18-f1d5-4d97-bba4-8b6f900ded50', titre: 'Très faim', donneur: 'Wikelo', objectif: 'Livrer 0/1 Smoothie aux fruits rouges à Wikelo',
+      objectifs: [{ id: 'dropoff_x_0', texte: 'Livrer 0/1 Smoothie aux fruits rouges à Wikelo', fait: false }, { id: 'dropoff_x_1', texte: 'Livrer 0/1 Glace légère d’Ermer Family Farms à Wikelo', fait: false }],
+      reperes: [], achats: [{ objet: '7441f131-fa39-452c-89a7-ef23b41fee52', quantite: 1 }],
+    }, ...contrats(c)],
   }),
   cargaison: (m, c) => ({ ...base(m, c), commerce: { scuABord: 96, dernier: 'achat', dernierLe: m - 4 * MIN } }),
   menu: (m, c) => ({ ...base(m, c), menuOuvert: true }),
@@ -89,7 +114,7 @@ export function evenements(maintenant) {
     [5, 'gamelog', 'plan_recu', { nom: 'LifeGuard Refill' }],
     [7, 'gamelog', 'quantum_arrivee', { vaisseau: 'RSI_Hermes' }],
     [9, 'gamelog', 'quantum_route', { vaisseau: 'RSI_Hermes', depart: 'ArcCorp', destination_id: '991533450110' }],
-    solde(13.9, -86_400), [14, 'gamelog', 'achat_marchandise', { boutique: 'TDD_Area18', total: 86_400, guid: 'g', quantite_scu: 96 }], [14.5, 'gamelog', 'lieu_inventaire', { code: 'Stanton3_Area18' }],
+    solde(13.9, -86_400), [14, 'gamelog', 'achat_marchandise', { boutique: 'TDD_Area18', total: 86_400, guid: 'g', quantite_scu: 96, caisses: [[32, 3]] }], [14.5, 'gamelog', 'lieu_inventaire', { code: 'Stanton3_Area18' }],
     [18, 'gamelog', 'contrat_accepte', { mission_id: 'm', titre: 'Cease and Desist (Bill Gallaway)' }],
     [22, 'telemetrie', 'mission_suivie', { titre: 'Livraison : composants médicaux' }],
     solde(26, 101_088), [26.1, 'gamelog', 'vente_marchandise', { boutique: 'TDD_Lorville', montant: 101_088, guid: 'g', quantite_scu: 96 }], [27, 'gamelog', 'lieu_inventaire', { code: 'Stanton1_Lorville' }],
@@ -97,7 +122,7 @@ export function evenements(maintenant) {
     [36, 'gamelog', 'vaisseau_quitte', { vaisseau: 'MISC_Prospector' }], [36.1, 'telemetrie', 'lieu', { chemin: ['Stanton', 'ArcCorp', 'Area18'] }],
     [40, 'gamelog', 'lieu_inventaire', { code: 'TheCollectorAsteroid_Stanton4' }],
     [44, 'gamelog', 'contrat_accepte', { mission_id: 'm0', titre: 'Livraison : composants médicaux' }],
-    solde(44.4, -86_400), [44.5, 'gamelog', 'achat_marchandise', { boutique: 'TDD_Area18', total: 86_400, guid: 'g', quantite_scu: 96 }], [45, 'gamelog', 'lieu_inventaire', { code: 'Stanton3_Area18' }],
+    solde(44.4, -86_400), [44.5, 'gamelog', 'achat_marchandise', { boutique: 'TDD_Area18', total: 86_400, guid: 'g', quantite_scu: 96, caisses: [[32, 3]] }], [45, 'gamelog', 'lieu_inventaire', { code: 'Stanton3_Area18' }],
     [47, 'gamelog', 'entree_univers', {}],
     [48, 'gamelog', 'version_jeu', { version: '5.0.0' }],
   ];
@@ -110,6 +135,12 @@ export function evenements(maintenant) {
     return { id: 1000 - i, ts_ms: Math.round(maintenant - min * MIN), source, genre, version_jeu: '5.0.0', donnees: d };
   });
 }
+
+/** Un trajet en cours vers Levski, par la station de portail, avec les noms d'une traduction du jeu. */
+export const trajet = () => ({ de: '', vers: '', index: 0, dedans: false, etapes: [
+  { nom: 'Porte de Nyx', titre: 'Nyx Gateway', systeme: 'stanton', km: 41_000_000, noms: ['porte de nyx', 'nyx gateway'], autour: [], puis: 'Nyx' },
+  { nom: 'Levski', titre: 'Levski', systeme: 'nyx', km: 22_000_000, noms: ['levski'], autour: ['delamar'], puis: null },
+] });
 
 /** Le carnet de l'écran Session (stockage local) : minuteurs en cours et finis, tournée, équipage, affaires. */
 export function carnet(maintenant) {

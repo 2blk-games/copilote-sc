@@ -2,6 +2,7 @@
 
 mod commandes;
 mod config;
+mod controle;
 mod etat;
 mod hidhide;
 mod hologrammes;
@@ -10,6 +11,7 @@ mod ia_app;
 mod lancement;
 mod modele_stick;
 mod moteur;
+mod raccourcis;
 mod secret;
 mod telephone_app;
 mod traduction;
@@ -279,73 +281,13 @@ async fn stats_journal(p: Etat<'_>) -> Result<StatsJournal, String> {
     .map_err(|e| e.to_string())?
 }
 
-#[derive(Serialize)]
-struct BilanImport {
-    fichiers: usize,
-    evenements: usize,
-}
-
-/// Importe les anciens journaux (`logbackups`) pas encore lus. Sans doublon : relancer ne fait rien.
+/// Importe toutes les anciennes parties (`logbackups`) pas encore lues. Sans doublon.
 #[tauri::command]
-async fn importer_historique(p: Etat<'_>) -> Result<BilanImport, String> {
+async fn importer_historique(p: Etat<'_>) -> Result<moteur::BilanImport, String> {
     let p = Arc::clone(&p);
-    tauri::async_runtime::spawn_blocking(move || {
-        let dossier = p
-            .config
-            .lock()
-            .unwrap()
-            .dossier_jeu
-            .clone()
-            .ok_or("dossier du jeu non réglé")?;
-        let mut fichiers: Vec<_> = std::fs::read_dir(dossier.join("logbackups"))
-            .map_err(|e| e.to_string())?
-            .flatten()
-            .map(|e| e.path())
-            .filter(|f| f.extension().is_some_and(|x| x == "log"))
-            .collect();
-        fichiers.sort();
-        let mut bilan = BilanImport {
-            fichiers: 0,
-            evenements: 0,
-        };
-        for f in fichiers {
-            let cle = format!(
-                "import:{}",
-                f.file_name().unwrap_or_default().to_string_lossy()
-            );
-            let deja = p
-                .journal
-                .lock()
-                .unwrap()
-                .as_ref()
-                .and_then(|j| j.meta(&cle).ok().flatten())
-                .is_some();
-            if deja {
-                continue;
-            }
-            let lignes = gamelog::lire_fichier_entier(&f).map_err(|e| e.to_string())?;
-            let mut fusion = Fusion::default();
-            let lot: Vec<_> = lignes
-                .iter()
-                .filter_map(|l| {
-                    if fusion.deja_connu(l) {
-                        return None;
-                    }
-                    fusion.appliquer_ligne(l);
-                    Some(moteur::evenement_journal(l, fusion.version()))
-                })
-                .collect();
-            let mut j = p.journal.lock().unwrap();
-            let j = j.as_mut().ok_or("journal indisponible")?;
-            bilan.evenements += j.ajouter(&lot).map_err(|e| e.to_string())?;
-            j.ecrire_meta(&cle, &chrono::Utc::now().to_rfc3339())
-                .map_err(|e| e.to_string())?;
-            bilan.fichiers += 1;
-        }
-        Ok(bilan)
-    })
-    .await
-    .map_err(|e| e.to_string())?
+    tauri::async_runtime::spawn_blocking(move || moteur::importer(&p, None))
+        .await
+        .map_err(|e| e.to_string())?
 }
 
 /// Ouvre (ou ramène devant) une fenêtre détachée : `ecran` (tableau de bord complet du 2e écran)
@@ -427,9 +369,47 @@ async fn declencher_action(
     envoyer_action(&p, nom, maintien_ms, "pc").await
 }
 
+/// Temps laissé au vaisseau pour réagir à une action avant de noter ce qui a changé (une porte ou un
+/// train mettent quelques secondes).
+const DELAI_EFFET: Duration = Duration::from_secs(5);
+
+/// Les états du vaisseau que la télémétrie transmet et qu'une action peut changer.
+fn etats_commandes(e: &etat::EtatDirect) -> serde_json::Map<String, serde_json::Value> {
+    let v = e.vaisseau.as_ref();
+    let portes = v.and_then(|v| v.portes.as_ref());
+    let energie = v.and_then(|v| v.energie.as_ref());
+    let vol = e.vol.as_ref();
+    let serde_json::Value::Object(m) = serde_json::json!({
+        "feux": v.map(|v| v.lumieres),
+        "portes_ouvertes": portes.map(|p| p.ouvertes),
+        "portes_verrouillees": portes.map(|p| p.verrouillees),
+        "mode": v.and_then(|v| v.mode_maitre),
+        "centrales": energie.map(|e| e.centrales),
+        "moteurs": energie.map(|e| e.moteurs),
+        "armes": energie.map(|e| e.armes),
+        "boucliers": energie.map(|e| e.generateurs_boucliers),
+        "train": vol.and_then(|v| v.train),
+        "decouple": vol.map(|v| v.decouple),
+    }) else {
+        unreachable!("objet JSON")
+    };
+    m
+}
+
+/// Ce qui a changé entre deux relevés : `{"decouple": true}` donne la nouvelle valeur.
+fn effets(
+    avant: &serde_json::Map<String, serde_json::Value>,
+    apres: serde_json::Map<String, serde_json::Value>,
+) -> serde_json::Map<String, serde_json::Value> {
+    apres
+        .into_iter()
+        .filter(|(cle, v)| avant.get(cle) != Some(v))
+        .collect()
+}
+
 /// Le seul chemin vers `TriggerGameAction`, pour le PC comme pour le téléphone (`depuis`).
 async fn envoyer_action(
-    p: &Partage,
+    p: &Arc<Partage>,
     nom: String,
     maintien_ms: Option<u32>,
     depuis: &str,
@@ -454,17 +434,61 @@ async fn envoyer_action(
         .unwrap()
         .clone()
         .ok_or("télémétrie non connectée")?;
+    let avant = etats_commandes(&p.etat.lock().unwrap());
     let statut = telemetrie::declencher_action(&rx, &nom, maintien_ms).await?;
-    if let Some(j) = p.journal.lock().unwrap().as_mut() {
-        let _ = j.ajouter(&[journal::NouvelEvenement {
-            ts_ms: chrono::Utc::now().timestamp_millis(),
-            source: "app".into(),
-            genre: "action_envoyee".into(),
-            version_jeu: None,
-            donnees: serde_json::json!({ "action": nom, "statut": statut, "depuis": depuis }),
-        }]);
-    }
+    noter_action(p, avant, nom, statut, depuis.to_owned());
     Ok(statut)
+}
+
+/// Note l'action au journal, avec ce qui a changé dans le vaisseau peu après. « ok » veut seulement dire
+/// que le jeu a reçu l'action : c'est `change` qui dit si elle a eu un effet visible.
+fn noter_action(
+    p: &Arc<Partage>,
+    avant: serde_json::Map<String, serde_json::Value>,
+    nom: String,
+    statut: &'static str,
+    depuis: String,
+) {
+    let ts_ms = chrono::Utc::now().timestamp_millis();
+    let p = Arc::clone(p);
+    tauri::async_runtime::spawn(async move {
+        let mut donnees = serde_json::json!({ "action": nom, "statut": statut, "depuis": depuis });
+        if statut == "ok" {
+            tokio::time::sleep(DELAI_EFFET).await;
+            let apres = etats_commandes(&p.etat.lock().unwrap());
+            donnees["change"] = effets(&avant, apres).into();
+        }
+        if let Some(j) = p.journal.lock().unwrap().as_mut() {
+            let _ = j.ajouter(&[journal::NouvelEvenement {
+                ts_ms,
+                source: "app".into(),
+                genre: "action_envoyee".into(),
+                version_jeu: None,
+                donnees,
+            }]);
+        }
+    });
+}
+
+/// Copie un texte dans le presse-papiers du PC, sur un clic du joueur. Fait par le moteur : les fenêtres
+/// de l'app ne prennent pas le focus, et la vue web refuse de copier sans lui.
+#[tauri::command]
+async fn copier_texte(texte: String) -> Result<(), String> {
+    copier(texte).await
+}
+
+async fn copier(texte: String) -> Result<(), String> {
+    let texte: String = texte
+        .chars()
+        .filter(|c| !c.is_control())
+        .take(200)
+        .collect();
+    tauri::async_runtime::spawn_blocking(move || {
+        arboard::Clipboard::new().and_then(|mut c| c.set_text(texte))
+    })
+    .await
+    .map_err(|e| e.to_string())?
+    .map_err(|e| format!("copie impossible : {e}"))
 }
 
 /// Quelle fenêtre peut appeler quelle commande de l'app. Les `capabilities` ne couvrent que les
@@ -480,7 +504,10 @@ fn commande_permise(fenetre: &str, commande: &str) -> bool {
                 && !commande.starts_with("lancement_")
                 && !commande.starts_with("telephone_")
                 && !commande.ends_with("_visage")
-                && commande != "regler_hud"
+                && !matches!(
+                    commande,
+                    "regler_hud" | "regler_raccourcis" | "revenir_au_jeu"
+                )
         }
     }
 }
@@ -502,12 +529,16 @@ pub fn run() {
             fenetre_focusable,
             actions_jeu,
             declencher_action,
+            copier_texte,
+            controle::lire_controle,
+            controle::comparer_fiches,
             ia_app::ia_etat,
             ia_app::ia_enregistrer_cle,
             ia_app::ia_enregistrer_reglages,
             ia_app::ia_demander,
             ia_app::ia_resultat_outil,
             ia_app::ia_annuler,
+            traduction::noms_du_jeu,
             traduction::lire_traductions,
             traduction::installer_traduction,
             traduction::activer_traduction,
@@ -525,6 +556,8 @@ pub fn run() {
             modele_stick::telecharger_modele_stick,
             modele_stick::modele_stick,
             hud::regler_hud,
+            raccourcis::regler_raccourcis,
+            raccourcis::revenir_au_jeu,
             lancement::lancement_gremlin,
             lancement::lancement_ouvrir_gremlin,
             lancement::lancement_fermer_gremlin,
@@ -554,11 +587,16 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
+        // Aucun droit donné aux fenêtres : seul `raccourcis.rs` s'en sert.
+        .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         // Fermer la fenêtre principale quitte l'app, même si une fenêtre détachée est ouverte :
         // sinon le processus survit et single_instance empêche de rouvrir l'app.
         .on_window_event(|fenetre, evenement| {
             if fenetre.label() == "principale" && matches!(evenement, WindowEvent::Destroyed) {
                 fenetre.app_handle().exit(0);
+            }
+            if fenetre.label() == "principale" && matches!(evenement, WindowEvent::Focused(true)) {
+                raccourcis::clavier_recu(fenetre);
             }
         })
         .setup(|app| {
@@ -618,6 +656,26 @@ mod tests {
     }
 
     #[test]
+    fn l_effet_d_une_action_est_ce_qui_a_change() {
+        let releve = |decouple: bool| {
+            serde_json::json!({ "decouple": decouple, "feux": true, "train": null })
+                .as_object()
+                .unwrap()
+                .clone()
+        };
+        assert!(effets(&releve(false), releve(false)).is_empty());
+        let e = effets(&releve(false), releve(true));
+        assert_eq!(
+            serde_json::Value::from(e),
+            serde_json::json!({ "decouple": true })
+        );
+        // Hors vaisseau, tout est inconnu, rien n'est inventé.
+        assert!(etats_commandes(&Fusion::default().etat())
+            .values()
+            .all(|v| v.is_null()));
+    }
+
+    #[test]
     fn le_hud_ne_fait_que_lire_et_l_ia_est_a_la_principale() {
         assert!(commande_permise(hud::ETIQUETTE, "etat_courant"));
         for c in [
@@ -626,7 +684,10 @@ mod tests {
             "enregistrer_config",
             "ecrire_profil_commandes",
             "declencher_action",
+            "copier_texte",
             "regler_hud",
+            "regler_raccourcis",
+            "revenir_au_jeu",
             "lancement_masquer",
             "telephone_inviter",
         ] {
@@ -637,6 +698,7 @@ mod tests {
         assert!(!commande_permise("f-ecran", "lancement_ouvrir_gremlin"));
         assert!(!commande_permise("f-ecran", "enregistrer_visage"));
         assert!(!commande_permise("f-ecran", "telephone_inviter"));
+        assert!(!commande_permise("f-ecran", "regler_raccourcis"));
         assert!(commande_permise("f-ecran", "fenetre_focusable"));
         assert!(commande_permise("f-panneau-actions", "declencher_action"));
     }

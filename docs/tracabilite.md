@@ -62,7 +62,8 @@ Revérifier = une PR qui passe `verifie_pour` à la nouvelle version et `verifie
 
 - **Dans le dépôt** : `docs/etat-patch.md`, régénéré par la CI, un tableau de toutes les fonctionnalités, règles, guides et types de données avec leur statut.
 - **À chaque patch** : le script ouvre une issue GitHub « Vérification 5.1.0 » avec une case à cocher par objet à revérifier, et le label `patch:5.1.0` suit les PR qui la traitent. Une étiquette Git `jeu-5.1.0` marque le commit où tout est revérifié.
-- **Dans l'app** : une page « État par patch » et un badge discret sur chaque écran dont la fonctionnalité est à revérifier ; un guide à revérifier porte un bandeau.
+- **Dans l'app, fait** : le contrôle après une mise à jour du jeu (ADR 0025), par composant, dans Paramètres › Après une mise à jour.
+- **Dans l'app, prévu** : une page « État par patch » et un badge discret sur chaque écran dont la fonctionnalité est à revérifier ; un guide à revérifier porte un bandeau.
 - **Dans `CHANGELOG.md`** : chaque version de l'app indique pour quelle version du jeu elle a été validée.
 
 ## 6. Contrôles de la CI

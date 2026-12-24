@@ -1,6 +1,7 @@
 // Plans, récompenses de contrats et échanges Wikelo. Aucun accès au jeu ni à l'interface : on
 // donne le paquet du patch et ce que le joueur a réglé, on reçoit des listes prêtes à afficher.
 export * from './types';
+export * from './deroule';
 import type { Contrat, Emplacement, Exigence, Matiere, Nom, PaquetMissions, Plan } from './types';
 
 /** Le nom français officiel s'il existe, sinon l'anglais. */

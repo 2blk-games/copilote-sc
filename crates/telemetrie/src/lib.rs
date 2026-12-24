@@ -21,9 +21,16 @@ pub use sc_telemetry_client::PassphraseError;
 pub const ADRESSE: &str = "127.0.0.1:2942";
 
 const ATTRIBUT_PASSPHRASE: &str = "GameTelemetryPassphrase";
+/// Option « Game Telemetry Actions » du jeu, telle qu'il l'enregistre dans le profil.
+const ATTRIBUT_ACTIONS: &str = "GameTelemetryTriggerActions";
 
 /// Cherche le mot de passe dans le contenu d'un `attributes.xml`. `None` s'il n'y est pas.
 pub fn passphrase_dans_xml(xml: &str) -> Option<String> {
+    attribut_dans_xml(xml, ATTRIBUT_PASSPHRASE)
+}
+
+/// La valeur d'un réglage d'`attributes.xml`, sans les blancs autour. `None` s'il manque ou est vide.
+fn attribut_dans_xml(xml: &str, cherche: &str) -> Option<String> {
     let mut lecteur = quick_xml::Reader::from_str(xml);
     loop {
         match lecteur.read_event() {
@@ -34,7 +41,7 @@ pub fn passphrase_dans_xml(xml: &str) -> Option<String> {
                         .flatten()
                         .and_then(|a| a.unescape_value().ok().map(|v| v.into_owned()))
                 };
-                if attr("name").as_deref() == Some(ATTRIBUT_PASSPHRASE) {
+                if attr("name").as_deref() == Some(cherche) {
                     return attr("value")
                         .map(|v| v.trim().to_owned())
                         .filter(|v| !v.is_empty());
@@ -83,6 +90,15 @@ pub fn passphrase_du_profil(canal: &Path) -> Option<String> {
             .ok()
             .and_then(|x| passphrase_dans_xml(&x))
     })
+}
+
+/// Le profil le plus récent laisse-t-il les applications envoyer des actions au jeu ?
+pub fn actions_du_profil(canal: &Path) -> bool {
+    fichiers_profil(canal)
+        .first()
+        .and_then(|f| std::fs::read_to_string(f).ok())
+        .and_then(|x| attribut_dans_xml(&x, ATTRIBUT_ACTIONS))
+        .is_some_and(|v| v == "1")
 }
 
 /// Vérifie un mot de passe collé à la main (ASCII imprimable, longueur maximale).

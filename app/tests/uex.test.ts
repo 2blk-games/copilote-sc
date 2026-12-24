@@ -34,7 +34,7 @@ describe('relevés UEX', () => {
       locations: [{ id_vehicle: 5, id_terminal: 2, vehicle_name: 'Cutlass Black', terminal_name: 'Loueur', price_rent: 50 }],
       vehicules: [{ id: 5, uuid: 'v-5' }],
     });
-    expect(r.map((x) => [x.uuid, x.prix_achat, x.prix_location])).toEqual([['v-5', 1000, undefined], ['v-5', undefined, 50]]);
+    expect(r.map((x) => [x.uuid, x.prix_achat, x.prix_location, x.vehicule])).toEqual([['v-5', 1000, undefined, true], ['v-5', undefined, 50, true]]);
   });
 });
 

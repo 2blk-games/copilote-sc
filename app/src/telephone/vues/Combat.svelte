@@ -1,8 +1,9 @@
 <script lang="ts">
-  // En combat : la coque et ses boucliers, l'état des armes, et les leurres en très gros sous le pouce.
-  // Les priorités d'énergie du jeu complètent, une touche par système.
+  // En combat : la coque et ses boucliers, l'état des armes, et les leurres en très gros.
+  // En 5.0 le jeu n'ouvre pas les leurres aux applis : les deux cases disent alors ce qu'il en reste.
   import { formatNombre } from '@copilote/ui';
-  import { commande, MAINTIEN_MS, RACCOURCIS, suivreActions } from '../../lib/commande.svelte';
+  import { basculesTelephone } from '../bascules';
+  import { commande, proposee, RACCOURCIS, suivreActions } from '../../lib/commande.svelte';
   import { etat } from '../../lib/etat.svelte';
   import { liaison } from '../liaison.svelte';
   import Coque from '../Coque.svelte';
@@ -19,7 +20,13 @@
   const armes = $derived(etat.armes?.liste.filter((a) => a.dansGroupe) ?? []);
   const pretes = $derived(armes.filter((a) => a.prete).length);
   const reste = (genre: 'leurre' | 'brouillage') => etat.armes?.leurres.find((x) => x.genre === genre)?.quantite ?? null;
-  const g = RACCOURCIS.energie.groupes;
+  const MODES = { nav: 'NAV', scm: 'SCM', furtif: 'Furtif' } as const;
+  // Rien ici qui coupe un système ou ouvre une porte : une touche ratée en combat ne doit pas éteindre le vaisseau.
+  const touches = $derived([
+    { nom: 'NAV / SCM', icone: 'vitesse' as const, action: RACCOURCIS.commandes.mode, mot: etat.vaisseau?.modeMaitre ? MODES[etat.vaisseau.modeMaitre] : null },
+    ...['couple', 'feux', 'verrou'].flatMap((id) => basculesTelephone(etat).filter((b) => b.id === id)).map((b) => ({ ...b, mot: b.allume == null ? null : b.mot })),
+  ].filter((t) => proposee(t.action)));
+  const leurresFermes = $derived(commande.recues && !proposee(RACCOURCIS.defense.leurre) && !proposee(RACCOURCIS.defense.brouillage));
 </script>
 
 <div class="t-vue combat">
@@ -40,10 +47,10 @@
       {const n = $derived(reste(d.genre))}
       <div class="grosse"><Touche nom={d.nom} icone={d.icone} action={RACCOURCIS.defense[d.genre]} mot={n == null ? null : n === 0 ? 'Vide' : `Reste ${n}`} alerte={missile.ton === 'danger' && d.genre === 'leurre' && commande.deverrouille} /></div>
     {/each}
-    <Touche nom="Priorité boucliers" action={g.boucliers.max} maintienMs={MAINTIEN_MS} />
-    <Touche nom="Priorité armes" action={g.armes.max} maintienMs={MAINTIEN_MS} />
-    <Touche nom="Priorité moteurs" action={g.moteurs.max} maintienMs={MAINTIEN_MS} />
-    <Touche nom="Énergie égale" action={RACCOURCIS.energie.remise} />
+    {#each touches as t, i (t.action)}
+      {#if i === touches.length - 1 && touches.length % 2 === 1}<div class="large"><Touche {...t} /></div>{:else}<Touche {...t} />{/if}
+    {/each}
+    {#if liaison.actions && etat.actionsDisponibles && leurresFermes}<p class="avis doux">Leurres à larguer avec tes touches : le jeu ne les ouvre pas aux applis. Ici, ce qu'il en reste.</p>{/if}
   </section>
 </div>
 
@@ -62,16 +69,20 @@
   dd.bas { color: var(--c-danger); }
   .touches { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(3.4rem, auto); gap: 8px; min-height: 0; }
   .grosse { display: grid; min-height: 7.6rem; }
+  /* Nombre impair de touches : la dernière prend la rangée, pas de case vide à côté. */
+  .large { grid-column: 1 / -1; display: grid; }
   .grosse :global(.touche) { flex-direction: column; justify-content: center; gap: 0.5rem; text-align: center; }
   .grosse :global(.textes) { max-width: 100%; }
   .grosse :global(svg) { width: 34px; height: 34px; }
   .grosse :global(b) { font-size: 1.45rem; }
   .grosse :global(small) { font-size: 1.15rem; }
   .avis { grid-column: 1 / -1; align-self: center; font-size: var(--t-mini); color: var(--c-attention-texte); }
+  .avis.doux { color: var(--c-texte-doux); }
   @media (orientation: landscape) {
     .combat { grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 0.9fr) minmax(0, 1.6fr); }
-    .touches { grid-column: auto; grid-template-rows: minmax(0, 1.8fr) minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
-    .touches:has(.avis) { grid-template-rows: auto minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr); }
+    .touches { grid-column: auto; grid-template-rows: minmax(0, 1.8fr); grid-auto-rows: minmax(0, 1fr); gap: 6px; }
+    .touches:has(> .avis:first-child) { grid-template-rows: auto minmax(0, 1.6fr); }
+    .avis.doux { align-self: end; }
     .grosse { min-height: 0; }
     .touches :global(.touche) { min-height: 0; }
   }

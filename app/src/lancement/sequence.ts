@@ -36,6 +36,8 @@ export interface Etape {
   preparer?: () => Promise<unknown>;
   /** Touche à un réglage du jeu : jamais faite par la préparation à l'ouverture de l'app. */
   surClicSeulement?: boolean;
+  /** Préparée aussi quand elle est déjà prête, si le joueur vient de cliquer : il attend de voir le résultat. */
+  memePrete?: boolean;
   /** Temps laissé à un programme pour s'ouvrir après `preparer`. */
   delaiMs?: number;
   /** Ce que montre la fiche de l'étape choisie, sous ses gestes. `agir` exécute un geste du joueur puis relit l'étape. */
@@ -66,7 +68,8 @@ const dormir = (ms: number) => new Promise<void>((ok) => setTimeout(ok, ms));
 /** Prépare une étape et rend son constat final. */
 export async function preparerEtape(e: Etape, { auto = false, attendre = dormir }: Partial<Options> = {}): Promise<Constat> {
   let c = await verifier(e);
-  if (c.statut !== 'a_faire' || !e.preparer || (auto && e.surClicSeulement)) return c;
+  const utile = c.statut === 'a_faire' || (c.statut === 'pret' && e.memePrete && !auto);
+  if (!utile || !e.preparer || (auto && e.surClicSeulement)) return c;
   try {
     await e.preparer();
   } catch (err) {
