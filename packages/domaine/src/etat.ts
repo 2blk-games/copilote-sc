@@ -65,6 +65,14 @@ export interface Pied {
   respirable: boolean;
 }
 
+export type Emplacement = 'casque' | 'torse' | 'bras' | 'jambes' | 'sac' | 'combinaison';
+
+/** Une pièce portée : où elle est, et sa classe dans le jeu, couleur comprise (`cds_combat_medium_core_04_01_01`). */
+export interface PiecePortee {
+  emplacement: Emplacement;
+  classe: string;
+}
+
 export interface Vol {
   vitesseMs: number;
   altitudeM: number | null;
@@ -142,6 +150,8 @@ export interface EtatDirect {
   quantum: Quantum | null;
   vaisseau: Vaisseau | null;
   pied: Pied | null;
+  /** Les pièces d'armure portées, du casque aux jambes (Game.log) ; null tant que le jeu n'a pas annoncé le personnage. */
+  tenue: PiecePortee[] | null;
   vol: Vol | null;
   alarmes: Alarmes | null;
   armes: Armes | null;
@@ -172,6 +182,7 @@ export const ETAT_VIDE: EtatDirect = {
   operateur: null,
   menuOuvert: false,
   pied: null,
+  tenue: null,
   vol: null,
   alarmes: null,
   armes: null,

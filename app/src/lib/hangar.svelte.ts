@@ -44,7 +44,7 @@ export function enregistrerFlotte() {
   }
 }
 
-window.addEventListener('storage', (e) => {
+globalThis.addEventListener?.('storage', (e) => { // absent des tests, sans fenêtre
   if (e.key === CLE) maFlotte.liste = lire();
 });
 

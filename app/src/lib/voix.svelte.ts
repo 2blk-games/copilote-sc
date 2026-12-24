@@ -4,6 +4,7 @@
 import { boucliersCoupes, type EtatDirect } from '@copilote/domaine';
 import { etat } from './etat.svelte';
 import { reglages } from './reglages.svelte';
+import { alerteTenue } from './tenue.svelte';
 
 export interface AlerteVocale {
   id: string;
@@ -18,6 +19,9 @@ export const ALERTES: AlerteVocale[] = [
   { id: 'coque', nom: 'Coque sous 25 %', phrase: 'Coque critique', condition: (e) => (e.vaisseau?.coque ?? 1) < 0.25 },
   { id: 'oxygene', nom: 'Oxygène sous 25 %', phrase: 'Oxygène bas', condition: (e) => (e.pied?.oxygene ?? 1) < 0.25 },
   { id: 'sante', nom: 'Santé sous 30 %', phrase: 'Santé basse', condition: (e) => (e.pied?.sante ?? 1) < 0.3 },
+  // À pied, sur une mesure du jeu ; en route, une seule fois par destination, sur une estimation ou un relevé.
+  { id: 'tenue', nom: 'Trop chaud, trop froid ou irradié pour ta tenue', phrase: 'Attention, ta tenue ne tient pas ici', condition: () => alerteTenue()?.origine === 'mesure' },
+  { id: 'tenue_avant', nom: 'Destination trop hostile pour ta tenue', phrase: 'Ta tenue risque de ne pas suffire là-bas', condition: () => { const a = alerteTenue(); return !!a && a.origine !== 'mesure'; } },
   { id: 'hydrogene', nom: 'Hydrogène sous 15 %', phrase: 'Carburant bas', condition: (e) => (e.vol?.hydrogene ?? 1) < 0.15 },
 ];
 

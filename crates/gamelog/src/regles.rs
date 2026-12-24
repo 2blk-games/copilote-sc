@@ -25,6 +25,13 @@ fn nombre(c: &Captures, i: usize) -> Option<f64> {
     c.get(i)?.as_str().parse().ok()
 }
 
+/// L'identifiant d'un objet du joueur en jeu ; None pour ceux du personnage affiché dans le menu
+/// (`200000000218`…), qui ne porte pas la vraie tenue.
+fn objet_reel(c: &Captures, i: usize) -> Option<String> {
+    let id = texte(c, i);
+    (!(id.len() == 12 && id.starts_with("20000000"))).then_some(id)
+}
+
 /// Préfixe commun des notifications du HUD (une seule ligne par notification ; la ligne
 /// indentée qui la répète ne commence pas par ce texte).
 const NOTIF: &str = r#"<SHUDEvent_OnNotification> Added notification ""#;
@@ -224,6 +231,53 @@ static REGLES: LazyLock<Vec<Regle>> = LazyLock::new(|| {
             |c| {
                 Some(Evenement::VaisseauQuitte {
                     vaisseau: texte(c, 1),
+                })
+            },
+        ),
+        // La tenue portée. Le personnage du menu est annoncé pareil, avec des identifiants à lui :
+        // `objet_reel` les écarte. Un `Status[local]` est un aperçu, avant la réponse du serveur.
+        r(
+            "corps_recree",
+            "<AttachmentReceived>|Port[Body_ItemPort]",
+            r"<AttachmentReceived>.*Attachment\[[^,\]]+, [^,\]]+, (\d+)\] Status\[persistent\] Port\[Body_ItemPort\]",
+            |c| objet_reel(c, 1).map(|_| Evenement::CorpsRecree),
+        ),
+        r(
+            "armure_portee",
+            "<AttachmentReceived>|Status[persistent]",
+            r"<AttachmentReceived>.*Attachment\[[^,\]]+, ([A-Za-z0-9_-]+), (\d+)\] Status\[persistent\] Port\[(Armor_Undersuit|Armor_Helmet|Armor_Torso|Armor_Arms|Armor_Legs|backpack)\]",
+            |c| {
+                Some(Evenement::ArmurePortee {
+                    emplacement: match &c[3] {
+                        "Armor_Undersuit" => "combinaison",
+                        "Armor_Helmet" => "casque",
+                        "Armor_Torso" => "torse",
+                        "Armor_Arms" => "bras",
+                        "Armor_Legs" => "jambes",
+                        _ => "sac",
+                    },
+                    classe: texte(c, 1),
+                    objet: objet_reel(c, 2)?,
+                })
+            },
+        ),
+        r(
+            "objet_en_main",
+            "<AttachmentReceived>|Status[persistent]",
+            r"<AttachmentReceived>.*Attachment\[[^,\]]+, [^,\]]+, (\d+)\] Status\[persistent\] Port\[(?:weapon_attach_hand_\w+|helmethook_attach)\]",
+            |c| {
+                Some(Evenement::ObjetDetache {
+                    objet: objet_reel(c, 1)?,
+                })
+            },
+        ),
+        r(
+            "objet_range",
+            "<Add Inventory Management Move>|LocallyDetached[Yes]",
+            r"<Add Inventory Management Move>.*Type\[Store\].*StoredEntity\[\w+?_(\d{9,})\] LocallyDetached\[Yes\]",
+            |c| {
+                Some(Evenement::ObjetDetache {
+                    objet: objet_reel(c, 1)?,
                 })
             },
         ),

@@ -24,6 +24,9 @@ Validée pour le jeu : 5.0.0 par tests et en images. Pas encore essayée en jeu.
 - Hangar, nouvelle vue « Armures » : ce que chaque classe arrête, et les ensembles triés par froid ou chaleur supportés. Tape la température qu'il fait dehors pour ne garder que les armures qui tiennent.
 - Hangar, nouvelle vue « Comparer » : jusqu'à quatre vaisseaux côte à côte (dégâts, missiles, boucliers, blindage, vitesses, saut quantique, hydrogène, soute), la meilleure valeur de chaque ligne mise en avant. Ton vaisseau du moment et ceux de ta flotte s'ajoutent d'un clic.
 - Trading, nouvelle vue « Loi » : là où tu es, ce qu'il est interdit de transporter, les substances contrôlées et leur seuil, ce que coûte la fourrière, et la liste des infractions du jeu avec leurs mérites de prison. Les montants des amendes ne sont pas montrés, les fichiers du jeu ne les donnent pas de façon sûre.
+- À pied : l'hologramme montre l'armure que tu portes vraiment, pièce par pièce, et change quand tu te changes. Le premier affichage d'une tenue demande quelques secondes ; en attendant, l'écran dit qu'il montre une armure d'exemple.
+- À pied et téléphone : ce que ta tenue supporte (froid, chaleur, radiations) et la part des dégâts qu'elle arrête, avec son point faible.
+- Alerte de climat : sur place, quand la température mesurée dépasse ce que ta tenue supporte ; et avant d'arriver sur une planète trop chaude ou trop froide. Avant l'arrivée, le chiffre est une estimation, remplacée par tes propres relevés dès que tu y as marché.
 
 ## 0.11.0 · Le Trading et le minage à pied refaits dans l'app
 

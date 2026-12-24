@@ -26,3 +26,4 @@ Modèle : Contexte, Décision, Conséquences, Statut (proposée, acceptée, remp
 | [0019](0019-trading-dessine-par-l-app.md) | Trading dessiné par l'app (liste et fiche), suivi des achats et des ventes rejoué depuis le journal de l'app ; la page v1 n'est plus montée dans Trading | Acceptée |
 | [0020](0020-panneau-sur-telephone.md) | Un téléphone du réseau local devient un panneau tactile : page chiffrée servie par le PC, jumelage par QR code, éteint par défaut | Acceptée |
 | [0021](0021-l-app-dit-quelle-version-elle-est.md) | Le numéro de version toujours visible dans le menu, l'origine de la construction (publiée, essai numéroté) écrite à la compilation | Acceptée |
+| [0024](0024-tenue-portee-et-alerte-de-climat.md) | La tenue portée vient du Game.log ; son hologramme est généré sur le PC ; alerte de climat sur place (mesure) et avant l'arrivée (relevés du joueur, sinon estimation) | Acceptée |

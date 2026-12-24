@@ -2,6 +2,7 @@
 // et commandes. Le chemin (liaison directe ou HTTPS) est l'affaire de canal.ts.
 import type { Minuteur } from '@copilote/session';
 import type { BilanRoche } from '../lib/minage-bilan';
+import type { TenueTelephone } from '../lib/telephone.svelte';
 import type { Pont } from '../lib/pont';
 import { canal, directe, joindre } from './canal';
 
@@ -19,7 +20,7 @@ export const liaison = $state({
 });
 
 /** Ce que le PC partage de son carnet. */
-export const carnet = $state({ minuteurs: [] as Minuteur[], favoris: [] as string[], roche: null as BilanRoche | null });
+export const carnet = $state({ minuteurs: [] as Minuteur[], favoris: [] as string[], roche: null as BilanRoche | null, tenue: null as TenueTelephone | null });
 
 const RAISONS: Record<string, string> = {
   code_perime: 'Ce code a déjà servi, ou il a plus de dix minutes. Affiche un nouveau QR code sur le PC.',
@@ -51,6 +52,7 @@ function recevoir(nom: string, donnees: any) {
     carnet.minuteurs = donnees.minuteurs ?? [];
     carnet.favoris = donnees.favoris ?? [];
     carnet.roche = donnees.roche ?? null;
+    carnet.tenue = donnees.tenue ?? null;
   }
   for (const f of abonnes.get(nom) ?? []) f(donnees as never);
 }
