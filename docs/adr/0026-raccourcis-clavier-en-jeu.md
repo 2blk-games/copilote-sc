@@ -30,4 +30,4 @@ Premier essai de Nate (0.11.9) : rien ne se passe en jeu. Relevé sur son PC, je
 - **Écartés** : le crochet clavier global (`WH_KEYBOARD_LL`) et la lecture brute en arrière-plan (`RIDEV_INPUTSINK`), qui font passer toute la frappe du joueur par l'app.
 - **Passer devant** : sans `WM_HOTKEY`, Windows peut refuser le clavier à l'app. Elle se rattache alors un instant à la file du programme de devant (`AttachThreadInput`) ; en dernier recours, elle se pose par-dessus le jeu sans le clavier. Toujours aucune touche simulée.
 - **Trace** : chaque appui va au journal (genre `raccourci` : par quel chemin, clavier obtenu ou non).
-- **Vérification** : `crates/raccourcis/examples/faux_jeu.rs`, lancé par la CI sur un vrai Windows, joue un faux jeu qui coupe les raccourcis. À confirmer dans Star Citizen.
+- **Vérification** : `crates/raccourcis/examples/faux_jeu.rs`, lancé par la CI sur un vrai Windows, joue un faux jeu qui coupe les raccourcis. Windows n'y refuse jamais le passage devant : les deux secours ne sont pas éprouvés. À confirmer dans Star Citizen.

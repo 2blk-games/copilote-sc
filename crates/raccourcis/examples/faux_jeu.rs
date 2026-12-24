@@ -1,6 +1,9 @@
 //! Essai sur un vrai Windows (CI), avec un faux jeu qui coupe les raccourcis comme Star Citizen
 //! (`RIDEV_NOHOTKEYS`). Trois programmes : le jeu, le « joueur » qui presse les touches, et l'app.
 //!
+//! Windows n'y refuse jamais de passer une fenêtre devant : les deux secours de `mettre_devant`
+//! (rattachement, pose par-dessus) n'y sont donc pas éprouvés.
+//!
 //!     cargo run -p raccourcis --example faux_jeu
 
 #[cfg(not(windows))]
@@ -175,15 +178,6 @@ mod essai {
             Some("jeu-qui-coupe") => jeu(true),
             Some("presser") => presser(),
             _ => {
-                // La CI laisse n'importe qui passer devant ; un vrai PC, non (200 s, réglage d'origine).
-                unsafe {
-                    SystemParametersInfoW(
-                        SPI_SETFOREGROUNDLOCKTIMEOUT,
-                        0,
-                        200_000 as *mut _,
-                        SPIF_SENDCHANGE,
-                    );
-                }
                 assert_eq!(partie("jeu"), (1, 1));
                 // Le défaut vu chez Nate le 24/12/2026 : Windows ne remet rien, l'état des touches si.
                 assert_eq!(partie("jeu-qui-coupe"), (0, 1));
