@@ -12,7 +12,6 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { reponses } from './faux-jeu.mjs';
 import { SCENES, carnet, trajet } from './scenes.mjs';
 
 const RACINE = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -29,14 +28,16 @@ const tmp = mkdtempSync(join(tmpdir(), 'vitrine-'));
 const fichiers = ['scene', 'carnet', 'actions'].map((n) => join(tmp, `${n}.json`));
 // Écrit à côté puis renomme : le serveur ne lit jamais un fichier à moitié écrit.
 const poserScene = (nom) => { poserCarnet(nom); writeFileSync(`${fichiers[0]}.neuf`, JSON.stringify(SCENES[nom](Date.now(), 'x'))); renameSync(`${fichiers[0]}.neuf`, fichiers[0]); };
-const { commandes } = reponses(RACINE, 'croisiere', {});
-// Ce que le jeu 5.0 ouvre vraiment aux applis (lu le 23/12/2026) : ni leurres, ni répartition d'énergie.
-const actions = commandes.actions_jeu.filter((a) => !/^v_(weapon_countermeasure|engineering)/.test(a.nom));
+// Ce que le jeu 5.0 ouvre vraiment aux applis : la liste lue en partie (donnees/patchs), avec ses vrais
+// libellés français, longs compris. C'est elle qui montre si une touche coupe son nom.
+const actions = JSON.parse(readFileSync(join(RACINE, 'donnees/patchs/5.0.0/actions-telemetrie.json'), 'utf8')).actions.map((a) => ({ nom: a.id, categorie: a.carte, maintien: a.maintien }));
+// Des favoris de toutes longueurs, dont les plus longs libellés du jeu.
+const FAVORIS = ['v_lights', 'v_toggle_landing_system', 'v_flightready', 'v_toggle_all_doors', 'v_ifcs_gravity_compensation_toggle', 'v_salvage_toggle_beam_spacing_axis', 'v_toggle_mining_laser_type', 'v_ifcs_gsafe_on', 'v_ifcs_gsafe_off'];
 // La fiche courte de « Très faim » (Wikelo), telle que le PC la prépare ; lieux et boutiques inventés.
 const FICHES = [{ missionId: 'w1', titre: 'Très faim', etapes: [{ texte: 'Réunir ce que la mission demande', encours: true }, { texte: "Tout livrer dans l'un des 3 lieux", encours: false }],
   demandes: [{ texte: 'Smoothie aux fruits rouges', etat: 'a_trouver', ou: 'Boutique Area18, Area18' }, { texte: 'Glace légère d’Ermer Family Farms', etat: 'reuni', ou: null }], objectifs: [] }];
 const poserCarnet = (nom, plus) => {
-  writeFileSync(`${fichiers[1]}.neuf`, JSON.stringify({ minuteurs: carnet(Date.now()).minuteurs, favoris: actions.slice(0, 9).map((a) => a.nom), roche: ROCHE, fiches: FICHES, tenue: { ...TENUE, alerte: nom === 'froid' ? FROID : null }, ...plus }));
+  writeFileSync(`${fichiers[1]}.neuf`, JSON.stringify({ minuteurs: carnet(Date.now()).minuteurs, favoris: FAVORIS, roche: ROCHE, fiches: FICHES, tenue: { ...TENUE, alerte: nom === 'froid' ? FROID : null }, ...plus }));
   renameSync(`${fichiers[1]}.neuf`, fichiers[1]);
 };
 poserScene('croisiere');
@@ -86,6 +87,7 @@ const ouvrir = async (nom) => {
   if (await grille.count()) await grille.tap();
   await page.getByRole('region', { name: 'Ouvrir une page' }).getByRole('button', { name: nom, exact: true }).tap();
 };
+const dire = (titre, d) => console.log(`  ${titre}${d.length ? '\n    · ' + d.join('\n    · ') : ''}`);
 const affichee = () => nav.locator('button.actif span').innerText();
 
 /** Zones qui se recouvrent, texte coupé, bloc rogné, mot trop pâle sur son fond. */
@@ -150,10 +152,20 @@ for (const [t, taille] of Object.entries(TAILLES)) {
       await page.getByRole('button', { name: 'Favoris', exact: true }).tap();
       await page.waitForTimeout(150);
       await page.screenshot({ path: join(o.sortie, `favoris-${t}.png`) });
+      dire(`favoris-${t}`, await defauts());
+      // Chaque famille d'actions, avec les vrais libellés du jeu : rien ne doit être coupé.
+      const familles = await page.locator('.choix button').allInnerTexts();
+      for (const [i, f] of familles.entries()) {
+        if (f === 'Énergie' || f === 'Favoris') continue;
+        await page.locator('.choix button').nth(i).tap();
+        await page.waitForTimeout(150);
+        await page.screenshot({ path: join(o.sortie, `actions-${i}-${f.toLowerCase().replace(/[^a-zà-ÿ]+/g, '-')}-${t}.png`) });
+        dire(`actions « ${f} » ${t}`, await defauts());
+      }
       await page.getByRole('button', { name: 'Énergie', exact: true }).tap();
+      await page.locator('.choix').evaluate((e) => e.scrollTo(0, 0));
     }
-    const d = await defauts();
-    console.log(`  ${titre}${d.length ? '\n    · ' + d.join('\n    · ') : ''}`);
+    dire(titre, await defauts());
   }
 }
 

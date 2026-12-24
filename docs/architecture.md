@@ -185,6 +185,7 @@ Dans l'identité Verrière (ADR 0011), sans la changer :
 - **Un seul aplat glacier par écran** : le bouton principal. Un onglet ou un filtre choisi s'éclaire (teinte, texte clair, seuil lumineux, `Onglets.svelte`) sans aplat.
 - **Le voyant** : un trait lumineux dit ce qui est actif ou en marche. Glacier à gauche de l'écran ouvert dans le menu et de la page ouverte sur le téléphone, glacier sous l'onglet choisi, vert à gauche d'une touche du téléphone dont le jeu dit qu'elle est en marche.
 - **Téléphone, verrou des actions** (ADR 0006, inchangé) : il se montre une fois, sur sa case. Fermé, les touches sont à plat ; ouvert, elles prennent leur relief (`app/src/telephone/Touche.svelte`).
+- **Téléphone, libellés du jeu** : jamais coupés. La touche grandit (`Touche` avec `entier`), et `grouperActions` (`app/src/lib/actions.ts`) réunit les variantes d'une même fonction en un bloc, en coupant le libellé là où le jeu met lui-même « : », une parenthèse, ON/OFF ou un numéro. La tournée `outils/apercu/telephone.mjs` passe toutes les familles avec la vraie liste d'actions du patch et signale tout texte coupé.
 - **Écran vide** : classe `.c-ecran-vide` (titre court, puis ce qu'il faut faire), au milieu de la place libre et sans carte. `.c-vide` reste pour une ligne vide dans une liste.
 - **Nombres** : `formatNombre` écrit le vrai signe moins (U+2212) ; les champs de saisie relisent des montants positifs.
 - **Mouvement** : un fondu de 0,16 s à l'arrivée d'un écran, 0,2 s sur le téléphone, coupé si le système demande moins de mouvement. Rien d'autre ne bouge seul.

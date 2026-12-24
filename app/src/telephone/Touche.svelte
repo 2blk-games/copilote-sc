@@ -8,8 +8,10 @@
   import { commande, envoyer, proposee } from '../lib/commande.svelte';
   import { etat } from '../lib/etat.svelte';
 
-  let { nom, icone, action, mot = null, allume = null, alerte = false, maintienMs, suivi = allume != null }: {
+  let { nom, icone, action, mot = null, allume = null, alerte = false, maintienMs, suivi = allume != null, entier = false }: {
     nom: string; icone?: NomIcone; action: string; mot?: string | null; allume?: boolean | null; alerte?: boolean; maintienMs?: number;
+    /** Le nom s'écrit en entier, sur autant de lignes qu'il faut : pour les libellés du jeu, jamais coupés. */
+    entier?: boolean;
     /** `mot` est un état lu dans le jeu, que l'appui doit changer : s'il ne bouge pas, la touche le dit. */
     suivi?: boolean;
   } = $props();
@@ -23,12 +25,12 @@
 </script>
 
 {#if !dispo}
-  <div class={['touche', 'lecture', { alerte }]}>
+  <div class={['touche', 'lecture', { alerte, entier }]}>
     {#if icone}<Icone nom={icone} taille={24} />{/if}
     <span class="textes"><b>{nom}</b><small>{mot ?? (commande.recues || !etat.actionsDisponibles ? 'Non proposé par le jeu' : 'En attente du jeu')}</small></span>
   </div>
 {:else}
-<button type="button" class={['touche', { allume: allume === true && !alerte, alerte, ferme: !commande.deverrouille, refus: retour && !retour.ok }]} aria-pressed={allume ?? undefined} onclick={appuyer}>
+<button type="button" class={['touche', { entier, allume: allume === true && !alerte, alerte, ferme: !commande.deverrouille, refus: retour && !retour.ok }]} aria-pressed={allume ?? undefined} onclick={appuyer}>
   {#if icone}<Icone nom={icone} taille={24} />{/if}
   <span class="textes"><b>{nom}</b>{#if retour}<small class={retour.ok ? 'c-ton-ok' : 'c-ton-attention'}>{retour.texte}</small>{:else if mot}<small>{mot}</small>{/if}</span>
 </button>
@@ -40,6 +42,9 @@
   .textes { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
   b { overflow-wrap: anywhere; font-size: 1.08rem; font-weight: 600; color: var(--c-texte-fort); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
   small { font-size: 0.92rem; font-weight: 500; color: var(--c-texte-doux); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* Un libellé du jeu : jamais coupé. Il passe à la ligne entre les mots, la touche grandit. */
+  .entier b { display: block; overflow: visible; overflow-wrap: break-word; }
+  .entier small { white-space: normal; overflow: visible; }
   /* Petit téléphone couché : la place va aux mots. */
   @media (orientation: landscape) and (max-width: 740px) { .touche { gap: 0.4rem; padding: 0.2rem 0.4rem 0.2rem 0.6rem; } .touche :global(svg) { width: 20px; height: 20px; } b { font-size: 1rem; } small { font-size: 0.88rem; } }
 

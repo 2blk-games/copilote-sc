@@ -1,9 +1,11 @@
 <script lang="ts">
   // Les actions du jeu en grosses touches : l'énergie d'abord, puis les favoris choisis sur le PC et
   // les familles d'actions que le jeu propose. Une action ne part que d'un appui, verrou ouvert.
+  // Un libellé du jeu ne se coupe jamais : la touche grandit. Les variantes d'une même fonction
+  // (activer, désactiver, ON/OFF) partagent un bloc où son nom est écrit une seule fois.
   import type { NomIcone } from '@copilote/ui';
   import type { Energie } from '@copilote/domaine';
-  import { FAMILLES, preparerActions } from '../../lib/actions';
+  import { FAMILLES, grouperActions, preparerActions, type ActionMenu, type GroupeActions } from '../../lib/actions';
   import { commande, proposee, RACCOURCIS, suivreActions } from '../../lib/commande.svelte';
   import { etat } from '../../lib/etat.svelte';
   import { carnet, liaison } from '../liaison.svelte';
@@ -12,7 +14,8 @@
   $effect(suivreActions);
 
   /** « Mode Découplé (activer ou désactiver) » : la parenthèse ne tient pas sur une touche et n'apprend rien. */
-  const court = (nom: string) => nom.replace(/\s*\((?:on\/off|activer ou désactiver)\)$/i, '').replace(/(\p{L})\/(\p{L})/gu, '$1/\u200b$2');
+  const secable = (nom: string) => nom.replace(/(\p{L})\/(\p{L})/gu, '$1/\u200b$2');
+  const court = (nom: string) => secable(nom.replace(/\s*\((?:on\/off|activer ou désactiver)\)$/i, ''));
   const menu = $derived(preparerActions(commande.actions));
   // Le jeu ouvre aux applis l'arrêt et la mise en marche de chaque système, pas la répartition
   // (− / + / Max) : liste ListTriggerableActions lue sur un jeu 5.0 le 23/12/2026.
@@ -32,6 +35,19 @@
   let choisi = $state('energie-vaisseau');
   const actif = $derived(choix.some((c) => c.id === choisi) ? choisi : (choix.find((c) => c.id !== 'favoris')?.id ?? 'favoris'));
   const visibles = $derived(menu.filter((a) => (actif === 'favoris' ? carnet.favoris.includes(a.nom) : a.famille === actif)));
+
+  const elements = $derived(grouperActions(visibles));
+  /** Le nom d'une touche seule : raccourci de sa parenthèse, sauf si une autre touche porterait alors le même. */
+  const noms = $derived.by(() => {
+    const seules = elements.filter((x): x is ActionMenu => !('variantes' in x));
+    const compte = new Map<string, number>();
+    for (const a of seules) compte.set(court(a.libelle), (compte.get(court(a.libelle)) ?? 0) + 1);
+    return new Map(seules.map((a) => [a.nom, (compte.get(court(a.libelle)) ?? 0) > 1 ? secable(a.libelle) : court(a.libelle)]));
+  });
+  /** Le mot de chaque petite touche. Deux variantes au même mot (le jeu en a) prennent leur précision à la place. */
+  const mots = (g: GroupeActions) => g.variantes.map((v) => (g.variantes.filter((x) => x.mot === v.mot).length > 1 && v.action.detail ? { ...v, mot: v.action.detail, detail: null } : { ...v, detail: v.action.detail }));
+  /** Un bloc prend toute la largeur quand ses variantes sont nombreuses ou longues à lire. */
+  const large = (g: GroupeActions) => g.variantes.length > 3 || g.variantes.reduce((n, v) => n + v.mot.length, 0) > 44;
 
   const e = $derived(etat.vaisseau?.energie ?? null);
 </script>
@@ -56,7 +72,18 @@
       </div>
     {:else}
       <div class="grille t-defile">
-        {#each visibles as a (a.nom)}<Touche nom={court(a.libelle)} action={a.nom} mot={a.detail} />
+        {#each elements as x ('variantes' in x ? `groupe/${x.base}` : x.nom)}
+          {#if 'variantes' in x}
+            <section class={['groupe', { large: large(x) }]}>
+              <h3>{x.base}</h3>
+              <div class="variantes">
+                {#each mots(x) as v (v.action.nom)}<Touche entier nom={secable(v.mot)} action={v.action.nom} mot={v.detail} />{/each}
+              </div>
+            </section>
+          {:else}
+            {const nom = $derived(noms.get(x.nom) ?? x.libelle)}
+            <div class={['seule', { long: nom.length > 34 }]}><Touche entier {nom} action={x.nom} mot={x.detail} /></div>
+          {/if}
         {:else}<p class="vide">{actif === 'favoris' ? 'Pas encore de favori. Sur le PC, écran Actions, touche l\'étoile d\'une action : elle arrive ici.' : 'Le jeu n\'en propose aucune en ce moment.'}</p>{/each}
       </div>
     {/if}
@@ -73,7 +100,19 @@
   .energie :global(b) { font-size: 1.45rem; }
   .energie :global(small) { font-size: 1.1rem; }
   .energie p { grid-column: 1 / -1; margin: 0.2rem 0; font-size: 1rem; color: var(--c-texte-doux); text-wrap: balance; }
-  .grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); grid-auto-rows: minmax(3.9rem, max-content); gap: 8px; align-content: start; }
+  .grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); grid-auto-rows: auto; grid-auto-flow: dense; gap: 8px; align-content: start; }
+  /* Les rangées prennent la hauteur de leur contenu : dans une liste qui défile, un minimum fixe les écraserait. */
+  .seule { display: grid; min-width: 0; min-height: 3.9rem; }
+  .seule.long { grid-column: span 2; }
+  /* Une fonction et ses variantes : le nom une fois, puis une petite touche par variante. */
+  .groupe { grid-column: span 2; min-width: 0; display: flex; flex-direction: column; gap: 0.45rem; padding: 0.55rem 0.6rem 0.6rem; border-radius: var(--r-grand); background: var(--plaque); box-shadow: var(--ombre-plaque); }
+  .groupe.large { grid-column: 1 / -1; }
+  .groupe h3 { margin: 0 0.25rem; font-size: 1.05rem; font-weight: 600; line-height: 1.2; letter-spacing: 0; text-transform: none; color: var(--c-texte-fort); }
+  .variantes { flex: 1 0 auto; display: flex; flex-wrap: wrap; gap: 6px; }
+  .variantes :global(.touche) { flex: 1 1 auto; width: auto; min-width: 5.6rem; min-height: 3rem; padding: 0.3rem 0.7rem; }
+  .variantes :global(b) { font-size: 1rem; }
+  /* Écran très étroit : une seule colonne, rien ne peut en prendre deux. */
+  @media (max-width: 345px) { .groupe, .seule.long { grid-column: 1 / -1; } }
   .vide { grid-column: 1 / -1; margin: 1rem; font-size: 1.1rem; color: var(--c-texte-doux); text-align: center; text-wrap: balance; }
   .message { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.6rem; text-align: center; text-wrap: balance; }
   .message h2 { margin: 0; }

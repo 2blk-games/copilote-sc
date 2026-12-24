@@ -4,6 +4,7 @@
 
 Validée pour le jeu : 5.0.0 par tests et en images. Pas encore essayée en jeu. Les durées et le carburant de la vue Quantique sont des estimations.
 
+- Téléphone, page Actions : plus aucun nom de touche coupé par « … ». Chaque libellé du jeu s'écrit en entier et la touche grandit. Les variantes d'une même fonction (activer, désactiver, ON/OFF) sont réunies dans un bloc qui porte son nom une seule fois : la famille Vol passe de 55 touches à 30 éléments. Deux touches ne portent plus jamais le même nom. Un long nom de vaisseau passe sur deux lignes.
 - Après une mise à jour de Star Citizen, même un petit correctif, le Copilote le repère et vérifie ses composants : réglages du lien, commandes, traduction, webcam et fiches du jeu dès la fin de l'installation, puis journal, télémétrie, boutons d'action, missions, sauts et armure pendant ta première partie. Une bulle te prévient, le détail est dans Paramètres › Après une mise à jour.
 - Hangar, vue « Acheter, louer » : tous les vaisseaux et les véhicules au sol qui s'achètent ou se louent, prix d'achat et prix d'un jour de location côte à côte, avec filtre, tri et liste des boutiques et des loueurs. L'Encyclopédie dit maintenant aussi quand UEX ne connaît aucun loueur, au lieu de ne rien afficher.
 - Raccourcis en jeu, corrigé : ils ne faisaient rien pendant la partie, parce que Star Citizen coupe les raccourcis de Windows tant qu'il est devant. Le Copilote regarde maintenant lui-même les touches que tu as choisies, et aucune autre.
