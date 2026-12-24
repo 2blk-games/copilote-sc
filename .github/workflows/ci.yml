@@ -62,6 +62,8 @@ jobs:
       - run: npm ci
       - name: Pare-feu de Windows et liaison du téléphone
         run: cargo test -p telephone -- --include-ignored
+      - name: Raccourcis pendant un jeu qui coupe ceux de Windows
+        run: cargo run -p raccourcis --example faux_jeu
       - name: Compiler l'app et l'installeur
         shell: bash
         env:

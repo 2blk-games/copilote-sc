@@ -1,10 +1,10 @@
 # Espace de travail Rust : le moteur (crates/) et l'app Tauri (app/src-tauri).
 [workspace]
 resolver = "2"
-members = ["crates/gamelog", "crates/ia", "crates/journal", "crates/modele3d", "crates/scanner", "crates/telemetrie", "crates/telephone", "crates/traduction", "app/src-tauri"]
+members = ["crates/gamelog", "crates/ia", "crates/journal", "crates/modele3d", "crates/raccourcis", "crates/scanner", "crates/telemetrie", "crates/telephone", "crates/traduction", "app/src-tauri"]
 
 [workspace.package]
-version = "0.11.9"
+version = "0.11.10"
 edition = "2021"
 rust-version = "1.94.1"
 publish = false
@@ -14,6 +14,7 @@ gamelog = { path = "crates/gamelog" }
 ia = { path = "crates/ia" }
 journal = { path = "crates/journal" }
 modele3d = { path = "crates/modele3d" }
+raccourcis = { path = "crates/raccourcis" }
 scanner = { path = "crates/scanner" }
 telemetrie = { path = "crates/telemetrie" }
 telephone = { path = "crates/telephone" }

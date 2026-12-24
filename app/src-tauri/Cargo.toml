@@ -24,6 +24,7 @@ gamelog.workspace = true
 ia.workspace = true
 journal.workspace = true
 modele3d.workspace = true
+raccourcis.workspace = true
 scanner.workspace = true
 telemetrie.workspace = true
 telephone.workspace = true

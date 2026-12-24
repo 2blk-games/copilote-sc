@@ -402,7 +402,7 @@
     telemetrie: [actor.state.location]
     sources: [uex]
   tests: [packages/encyclopedie/tests/encyclopedie.test.ts, app/tests/uex.test.ts]
-  notes: "Forme des réponses d'UEX et rapprochement des noms contrôlés le 24/12/2026 sur l'API réelle (24 220 prix d'objets, 308 achats et 339 locations de vaisseaux), écrans vus en images avec des prix inventés. La moitié des relevés d'objets a moins de 23 jours, un quart plus de 100. À vérifier : la demande depuis l'app installée, et quelques prix en boutique. Sans correspondance : ATLS, ATLS GEO et MPUV Tractor."
+  notes: "Forme des réponses d'UEX et rapprochement des noms contrôlés le 24/12/2026 sur l'API réelle (24 220 prix d'objets, 308 achats et 339 locations de vaisseaux), écrans vus en images avec des prix inventés. La moitié des relevés d'objets a moins de 23 jours, un quart plus de 100. À vérifier : la demande depuis l'app installée, et quelques prix en boutique. Sans fiche au catalogue, donc listés sous leur nom UEX : ATLS, ATLS GEO et MPUV Tractor. Vue « Acheter, louer » ajoutée le 24/12/2026 (test offresVehicules, écrans en images) ; ce jour-là UEX ne connaissait un loueur que pour 45 modèles."
 - id: app.controle_mise_a_jour
   nom: Contrôle des composants de l'app après chaque mise à jour du jeu (correctifs compris), dans les fichiers puis pendant la première partie
   cycle: experimental
@@ -426,5 +426,5 @@
   verifie_par: [tests]
   depend_de:
     donnees: [patchs/5.0.0/commandes.json]
-  tests: [app/tests/raccourcisJeu.test.ts, app/src-tauri/src/raccourcis.rs]
-  notes: "ADR 0026. Touches d'origine absentes des 745 commandes de la 5.0 (test) et des touches de Nate (relevé du 24/12/2026). Réglage vu en images. À vérifier sous Windows et en jeu : passage devant et retour au jeu en Plein écran et en Fenêtré sans bordure, HUD affiché par la touche."
+  tests: [app/tests/raccourcisJeu.test.ts, app/src-tauri/src/raccourcis.rs, crates/raccourcis/src/lib.rs, crates/raccourcis/examples/faux_jeu.rs]
+  notes: "ADR 0026. Touches d'origine absentes des 745 commandes de la 5.0 (test) et des touches de Nate (relevé du 24/12/2026). Réglage vu en images. Premier essai en jeu le 24/12/2026 (0.11.9) : sans effet, le jeu coupe RegisterHotKey ; un guet de l'état des touches s'y ajoute, essayé sous Windows avec un faux jeu. À vérifier en jeu : passage devant et retour au jeu en Plein écran et en Fenêtré sans bordure, HUD affiché par la touche."
