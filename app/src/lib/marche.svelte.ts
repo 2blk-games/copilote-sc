@@ -3,9 +3,9 @@
 // Les achats, les ventes et les sauts viennent du journal de l'app : plus besoin de reconnecter le dossier du jeu.
 // Tout est gardé sur ce PC, sous les mêmes clés que la page v1 (réglages, historique), pour ne rien perdre.
 import {
-  DEFAULT_SETTINGS, calibrate, computePlans, computeRoutes, detectShip, forecastSale, nextFrom, pricePosition, quantumSpeed, rankRoutes, replay, sane, saleRecords,
+  DEFAULT_SETTINGS, applyStockSeen, boughtOut, calibrate, computeRoutes, detectShip, forecastSale, pricePosition, quantumSpeed, rankRoutes, replay, sane, saleRecords,
   sizesOf, summarize, terminalFromPlace,
-  type HistEntry, type HistStore, type MarketData, type Route, type Settings, type Ship, type TradeEvent, type UexCommodity, type UexPrice, type UexTerminal,
+  type HistEntry, type HistStore, type MarketData, type Route, type Settings, type Ship, type StockSeen, type TradeEvent, type UexCommodity, type UexPrice, type UexTerminal,
 } from '@copilote/trading';
 import { api } from './api';
 import { etat } from './etat.svelte';
@@ -39,7 +39,8 @@ function garder(cle: string, valeur: unknown) {
 }
 
 /** Les réglages du joueur (mêmes champs que la page v1). */
-export const reglagesTrading: Settings = $state({ ...DEFAULT_SETTINGS, ...lu<Partial<Settings>>('copilote.settings', {}) });
+// `stockModel` 2 : un relevé récent pèse moins quand l'historique montre un stock instable (ADR 0027).
+export const reglagesTrading: Settings = $state({ ...DEFAULT_SETTINGS, ...lu<Partial<Settings>>('copilote.settings', {}), stockModel: 2 });
 export function enregistrerTrading() {
   garder('copilote.settings', $state.snapshot(reglagesTrading));
 }
@@ -56,8 +57,12 @@ interface Carnet {
   affiches: Record<string, number>;
   /** Ventes dont le prix réel a déjà servi à régler la prudence. */
   appris: number[];
+  /** Par achat ou vente : le terminal où l'app voyait le joueur à ce moment-là (le journal du jeu ne le dit pas toujours). */
+  lieux: Record<string, number>;
+  /** Stocks que le joueur a vidés en achetant : ils valent zéro jusqu'au prochain relevé d'UEX. */
+  vides: StockSeen[];
 }
-const carnet: Carnet = $state({ posAuto: true, videeLe: 0, previsions: {}, affiches: {}, appris: [], ...lu<Partial<Carnet>>('copilote.trading.v2', {}) });
+const carnet: Carnet = $state({ posAuto: true, videeLe: 0, previsions: {}, affiches: {}, appris: [], lieux: {}, vides: [], ...lu<Partial<Carnet>>('copilote.trading.v2', {}) });
 const garderCarnet = () => garder('copilote.trading.v2', $state.snapshot(carnet));
 
 interface Brut { p: UexPrice[]; t: UexTerminal[]; c: UexCommodity[]; at: number }
@@ -237,13 +242,31 @@ async function relireJournal() {
     const stats = await api.statsJournal();
     if (stats.total === total) return;
     const lots = await Promise.all(GENRES.map((g) => api.derniersEvenements(2000, g)));
-    evenements = lots.flat() as TradeEvent[];
+    const lus = lots.flat() as TradeEvent[];
+    noterLieux(lus);
+    evenements = lus;
     total = stats.total;
     top = Date.now();
     noterEnDirect();
   } catch {
     /* journal illisible un instant : on réessaie au prochain tour */
   }
+}
+
+/** Un achat ou une vente qui vient d'arriver : on retient le terminal où la télémétrie voit le joueur. */
+function noterLieux(lus: readonly TradeEvent[]) {
+  const ici = etat.lieu ? terminalFromPlace(donnees, etat.lieu.chemin) : null;
+  if (!ici) return;
+  let change = false;
+  for (const e of lus) {
+    if ((e.genre !== 'achat_marchandise' && e.genre !== 'vente_marchandise') || Date.now() - e.ts_ms > DIRECT_MS || carnet.lieux[e.id] != null) continue;
+    carnet.lieux[e.id] = ici.id;
+    change = true;
+  }
+  if (!change) return;
+  const cles = Object.keys(carnet.lieux);
+  for (const k of cles.slice(0, Math.max(0, cles.length - 600))) delete carnet.lieux[k];
+  garderCarnet();
 }
 
 /**
@@ -253,9 +276,14 @@ async function relireJournal() {
 function noterEnDirect() {
   const d = donnees;
   if (!d) return;
-  const s = $state.snapshot(reglagesTrading) as Settings, tr = replay(evenements, d, noms.m), maintenant = Date.now();
+  const s = $state.snapshot(reglagesTrading) as Settings, tr = replay(evenements, d, noms.m, { clearedAt: carnet.videeLe, places: carnet.lieux }), maintenant = Date.now();
   let change = false;
   for (const p of tr.purchases) {
+    // L'achat n'a pas rempli la place libre alors que l'argent ne manquait pas : le stock est vidé.
+    if (maintenant - p.t <= DIRECT_MS && boughtOut(p, s.cap) && (!etat.solde || etat.solde.aUEC >= p.unit) && !carnet.vides.some((v) => v.tid === p.tid && v.cid === p.cid && v.t === p.t)) {
+      carnet.vides = [...carnet.vides.filter((v) => maintenant - v.t < 24 * 3600 * 1000), { tid: p.tid as number, cid: p.cid as number, t: p.t }];
+      change = true;
+    }
     if (maintenant - p.t > DIRECT_MS || carnet.affiches[p.id] != null || p.tid == null || p.cid == null) continue;
     const ligne = d.prices.find((x) => x.id_terminal === p.tid && x.id_commodity === p.cid && x.price_buy > 0);
     if (ligne) { carnet.affiches[p.id] = ligne.price_buy; change = true; }
@@ -311,7 +339,9 @@ export function ouvrirMarche(): () => void {
 
 // --- Ce que les écrans lisent : tout se recalcule quand les prix, le journal ou un réglage changent. ---
 
-const suivi = $derived(replay(evenements, donnees, noms.m, { clearedAt: carnet.videeLe }));
+const suivi = $derived(replay(evenements, donnees, noms.m, { clearedAt: carnet.videeLe, places: carnet.lieux }));
+/** Les prix d'UEX, corrigés par ce que le joueur a vu lui-même en achetant. */
+const vus = $derived(donnees ? applyStockSeen(donnees, carnet.vides) : null);
 /** Le terminal où est le joueur : celui du lieu en direct, sinon le dernier où il a ouvert l'inventaire. */
 const detecte = $derived((etat.lieu ? terminalFromPlace(donnees, etat.lieu.chemin) : null) ?? suivi.loc);
 const classeVaisseau = $derived(etat.vaisseau?.classe || suivi.shipClass);
@@ -323,16 +353,15 @@ const base = $derived<Settings>({
 });
 const calibrage = $derived(calibrate(suivi.sales, donnees, base));
 const effectifs = $derived<Settings>({ ...base, ktime: calibrage.ktime, kn: calibrage.kn });
-const calcul = $derived(donnees ? computeRoutes(donnees, effectifs, top / 1000, { hist, nowMs: top }) : null);
-const classement = $derived(calcul ? rankRoutes(calcul, { sort: reglagesTrading.sort, hidelow: reglagesTrading.hidelow }) : null);
-const suite = $derived(classement ? nextFrom(classement.sorted.filter((r) => !reglagesTrading.hidelow || r.conf >= 0.5)) : new Map<number, Route>());
-const enchainements = $derived(calcul && donnees ? computePlans(calcul, effectifs, donnees.terms) : []);
+const calcul = $derived(vus ? computeRoutes(vus, effectifs, top / 1000, { hist, nowMs: top }) : null);
+// « Sur ma session » : l'écran reclasse lui-même les 30 meilleures par heure selon la suite qu'elles ouvrent (session-trading).
+const classement = $derived(calcul ? rankRoutes(calcul, reglagesTrading.sort === 'session' ? { sort: 'eph', hidelow: reglagesTrading.hidelow, max: 30 } : { sort: reglagesTrading.sort, hidelow: reglagesTrading.hidelow }) : null);
 const ventes = $derived(saleRecords(suivi.sales, calibrage, carnet.previsions));
 const bilan = $derived(summarize(suivi, ventes, effectifs.cap, carnet.affiches));
 
 /** Tout ce que les écrans du Trading lisent, en lecture seule. */
 export const trading = {
-  get donnees() { return donnees; },
+  get donnees() { return vus; },
   get hist() { return hist; },
   get flotte() { return flotte; },
   /** Heure du calcul, en ms. */
@@ -349,8 +378,6 @@ export const trading = {
   get reglages() { return effectifs; },
   get calcul() { return calcul; },
   get classement() { return classement; },
-  get suite() { return suite; },
-  get enchainements() { return enchainements; },
   get ventes() { return ventes; },
   get bilan() { return bilan; },
 };

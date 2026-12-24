@@ -2,17 +2,24 @@
   // La fiche d'une route : ce qu'elle rapporte, combien de temps elle prend et à quel point on peut s'y fier.
   // Les chiffres viennent du calcul (@copilote/trading) ; la fiche les range du plus décisif au plus fin.
   import { Icone, Pastille, formatNombre } from '@copilote/ui';
-  import type { Route } from '@copilote/trading';
+  import type { Route, SessionPlan } from '@copilote/trading';
   import { age, court, duree, ecartCourt, pc, tonChance } from './format';
 
-  let { route: x, suite = null, deja = null, onsuite }: {
+  let { route: x, plan = null, minutes = 0, prise = false, deja = null, onprendre, onvoir, onecarter }: {
     route: Route;
-    /** La route à enchaîner depuis l'arrivée, sans repartir à vide. */
-    suite?: Route | null;
+    /** Cette route puis la suite qu'elle ouvre jusqu'à la fin de la session. */
+    plan?: SessionPlan | null;
+    /** Temps de jeu compté pour la suite, en minutes. */
+    minutes?: number;
+    /** C'est la route en cours. */
+    prise?: boolean;
     /** Ce que cette route a déjà rapporté au joueur. */
     deja?: { n: number; profit: number; min: number } | null;
-    /** Présent quand la route suivante est dans la liste : un clic l'ouvre. */
-    onsuite?: () => void;
+    onprendre?: () => void;
+    /** Ouvrir la fiche d'une route de la suite. */
+    onvoir?: (r: Route) => void;
+    /** « Ne plus proposer » cette marchandise ou ce terminal. */
+    onecarter?: (quoi: 'marchandise' | 'terminal', id: number) => void;
   } = $props();
 
   const RISQUES = [{ nom: 'Risque faible', ton: 'ok' }, { nom: 'Risque moyen', ton: 'attention' }, { nom: 'Risque élevé', ton: 'danger' }] as const;
@@ -36,10 +43,14 @@
       <span><b>{x.tv.nickname}</b> <small>{x.tv.orbit_name}</small></span>
     </p>
     <div class="pastilles">
+      {#if prise}<Pastille ton="info">Route en cours</Pastille>{/if}
       <Pastille ton={RISQUES[x.risk].ton}>{RISQUES[x.risk].nom}</Pastille>
       {#if x.plan.n > 30}<Pastille ton="attention">{x.plan.n} caisses à déplacer</Pastille>{/if}
       {#if !x.demKnown}<Pastille ton="neutre">Demande inconnue à l'arrivée</Pastille>{/if}
     </div>
+    {#if onprendre && !prise}
+      <button type="button" class="principal prendre" onclick={onprendre}>Prendre cette route</button>
+    {/if}
   </header>
 
   <div class="chiffres">
@@ -126,13 +137,39 @@
   {#if deja}
     <p class="deja"><Icone nom="fait" taille={15} /> Déjà faite {deja.n} fois : <b>{ecartCourt(deja.profit)} aUEC</b> réels en moyenne{deja.min ? `, en ${Math.round(deja.min)} min` : ''}.</p>
   {/if}
-  {#if suite}
-    {#snippet ensuite()}
-      <span class="c-mot">Ensuite, sans repartir à vide</span>
-      <span class="quoi"><b>{suite.name}</b> de {suite.tb.nickname} vers {suite.tv.nickname}</span>
-      <span class="gain">{court(suite.exp)} <span class="c-unite">attendus</span></span>
-    {/snippet}
-    {#if onsuite}<button type="button" class="suite" onclick={onsuite}>{@render ensuite()}</button>{:else}<div class="suite">{@render ensuite()}</div>{/if}
+  {#if plan}
+    <section class="session">
+      <h3 class="c-mot">Ensuite, sur ta session <span class="total">{duree(minutes)} de jeu</span></h3>
+      {#if plan.legs.length > 1}
+        <ol class="suite">
+          {#each plan.legs.slice(1) as l, i (i)}
+            <li>
+              {#if plan.gaps[i + 1] > 0.5}<span class="vide c-legende">{Math.round(plan.gaps[i + 1])} min à vide</span>{/if}
+              <button type="button" disabled={!onvoir} onclick={() => onvoir?.(l)}>
+                <span class="numero">{i + 2}</span>
+                <span class="quoi"><b>{l.name}</b><span>{l.tb.nickname} <span class="fleche">→</span> {l.tv.nickname}</span></span>
+                <span class="c-legende">{Math.round(l.core)} min</span>
+                <span class="gain">+{court(l.exp)}</span>
+              </button>
+            </li>
+          {/each}
+        </ol>
+        <p class="c-legende">
+          Avec cette route en tête : <b>{court(plan.p)} aUEC</b> attendus en {plan.legs.length} trajets et {duree(plan.t)}{plan.home > 0.5 ? `, puis ${Math.round(plan.home)} min pour rentrer` : ''}.
+          Maillon le moins sûr : {pc(plan.conf)}. La suite est recalculée à chaque vente, avec les prix du moment.
+        </p>
+      {:else}
+        <p class="c-legende">Aucun autre trajet ne tient dans le temps qu'il te reste après celui-ci.</p>
+      {/if}
+    </section>
+  {/if}
+  {#if onecarter}
+    <p class="ecarter">
+      <span class="c-legende">Ne plus proposer</span>
+      <button type="button" class="petit" onclick={() => onecarter('marchandise', x.cid)}>{x.name}</button>
+      <button type="button" class="petit" onclick={() => onecarter('terminal', x.tb.id)}>{x.tb.nickname}</button>
+      <button type="button" class="petit" onclick={() => onecarter('terminal', x.tv.id)}>{x.tv.nickname}</button>
+    </p>
   {/if}
 </article>
 
@@ -180,8 +217,19 @@
   .autres b { font-weight: 600; color: var(--c-texte-fort); }
   .deja { display: flex; align-items: center; gap: 8px; color: var(--c-ok-texte); font-size: var(--t-petit); }
   .deja b { color: var(--c-texte-fort); }
-  .suite { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; width: 100%; min-height: 0; padding: 12px 14px; border-radius: var(--r-moyen); background: var(--c-voile); box-shadow: inset 0 0 0 1px var(--c-trait); text-align: left; font-weight: 400; font-size: var(--t-petit); color: var(--c-texte); }
-  .suite .c-mot { grid-column: 1 / -1; }
-  .suite .gain { font-size: var(--t-titre); font-weight: 600; font-stretch: 88%; color: var(--c-texte-fort); font-variant-numeric: tabular-nums; white-space: nowrap; }
-  button.suite:hover { background: var(--c-voile-fort); box-shadow: inset 0 0 0 1px var(--c-trait-fort); }
+  header { position: relative; }
+  .prendre { align-self: flex-start; margin-top: 6px; }
+  .suite { display: flex; flex-direction: column; gap: 6px; margin: 2px 0 0; padding: 0; list-style: none; }
+  .suite li { display: flex; flex-direction: column; gap: 4px; }
+  .suite .vide { padding-left: 46px; }
+  .suite button { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto auto; gap: 12px; align-items: center; width: 100%; min-height: 0; padding: 9px 14px 9px 10px; text-align: left; font-weight: 400; font-size: var(--t-petit); color: var(--c-texte); }
+  .suite button:disabled { opacity: 1; cursor: default; }
+  .numero { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--c-accent-fond); box-shadow: inset 0 0 0 1px rgba(127, 208, 255, 0.5); color: var(--c-accent-texte); font-weight: 600; font-size: var(--t-mini); }
+  .suite .quoi { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .suite .quoi b { color: var(--c-texte-fort); font-weight: 600; }
+  .suite .quoi span { color: var(--c-texte-doux); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .suite .fleche { color: var(--c-accent); }
+  .suite .gain { font-size: var(--t-titre); font-weight: 600; font-stretch: 88%; color: var(--c-ok-texte); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ecarter { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-top: 12px; border-top: 1px solid var(--c-trait); }
+  .ecarter .c-legende { margin-right: 4px; }
 </style>

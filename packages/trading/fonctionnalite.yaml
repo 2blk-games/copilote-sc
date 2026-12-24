@@ -35,3 +35,18 @@
     sources: [uex, wiki-api]
   tests: [packages/trading/tests/suivi.test.ts]
   notes: "Vérifié par tests sur des événements construits à la main, à la forme de ceux de crates/gamelog. Les règles d'achat, de vente et de refus n'ont été vues qu'en 4.10.3 : à vérifier au premier trajet en 5.0. Les codes de lieu sans rapport avec le nom du terminal (LOCMAP) viennent de la v1."
+- id: trading.session
+  nom: Session de commerce (suite de routes pour un temps de jeu, départs par goût du risque, avancée de la route prise, relevés du joueur, prévu et obtenu, vente d'une soute mêlée)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-24
+  verifie_par: [tests]
+  depend_de:
+    gamelog: [achat_marchandise, vente_marchandise, transaction_refusee, lieu_inventaire]
+    telemetrie: [actor.state.location]
+    donnees: [marchandises, terminaux, distances]
+    sources: [uex]
+  tests: [packages/trading/tests/session.test.ts]
+  notes: "ADR 0027. Aucune valeur de jeu : les seuils (rente comptée à 60 %, profils 70/50/30 %, durée de vie d'un relevé) sont des choix de l'app, à régler avec « Prévu et obtenu ». Vérifié par tests sur des routes et des événements construits à la main ; rien essayé en jeu. Le cas du 24/12/2026 (1 005 SCU relevés, 160 sur place) est dans les tests."
+

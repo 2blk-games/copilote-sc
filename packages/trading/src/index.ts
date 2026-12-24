@@ -7,3 +7,4 @@ export * from './tables';
 export * from './routes';
 export * from './classement';
 export * from './suivi';
+export * from './session';

@@ -99,6 +99,11 @@ export interface ReplayOptions {
   /** Le joueur a dit « ma soute est vide » à cet instant (ms) : les achats d'avant ne sont plus en soute. */
   clearedAt?: number;
   distances?: Readonly<DistanceTable>;
+  /**
+   * Par identifiant d'événement d'achat ou de vente : le terminal où l'app a vu le joueur à ce moment-là
+   * (télémétrie). Il passe avant le dernier inventaire ouvert, qui peut dater d'un autre lieu.
+   */
+  places?: Readonly<Record<string, number | undefined>>;
 }
 
 const norm = (s: unknown) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -225,6 +230,10 @@ export function replay(events: readonly TradeEvent[], data: MarketData | null, n
   let qt: { t: number; a: string; b: string; o: number | null; ship: string } | null = null;
   let pend: { t1: number; min: number; o: number; jump: Jump } | null = null;
 
+  const placeOf = (id: number): UexTerminal | null => {
+    const tid = opts.places?.[id];
+    return (tid != null && data?.terms.get(tid)) || tr.loc;
+  };
   const sorted = [...events].sort((a, b) => a.ts_ms - b.ts_ms || a.id - b.id);
   for (const e of sorted) {
     const d = e.donnees, t = e.ts_ms;
@@ -262,7 +271,7 @@ export function replay(events: readonly TradeEvent[], data: MarketData | null, n
       case 'achat_marchandise': {
         const qty = num(d.quantite_scu), total = num(d.total), unit = qty > 0 ? total / qty : 0, guid = str(d.guid).toLowerCase();
         if (!(qty > 0)) break;
-        const term = tr.loc, c = commodityFromGuid(data, names, guid, unit, term);
+        const term = placeOf(e.id), c = commodityFromGuid(data, names, guid, unit, term);
         const name = c ? c.name : 'Marchandise inconnue', where = term ? (term.nickname ?? '') : tr.locCode || str(d.boutique);
         tr.purchases.push({ id: e.id, t, guid, cid: c ? c.id : null, name, qty, unit, total, tid: term ? term.id : null, where, usedBefore: tr.cargo.reduce((a, l) => a + l.qty, 0) });
         if (t > clearedAt) tr.cargo.push({ id: e.id, t, guid, cid: c ? c.id : null, name, qty, unit, total, tid: term ? term.id : null, tname: where });
@@ -284,11 +293,11 @@ export function replay(events: readonly TradeEvent[], data: MarketData | null, n
           const c = commodityFromGuid(data, names, guid, 0, null);
           if (c) { name = c.name; cid = c.id; }
         }
-        const known = left < qty;
+        const known = left < qty, here = placeOf(e.id);
         tr.sales.push({
           id: e.id, t, guid, cid, name, qty, amount,
           cost: known ? cost : null, profit: known && left <= 0.01 ? amount - cost : null,
-          tid: tr.loc ? tr.loc.id : null, where: tr.loc ? (tr.loc.nickname ?? '') : tr.locCode || str(d.boutique),
+          tid: here ? here.id : null, where: here ? (here.nickname ?? '') : tr.locCode || str(d.boutique),
           from: src?.tname, fromTid: src?.tid, tBuy: src?.t, sellUnit: Math.round(amount / qty),
         });
         last = { kind: 'sell', t, id: e.id, before };
@@ -415,6 +424,55 @@ export function sellOptions(lot: Pick<CargoLot, 'cid' | 'qty' | 'unit'>, data: M
   return out.sort((a, b) => b.profit - a.profit);
 }
 
+/** Un arrêt où vendre le plus possible de la soute d'un coup. */
+export interface SellStop {
+  tv: UexTerminal;
+  /** Minutes pour y aller et décharger. */
+  min: number;
+  /** Profit de tout ce qui s'y vend, et SCU vendus sur SCU en soute. */
+  profit: number;
+  q: number;
+  total: number;
+  /** Ce qui s'y vend, marchandise par marchandise. */
+  lots: { name: string; q: number; price: number; profit: number }[];
+  /** Marchandises (ou restes) que ce terminal ne prend pas. */
+  rest: string[];
+}
+
+/** Les lots d'une même marchandise réunis (quantité totale, prix moyen payé). */
+export function mergeLots(cargo: readonly CargoLot[]): CargoLot[] {
+  const out = new Map<string, CargoLot>();
+  for (const l of cargo) {
+    const k = l.cid != null ? 'c' + l.cid : 'g' + l.guid, c = out.get(k);
+    if (!c) out.set(k, { ...l });
+    else { c.total += l.total; c.qty += l.qty; c.unit = c.total / c.qty; if (c.tname !== l.tname) c.tname = `${c.tname}, ${l.tname}`; }
+  }
+  return [...out.values()];
+}
+
+/**
+ * Où vendre toute la soute en s'arrêtant une seule fois : les terminaux classés par ce qu'ils rapportent
+ * sur l'ensemble de la cargaison (trois au plus). Une soute mêlée se juge en entier, pas lot par lot.
+ */
+export function sellStops(cargo: readonly CargoLot[], data: MarketData, s: Settings, nowSec: number, hist: HistStore = {}): SellStop[] {
+  const lots = mergeLots(cargo).filter((l) => l.cid != null), total = cargo.reduce((a, l) => a + l.qty, 0);
+  const by = new Map<number, SellStop>();
+  for (const lot of lots)
+    for (const o of sellOptions(lot, data, s, nowSec, hist)) {
+      let st = by.get(o.tv.id);
+      if (!st) { st = { tv: o.tv, min: o.min, profit: 0, q: 0, total, lots: [], rest: [] }; by.set(o.tv.id, st); }
+      st.profit += o.profit; st.q += o.q;
+      st.lots.push({ name: lot.name, q: o.q, price: o.price, profit: o.profit });
+    }
+  const out = [...by.values()];
+  for (const st of out)
+    for (const lot of mergeLots(cargo)) {
+      const sold = st.lots.find((x) => x.name === lot.name);
+      if (!sold || sold.q < lot.qty - 0.5) st.rest.push(lot.name);
+    }
+  return out.sort((a, b) => b.profit - a.profit).slice(0, 3);
+}
+
 export interface TopUp {
   name: string;
   tb: UexTerminal;
@@ -426,6 +484,8 @@ export interface TopUp {
   hb: number;
   /** À acheter au terminal où se trouve le joueur. */
   here: boolean;
+  /** Les caisses à demander, les plus grandes d'abord (ex. « 3 × 32 », « 1 × 24 ») : celles que le vendeur, l'acheteur et le vaisseau acceptent tous. */
+  parts: string[];
 }
 
 /** De quoi finir de remplir la soute sans grand détour (20 min au plus), en allant vers `dest`. */
@@ -451,10 +511,43 @@ export function topUps(free: number, dest: UexTerminal | null, data: MarketData,
     if (!sv || sv.v.price_sell <= b.price_buy) continue;
     const hb = Math.max(0, (nowSec - b.date_modified) / 3600), stock = estimate(b.scu_buy, b.scu_buy_avg, hb), q = Math.floor(Math.min(free, stock));
     if (q < 8) continue;
+    const plan = boxPlan(q, b, sv.v, tb, sv.tv, s);
+    if (!plan || plan.loaded < 8) continue; // aucune taille de caisse commune
     const extra = (tb.id === from.id ? 3 : legMin(from, tb, s).min + handleMin(tb)) + (sv.tv.id === dest.id ? 0 : legMin(dest, sv.tv, s).min + handleMin(sv.tv));
-    out.push({ name: b.commodity_name, tb, tv: sv.tv, q, gain: q * (sv.v.price_sell - b.price_buy) * fresh(hb), extra, hb, here: tb.id === from.id });
+    out.push({ name: b.commodity_name, tb, tv: sv.tv, q: plan.loaded, gain: plan.loaded * (sv.v.price_sell - b.price_buy) * fresh(hb), extra, hb, here: tb.id === from.id, parts: plan.parts });
   }
   return out.filter((x) => x.extra <= 20).sort((a, b) => b.gain / (b.extra + 5) - a.gain / (a.extra + 5)).slice(0, 3);
+}
+
+/* ---------- Ce que le joueur a vu lui-même du stock ---------- */
+
+/** Un stock que le joueur a vidé en achetant : terminal, marchandise, heure (ms). */
+export interface StockSeen { tid: number; cid: number; t: number }
+
+/**
+ * L'achat n'a pas rempli la place libre : le terminal n'avait plus rien à vendre (si l'argent ne manquait pas,
+ * ce que l'appelant vérifie). `cap` : soute du vaisseau, en SCU.
+ */
+export function boughtOut(p: Pick<Purchase, 'qty' | 'usedBefore' | 'tid' | 'cid'>, cap: number): boolean {
+  return p.tid != null && p.cid != null && p.qty < cap - p.usedBefore - 0.5;
+}
+
+/**
+ * Les prix d'UEX corrigés par ce que le joueur a vu : un stock qu'il a vidé vaut zéro, daté de son achat,
+ * jusqu'à ce qu'UEX publie un relevé plus récent. Les données reçues ne sont pas modifiées.
+ */
+export function applyStockSeen(data: MarketData, seen: readonly StockSeen[]): MarketData {
+  if (!seen.length) return data;
+  const last = new Map<string, number>();
+  for (const x of seen) last.set(x.tid + '|' + x.cid, Math.max(last.get(x.tid + '|' + x.cid) ?? 0, x.t));
+  let changed = false;
+  const prices = data.prices.map((p) => {
+    const t = last.get(p.id_terminal + '|' + p.id_commodity);
+    if (t == null || !(p.price_buy > 0) || p.date_modified * 1000 >= t) return p;
+    changed = true;
+    return { ...p, scu_buy: 0, date_modified: Math.floor(t / 1000) };
+  });
+  return changed ? { ...data, prices } : data;
 }
 
 /* ---------- Carnet : bilan des ventes ---------- */
