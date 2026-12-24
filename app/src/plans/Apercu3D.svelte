@@ -2,12 +2,12 @@
   // L'objet d'un plan en hologramme. Le modèle vient du jeu du joueur, sur son PC, par le même chemin
   // que les vaisseaux (ADR 0009) ; il n'est généré que sur un clic, puis gardé pour les fois suivantes.
   import { api, type IndexHologrammes } from '../lib/api';
-  import { Hologramme } from '../lib/hologramme';
+  import { emprunter, RENDU, type Hologramme } from '../lib/hologramme';
 
   let { classe, nom }: { classe: string; nom: string } = $props();
 
   let index = $state<IndexHologrammes | null>(null);
-  let toile = $state<HTMLCanvasElement | null>(null);
+  let toile = $state<HTMLElement | null>(null);
   let message = $state('');
   let demande = $state(false);
   let pret = $state(false);
@@ -16,13 +16,20 @@
   let charge: string | null = null;
 
   const entree = $derived(index?.vaisseaux[classe.toLowerCase()] ?? null);
+  /** Un modèle d'avant les vraies couleurs (ADR 0029) reste affiché pendant que l'app le refait. */
+  const aJour = $derived(!!entree?.fichier && (entree.rendu ?? 1) >= RENDU);
+  $effect(() => {
+    if (!entree?.fichier || aJour || entree.echec || entree.en_cours || demande) return;
+    demande = true;
+    api.genererHologramme(classe, nom).catch(() => (demande = false));
+  });
   const lireIndex = () => api.hologrammesIndex().then((i) => (index = i)).catch(() => (index = null));
 
   // Autre objet : on repart de zéro.
   $effect(() => { void classe; message = ''; demande = false; pret = false; lireIndex(); });
   // Génération en cours : on relit l'index jusqu'au modèle ou à l'échec.
   $effect(() => {
-    if (entree?.fichier || entree?.echec || !(demande || entree?.en_cours)) return;
+    if (aJour || entree?.echec || !(demande || entree?.en_cours)) return;
     const minuteur = setInterval(lireIndex, 2000);
     return () => clearInterval(minuteur);
   });
@@ -30,23 +37,22 @@
   $effect(() => {
     if (!toile) return;
     try {
-      const r = new Hologramme(toile);
-      r.rotation(0.35);
-      rendu = r;
-      return () => { r.detruire(); rendu = null; charge = null; };
+      const pret3d = emprunter('objet', toile);
+      pret3d.rendu.rotation(0.35);
+      rendu = pret3d.rendu;
+      return () => { pret3d.rendre(); rendu = null; charge = null; };
     } catch (e) {
       message = `Affichage 3D indisponible : ${e}`;
     }
   });
   $effect(() => {
     const fichier = entree?.fichier;
+    const cle = `${fichier}#${entree?.rendu ?? 1}`;
     const r = rendu;
-    if (!r || !fichier || fichier === charge) return;
-    charge = fichier;
-    pret = false;
-    api.hologramme(fichier)
-      .then((o) => r.charger(o, { aretes: 38 }))
-      .then(() => { pret = true; message = ''; })
+    if (!r || !fichier || cle === charge) return;
+    charge = cle;
+    r.charger(cle, () => api.hologramme(fichier), { aretes: 38 })
+      .then((fait) => { if (fait) { pret = true; message = ''; } })
       .catch((e) => (message = `Modèle illisible : ${e}`));
   });
 
@@ -66,7 +72,7 @@
 
 <div class="apercu">
   {#if entree?.fichier}
-    <canvas bind:this={toile} class={{ pret }} aria-label="Hologramme : {nom}"></canvas>
+    <div bind:this={toile} class={{ toile: true, pret }} role="img" aria-label="Modèle 3D : {nom}"></div>
     {#if !pret && !message}<p class="c-legende centre">Chargement du modèle…</p>{/if}
   {:else}
     <div class="attente">
@@ -88,8 +94,8 @@
 <style>
   .apercu { position: relative; height: 250px; border-radius: var(--r-moyen); overflow: hidden;
     background: radial-gradient(ellipse 70% 60% at 50% 55%, rgba(127, 208, 255, 0.11), transparent 72%), var(--c-creux); }
-  canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 400ms; }
-  canvas.pret { opacity: 1; }
+  .toile { width: 100%; height: 100%; opacity: 0; transition: opacity 400ms; }
+  .toile.pret { opacity: 1; }
   .attente { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--e-2); padding: var(--e-4); text-align: center; }
   .attente svg { width: 54px; height: 54px; fill: none; stroke: var(--c-trait-fort); stroke-width: 1.5; stroke-linejoin: round; margin-bottom: var(--e-1); }
   .attente p { margin: 0; }

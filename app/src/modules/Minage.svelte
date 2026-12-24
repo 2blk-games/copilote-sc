@@ -9,7 +9,7 @@
   import { calculer, lasersPourTaille, vaisseauDepuisNom, type Tete } from '@copilote/minage';
   import { etat } from '../lib/etat.svelte';
   import { api } from '../lib/api';
-  import { Hologramme } from '../lib/hologramme';
+  import { emprunter, type Hologramme } from '../lib/hologramme';
   import { construireRoche, echellePourMasse } from '../lib/roche';
   import { VERDICTS as LIBELLES } from '../lib/minage-bilan';
   import { minage, enregistrerMinage, equipement, changerEquipement, paquet } from '../lib/minage.svelte';
@@ -104,23 +104,24 @@
   const gaz = $derived(r.verdict === 'vide' || r.gaz == null ? null : Math.min(1, r.gaz));
 
   // La roche au centre : un hologramme fabriqué par l'app, dont la taille suit la masse.
-  let toile = $state<HTMLCanvasElement | null>(null);
+  let toile = $state<HTMLElement | null>(null);
   let sans3d = $state(false);
   let rendu: Hologramme | null = null;
   $effect(() => {
     if (!toile) return;
-    let h: Hologramme;
+    let pret3d: ReturnType<typeof emprunter>;
     try {
-      h = new Hologramme(toile);
+      pret3d = emprunter('roche', toile);
     } catch {
       sans3d = true;
       return;
     }
+    const h = pret3d.rendu;
     h.corps(0.2);
-    h.montrer(construireRoche(), true);
+    h.montrer('roche', construireRoche, true);
     h.echelle(untrack(() => echellePourMasse(minage.masse)));
     rendu = h;
-    return () => { h.detruire(); if (rendu === h) rendu = null; };
+    return () => { pret3d.rendre(); if (rendu === h) rendu = null; };
   });
   $effect(() => rendu?.echelle(echellePourMasse(minage.masse)));
   // Quand le verdict change, la roche et les anneaux s'emballent puis se calent.
@@ -222,7 +223,7 @@
       {#if sans3d}
         <svg class="caillou" viewBox="0 0 100 100" aria-hidden="true"><path d="M22 58l6-24 20-12 24 6 10 22-8 22-26 8-18-8z M28 34l20 14 24-20 M48 48l-6 26 M48 48l26 2" /></svg>
       {:else}
-        <canvas bind:this={toile} class={{ pale: r.verdict === 'vide' }} aria-hidden="true"></canvas>
+        <div bind:this={toile} class={{ roche: true, pale: r.verdict === 'vide' }}></div>
       {/if}
       <div class="lecture-verdict" aria-live="polite">
         {#if r.verdict === 'vide'}
@@ -328,8 +329,8 @@
   .elan { animation: elan 1500ms cubic-bezier(0.12, 0.7, 0.2, 1) backwards; }
   @keyframes tour { to { transform: rotate(360deg); } }
   @keyframes elan { from { transform: rotate(-260deg); } to { transform: rotate(0deg); } }
-  .cadran canvas { position: absolute; inset: 13% 13% 17%; width: 74%; height: 70%; display: block; transition: opacity 400ms; }
-  .cadran canvas.pale { opacity: 0.45; }
+  .cadran .roche { position: absolute; inset: 13% 13% 17%; transition: opacity 400ms; }
+  .cadran .roche.pale { opacity: 0.45; }
   .caillou { position: absolute; inset: 30%; width: 40%; height: 40%; fill: none; stroke: var(--c-texte-doux); stroke-width: 1; stroke-linejoin: round; }
 
   /* Le verdict s'écrit dans l'ouverture du bas du cadran. */

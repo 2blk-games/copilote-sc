@@ -10,7 +10,7 @@
   import { api, type IndexHologrammes } from '../lib/api';
   import { alerteTenue, chargerTenue, maTenue } from '../lib/tenue.svelte';
   import TuileTenue from './TuileTenue.svelte';
-  import { Hologramme } from '../lib/hologramme';
+  import { emprunter, RENDU, type Hologramme } from '../lib/hologramme';
   import { pouls, suivrePouls, tracePouls } from '../lib/pouls.svelte';
 
   // Noms essayés dans le dossier des hologrammes, du plus soigné au plus simple.
@@ -18,7 +18,7 @@
   // Seule l'armure fait l'hologramme : pas de cheveux, d'yeux ni de mobiGlas.
   const MASQUER = /hair|brows|lashes|teeth|eyes|eyedetails|scalp|mobiglas/i;
 
-  let toile = $state<HTMLCanvasElement | null>(null);
+  let toile = $state<HTMLElement | null>(null);
   let silhouette = $state<'attente' | 'ok' | 'absente' | 'sans3d'>('attente');
   let rendu: Hologramme | null = null;
   let pret = $state(false);
@@ -26,26 +26,28 @@
 
   /** Le modèle affiché : celui de la tenue portée, ou une armure quelconque en attendant. */
   let charge = $state<string | null>(null);
+  let versionChargee = 1;
   let index = $state.raw<IndexHologrammes | null>(null);
   const lireIndex = () => api.hologrammesIndex().then((i) => (index = i)).catch(() => (index = null)).finally(() => (indexLu = true));
   lireIndex();
 
   const cle = $derived(etat.tenue?.length ? cleTenue(etat.tenue) : null);
   const modele = $derived(cle ? index?.tenues?.find((t) => t.cle === cle) ?? null : null);
-  // L'app génère le modèle d'une tenue neuve en fond (ADR 0024) : on relit l'index jusqu'à ce qu'il soit là.
+  // L'app génère le modèle d'une tenue neuve en fond (ADR 0024), et refait celui d'avant les vraies textures
+  // (ADR 0029) : on relit l'index jusqu'à ce qu'il soit là.
   $effect(() => {
-    if (!cle || modele?.fichier) return;
+    if (!cle || (modele?.fichier && (modele.rendu ?? 1) >= RENDU) || modele?.echec) return;
     const minuteur = setInterval(lireIndex, 3000);
     return () => clearInterval(minuteur);
   });
 
-  async function chargerSilhouette(r: Hologramme, fichiers: string[]) {
+  async function chargerSilhouette(r: Hologramme, fichiers: string[], version = 1) {
     for (const f of fichiers) {
       try {
-        const octets = await api.hologramme(f);
-        if (rendu !== r) return;
-        await r.charger(octets, { masquer: MASQUER, cadrage: 'debout' });
+        const fait = await r.charger(`${f}#${f === fichiers[0] ? version : 1}`, () => api.hologramme(f), { masquer: MASQUER, cadrage: 'debout', couleurs: true });
+        if (!fait || rendu !== r) return;
         charge = f;
+        versionChargee = version;
         silhouette = 'ok';
         return;
       } catch {
@@ -57,24 +59,26 @@
 
   $effect(() => {
     if (!toile) return;
-    let r: Hologramme;
+    let pret3d: ReturnType<typeof emprunter>;
     try {
-      r = new Hologramme(toile);
+      pret3d = emprunter('pied', toile);
     } catch {
       silhouette = 'sans3d';
       return;
     }
+    const r = pret3d.rendu;
     r.corps(0.4);
     rendu = r;
     pret = true;
-    return () => { r.detruire(); pret = false; charge = null; if (rendu === r) rendu = null; };
+    return () => { pret3d.rendre(); pret = false; charge = null; if (rendu === r) rendu = null; };
   });
   $effect(() => {
     const fichier = modele?.fichier;
+    const version = modele?.rendu ?? 1;
     const r = rendu;
     if (!pret || !r) return;
     // L'index est lu en premier : inutile de charger une armure quelconque si la vraie est prête.
-    if (fichier) { if (untrack(() => charge) !== fichier) chargerSilhouette(r, [fichier, ...(untrack(() => charge) ? [] : FICHIERS)]); }
+    if (fichier) { if (untrack(() => charge) !== fichier || versionChargee !== version) chargerSilhouette(r, [fichier, ...(untrack(() => charge) ? [] : FICHIERS)], version); }
     else if (indexLu && !untrack(() => charge)) chargerSilhouette(r, FICHIERS);
   });
   /** Ce que montre la silhouette quand ce n'est pas la tenue portée. */
@@ -151,7 +155,7 @@
 
     <div class="scene">
       <div class="socle" aria-hidden="true"></div>
-      <canvas bind:this={toile} class={{ cache: silhouette !== 'ok' }} aria-label="Silhouette en armure"></canvas>
+      <div bind:this={toile} class={{ toile: true, cache: silhouette !== 'ok' }} role="img" aria-label="Silhouette en armure"></div>
       {#if silhouette === 'absente' || silhouette === 'sans3d'}
         <svg class="mannequin" viewBox="0 0 120 300" aria-hidden="true">
           <circle cx="60" cy="30" r="19" />
@@ -251,8 +255,8 @@
   /* La silhouette, debout sur son socle de projection. */
   .scene { position: relative; min-height: 380px; }
   .scene::before { content: ''; position: absolute; inset: 4% -6% 0; background: radial-gradient(closest-side, rgba(127, 208, 255, 0.1), transparent 72%); pointer-events: none; }
-  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-  canvas.cache { opacity: 0; }
+  .toile { position: absolute; inset: 0; }
+  .toile.cache { opacity: 0; }
   .socle { position: absolute; left: 50%; bottom: 3%; width: min(78%, 300px); aspect-ratio: 3.4; transform: translateX(-50%); }
   .socle { border-radius: 50%; border: 1px solid rgba(127, 208, 255, 0.45); background: radial-gradient(closest-side, rgba(127, 208, 255, 0.16), transparent 78%); }
   .mannequin { position: absolute; left: 50%; top: 15%; height: 72%; transform: translateX(-50%); fill: none; stroke: var(--c-texte-discret); stroke-width: 1.2; stroke-linejoin: round; opacity: 0.7; }
