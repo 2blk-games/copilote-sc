@@ -595,6 +595,9 @@ pub fn run() {
             if fenetre.label() == "principale" && matches!(evenement, WindowEvent::Destroyed) {
                 fenetre.app_handle().exit(0);
             }
+            if fenetre.label() == "principale" && matches!(evenement, WindowEvent::Focused(true)) {
+                raccourcis::clavier_recu(fenetre);
+            }
         })
         .setup(|app| {
             let dossier_conf = app.path().app_config_dir()?;

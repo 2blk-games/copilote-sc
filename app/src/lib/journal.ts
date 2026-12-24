@@ -4,6 +4,7 @@
 import { formatDuree, formatEcart, formatNombre } from '@copilote/ui';
 import type { EvenementJournal } from '@copilote/domaine';
 import { nomAction } from './actions';
+import { RACCOURCIS_JEU } from './raccourcis';
 import raccourcis from '../../../donnees/patchs/5.0.0/raccourcis.json';
 
 export type TonJournal = 'ok' | 'accent' | 'attention' | 'danger' | 'neutre';
@@ -32,6 +33,7 @@ const GENRES: Record<string, { nom: string; ton: TonJournal }> = {
   plan_recu: { nom: 'Plan reçu', ton: 'ok' },
   entree_univers: { nom: "Entrée dans l'univers", ton: 'accent' },
   action_envoyee: { nom: 'Action envoyée', ton: 'neutre' },
+  raccourci: { nom: 'Raccourci', ton: 'neutre' },
   version_jeu: { nom: 'Version du jeu', ton: 'neutre' },
   camera_foip: { nom: 'Webcam choisie', ton: 'neutre' },
   branche_jeu: { nom: 'Branche du jeu', ton: 'neutre' },
@@ -77,6 +79,8 @@ export function detailJournal(e: Pick<EvenementJournal, 'genre' | 'donnees'>, no
       return typeof d.dedans === 'boolean' ? (d.dedans ? 'Entrée' : 'Sortie') : '';
     case 'mission_terminee':
       return ISSUES[String(d.issue).toLowerCase()] ?? lisible(d.issue ?? '');
+    case 'raccourci':
+      return morceaux(RACCOURCIS_JEU.find((r) => r.id === d.raccourci)?.nom, d.clavier === false && 'Windows a refusé le clavier à l\'app');
     case 'action_envoyee': {
       // l'identifiant du jeu (« v_lights ») ne dit rien : on donne le nom du menu Actions ; « ok » va sans dire
       const statut = String(d.statut ?? 'ok');

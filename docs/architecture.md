@@ -306,7 +306,8 @@ Première version de la fenêtre HUD décrite plus haut : `app/src-tauri/src/hud
 - **Demande de Nate** : poser l'interface sur le jeu ou ouvrir l'app sans quitter le clavier.
 - **Quatre raccourcis**, réglables dans Paramètres : Copilote devant le jeu (Alt + Inser, un second appui rend le jeu), HUD (Alt + Suppr), Recherche (Alt + Pause), Carte (aucune touche d'origine).
 - **Code** : `app/src-tauri/src/raccourcis.rs` (touches remises à Windows, passage devant, retour au jeu), `app/src/lib/raccourcis.ts` (liste, lecture d'un appui, avertissements ; pur), `raccourcis.svelte.ts` (réponse à l'appui), `app/src/composants/RaccourcisJeu.svelte` (réglage). Les choix du joueur sont dans `reglages.raccourcis`.
-- **Limites** : le jeu reçoit peut-être aussi la touche, d'où des touches qu'il n'utilise pas. Pas encore essayé sous Windows ni en jeu.
+- **En jeu** : Star Citizen coupe les raccourcis de Windows tant qu'il a le clavier. La crate `raccourcis` lit donc aussi l'état des touches choisies, et d'elles seules, et chaque appui est noté au journal (genre `raccourci`).
+- **Limites** : le jeu reçoit aussi la touche, d'où des touches qu'il n'utilise pas. Lecture et passage devant vérifiés sous Windows avec un faux jeu (CI), à confirmer dans Star Citizen.
 
 ### Écran Session (23 décembre 2026)
 
