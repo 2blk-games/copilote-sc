@@ -169,12 +169,16 @@ impl<'a> Source<'a> {
             5121 => o.get(..n)?.iter().map(|x| u32::from(*x)).collect(),
             5123 => o
                 .get(..n * 2)?
-                .chunks_exact(2)
+                .as_chunks::<2>()
+                .0
+                .iter()
                 .map(|x| u32::from(u16::from_le_bytes([x[0], x[1]])))
                 .collect(),
             5125 => o
                 .get(..n * 4)?
-                .chunks_exact(4)
+                .as_chunks::<4>()
+                .0
+                .iter()
                 .map(|x| u32::from_le_bytes([x[0], x[1], x[2], x[3]]))
                 .collect(),
             _ => return None,
@@ -458,7 +462,7 @@ pub fn alleger(octets: &[u8]) -> Result<(Vec<u8>, Bilan), String> {
             if range.len() < nombre {
                 range.resize(nombre, (0, 0));
             }
-            for t in indices.chunks_exact(3) {
+            for t in indices.as_chunks::<3>().0 {
                 if t.iter().any(|i| *i as usize >= nombre) {
                     return Err("un triangle désigne un sommet absent".into());
                 }
