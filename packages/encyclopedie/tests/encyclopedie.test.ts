@@ -7,7 +7,7 @@ import carte from '../../../donnees/patchs/5.0.0/carte.json';
 import armurerie from '../../../donnees/patchs/5.0.0/armurerie.json';
 import equipement from '../../../donnees/patchs/5.0.0/equipement.json';
 import missions from '../../../donnees/patchs/5.0.0/missions.json';
-import { ajouterBoutiques, chercher, creerIndex, lireDescription, lireFiche, traduireLigne, nomTable, nomZone, normaliser, ouTrouver, ouTrouverObjet, aDesHomonymes, fichesDeClasse, ventes, viderBoutiques, type Sources } from '../src/index';
+import { ajouterBoutiques, chercher, creerIndex, lireDescription, lireFiche, traduireLigne, nomTable, nomZone, normaliser, ouTrouver, ouTrouverObjet, aDesHomonymes, fichesDeClasse, offresVehicules, ventes, viderBoutiques, type Sources } from '../src/index';
 
 const index = creerIndex({ catalogue, butin, gisements, carte, missions } as unknown as Sources);
 const premier = (texte: string, genres?: Parameters<typeof chercher>[2]) => chercher(index, texte, genres)[0]?.fiche;
@@ -212,6 +212,20 @@ describe('ventes', () => {
     const f = fichesDeClasse(i, 'DRAK_Cutlass_Black');
     expect(ventes(i, f).map((v) => v.terminal)).toEqual(['B', 'A']);
     expect(ventes(i, f, 'location').map((v) => [v.terminal, v.prix])).toEqual([['C', 3]]);
+  });
+  it('liste ce qui se loue ou s’achète, véhicules au sol et modèles sans fiche compris', () => {
+    viderBoutiques(i);
+    const loue = (nom: string, prix_location: number) => ({ nom, prix_location, vehicule: true, terminal: 'Loueur', source: 'UEX' });
+    ajouterBoutiques(i, [loue('ROC', 5), loue('ROC', 4), r('ROC', 90, { vehicule: true }), loue('Cutlass Black', 9), r('Gladius', 80, { vehicule: true }), loue('MPUV Tractor', 2), r('P4-AR Rifle', 300)]);
+    expect(offresVehicules(i).map((o) => [o.nom.replace(/\s/g, ' '), o.genre, o.achats[0]?.prix, o.locations.map((v) => v.prix)])).toEqual([
+      ['Aegis Gladius', 'vaisseau', 80, []],
+      ['Drake Cutlass Black', 'vaisseau', undefined, [9]],
+      ['Greycat (RéMAD)', 'vehicule', 90, [4, 5]],
+      ['MPUV Tractor', undefined, undefined, [2]],
+    ]);
+    expect(offresVehicules(i)[2].nom_en).toBe('Greycat ROC');
+    viderBoutiques(i);
+    expect(offresVehicules(i)).toEqual([]);
   });
   it('connaît chaque arme, pièce d’armure et vaisseau que le Hangar montre', () => {
     const perdues = [

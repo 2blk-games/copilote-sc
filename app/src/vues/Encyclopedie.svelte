@@ -140,9 +140,9 @@
                 <Tuile etiquette="Où l'acheter" icone="solde" note={achats.length ? `à partir de ${aUEC(achats[0].prix)}` : null}>
                   <Achat ventes={achats} vide={fiche.genre === 'vaisseau' ? 'Aucun vendeur en jeu connu de UEX.' : undefined} />
                 </Tuile>
-                {#if locations.length}
-                  <Tuile etiquette="Où le louer" icone="horloge" note={`à partir de ${aUEC(locations[0].prix)} par jour`}>
-                    <Achat ventes={locations} quoi="location" />
+                {#if fiche.genre === 'vaisseau'}
+                  <Tuile etiquette="Où le louer" icone="horloge" note={locations.length ? `à partir de ${aUEC(locations[0].prix)} par jour` : null}>
+                    <Achat ventes={locations} quoi="location" vide="Aucun loueur en jeu connu de UEX." />
                   </Tuile>
                 {/if}
               {/if}

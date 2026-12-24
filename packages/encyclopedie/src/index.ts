@@ -204,6 +204,8 @@ export interface Index {
   /** Nom de fichier de l'objet dans le jeu, en minuscules → id de fiche. */
   parClasse: Map<string, string>;
   boutiques: Map<string, Releve[]>;
+  /** Véhicules vendus ou loués que le catalogue du patch ne connaît pas sous ce nom : nom donné par la source → relevés. */
+  vehiculesSansFiche: Map<string, Releve[]>;
   sources: Sources;
   butinParObjet: Map<string, { table: string; contexte: string; chance: number }[]> | null;
 }
@@ -371,6 +373,7 @@ export function creerIndex(sources: Sources): Index {
     vehiculesParNom,
     parClasse,
     boutiques: new Map(),
+    vehiculesSansFiche: new Map(),
     sources,
     butinParObjet: null,
   };
@@ -486,7 +489,10 @@ export function ajouterBoutiques(index: Index, releves: Releve[]): number {
   let ranges = 0;
   for (const r of releves) {
     const id = ficheDuReleve(index, r);
-    if (!id) continue;
+    if (!id) {
+      if (r.vehicule) index.vehiculesSansFiche.set(r.nom, [...(index.vehiculesSansFiche.get(r.nom) ?? []), r]);
+      continue;
+    }
     const liste = index.boutiques.get(id) ?? [];
     liste.push(r);
     index.boutiques.set(id, liste);
@@ -496,7 +502,10 @@ export function ajouterBoutiques(index: Index, releves: Releve[]): number {
 }
 
 /** Oublie les relevés (avant d'en charger de plus récents). */
-export const viderBoutiques = (index: Index) => index.boutiques.clear();
+export function viderBoutiques(index: Index) {
+  index.boutiques.clear();
+  index.vehiculesSansFiche.clear();
+}
 
 const PREFIXES = new WeakMap<Index, Map<string, { genre: string; ficheId: string }[]>>();
 /** Les objets rangés sous leur nom de fichier et sous chacun de ses débuts : « a_b_01_red » se trouve aussi par « a_b_01 ». */
@@ -531,16 +540,46 @@ export function fichesDeClasse(index: Index, classe: string, habillages?: string
 
 /** Où acheter (ou louer) ces articles : le moins cher d'abord, puis le relevé le plus récent. */
 export function ventes(index: Index, ficheIds: string[], quoi: 'achat' | 'location' = 'achat'): Vente[] {
-  const sortie: Vente[] = [];
-  for (const ficheId of new Set(ficheIds)) {
-    const fiche = index.parId.get(ficheId)?.fiche;
-    if (!fiche) continue;
-    for (const r of index.boutiques.get(ficheId) ?? []) {
-      const prix = quoi === 'achat' ? r.prix_achat : r.prix_location;
-      if (prix) sortie.push({ ficheId, article: fiche.nom_fr ?? fiche.nom, terminal: r.terminal, lieu: r.lieu, prix, lu_le: r.lu_le });
-    }
+  return rangerVentes([...new Set(ficheIds)].flatMap((id) => {
+    const fiche = index.parId.get(id)?.fiche;
+    return fiche ? versVentes(index.boutiques.get(id) ?? [], id, fiche.nom_fr ?? fiche.nom, quoi) : [];
+  }));
+}
+
+const versVentes = (releves: Releve[], ficheId: string, article: string, quoi: 'achat' | 'location'): Vente[] =>
+  releves.flatMap((r) => {
+    const prix = quoi === 'achat' ? r.prix_achat : r.prix_location;
+    return prix ? [{ ficheId, article, terminal: r.terminal, lieu: r.lieu, prix, lu_le: r.lu_le }] : [];
+  });
+const rangerVentes = (v: Vente[]) => v.sort((a, b) => a.prix - b.prix || (b.lu_le ?? '').localeCompare(a.lu_le ?? ''));
+
+/** Un vaisseau ou un véhicule au sol qu'on peut acheter ou louer en jeu. */
+export interface OffreVehicule {
+  id: string;
+  nom: string;
+  /** Nom anglais, quand le français affiché en diffère (« ROC » pour « Greycat (RéMAD) »). */
+  nom_en?: string;
+  /** Nom de fichier dans le jeu ; absent si le catalogue ne connaît pas ce véhicule. */
+  classe?: string;
+  genre?: 'vaisseau' | 'vehicule';
+  role?: string;
+  achats: Vente[];
+  locations: Vente[];
+}
+
+/** Tout ce qui s'achète ou se loue d'après les relevés, vaisseaux et véhicules au sol, par ordre alphabétique. */
+export function offresVehicules(index: Index): OffreVehicule[] {
+  const sortie: OffreVehicule[] = [];
+  for (const [id, releves] of index.boutiques) {
+    const e = index.parId.get(id);
+    if (e?.fiche.genre !== 'vaisseau') continue;
+    const o = e.brut as ObjetCatalogue, nom = e.fiche.nom_fr ?? e.fiche.nom;
+    sortie.push({ id, nom, nom_en: normaliser(nom) === normaliser(e.fiche.nom) ? undefined : e.fiche.nom, classe: o.classe, genre: o.genre as 'vaisseau' | 'vehicule', role: roleDe(o),
+      achats: rangerVentes(versVentes(releves, id, nom, 'achat')), locations: rangerVentes(versVentes(releves, id, nom, 'location')) });
   }
-  return sortie.sort((a, b) => a.prix - b.prix || (b.lu_le ?? '').localeCompare(a.lu_le ?? ''));
+  for (const [nom, releves] of index.vehiculesSansFiche)
+    sortie.push({ id: `uex:${nom}`, nom, achats: rangerVentes(versVentes(releves, `uex:${nom}`, nom, 'achat')), locations: rangerVentes(versVentes(releves, `uex:${nom}`, nom, 'location')) });
+  return sortie.filter((o) => o.achats.length || o.locations.length).sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
 }
 
 // ── Butin ─────────────────────────────────────────────────────────────────────

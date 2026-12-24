@@ -402,7 +402,7 @@
     telemetrie: [actor.state.location]
     sources: [uex]
   tests: [packages/encyclopedie/tests/encyclopedie.test.ts, app/tests/uex.test.ts]
-  notes: "Forme des réponses d'UEX et rapprochement des noms contrôlés le 24/12/2026 sur l'API réelle (24 220 prix d'objets, 308 achats et 339 locations de vaisseaux), écrans vus en images avec des prix inventés. La moitié des relevés d'objets a moins de 23 jours, un quart plus de 100. À vérifier : la demande depuis l'app installée, et quelques prix en boutique. Sans correspondance : ATLS, ATLS GEO et MPUV Tractor."
+  notes: "Forme des réponses d'UEX et rapprochement des noms contrôlés le 24/12/2026 sur l'API réelle (24 220 prix d'objets, 308 achats et 339 locations de vaisseaux), écrans vus en images avec des prix inventés. La moitié des relevés d'objets a moins de 23 jours, un quart plus de 100. À vérifier : la demande depuis l'app installée, et quelques prix en boutique. Sans fiche au catalogue, donc listés sous leur nom UEX : ATLS, ATLS GEO et MPUV Tractor. Vue « Acheter, louer » ajoutée le 24/12/2026 (test offresVehicules, écrans en images) ; ce jour-là UEX ne connaissait un loueur que pour 45 modèles."
 - id: app.controle_mise_a_jour
   nom: Contrôle des composants de l'app après chaque mise à jour du jeu (correctifs compris), dans les fichiers puis pendant la première partie
   cycle: experimental

@@ -19,7 +19,7 @@ const RACINE = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const ONGLETS = { general: 'Général', vol: 'Vol', pied: 'À pied', minage: 'Minage', trading: 'Trading', carte: 'Carte', actions: 'Actions', session: 'Session' };
 const MODULES = { tableau: 'Tableau de bord', missions: 'Missions', session: 'Session', encyclopedie: 'Encyclopédie', hangar: 'Hangar', trading: 'Trading', carte: 'Carte', plans: 'Plans', minage: 'Minage', commandes: 'Commandes', lancement: 'Lancement', parametres: 'Paramètres' };
 const VUES_PLANS = { plans: 'Plans', wikelo: 'Wikelo', chasse: 'Ma chasse', rangs: 'Mes rangs' };
-const VUES_HANGAR = { equipement: 'Équipement', armes: 'Armes', quantique: 'Quantique', comparer: 'Comparer', flotte: 'Ma flotte', 'armes-pied': 'Armes à pied', armures: 'Armures', soins: 'Soins', vivres: 'Vivres' };
+const VUES_HANGAR = { equipement: 'Équipement', armes: 'Armes', quantique: 'Quantique', comparer: 'Comparer', marche: 'Acheter, louer', flotte: 'Ma flotte', 'armes-pied': 'Armes à pied', armures: 'Armures', soins: 'Soins', vivres: 'Vivres' };
 const VUES_TRADING = { routes: 'Routes', livraisons: 'Livraisons', loi: 'Loi', journal: 'Carnet de ventes', doc: 'Méthode' };
 const VUES_MINAGE = { casse: 'Casse de roche', pied: 'À pied et au ROC' };
 const VUES_PARAMETRES = { reglages: 'Réglages', visage: 'Webcam et tête', telephone: 'Téléphone', traduction: 'Traduction du jeu', controle: 'Après une mise à jour' };
@@ -42,6 +42,7 @@ const TOURNEE = [
   ['#/encyclopedie', 'croisiere'], ...['casque', 'P4-AR', 'cutlass black', 'ouratite', 'Daymar', 'zzzz'].map((texte) => ['#/encyclopedie', 'croisiere', { texte }]),
   ['#/encyclopedie', 'croisiere', { texte: 'cutlass black', 'sans-uex': true }],
   ['#/hangar/equipement', 'vide'], ['#/hangar/equipement', 'croisiere'], ...['Mustang Alpha', 'Hammerhead', 'Freelancer DUR'].map((texte) => ['#/hangar/equipement', 'vide', { texte, clic: ['css=.champ li button'] }]),
+  ['#/hangar/marche', 'croisiere'], ['#/hangar/marche', 'croisiere', { texte: 'roc', clic: ['css=.defile .nom'] }], ['#/hangar/marche', 'croisiere', { 'sans-uex': true }],
   ['#/hangar/armes', 'vide'], ['#/hangar/armes', 'vide', { texte: 'sledge' }], ['#/hangar/armes', 'vide', { texte: 'zzzz' }],
   ['#/hangar/flotte', 'vide'], ['#/hangar/flotte', 'croisiere', { flotte: true }],
   ['#/trading/livraisons', 'croisiere'], ['#/trading/livraisons', 'croisiere', { texte: 'teasa', clic: ['css=.champ .liste button'] }],
