@@ -114,7 +114,7 @@ export function evenements(maintenant) {
     [5, 'gamelog', 'plan_recu', { nom: 'LifeGuard Refill' }],
     [7, 'gamelog', 'quantum_arrivee', { vaisseau: 'RSI_Hermes' }],
     [9, 'gamelog', 'quantum_route', { vaisseau: 'RSI_Hermes', depart: 'ArcCorp', destination_id: '991533450110' }],
-    solde(13.9, -86_400), [14, 'gamelog', 'achat_marchandise', { boutique: 'TDD_Area18', total: 86_400, guid: 'g', quantite_scu: 96 }], [14.5, 'gamelog', 'lieu_inventaire', { code: 'Stanton3_Area18' }],
+    solde(13.9, -86_400), [14, 'gamelog', 'achat_marchandise', { boutique: 'TDD_Area18', total: 86_400, guid: 'g', quantite_scu: 96, caisses: [[32, 3]] }], [14.5, 'gamelog', 'lieu_inventaire', { code: 'Stanton3_Area18' }],
     [18, 'gamelog', 'contrat_accepte', { mission_id: 'm', titre: 'Cease and Desist (Bill Gallaway)' }],
     [22, 'telemetrie', 'mission_suivie', { titre: 'Livraison : composants médicaux' }],
     solde(26, 101_088), [26.1, 'gamelog', 'vente_marchandise', { boutique: 'TDD_Lorville', montant: 101_088, guid: 'g', quantite_scu: 96 }], [27, 'gamelog', 'lieu_inventaire', { code: 'Stanton1_Lorville' }],
@@ -122,7 +122,7 @@ export function evenements(maintenant) {
     [36, 'gamelog', 'vaisseau_quitte', { vaisseau: 'MISC_Prospector' }], [36.1, 'telemetrie', 'lieu', { chemin: ['Stanton', 'ArcCorp', 'Area18'] }],
     [40, 'gamelog', 'lieu_inventaire', { code: 'TheCollectorAsteroid_Stanton4' }],
     [44, 'gamelog', 'contrat_accepte', { mission_id: 'm0', titre: 'Livraison : composants médicaux' }],
-    solde(44.4, -86_400), [44.5, 'gamelog', 'achat_marchandise', { boutique: 'TDD_Area18', total: 86_400, guid: 'g', quantite_scu: 96 }], [45, 'gamelog', 'lieu_inventaire', { code: 'Stanton3_Area18' }],
+    solde(44.4, -86_400), [44.5, 'gamelog', 'achat_marchandise', { boutique: 'TDD_Area18', total: 86_400, guid: 'g', quantite_scu: 96, caisses: [[32, 3]] }], [45, 'gamelog', 'lieu_inventaire', { code: 'Stanton3_Area18' }],
     [47, 'gamelog', 'entree_univers', {}],
     [48, 'gamelog', 'version_jeu', { version: '5.0.0' }],
   ];

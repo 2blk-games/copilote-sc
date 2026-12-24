@@ -4,6 +4,11 @@
   import { Icone, Pastille, formatNombre } from '@copilote/ui';
   import type { Route, SessionPlan } from '@copilote/trading';
   import { age, court, duree, ecartCourt, pc, tonChance } from './format';
+  import { boxText, commonSizes, loadHold } from '@copilote/trading';
+  import { trading } from '../lib/marche.svelte';
+  import { chargerSoutes, soute } from '../lib/soute.svelte';
+  import Soute from './Soute.svelte';
+  chargerSoutes();
 
   let { route: x, plan = null, minutes = 0, prise = false, deja = null, onprendre, onvoir, onecarter }: {
     route: Route;
@@ -21,6 +26,18 @@
     /** « Ne plus proposer » cette marchandise ou ce terminal. */
     onecarter?: (quoi: 'marchandise' | 'terminal', id: number) => void;
   } = $props();
+
+  /** Les tailles de caisse que le vendeur, l'acheteur et le vaisseau acceptent pour une marchandise de cette route. */
+  function tailles(cid: number): number[] | undefined {
+    const d = trading.donnees;
+    const a = d?.prices.find((p) => p.id_terminal === x.tb.id && p.id_commodity === cid), v = d?.prices.find((p) => p.id_terminal === x.tv.id && p.id_commodity === cid);
+    return a && v ? commonSizes(a, v, x.tb, x.tv, trading.reglages) : undefined;
+  }
+  /** La cargaison de la route, rangée dans la soute vide du vaisseau. */
+  const lotsRoute = $derived(x.mix
+    ? [{ key: 'c' + x.cid, name: x.name, qty: x.qE, sizes: tailles(x.cid) }, ...x.mix.map((m) => ({ key: 'c' + m.cid, name: m.name, qty: m.q, sizes: tailles(m.cid) }))]
+    : [{ key: 'c' + x.cid, name: x.name, qty: x.qty, sizes: tailles(x.cid) }]);
+  const range = $derived(soute.grilles && soute.formes.length ? loadHold(soute.grilles, lotsRoute, soute.formes) : null);
 
   const RISQUES = [{ nom: 'Risque faible', ton: 'ok' }, { nom: 'Risque moyen', ton: 'attention' }, { nom: 'Risque élevé', ton: 'danger' }] as const;
   const etapes = $derived([
@@ -117,8 +134,15 @@
   <section>
     <h3 class="c-mot">Chargement</h3>
     <p>
-      <b>{formatNombre(x.qty)} SCU</b> visés, {x.fill >= 0.995 ? 'soute pleine' : `${pc(x.fill)} de la soute`}, en {x.plan.n} caisses ({x.plan.parts.join(', ')}).
+      <b>{formatNombre(x.qty)} SCU</b> visés, {x.fill >= 0.995 ? 'soute pleine' : `${pc(x.fill)} de la soute`}{#if !range}, en {x.plan.n} caisses ({x.plan.parts.join(', ')}){/if}.
     </p>
+    {#if range}
+      <p>
+        Dans ta soute : {#each range.lots as l, i (i)}{i ? ' · ' : ''}<b>{boxText(l.counts).join(', ') || 'rien'}</b>{range.lots.length > 1 ? ` de ${lotsRoute[i].name}` : ''}{/each}.
+        {#if range.lots.some((l) => l.left > 0)}<span class="c-ton-attention"> {formatNombre(range.lots.reduce((a, l) => a + l.left, 0))} SCU ne se rangent pas avec les caisses proposées : compte sur {formatNombre(range.used)} SCU.</span>{/if}
+      </p>
+      <Soute lots={lotsRoute} />
+    {/if}
     {#if x.mix}
       <p class="conseil">
         Soute mixte conseillée : prends tout le {x.name} disponible (environ {formatNombre(x.qE)} SCU), puis complète avec

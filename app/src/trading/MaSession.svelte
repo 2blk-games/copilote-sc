@@ -175,7 +175,8 @@
   .pas { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 0; width: 100%; padding: 8px 11px; text-align: left; font-weight: 400; font-size: var(--t-mini); color: var(--c-texte-doux); }
   .pas:disabled { opacity: 1; cursor: default; }
   .pas b { font-size: var(--t-petit); font-weight: 600; color: var(--c-texte-fort); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-  .pas span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  /* Le trajet passe à la ligne plutôt que d'être coupé : deux noms de station ne tiennent pas toujours sur une carte. */
+  .pas span { max-width: 100%; line-height: 1.3; overflow-wrap: anywhere; }
   .pas em { font-style: normal; font-weight: 600; color: var(--c-ok-texte); font-variant-numeric: tabular-nums; }
   .bilan { font-size: var(--t-petit); color: var(--c-texte-doux); }
   .bilan b { font-size: var(--t-titre); font-stretch: 88%; font-variant-numeric: tabular-nums; }

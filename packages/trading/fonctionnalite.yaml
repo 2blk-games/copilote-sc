@@ -49,4 +49,15 @@
     sources: [uex]
   tests: [packages/trading/tests/session.test.ts]
   notes: "ADR 0027. Aucune valeur de jeu : les seuils (rente comptée à 60 %, profils 70/50/30 %, durée de vie d'un relevé) sont des choix de l'app, à régler avec « Prévu et obtenu ». Vérifié par tests sur des routes et des événements construits à la main ; rien essayé en jeu. Le cas du 24/12/2026 (1 005 SCU relevés, 160 sur place) est dans les tests."
-
+- id: trading.soute
+  nom: Plan de soute (rangement des caisses dans les grilles du vaisseau, caisses qui entrent encore)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-24
+  verifie_par: [tests]
+  depend_de:
+    gamelog: [achat_marchandise]
+    donnees: [soutes]
+  tests: [packages/trading/tests/soute.test.ts]
+  notes: "ADR 0028. Vérifié par tests sur le paquet soutes.json 5.0.0 et sur le chargement réel d'une partie du 24/12/2026 en Hermes (10 × 16, 1 × 8, puis 7 × 16 et 1 × 8). La place réelle des caisses n'est pas connue : rangement estimé. Pas essayé en jeu depuis l'app."

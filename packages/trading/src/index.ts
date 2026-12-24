@@ -8,3 +8,4 @@ export * from './routes';
 export * from './classement';
 export * from './suivi';
 export * from './session';
+export * from './soute';

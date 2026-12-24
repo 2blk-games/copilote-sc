@@ -63,3 +63,29 @@ fn regles_declarees() {
         }
     }
 }
+
+#[test]
+fn achat_avec_ses_caisses() {
+    let fiche = fiches()
+        .into_iter()
+        .find(|f| f.id == "achat_marchandise")
+        .unwrap();
+    let lue = gamelog::analyser_ligne(&fiche.exemple).unwrap();
+    match lue.evenement {
+        gamelog::Evenement::AchatMarchandise {
+            quantite_scu,
+            caisses,
+            ..
+        } => {
+            assert_eq!(quantite_scu, 112.0);
+            assert_eq!(caisses, vec![(16.0, 7)]);
+        }
+        autre => panic!("événement inattendu : {autre:?}"),
+    }
+    // La 4.10.3 ne donnait pas les caisses : la liste reste vide.
+    let ancienne = "<2026-11-30T20:00:00.000Z> [Notice] <CEntityComponentCommodityUIProvider::SendCommodityBuyRequest> Sending SCommodityBuyRequest - playerId[100000000001] shopId[1] shopName[TDD_Area18] kioskId[2] price[31500.000000] shopPricePerCentiSCU[1.050000] resourceGUID[0a1b2c3d-0000-4000-8000-000000000001] autoLoading[1] quantity[3000 cSCU] [Team_CoreGameplayFeatures][Shops][UI]";
+    match gamelog::analyser_ligne(ancienne).unwrap().evenement {
+        gamelog::Evenement::AchatMarchandise { caisses, .. } => assert!(caisses.is_empty()),
+        autre => panic!("événement inattendu : {autre:?}"),
+    }
+}

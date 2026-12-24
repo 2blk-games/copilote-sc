@@ -59,6 +59,9 @@ pub enum Evenement {
         total: f64,
         guid: String,
         quantite_scu: f64,
+        /// Les caisses demandées au kiosque : (taille en SCU, nombre). Vide si la ligne ne les dit pas.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        caisses: Vec<(f64, u32)>,
     },
     VenteMarchandise {
         boutique: String,

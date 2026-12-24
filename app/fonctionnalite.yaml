@@ -195,9 +195,10 @@
   depend_de:
     telemetrie: [vehicle.state.name, actor.state.uec_balance, actor.state.location]
     gamelog: [achat_marchandise, vente_marchandise, transaction_refusee, lieu_inventaire, quantum_route, quantum_arrivee]
+    donnees: [soutes]
     sources: [uex, wiki-api]
-  tests: [packages/trading/tests/suivi.test.ts, packages/trading/tests/parite-v1.test.ts, packages/trading/tests/session.test.ts]
-  notes: "ADR 0019 et 0027. Le 24/12 : bande « Ma session » (route prise et suivie, suite dépliée sur le temps de jeu, trois départs par goût du risque), onglet Enchaînements retiré, « Prévu et obtenu » au Carnet, relevés du joueur avant UEX ; revu en images avec des prix et un journal simulés. Remplace la page v1 montée dans un cadre et son pont postMessage (page retirée de l'app le 23/12). Vu en images le 23/12 avec des prix et un journal simulés (routes, en soute, enchaînements, carnet, méthode, sans jeu). Rien essayé en jeu ni avec le vrai UEX depuis l'app installée."
+  tests: [packages/trading/tests/suivi.test.ts, packages/trading/tests/parite-v1.test.ts, packages/trading/tests/session.test.ts, packages/trading/tests/soute.test.ts]
+  notes: "ADR 0019, 0027 et 0028. Plan de la soute case par case (grilles du paquet soutes.json, caisses du journal), vu en images le 24/12 avec un journal simulé. Le 24/12 : bande « Ma session » (route prise et suivie, suite dépliée sur le temps de jeu, trois départs par goût du risque), onglet Enchaînements retiré, « Prévu et obtenu » au Carnet, relevés du joueur avant UEX ; revu en images avec des prix et un journal simulés. Remplace la page v1 montée dans un cadre et son pont postMessage (page retirée de l'app le 23/12). Vu en images le 23/12 avec des prix et un journal simulés (routes, en soute, enchaînements, carnet, méthode, sans jeu). Rien essayé en jeu ni avec le vrai UEX depuis l'app installée."
 
 - id: carte.ecran
   nom: Écran Carte (globes, recherche de services et de ressources, fiche, trajet depuis la position du joueur, suivi étape par étape sur la Carte, le tableau de bord, le HUD et le téléphone, ouverture de la carte du jeu)

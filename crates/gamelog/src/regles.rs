@@ -10,7 +10,8 @@ use crate::{Evenement, LigneLue};
 
 /// À augmenter quand une règle apprend à lire des lignes qu'elle manquait : l'app relit alors les
 /// anciennes parties. 2 : jeu en français, achats en boutique, objectifs (23 décembre 2026).
-pub const VERSION_REGLES: u32 = 2;
+/// 3 : caisses d'un achat de marchandise (24 décembre 2026).
+pub const VERSION_REGLES: u32 = 3;
 
 struct Regle {
     id: &'static str,
@@ -27,6 +28,20 @@ fn texte(c: &Captures, i: usize) -> String {
 
 fn nombre(c: &Captures, i: usize) -> Option<f64> {
     c.get(i)?.as_str().parse().ok()
+}
+
+/// « Cargo Box Data: boxSize[16.000000] | unitAmount[10] » (5.0) : les caisses d'un achat, (taille, nombre).
+fn caisses(suite: &str) -> Vec<(f64, u32)> {
+    static RE: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r"boxSize\[([\d.]+)\]\s*\|\s*unitAmount\[(\d+)\]").unwrap());
+    RE.captures_iter(suite)
+        .filter_map(|c| {
+            Some((
+                c.get(1)?.as_str().parse().ok()?,
+                c.get(2)?.as_str().parse().ok()?,
+            ))
+        })
+        .collect()
 }
 
 /// L'identifiant d'un objet du joueur en jeu ; None pour ceux du personnage affiché dans le menu
@@ -80,13 +95,14 @@ static REGLES: LazyLock<Vec<Regle>> = LazyLock::new(|| {
         r(
             "achat_marchandise",
             "SendCommodityBuyRequest",
-            r"SendCommodityBuyRequest.*shopName\[([^\]]*)\].*price\[([\d.]+)\].*resourceGUID\[([0-9a-fA-F-]+)\].*quantity\[([\d.]+) cSCU\]",
+            r"SendCommodityBuyRequest.*shopName\[([^\]]*)\].*price\[([\d.]+)\].*resourceGUID\[([0-9a-fA-F-]+)\].*quantity\[([\d.]+) cSCU\](.*)",
             |c| {
                 Some(Evenement::AchatMarchandise {
                     boutique: texte(c, 1),
                     total: nombre(c, 2)?,
                     guid: texte(c, 3).to_lowercase(),
                     quantite_scu: nombre(c, 4)? / 100.0,
+                    caisses: caisses(&texte(c, 5)),
                 })
             },
         ),

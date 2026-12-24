@@ -6,7 +6,7 @@
  * recalcule en rejouant le journal. Fonctions pures : ni réseau, ni stockage, ni horloge.
  */
 import { DIST } from './tables';
-import { allowed, boxPlan, estimate, fresh, handleMin, legMin, loadMin, prudBuy, prudSell, sane, travelMin } from './routes';
+import { allowed, boxPlan, estimate, sizesOf, fresh, handleMin, legMin, loadMin, prudBuy, prudSell, sane, travelMin } from './routes';
 import type { DistanceTable, HistStore, MarketData, Settings, UexCommodity, UexTerminal } from './types';
 
 /** Ce qu'il faut d'un événement du journal (même forme que `EvenementJournal` du domaine). */
@@ -31,6 +31,8 @@ export interface CargoLot {
   total: number;
   tid: number | null;
   tname: string;
+  /** Les caisses de l'achat, [taille en SCU, nombre], quand le journal du jeu les donne (5.0). */
+  boxes?: [number, number][];
 }
 
 export interface Purchase {
@@ -274,7 +276,8 @@ export function replay(events: readonly TradeEvent[], data: MarketData | null, n
         const term = placeOf(e.id), c = commodityFromGuid(data, names, guid, unit, term);
         const name = c ? c.name : 'Marchandise inconnue', where = term ? (term.nickname ?? '') : tr.locCode || str(d.boutique);
         tr.purchases.push({ id: e.id, t, guid, cid: c ? c.id : null, name, qty, unit, total, tid: term ? term.id : null, where, usedBefore: tr.cargo.reduce((a, l) => a + l.qty, 0) });
-        if (t > clearedAt) tr.cargo.push({ id: e.id, t, guid, cid: c ? c.id : null, name, qty, unit, total, tid: term ? term.id : null, tname: where });
+        const boxes = Array.isArray(d.caisses) ? (d.caisses as unknown[]).map((b) => (Array.isArray(b) ? [num(b[0]), num(b[1])] : [0, 0]) as [number, number]).filter(([z, n]) => z > 0 && n > 0) : [];
+        if (t > clearedAt) tr.cargo.push({ id: e.id, t, guid, cid: c ? c.id : null, name, qty, unit, total, tid: term ? term.id : null, tname: where, ...(boxes.length ? { boxes } : {}) });
         last = { kind: 'buy', t, id: e.id };
         break;
       }
@@ -486,6 +489,14 @@ export interface TopUp {
   here: boolean;
   /** Les caisses à demander, les plus grandes d'abord (ex. « 3 × 32 », « 1 × 24 ») : celles que le vendeur, l'acheteur et le vaisseau acceptent tous. */
   parts: string[];
+  /** Tailles de caisse communes au vendeur, à l'acheteur et au vaisseau. */
+  sizes: number[];
+}
+
+/** Tailles de caisse que le vendeur, l'acheteur et le vaisseau acceptent tous, les plus grandes d'abord (même règle que `boxPlan`). */
+export function commonSizes(buy: { container_sizes?: string | null }, sell: { container_sizes?: string | null }, tb: UexTerminal, tv: UexTerminal, s: Pick<Settings, 'maxbox'>): number[] {
+  const lim = Math.min(s.maxbox || 32, tb.max_container_size || 32, tv.max_container_size || 32), sv = new Set(sizesOf(sell.container_sizes));
+  return sizesOf(buy.container_sizes).filter((x) => x <= lim && sv.has(x)).sort((a, b) => b - a);
 }
 
 /** De quoi finir de remplir la soute sans grand détour (20 min au plus), en allant vers `dest`. */
@@ -514,7 +525,7 @@ export function topUps(free: number, dest: UexTerminal | null, data: MarketData,
     const plan = boxPlan(q, b, sv.v, tb, sv.tv, s);
     if (!plan || plan.loaded < 8) continue; // aucune taille de caisse commune
     const extra = (tb.id === from.id ? 3 : legMin(from, tb, s).min + handleMin(tb)) + (sv.tv.id === dest.id ? 0 : legMin(dest, sv.tv, s).min + handleMin(sv.tv));
-    out.push({ name: b.commodity_name, tb, tv: sv.tv, q: plan.loaded, gain: plan.loaded * (sv.v.price_sell - b.price_buy) * fresh(hb), extra, hb, here: tb.id === from.id, parts: plan.parts });
+    out.push({ name: b.commodity_name, tb, tv: sv.tv, q: plan.loaded, gain: plan.loaded * (sv.v.price_sell - b.price_buy) * fresh(hb), extra, hb, here: tb.id === from.id, parts: plan.parts, sizes: commonSizes(b, sv.v, tb, sv.tv, s) });
   }
   return out.filter((x) => x.extra <= 20).sort((a, b) => b.gain / (b.extra + 5) - a.gain / (a.extra + 5)).slice(0, 3);
 }

@@ -410,6 +410,7 @@ pub async fn boucle(app: AppHandle, p: Arc<Partage>, mut rx: mpsc::UnboundedRece
                             total: 96.0 * 1850.0,
                             guid: String::new(),
                             quantite_scu: scu,
+                            caisses: Vec::new(),
                         }
                     } else {
                         gamelog::Evenement::VenteMarchandise {

@@ -35,4 +35,4 @@ Statut : acceptée (24 décembre 2026). Demandes de Nate, le même jour, pendant
 - Rien n'est essayé en jeu. Les seuils (60 %, 70/50/30 %, 90 minutes, durée de vie d'un relevé) sont des choix de départ : « Prévu et obtenu » sert à les régler sur des parties réelles.
 - La route en cours n'avance que quand l'écran Trading est ouvert (c'est lui qui relit le journal). Elle n'est pas encore sur le HUD ni sur le téléphone.
 - Le capital qui grossit à chaque vente n'est pas anticipé dans le plan : les mises sont celles du solde du moment, puis recalculées.
-- Les caisses conseillées sont les plus grandes que vendeur, acheteur et vaisseau acceptent ; la grille de la soute n'est pas encore connue de l'app.
+- Les caisses conseillées étaient les plus grandes que vendeur, acheteur et vaisseau acceptent, sans connaître la grille de la soute : l'ADR 0028 y répond.
