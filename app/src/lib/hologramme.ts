@@ -1,13 +1,17 @@
-// Rendu « hologramme » d'un modèle 3D (three.js) : le vaisseau piloté ou l'armure, tirés du jeu du joueur
+// Rendu d'un modèle 3D (three.js) : le vaisseau piloté ou l'armure, tirés du jeu du joueur
 // (.glb du dossier local des hologrammes), ou un objet construit par l'app (la roche du minage).
-// Le modèle est d'abord dessiné en profondeur seule, puis en lumière : on ne voit que sa surface,
-// avec un liseré lumineux et des lignes de balayage. Bleu glace en temps normal, la couleur vire à l'ambre
+// Un modèle du jeu garde ses vraies couleurs (matieres.ts, ADR 0029) ; un liseré dit l'état de sa coque.
+// Un ancien modèle nu, ou la roche, est en « hologramme » : il est d'abord dessiné en profondeur
+// seule, puis en lumière, si bien qu'on ne voit que sa surface, avec un liseré lumineux et des lignes de balayage. Bleu glace en temps normal, la couleur vire à l'ambre
 // puis au rouge quand l'état baisse (couleurs de l'identité, packages/ui/src/styles/tokens.css).
 // Aux commandes (cadrage « pose »), le vaisseau est présenté de trois quarts sur un plateau gradué,
 // dans la bulle de son bouclier : une coque alvéolée dont chaque face se vide avec son niveau.
+// Un rendu est cher à construire : `emprunter` le garde d'un écran à l'autre, modèle compris.
 import { echelleActuelle } from './echelle';
 import * as THREE from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { colorer, imagesDe, liberer, type Lisere } from './matieres';
 
 // Les morceaux « skinning » de three.js sont inclus : un personnage articulé garde sa pose.
 const vertex = /* glsl */ `
@@ -159,9 +163,18 @@ export interface OptionsModele {
    * (les modèles tirés du jeu regardent vers l'arrière de la scène : on les retourne).
    * `pose` : le vaisseau piloté, de trois quarts sur son plateau, dans la bulle de son bouclier. */
   cadrage?: Cadrage;
-  /** Trace les arêtes vives au-delà de cet angle, en degrés (maillages rigides seulement). */
+  /** Trace les arêtes vives d'un modèle nu au-delà de cet angle, en degrés (maillages rigides seulement). */
   aretes?: number;
+  /** Garder les couleurs d'un modèle qui n'est pas passé par la préparation (une tenue). */
+  couleurs?: boolean;
 }
+
+/** Écart minimal entre deux images : 30 par seconde suffisent à ces mouvements lents, et le jeu garde la carte graphique. */
+const PERIODE_MS = 30;
+/** Au-delà, chercher les arêtes figerait l'interface plus d'un instant. */
+const TRIANGLES_ARETES = 60_000;
+/** Un rendu que plus aucun écran n'affiche rend sa mémoire après ce délai. */
+const OUBLI_MS = 5 * 60_000;
 
 export class Hologramme {
   private rendu: THREE.WebGLRenderer;
@@ -172,6 +185,17 @@ export class Hologramme {
   private profondeur: THREE.ShaderMaterial;
   private horloge = new THREE.Timer();
   private boucle = 0;
+  private derniere = 0;
+  /** Quelque chose a changé depuis la dernière image. */
+  private sale = true;
+  private demande = 0;
+  private enCours: { cle: string; fini: Promise<boolean> } | null = null;
+  private cle: string | null = null;
+  private lisere: Lisere = { uLisere: { value: new THREE.Color(SAIN) }, uForce: { value: 0.22 } };
+  private immobile = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  readonly toile = document.createElement('canvas');
+  /** L'élément qui affiche le rendu en ce moment. */
+  hote: HTMLElement | null = null;
   private observateur: ResizeObserver;
   private animation: THREE.AnimationMixer | null = null;
   private vitesse = 0.25;
@@ -193,9 +217,15 @@ export class Hologramme {
   /** Appelé quand le cadrage change (modèle chargé, fenêtre redimensionnée) : les étiquettes se replacent. */
   surCadrage: (() => void) | null = null;
 
-  constructor(private toile: HTMLCanvasElement) {
+  constructor() {
+    const { toile } = this;
+    toile.setAttribute('aria-hidden', 'true');
+    toile.style.cssText = 'display:block;width:100%;height:100%';
     this.rendu = new THREE.WebGLRenderer({ canvas: toile, antialias: true, alpha: true });
-    this.rendu.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.rendu.toneMapping = THREE.ACESFilmicToneMapping;
+    const cle = new THREE.DirectionalLight(0xffffff, 3);
+    cle.position.set(3, 6, 5);
+    this.scene.add(cle);
     this.materiau = new THREE.ShaderMaterial({
       vertexShader: vertex,
       fragmentShader: fragment,
@@ -217,50 +247,72 @@ export class Hologramme {
       polygonOffsetUnits: 1,
     });
     // Arêtes vives, tracées par-dessus la surface (modèles à facettes).
-    this.traits = new THREE.LineBasicMaterial({ color: SAIN, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false });
+    this.traits = new THREE.LineBasicMaterial({ color: SAIN, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
     this.scene.add(this.pivot);
     this.observateur = new ResizeObserver(() => this.taille());
     this.observateur.observe(toile);
-    this.taille();
-    // « Réduire les animations » : le modèle reste immobile, de trois quarts.
-    const immobile = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const tourner = () => {
-      this.boucle = requestAnimationFrame(tourner);
-      this.horloge.update();
-      const dt = this.horloge.getDelta();
-      const t = this.horloge.getElapsed();
-      this.materiau.uniforms.uTemps.value = immobile ? 0 : t;
-      // l'élan retombe en une seconde environ, la taille rejoint sa cible en douceur
-      this.elanRestant *= Math.exp(-dt * 3.2);
-      this.angle += (this.vitesse + this.elanRestant) * dt;
-      const k = immobile ? 1 : 1 - Math.exp(-dt * 6);
-      this.pivot.scale.setScalar(this.pivot.scale.x + (this.echelleVoulue - this.pivot.scale.x) * k);
-      if (this.cadrage === 'debout') this.pivot.rotation.y = Math.PI + (immobile ? 0.45 : Math.sin(t * this.vitesse) * 0.75);
-      else if (this.cadrage === 'pose') this.pivot.rotation.y = POSE + (immobile ? 0 : Math.sin(t * 0.21) * 0.045);
-      else this.pivot.rotation.y = immobile ? 0.6 : this.angle;
-      if (this.matieresBulle.length) {
-        // les quatre derniers impacts, avec leur âge en secondes (-1 = aucun)
-        this.impacts = this.impacts.filter((i) => t - i.debut < 3).slice(-4);
-        for (const m of this.matieresBulle) {
-          const u = m.uniforms.uImpact.value as THREE.Vector4[];
-          u.forEach((v4, i) => {
-            const imp = this.impacts[i];
-            if (imp) v4.set(imp.direction.x, imp.direction.y, imp.direction.z, immobile ? 9 : t - imp.debut);
-            else v4.set(0, 1, 0, -1);
-          });
-        }
-      }
-      if (!immobile) this.animation?.update(dt * 0.5);
-      this.rendu.render(this.scene, this.camera);
-    };
-    tourner();
   }
 
+  /** Pose le rendu dans un écran et le met en marche. */
+  attacher(hote: HTMLElement) {
+    this.hote = hote;
+    hote.append(this.toile);
+    this.taille();
+    if (!this.boucle) this.boucle = requestAnimationFrame(this.tourner);
+  }
+
+  /** Retire le rendu de son écran : plus rien ne se dessine, mais le modèle reste prêt. */
+  detacher() {
+    cancelAnimationFrame(this.boucle);
+    this.boucle = 0;
+    this.hote = null;
+    this.surCadrage = null;
+    this.toile.remove();
+  }
+
+  private tourner = (instant: number) => {
+    this.boucle = requestAnimationFrame(this.tourner);
+    if (instant - this.derniere < PERIODE_MS) return;
+    // « Réduire les animations » : le modèle reste immobile, de trois quarts, et n'est redessiné que s'il change.
+    const { immobile } = this;
+    if (immobile && !this.sale) return;
+    this.derniere = instant;
+    this.sale = false;
+    this.horloge.update();
+    // De retour après une pause, le mouvement reprend où il en était.
+    const dt = Math.min(this.horloge.getDelta(), 0.1);
+    const t = this.horloge.getElapsed();
+    this.materiau.uniforms.uTemps.value = immobile ? 0 : t;
+    // l'élan retombe en une seconde environ, la taille rejoint sa cible en douceur
+    this.elanRestant *= Math.exp(-dt * 3.2);
+    this.angle += (this.vitesse + this.elanRestant) * dt;
+    const k = immobile ? 1 : 1 - Math.exp(-dt * 6);
+    this.pivot.scale.setScalar(this.pivot.scale.x + (this.echelleVoulue - this.pivot.scale.x) * k);
+    if (this.cadrage === 'debout') this.pivot.rotation.y = Math.PI + (immobile ? 0.45 : Math.sin(t * this.vitesse) * 0.75);
+    else if (this.cadrage === 'pose') this.pivot.rotation.y = POSE + (immobile ? 0 : Math.sin(t * 0.21) * 0.045);
+    else this.pivot.rotation.y = immobile ? 0.6 : this.angle;
+    if (this.matieresBulle.length) {
+      // les quatre derniers impacts, avec leur âge en secondes (-1 = aucun)
+      this.impacts = this.impacts.filter((i) => t - i.debut < 3).slice(-4);
+      for (const m of this.matieresBulle) {
+        const u = m.uniforms.uImpact.value as THREE.Vector4[];
+        u.forEach((v4, i) => {
+          const imp = this.impacts[i];
+          if (imp) v4.set(imp.direction.x, imp.direction.y, imp.direction.z, immobile ? 9 : t - imp.debut);
+          else v4.set(0, 1, 0, -1);
+        });
+      }
+    }
+    if (!immobile) this.animation?.update(dt * 0.5);
+    this.rendu.render(this.scene, this.camera);
+  };
+
   private taille() {
-    const l = this.toile.clientWidth || 1;
-    const h = this.toile.clientHeight || 1;
+    const l = this.toile.clientWidth, h = this.toile.clientHeight;
+    if (!l || !h) return;
+    this.sale = true;
     // l'interface agrandie étire la toile : on dessine plus fin pour rester net
-    this.rendu.setPixelRatio(Math.min(window.devicePixelRatio * echelleActuelle(), 2.5));
+    this.rendu.setPixelRatio(Math.min(window.devicePixelRatio * echelleActuelle(), 2));
     this.rendu.setSize(l, h, false);
     this.camera.aspect = l / h;
     this.camera.updateProjectionMatrix();
@@ -272,7 +324,8 @@ export class Hologramme {
     this.animation?.stopAllAction();
     this.animation = null;
     this.plateau?.traverse((o) => ((o as THREE.LineSegments).material as THREE.Material | undefined)?.dispose?.());
-    this.pivot.traverse((o) => (o as THREE.Mesh).geometry?.dispose());
+    liberer(this.pivot);
+    this.cle = null;
     this.pivot.clear();
     this.pivot.scale.setScalar(1);
     this.echelleVoulue = 1;
@@ -311,8 +364,7 @@ export class Hologramme {
     }
   }
 
-  private cadrer(modele: THREE.Object3D, cadrage: Cadrage) {
-    const { centre, dim } = boiteRobuste(modele);
+  private cadrer(modele: THREE.Object3D, cadrage: Cadrage, { centre, dim } = boiteRobuste(modele, cadrage === 'debout' ? 0 : 0.01)) {
     modele.position.sub(centre);
     this.pivot.add(modele);
     this.materiau.uniforms.uEchelle.value = Math.max(dim.y, 0.01);
@@ -349,7 +401,7 @@ export class Hologramme {
     const lignes = (points: number[], couleur: string, opacite: number) => {
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
-      const l = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: couleur, transparent: true, opacity: opacite, depthWrite: false }));
+      const l = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: couleur, transparent: true, opacity: opacite, depthWrite: false, toneMapped: false }));
       l.renderOrder = 2;
       return l;
     };
@@ -372,7 +424,12 @@ export class Hologramme {
       },
       transparent: true,
       depthWrite: false,
-      blending: THREE.AdditiveBlending,
+      // La lumière s'ajoute au vaisseau comme au fond de l'écran : la transparence de la toile ne bouge pas.
+      blending: THREE.CustomBlending,
+      blendSrc: THREE.OneFactor,
+      blendDst: THREE.OneFactor,
+      blendSrcAlpha: THREE.ZeroFactor,
+      blendDstAlpha: THREE.OneFactor,
       side: cote,
     });
     this.matieresBulle = [matiere(THREE.BackSide, 0.22), matiere(THREE.FrontSide, 0.8)];
@@ -391,6 +448,7 @@ export class Hologramme {
    *  Une face qui perd plus de 4 % d'un coup reçoit une onde d'impact. */
   bouclier(faces: number[] | null) {
     const f = faces ?? [];
+    this.sale = true;
     const avant = this.nombreFaces === f.length ? [...this.niveaux] : null;
     this.nombreFaces = f.length;
     for (let i = 0; i < 4; i++) this.niveaux[i] = f[i] ?? f[0] ?? 0;
@@ -455,20 +513,68 @@ export class Hologramme {
     this.camera.updateProjectionMatrix();
   }
 
-  /** Charge un .glb. Un personnage garde la pose de sa première animation, jouée au ralenti. */
-  async charger(octets: ArrayBuffer, options: OptionsModele = {}) {
-    const gltf = await new GLTFLoader().parseAsync(octets, '');
-    this.vider();
+  /** Affiche un .glb du jeu. `cle` le désigne : s'il est déjà là, rien n'est relu. Rend faux si un autre
+   *  modèle a été demandé entre-temps. Un personnage garde la pose de sa première animation, jouée au ralenti. */
+  charger(cle: string, lire: () => Promise<ArrayBuffer>, options: OptionsModele = {}): Promise<boolean> {
+    if (this.enCours?.cle === cle) return this.enCours.fini;
+    const demande = ++this.demande;
+    this.enCours = null;
+    if (this.cle === cle) { this.surCadrage?.(); return Promise.resolve(true); }
+    const fini = this.ouvrir(cle, lire, options, demande).finally(() => { if (this.demande === demande) this.enCours = null; });
+    this.enCours = { cle, fini };
+    return fini;
+  }
+
+  private async ouvrir(cle: string, lire: () => Promise<ArrayBuffer>, options: OptionsModele, demande: number) {
+    const gltf = await new GLTFLoader().parseAsync(await lire(), '');
     const modele = gltf.scene;
-    this.habiller(modele, options.masquer);
-    if (options.aretes) this.tracerAretes(modele, options.aretes);
+    const boite = gltf.asset.extras?.boite as { centre: number[]; dim: number[] } | undefined;
+    // Une tenue préparée a ses vraies textures : on montre aussi le visage et les cheveux.
+    const habille = !!gltf.asset.extras?.habille;
+    const couleurs = !!boite || habille || !!options.couleurs;
+    if (couleurs) {
+      if (!this.scene.environment) {
+        const reflets = new THREE.PMREMGenerator(this.rendu);
+        this.scene.environment = reflets.fromScene(new RoomEnvironment(), 0.04).texture;
+        reflets.dispose();
+      }
+      colorer(modele, this.lisere, habille ? undefined : options.masquer);
+      if (demande === this.demande) await this.preparer(modele, demande);
+    }
+    if (demande !== this.demande) { liberer(modele); return false; }
+    this.vider();
+    if (!couleurs) {
+      this.habiller(modele, options.masquer);
+      if (options.aretes) this.tracerAretes(modele, options.aretes);
+    }
     if (gltf.animations.length) {
       this.animation = new THREE.AnimationMixer(modele);
       this.animation.clipAction(gltf.animations[0]).play();
       this.animation.update(0);
       modele.updateMatrixWorld(true);
     }
-    this.cadrer(modele, options.cadrage ?? 'vaisseau');
+    // Une tenue est plus claire et plus près qu'une coque : elle demande moins de lumière.
+    this.rendu.toneMappingExposure = boite ? 1.8 : 0.7;
+    this.cadrer(modele, options.cadrage ?? (habille ? 'debout' : 'vaisseau'), boite && { centre: new THREE.Vector3(...boite.centre), dim: new THREE.Vector3(...boite.dim) });
+    // Devant une coque peinte, la bulle se fait discrète : on doit voir le vaisseau.
+    if (boite && this.matieresBulle[1]) this.matieresBulle[1].uniforms.uGain.value = 0.4;
+    this.cle = cle;
+    this.sale = true;
+    return true;
+  }
+
+  /** Compile les matières et envoie les images à la carte graphique par petits paquets, avant de montrer le modèle. */
+  private async preparer(modele: THREE.Object3D, demande: number) {
+    await this.rendu.compileAsync(modele, this.camera, this.scene);
+    let debut = performance.now();
+    for (const image of imagesDe(modele)) {
+      if (demande !== this.demande) return;
+      this.rendu.initTexture(image);
+      if (performance.now() - debut > 8) {
+        await new Promise((suite) => setTimeout(suite));
+        debut = performance.now();
+      }
+    }
   }
 
   /** Ajoute les arêtes où deux faces font un angle de plus de `seuil` degrés. */
@@ -479,6 +585,8 @@ export class Hologramme {
       // un maillage articulé se déforme : ses arêtes ne suivraient pas
       if (m.isMesh && m.material === this.materiau && !(m as THREE.SkinnedMesh).isSkinnedMesh) maillages.push(m);
     });
+    const triangles = maillages.reduce((n, m) => n + (m.geometry.index?.count ?? m.geometry.attributes.position.count) / 3, 0);
+    if (triangles > TRIANGLES_ARETES) return;
     for (const m of maillages) {
       const lignes = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry, seuil), this.traits);
       lignes.renderOrder = 2;
@@ -487,16 +595,23 @@ export class Hologramme {
   }
 
   /** Affiche un objet construit par l'app. `aretes` : trace aussi ses arêtes vives (objet à facettes). */
-  montrer(objet: THREE.Object3D, aretes = false) {
+  montrer(cle: string, construire: () => THREE.Object3D, aretes = false) {
+    if (this.cle === cle) return;
+    const objet = construire();
+    this.demande++;
+    this.enCours = null;
     this.vider();
     this.habiller(objet);
     if (aretes) this.tracerAretes(objet, 16);
     this.cadrer(objet, 'vaisseau');
+    this.cle = cle;
+    this.sale = true;
   }
 
   /** Taille de l'objet à l'écran, 1 = plein cadre. Le changement se fait en douceur. */
   echelle(k: number) {
     this.echelleVoulue = k;
+    this.sale = true;
   }
 
   /** Donne un coup d'élan à la rotation : elle s'emballe puis se cale (changement de verdict, de vaisseau). */
@@ -507,6 +622,7 @@ export class Hologramme {
   /** Remplissage de la surface, de 0 (liseré seul) à 1 (plein). */
   corps(valeur: number) {
     this.materiau.uniforms.uCorps.value = valeur;
+    this.sale = true;
   }
 
   /** Vitesse de rotation, en radians par seconde. */
@@ -516,27 +632,56 @@ export class Hologramme {
 
   /** État de 0 à 1 (coque, santé) : bleu glace, puis ambre sous 60 %, rouge sous 30 %. */
   etat(niveau: number | null) {
-    this.couleur(niveau == null || niveau > 0.6 ? SAIN : niveau > 0.3 ? ATTENTION : DANGER);
+    const sain = niveau == null || niveau > 0.6;
+    this.couleur(sain ? SAIN : niveau > 0.3 ? ATTENTION : DANGER);
+    // Sain, le liseré détache à peine le modèle du fond ; abîmé, il doit se voir.
+    this.lisere.uForce.value = sain ? 0.22 : 1.1;
   }
 
   couleur(c: string) {
     this.materiau.uniforms.uCouleur.value.set(c);
     this.traits.color.set(c);
+    this.lisere.uLisere.value.set(c);
+    this.sale = true;
   }
 
   detruire() {
-    cancelAnimationFrame(this.boucle);
+    this.demande++;
+    this.detacher();
     this.observateur.disconnect();
     this.vider();
     this.materiau.dispose();
     this.profondeur.dispose();
     this.traits.dispose();
+    this.scene.environment?.dispose();
     this.rendu.dispose();
   }
 }
 
-/** Boîte des sommets entre 1 % et 99 % sur chaque axe : ignore les pièces isolées loin du modèle. */
-function boiteRobuste(modele: THREE.Object3D) {
+const gardes = new Map<string, { rendu: Hologramme; oubli?: ReturnType<typeof setTimeout> }>();
+
+/** Prend le rendu de cet usage (« vaisseau », « pied »…) et le pose dans `hote`. Au retour sur un écran, on
+ *  retrouve le même, modèle compris. Un écran qui s'ouvre avant que le précédent se ferme le lui prend. */
+export function emprunter(usage: string, hote: HTMLElement): { rendu: Hologramme; rendre: () => void } {
+  let garde = gardes.get(usage);
+  if (!garde) gardes.set(usage, (garde = { rendu: new Hologramme() }));
+  const g = garde;
+  clearTimeout(g.oubli);
+  if (g.rendu.hote) g.rendu.detacher();
+  g.rendu.attacher(hote);
+  return {
+    rendu: g.rendu,
+    rendre: () => {
+      if (g.rendu.hote !== hote) return;
+      g.rendu.detacher();
+      g.oubli = setTimeout(() => { gardes.delete(usage); g.rendu.detruire(); }, OUBLI_MS);
+    },
+  };
+}
+
+/** Boîte des sommets sur chaque axe, sans la part `ecart` de chaque bout : ignore les pièces isolées loin du modèle.
+ *  Un personnage est mesuré en entier, sinon le haut de sa tête sort du cadre. */
+function boiteRobuste(modele: THREE.Object3D, ecart: number) {
   modele.updateMatrixWorld(true);
   const xs: number[] = [], ys: number[] = [], zs: number[] = [];
   const v = new THREE.Vector3();
@@ -544,7 +689,7 @@ function boiteRobuste(modele: THREE.Object3D) {
     const m = o as THREE.Mesh;
     const pos = m.isMesh && m.visible ? m.geometry.attributes.position : null;
     if (!pos) return;
-    const pas = Math.max(1, Math.floor(pos.count / 2000));
+    const pas = Math.max(1, Math.floor(pos.count / 300));
     for (let i = 0; i < pos.count; i += pas) {
       // un maillage articulé est mesuré dans sa pose, pas bras écartés
       m.getVertexPosition(i, v).applyMatrix4(m.matrixWorld);
@@ -553,11 +698,14 @@ function boiteRobuste(modele: THREE.Object3D) {
   });
   const borne = (t: number[]) => {
     t.sort((a, b) => a - b);
-    return [t[Math.floor(t.length * 0.01)] ?? 0, t[Math.floor(t.length * 0.99)] ?? 0];
+    return [t[Math.floor(t.length * ecart)] ?? 0, t[Math.ceil(t.length * (1 - ecart)) - 1] ?? 0];
   };
   const [x0, x1] = borne(xs), [y0, y1] = borne(ys), [z0, z1] = borne(zs);
   return { centre: new THREE.Vector3((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), dim: new THREE.Vector3(x1 - x0, y1 - y0, z1 - z0) };
 }
+
+/** Version du rendu attendue dans l'index (hologrammes.rs) : 2 = vraies couleurs. */
+export const RENDU = 2;
 
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
 

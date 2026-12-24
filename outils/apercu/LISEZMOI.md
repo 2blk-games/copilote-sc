@@ -22,7 +22,7 @@ Ce relevé aide, il ne remplace pas de regarder les images.
 - **Options** : `--setup <pret|a-faire|double|sans>` (écran Lancement), `--outils <tous|sticks|webcam|aucun|question>` (ce que le joueur utilise ; `question` : premier démarrage), `--telephone <eteint|code|secours|bloque|relie>` (Paramètres › Téléphone), `--controle <rien|installe|casse|fini>` (le jeu vient d'être mis à jour), `--session` (carnet rempli : minuteurs dont un échu, tournée, objectif), `--flotte` (Hangar : quatre vaisseaux), `--sans-uex` (UEX
   injoignable), `--ia <sans|avec|erreur|plafond|lent>`, `--hud <complet|bande>`, `--fond <sombre|clair>`,
   `--maj 0.9.0` (version disponible), `--assistant` (premier lancement), `--sans-modele`
-  (pas d'hologramme), `--tenue <fichier.glb>` (la tenue portée, exportée du jeu : hors du dépôt), `--sans-commandes` (pas de profil), `--touche-prise` (Windows refuse le raccourci du HUD), `--modele-stick <fichier.glb>` (le modèle 3D du
+  (pas d'hologramme), `--tenue <fichier.glb>` (la tenue portée, exportée du jeu : hors du dépôt), `--vaisseau <fichier.glb>` (le vaisseau piloté en vrai modèle, sorti de `cargo run --release -p modele3d --example alleger` : hors du dépôt lui aussi), `--sans-commandes` (pas de profil), `--touche-prise` (Windows refuse le raccourci du HUD), `--modele-stick <fichier.glb>` (le modèle 3D du
   SOL-R, qui n'est pas dans le dépôt : sans lui, l'écran Commandes montre l'invitation à le télécharger),
   `--trajet` (un trajet en cours vers Levski), `--clic <bouton ou css=…>` (répétable),
   `--texte <recherche>`, `--attente <ms>`, `--dist <dossier>`.
@@ -33,6 +33,12 @@ le mannequin sont de simples volumes fabriqués par `modele.mjs`, pas des modèl
 Une nouvelle commande Tauri de l'app s'ajoute dans `faux-jeu.mjs`, sinon l'aperçu la signale.
 
 Sur une machine chargée ou sans carte graphique, un écran en 3D (Commandes, Vol) peut mettre plusieurs secondes à répondre : un « introuvable » isolé sur un clic du menu se vérifie en relançant la vue seule.
+
+## Les écrans se figent-ils ?
+
+    node outils/apercu/fluidite.mjs --vaisseau <fichier.glb> --filtre 'Vol|Général'
+
+Passe d'un écran à l'autre deux fois et dit combien de temps l'interface est restée bloquée. Le dessin 3D est coupé (sans carte graphique, il fausserait tout) et compté à part. Comparer deux versions sur la même machine, pas lire les chiffres comme ceux d'un vrai PC.
 
 ## Le panneau du téléphone
 

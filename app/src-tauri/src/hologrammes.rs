@@ -3,8 +3,13 @@
 //! `<données>/hologrammes/<classe>.glb`, et l'index est mis à jour. Rien ne sort du PC, aucun
 //! fichier du jeu n'est modifié. Une génération à la fois, en fond.
 //!
+//! Le modèle est exporté avec ses vraies couleurs, puis allégé une fois pour toutes (crate `modele3d`, ADR 0029) :
+//! l'interface l'ouvre sans se figer. Un modèle d'avant ce rendu est refait à la prochaine montée à bord ;
+//! l'ancien reste affiché en attendant.
+//!
 //! La tenue portée suit le même chemin (ADR 0024) : `armour export` habille le personnage avec les
-//! classes lues dans le Game.log. Un modèle pèse environ 50 Mo : on garde les dernières tenues seulement.
+//! classes lues dans le Game.log, une fois pour sa forme et sa pose, une fois pour ses textures, que
+//! `modele3d` réunit. Un modèle pèse environ 70 Mo : on garde les dernières tenues seulement.
 
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
@@ -51,12 +56,22 @@ fn ecrire_index(f: &Path, v: &Value) {
     }
 }
 
-/// L'index a-t-il déjà un modèle présent sur le disque pour cette classe ?
+/// Version du rendu notée dans l'index : 2 = vraies couleurs et pièces réunies. À augmenter quand la
+/// préparation change, pour que les modèles soient refaits. L'interface la connaît aussi (`RENDU`).
+const RENDU: u64 = 2;
+
+fn a_jour(entree: &Value) -> bool {
+    entree["rendu"].as_u64() >= Some(RENDU)
+}
+
+/// L'index a-t-il déjà un modèle à jour, présent sur le disque, pour cette classe ?
 pub fn modele_present(dossier: &Path, classe: &str) -> bool {
     let index = lire_index(&dossier.join("index.json"));
-    index["vaisseaux"][classe.to_lowercase()]["fichier"]
-        .as_str()
-        .is_some_and(|f| dossier.join(f).exists())
+    let entree = &index["vaisseaux"][classe.to_lowercase()];
+    a_jour(entree)
+        && entree["fichier"]
+            .as_str()
+            .is_some_and(|f| dossier.join(f).exists())
 }
 
 pub struct Outils {
@@ -129,21 +144,38 @@ fn generer(o: &Outils, classe: &str, cle: &str, nom: &str) {
     });
 
     let fichier = format!("{cle}.glb");
-    let cible = o.dossier.join(&fichier);
+    let brut = o.dossier.join(format!("{cle}.brut.glb"));
     let mut cmd = std::process::Command::new(&o.starbreaker);
     cmd.args(["entity", "export", classe])
-        .arg(&cible)
+        .arg(&brut)
         .arg("--p4k")
         .arg(&o.p4k)
         .args([
             "--materials",
-            "none",
+            "textures",
+            "--mip",
+            "3",
             "--lod",
-            "2",
+            "1",
             "--no-interior",
             "--no-lights",
+            // Le jeu tourne souvent en même temps : on lui laisse le processeur.
+            "--threads",
+            "4",
         ]);
-    let resultat = exporter(cmd, &cible);
+    let cible = o.dossier.join(&fichier);
+    let resultat = exporter(cmd, &brut).and_then(|()| {
+        let octets = std::fs::read(&brut).map_err(|e| e.to_string())?;
+        if en_caisse(&octets) {
+            // Un plastron ne se porte pas sans rien dessous : on ajoute une combinaison au besoin.
+            let seule = [classe.to_owned()];
+            let dessous = [classe.to_owned(), COMBINAISON.to_owned()];
+            return habiller_personnage(o, &seule, &cible)
+                .or_else(|_| habiller_personnage(o, &dessous, &cible));
+        }
+        poser(&modele3d::alleger(&octets)?.0, &cible)
+    });
+    let _ = std::fs::remove_file(&brut);
     let aujourdhui = chrono::Local::now().format("%Y-%m-%d").to_string();
     maj(&|m| {
         m.remove("en_cours");
@@ -151,6 +183,7 @@ fn generer(o: &Outils, classe: &str, cle: &str, nom: &str) {
             Ok(()) => {
                 m.insert("fichier".into(), json!(fichier));
                 m.insert("genere_le".into(), json!(aujourdhui));
+                m.insert("rendu".into(), json!(RENDU));
             }
             Err(erreur) => {
                 m.insert("echec".into(), json!(erreur));
@@ -159,12 +192,20 @@ fn generer(o: &Outils, classe: &str, cle: &str, nom: &str) {
     });
 }
 
+/// Met un modèle en place d'un coup : l'interface ne lit jamais un fichier à moitié écrit.
+fn poser(octets: &[u8], cible: &Path) -> Result<(), String> {
+    let tmp = cible.with_extension("glb.tmp");
+    std::fs::write(&tmp, octets).map_err(|e| e.to_string())?;
+    std::fs::rename(&tmp, cible).map_err(|e| e.to_string())
+}
+
 /// Lance StarBreaker et attend le modèle ; en cas d'échec, la fin de son message d'erreur.
 fn exporter(mut cmd: std::process::Command, cible: &Path) -> Result<(), String> {
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
-        cmd.creation_flags(0x0800_0000);
+        // Sans fenêtre, et en priorité basse : le jeu passe d'abord.
+        cmd.creation_flags(0x0800_0000 | 0x0000_4000);
     }
     let s = cmd.output().map_err(|e| e.to_string())?;
     if s.status.success() && cible.exists() {
@@ -175,7 +216,85 @@ fn exporter(mut cmd: std::process::Command, cible: &Path) -> Result<(), String> 
     Err(erreur.chars().skip(debut).collect())
 }
 
-/// Tenues gardées sur le disque (environ 50 Mo chacune) : la dernière et les précédentes.
+/// La combinaison mise sous une pièce d'armure montrée seule.
+const COMBINAISON: &str = "rsi_odyssey_undersuit_01_01_01";
+
+/// Posée par terre, une pièce d'armure est une caisse : c'est elle que le jeu donne pour l'objet. On montre alors
+/// la pièce portée.
+fn en_caisse(octets: &[u8]) -> bool {
+    const CAISSE: &[u8] = b"crate_armor_";
+    // Les noms des pièces sont dans l'en-tête du fichier.
+    let entete = &octets[..octets.len().min(4_000_000)];
+    entete.windows(CAISSE.len()).any(|m| m == CAISSE)
+}
+
+/// Le dernier personnage que le joueur a enregistré dans l'éditeur du jeu, pour montrer son visage.
+fn personnage(p4k: &Path) -> Option<PathBuf> {
+    let dossier = p4k
+        .parent()?
+        .join("user")
+        .join("client")
+        .join("0")
+        .join("customcharacters");
+    std::fs::read_dir(dossier)
+        .ok()?
+        .flatten()
+        .filter(|f| {
+            f.path()
+                .extension()
+                .is_some_and(|e| e.eq_ignore_ascii_case("chf"))
+        })
+        .max_by_key(|f| f.metadata().and_then(|m| m.modified()).ok())
+        .map(|f| f.path())
+}
+
+/// Habille le personnage de ces pièces et lui donne ses vraies textures (ADR 0029).
+fn habiller_personnage(o: &Outils, classes: &[String], cible: &Path) -> Result<(), String> {
+    let brut = cible.with_extension("brut.glb");
+    let paquet = cible.with_extension("paquet");
+    let lancer = |sortie: &Path, chf: Option<&Path>, options: &[&str]| {
+        let mut cmd = std::process::Command::new(&o.starbreaker);
+        cmd.args(["armour", "export"])
+            .arg(sortie)
+            .arg("--p4k")
+            .arg(&o.p4k);
+        for c in classes {
+            cmd.args(["--wear", c]);
+        }
+        if let Some(chf) = chf {
+            cmd.arg("--chf").arg(chf);
+        }
+        cmd.args(options);
+        exporter(cmd, sortie)
+    };
+    // La pose de l'écran de création du personnage ; sans elle, les bras en croix.
+    let pose = [
+        "--body-anim",
+        r"Data\Animations\Characters\Human\male_v7\character_select_screen.dba",
+        "--body-anim-clip",
+        "char_customizer_stand_idle_01",
+    ];
+    let mut chf = personnage(&o.p4k);
+    let mut fait = lancer(&brut, chf.as_deref(), &pose);
+    if fait.is_err() && chf.is_some() {
+        // Un personnage que StarBreaker ne sait pas lire : celui du jeu fera l'affaire.
+        chf = None;
+        fait = lancer(&brut, None, &pose);
+    }
+    let resultat = fait.and_then(|()| {
+        let nu = std::fs::read(&brut).map_err(|e| e.to_string())?;
+        let textures = ["--kind", "package", "--texture-mip", "1"];
+        let habille = lancer(&paquet, chf.as_deref(), &textures)
+            .and_then(|()| modele3d::habiller(&nu, &paquet));
+        // Sans ses textures, une tenue garde ses teintes : mieux que rien.
+        poser(habille.as_deref().unwrap_or(&nu), cible)
+    });
+    let _ = std::fs::remove_file(&brut);
+    let _ = std::fs::remove_dir_all(&paquet);
+    resultat
+}
+
+/// Tenues gardées sur le disque (environ 70 Mo chacune) : la dernière et les précédentes.
 const TENUES_GARDEES: usize = 4;
 
 /// Ce qui désigne une tenue dans l'index : ses classes, dans l'ordre de `EtatDirect::tenue`.
@@ -216,7 +335,7 @@ pub fn assurer_tenue(outils: Outils, classes: Vec<String>) {
     let index = lire_index(&outils.dossier.join("index.json"));
     let connue = index["tenues"].as_array().is_some_and(|l| {
         l.iter()
-            .any(|t| t["cle"] == *cle && t["fichier"].is_string())
+            .any(|t| t["cle"] == *cle && t["fichier"].is_string() && a_jour(t))
     });
     if connue && outils.dossier.join(&fichier).exists() {
         return;
@@ -242,28 +361,23 @@ fn generer_tenue(o: &Outils, classes: &[String], cle: &str, fichier: &str) -> bo
             }
         });
     };
-    noter(json!({ "cle": cle, "en_cours": true }));
-    let cible = o.dossier.join(fichier);
-    let mut cmd = std::process::Command::new(&o.starbreaker);
-    cmd.args(["armour", "export"])
-        .arg(&cible)
-        .arg("--p4k")
-        .arg(&o.p4k);
-    for c in classes {
-        cmd.args(["--wear", c]);
+    // Une tenue d'avant les vraies textures reste affichée pendant qu'on la refait.
+    let mut attente = json!({ "cle": cle, "en_cours": true });
+    if o.dossier.join(fichier).exists() {
+        attente["fichier"] = json!(fichier);
     }
-    // La pose de l'écran de création du personnage ; sans elle, les bras en croix.
-    cmd.args([
-        "--body-anim",
-        r"Data\Animations\Characters\Human\male_v7\character_select_screen.dba",
-        "--body-anim-clip",
-        "char_customizer_stand_idle_01",
-    ]);
-    let resultat = exporter(cmd, &cible);
+    noter(attente.clone());
+    let resultat = habiller_personnage(o, classes, &o.dossier.join(fichier));
     let aujourdhui = chrono::Local::now().format("%Y-%m-%d").to_string();
     noter(match &resultat {
-        Ok(()) => json!({ "cle": cle, "fichier": fichier, "genere_le": aujourdhui }),
-        Err(e) => json!({ "cle": cle, "echec": e }),
+        Ok(()) => {
+            json!({ "cle": cle, "fichier": fichier, "genere_le": aujourdhui, "rendu": RENDU })
+        }
+        Err(e) => {
+            attente["echec"] = json!(e);
+            attente.as_object_mut().map(|a| a.remove("en_cours"));
+            attente
+        }
     });
     resultat.is_ok()
 }
@@ -279,6 +393,24 @@ mod tests {
         assert!(!classe_valide("a b"));
         assert!(!classe_valide("..\\x"));
         assert!(!classe_valide("--p4k"));
+    }
+
+    #[test]
+    fn une_piece_en_caisse_se_reconnait() {
+        assert!(en_caisse(b"glTF...\"crate_armor_core_1\"..."));
+        assert!(!en_caisse(b"glTF...\"klwe_pistol_energy_01\"..."));
+    }
+
+    #[test]
+    fn le_dernier_personnage_enregistre_est_pris() {
+        let d = std::env::temp_dir().join(format!("copilote-chf-{}", std::process::id()));
+        let c = d.join("user/client/0/customcharacters");
+        std::fs::create_dir_all(&c).unwrap();
+        assert_eq!(personnage(&d.join("Data.p4k")), None);
+        std::fs::write(c.join("note.txt"), "x").unwrap();
+        std::fs::write(c.join("Moi.chf"), "x").unwrap();
+        assert_eq!(personnage(&d.join("Data.p4k")), Some(c.join("Moi.chf")));
+        std::fs::remove_dir_all(&d).unwrap();
     }
 
     #[test]
@@ -311,6 +443,11 @@ mod tests {
             r#"{"vaisseaux":{"rsi_hermes":{"nom":"RSI Hermes","fichier":"rsi_hermes.glb"}}}"#,
         )
         .unwrap();
+        // Un modèle d'avant les vraies couleurs est à refaire.
+        assert!(!modele_present(&d, "RSI_Hermes"));
+        modifier_index(&d.join("index.json"), |i| {
+            i["vaisseaux"]["rsi_hermes"]["rendu"] = json!(RENDU);
+        });
         assert!(modele_present(&d, "RSI_Hermes"));
     }
 }

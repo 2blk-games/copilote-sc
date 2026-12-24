@@ -141,13 +141,13 @@
   cycle: experimental
   cree_pour: 5.0.0
   verifie_pour: 5.0.0
-  verifie_le: 2026-12-22
+  verifie_le: 2026-12-24
   verifie_par: [tests]
   depend_de:
     telemetrie: [vehicle.state.name, vehicle.state.health]
     fichiers_locaux: [hologrammes/index.json]
-  tests: [app/tests/hologramme.test.ts]
-  notes: "Rendu (surface pleine, arêtes vives) vérifié en image le 22/12 avec le Cutlass Black extrait du jeu de Nate. Le modèle se cherche par `vaisseau.classe` puis par le nom ; états « génération en cours » et « échec » vus en image avec un index simulé."
+  tests: [app/tests/matieres.test.ts, crates/modele3d/src/lib.rs, app/tests/hologramme.test.ts]
+  notes: "Rendu (surface pleine, arêtes vives) vérifié en image le 22/12 avec le Cutlass Black extrait du jeu de Nate. Le modèle se cherche par `vaisseau.classe` puis par le nom ; états « génération en cours » et « échec » vus en image avec un index simulé. ADR 0029. Vraies couleurs, revu en images le 24/12 avec l'Hermes et le Cutlass Black extraits du jeu de Nate ; fluidité mesurée avant et après avec outils/apercu/fluidite.mjs. À voir sous Windows et en jeu."
 - id: pied.silhouette
   nom: Écran À pied (silhouette en armure générée sur le PC depuis le jeu, constantes et environnement en relevés)
   cycle: experimental
@@ -172,8 +172,8 @@
     telemetrie: [actor.environment, actor.state.location, vehicle.state.quantum_travel]
     donnees: [patchs/5.0.0/armurerie.json, patchs/5.0.0/climats.json]
     fichiers_locaux: [hologrammes/index.json]
-  tests: [app/src-tauri/src/etat.rs, app/src-tauri/src/hologrammes.rs, crates/gamelog/tests/regles.rs, packages/equipement/tests/tenue.test.ts]
-  notes: "Lecture de la tenue rejouée sur 12 vrais Game.log du 20 au 23/12/2026 (changements de tenue et de casque suivis). Modèle généré une fois à la main avec StarBreaker et vu en image ; la génération par l'app et les alertes n'ont pas encore été vues en jeu. Une pièce jetée au sol n'est pas écrite dans le Game.log."
+  tests: [app/tests/matieres.test.ts, app/src-tauri/src/etat.rs, app/src-tauri/src/hologrammes.rs, crates/gamelog/tests/regles.rs, packages/equipement/tests/tenue.test.ts]
+  notes: "Lecture de la tenue rejouée sur 12 vrais Game.log du 20 au 23/12/2026 (changements de tenue et de casque suivis). Modèle généré une fois à la main avec StarBreaker et vu en image ; la génération par l'app et les alertes n'ont pas encore été vues en jeu. Une pièce jetée au sol n'est pas écrite dans le Game.log. ADR 0029. Vraies textures et visage du personnage enregistré, vus en images le 24/12 avec sa tenue et son personnage exportés du jeu ; l'enchaînement par l'app reste à voir."
 - id: minage.cadran
   nom: Cadran de puissance du minage (échelle de gaz, aiguille, roche en hologramme dont la taille suit la masse)
   cycle: experimental
@@ -217,13 +217,13 @@
   cycle: experimental
   cree_pour: 5.0.0
   verifie_pour: 5.0.0
-  verifie_le: 2026-12-22
+  verifie_le: 2026-12-24
   verifie_par: [tests]
   depend_de:
     telemetrie: [vehicle.state.class_name, vehicle.state.name]
     fichiers_jeu: [Data.p4k]
-  tests: [app/src-tauri/src/hologrammes.rs]
-  notes: "StarBreaker non lancé dans les tests (Linux) : à vérifier en jeu, au premier vaisseau inconnu."
+  tests: [crates/modele3d/src/lib.rs, app/src-tauri/src/hologrammes.rs]
+  notes: "StarBreaker non lancé dans les tests (Linux) : à vérifier en jeu, au premier vaisseau inconnu. ADR 0029. Le 24/12, export en couleurs lancé à la main sur le PC de Nate avec les mêmes options (Hermes, Cutlass Black, Prospector, Clipper : 10 à 24 s), puis préparé par crates/modele3d ; l'enchaînement par l'app reste à voir."
 - id: vol.armes_leurres
   nom: Armes, leurres, portes et lancement du quantum dans l'état en direct
   cycle: experimental
@@ -340,13 +340,13 @@
   cycle: experimental
   cree_pour: 5.0.0
   verifie_pour: 5.0.0
-  verifie_le: 2026-12-23
+  verifie_le: 2026-12-24
   verifie_par: [tests]
   depend_de:
     donnees: [patchs/5.0.0/missions.json, patchs/5.0.0/catalogue.json]
     fichiers_locaux: [hologrammes/index.json]
   tests: [app/tests/hologramme.test.ts]
-  notes: "Vu en image le 23/12 avec un index et un modèle simulés (bouton, attente, modèle affiché). L'export d'un objet par StarBreaker n'a pas été essayé sur un vrai jeu : 1 692 des 1 720 plans ont une classe d'objet au catalogue."
+  notes: "Vu en image le 23/12 avec un index et un modèle simulés (bouton, attente, modèle affiché). L'export d'un objet par StarBreaker n'a pas été essayé sur un vrai jeu : 1 692 des 1 720 plans ont une classe d'objet au catalogue. ADR 0029. Le 24/12, le pistolet Arclight a été exporté du jeu de Nate et vu avec ses textures dans l'écran, comme un plastron porté."
 - id: app.navigation
   nom: Menu en quatre groupes, vues rangées par métier (Journal dans Session, Traduction dans Paramètres, minage à pied dans Minage, Livraisons dans Trading)
   cycle: experimental
