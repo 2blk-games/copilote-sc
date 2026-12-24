@@ -47,6 +47,15 @@ describe('phrase d\'état', () => {
     expect(phraseEtat(base({ pied }))).toMatchObject({ ton: 'attention', texte: 'soif' });
     expect(phraseEtat(base({ pied: { ...pied, soif: 0.9 } }))).toMatchObject({ ton: 'ok', texte: 'vitaux stables' });
   });
+  it('la tenue trop faible passe avant la soif à pied, et se dit aux commandes quand le vaisseau va bien', () => {
+    const tenue = { ton: 'danger' as const, court: 'trop froid pour ta tenue', titre: 'Trop froid pour ta tenue', texte: 'Il fait −90 °C.' };
+    const pied = { sante: 1, oxygene: 1, faim: 1, soif: 0.1, temperatureC: 37, poulsBpm: 70, intoxication: 0, graviteG: 1, exterieurC: -90, radiation: 0, respirable: true };
+    expect(phraseEtat(base({ pied }), tenue)).toMatchObject({ ton: 'danger', mot: 'Alerte', texte: 'trop froid pour ta tenue' });
+    const avant = { ...tenue, ton: 'attention' as const };
+    expect(phraseEtat(base({ vaisseau: VAISSEAU, vol: VOL, alarmes: CALME }), avant)).toMatchObject({ ton: 'attention', mot: 'Attention' });
+    expect(phraseEtat(base({ vaisseau: VAISSEAU, vol: VOL, alarmes: { ...CALME, misl: 'majeur' } }), avant)).toMatchObject({ texte: 'missile en approche' });
+    expect(conseilCopilote(base({ vaisseau: VAISSEAU, vol: VOL }), avant)).toMatchObject({ ton: 'attention', titre: 'Trop froid pour ta tenue' });
+  });
   it('sans jeu, on attend', () => {
     expect(phraseEtat({ ...ETAT_VIDE })).toMatchObject({ ton: 'neutre', mot: 'En attente' });
   });

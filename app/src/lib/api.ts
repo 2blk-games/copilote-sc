@@ -98,6 +98,8 @@ export interface IndexHologrammes {
   version_jeu: string;
   /** `en_cours` : génération lancée par l'app ; `echec` : son message si elle a raté. */
   vaisseaux: Record<string, { nom: string; fichier?: string; genre: string; en_cours?: boolean; echec?: string }>;
+  /** Les dernières tenues portées, la plus récente d'abord (`cleTenue` de @copilote/equipement). */
+  tenues?: { cle: string; fichier?: string; en_cours?: boolean; echec?: string }[];
 }
 
 /** Réglages de l'assistant IA (app/src-tauri/src/ia_app.rs). La clé API n'en fait pas partie : elle reste dans le coffre de Windows. */

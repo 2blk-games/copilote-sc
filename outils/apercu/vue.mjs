@@ -29,10 +29,10 @@ const VUES_SESSION = { bilan: 'Bilan', partage: 'Partage', minuteurs: 'Minuteurs
 const TOURNEE = [
   ...['vide', 'croisiere', 'combat', 'gamelog'].map((s) => ['#/tableau/general', s]),
   ...['vide', 'croisiere', 'combat', 'missile', 'quantum', 'pose', 'demo'].map((s) => ['#/tableau/vol', s]),
-  ...['vide', 'pied', 'combat'].map((s) => ['#/tableau/pied', s]),
+  ...['vide', 'pied', 'froid', 'fournaise', 'combat'].map((s) => ['#/tableau/pied', s]),
   ...['vide', 'minage'].map((s) => ['#/tableau/minage', s]),
   ...['vide', 'cargaison'].map((s) => ['#/tableau/trading', s]),
-  ['#/tableau/carte', 'quantum'], ['#/tableau/actions', 'vide'], ['#/tableau/actions', 'croisiere'],
+  ['#/tableau/vol', 'hostile'], ['#/tableau/carte', 'quantum'], ['#/tableau/actions', 'vide'], ['#/tableau/actions', 'croisiere'],
   ...['trading', 'carte', 'minage', 'commandes'].flatMap((m) => [[`#/${m}`, 'vide'], [`#/${m}`, m === 'minage' ? 'minage' : 'croisiere']]),
   ...Object.keys(VUES_PLANS).map((v) => [`#/plans/${v}`, 'croisiere']), ['#/plans/plans', 'vide'], ['#/parametres', 'croisiere'],
   ['#/ecran', 'combat'], ['#/ecran', 'vide'],
@@ -62,7 +62,7 @@ const { values: o } = parseArgs({ options: {
   sortie: { type: 'string', default: 'apercu.png' }, tout: { type: 'string' }, filtre: { type: 'string' }, dist: { type: 'string', default: join(RACINE, 'app/dist') },
   clic: { type: 'string', multiple: true, default: [] }, texte: { type: 'string' }, attente: { type: 'string', default: '900' }, maj: { type: 'string' },
   assistant: { type: 'boolean', default: false }, 'sans-modele': { type: 'boolean', default: false }, 'sans-commandes': { type: 'boolean', default: false }, aide: { type: 'boolean', default: false },
-  ia: { type: 'string', default: 'sans' }, setup: { type: 'string', default: 'pret' }, outils: { type: 'string', default: 'tous' }, telephone: { type: 'string', default: 'eteint' }, session: { type: 'boolean', default: false }, flotte: { type: 'boolean', default: false }, 'sans-uex': { type: 'boolean', default: false }, hud: { type: 'string' }, fond: { type: 'string', default: 'sombre' }, 'modele-stick': { type: 'string' },
+  tenue: { type: 'string' }, ia: { type: 'string', default: 'sans' }, setup: { type: 'string', default: 'pret' }, outils: { type: 'string', default: 'tous' }, telephone: { type: 'string', default: 'eteint' }, session: { type: 'boolean', default: false }, flotte: { type: 'boolean', default: false }, 'sans-uex': { type: 'boolean', default: false }, hud: { type: 'string' }, fond: { type: 'string', default: 'sombre' }, 'modele-stick': { type: 'string' },
 } });
 if (o.aide || !SCENES[o.scene]) {
   console.log(readFileSync(join(RACINE, 'outils/apercu/LISEZMOI.md'), 'utf8'));
@@ -86,6 +86,8 @@ const dist = resolve(o.dist);
 const serveur = createServer((q, r) => {
   const chemin = decodeURIComponent(new URL(q.url, 'http://x').pathname);
   // Le modèle 3D du SOL-R n'est pas dans le dépôt (ADR 0015) : l'aperçu le lit là où on le lui indique.
+  // La tenue portée, tirée du jeu du joueur : hors du dépôt elle aussi.
+  if (chemin === '/__tenue' && o.tenue && existsSync(o.tenue)) { r.writeHead(200, { 'content-type': 'model/gltf-binary' }); return r.end(readFileSync(o.tenue)); }
   if (chemin === '/__modele-stick' && o['modele-stick'] && existsSync(o['modele-stick'])) { r.writeHead(200, { 'content-type': 'model/gltf-binary' }); return r.end(readFileSync(o['modele-stick'])); }
   const f = normalize(join(dist, chemin === '/' ? 'index.html' : chemin));
   if (!f.startsWith(dist + sep) || !existsSync(f) || !statSync(f).isFile()) { r.writeHead(404); return r.end(); }
@@ -133,7 +135,7 @@ async function capturer({ route, scene, taille, sortie, ...plus }) {
     if (u.hostname === 'api.star-citizen.wiki') return r.fulfill({ json: { data: [], meta: { last_page: 1 } }, headers: entetes });
     return r.abort();
   });
-  await page.addInitScript(poserFauxTauri, { ...reponses(RACINE, scene, { maj: p.maj, assistant: p.assistant, sansModele: p['sans-modele'], sansCommandes: p['sans-commandes'], ia: p.ia, setup: p.setup, outils: p.outils, telephone: p.telephone, session: p.session, hud: p.hud, modeleStick: !!o['modele-stick'] }), etiquette: module === 'hud' ? 'hud' : aPart ? `f-${module}` : 'principale' });
+  await page.addInitScript(poserFauxTauri, { ...reponses(RACINE, scene, { maj: p.maj, assistant: p.assistant, sansModele: p['sans-modele'], tenue: !!o.tenue, sansCommandes: p['sans-commandes'], ia: p.ia, setup: p.setup, outils: p.outils, telephone: p.telephone, session: p.session, hud: p.hud, modeleStick: !!o['modele-stick'] }), etiquette: module === 'hud' ? 'hud' : aPart ? `f-${module}` : 'principale' });
   if (scene === 'minage') await page.addInitScript(() => localStorage.setItem('copilote.minage.v1', JSON.stringify({ masse: 6200, resistance: 24, instabilite: 0.3 })));
   if (module === 'plans' && sous && sous !== 'plans') await page.addInitScript((l) => localStorage.setItem('copilote.plans.v1', l), chasse());
   if (module === 'hangar' && sous === 'comparer') await page.addInitScript(() => localStorage.setItem('copilote.comparer.v1', JSON.stringify(['DRAK_Cutlass_Black', 'MISC_Freelancer', 'AEGS_Gladius'])));

@@ -124,4 +124,20 @@ pub enum Evenement {
     VaisseauQuitte {
         vaisseau: String,
     },
+    /// Le personnage du joueur vient d'être recréé (entrée en jeu, réapparition) : le jeu réannonce
+    /// ensuite tout ce qu'il porte.
+    CorpsRecree,
+    /// Une pièce d'armure est en place sur le joueur.
+    ArmurePortee {
+        /// `combinaison`, `casque`, `torse`, `bras`, `jambes` ou `sac`.
+        emplacement: &'static str,
+        /// Classe complète de l'objet, couleur comprise (ex. `cds_combat_medium_core_04_01_01`).
+        classe: String,
+        objet: String,
+    },
+    /// Un objet quitte le corps : pris en main, accroché à la ceinture ou rangé. Le jeu l'écrit
+    /// aussi pour les armes et les accessoires, à croiser avec ce qui est porté.
+    ObjetDetache {
+        objet: String,
+    },
 }

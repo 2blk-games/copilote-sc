@@ -1,5 +1,5 @@
 // Les lieux de la carte du patch, chargés à la demande : noms proposés à la saisie et distances.
-import { Atlas, trajet, trouverNom, titre, type PaquetCarte } from '@copilote/carte';
+import { Atlas, trajet, trouverDestination, trouverLieu, trouverNom, titre, type IdSysteme, type PaquetCarte } from '@copilote/carte';
 
 let atlas = $state.raw<Atlas | null>(null);
 /** Ce que la carte dit d'un astre : son nom, son genre et, pour une lune, la planète autour de laquelle elle tourne. */
@@ -33,6 +33,10 @@ export function distanceLieux(de: string, vers: string): number | null {
   return a === b ? 0 : trajet(atlas, a, b)?.km ?? null;
 }
 
+/** Le lieu du joueur, depuis le chemin donné par le jeu ; null tant que la carte n'est pas lue ou si elle ne le connaît pas. */
+export const lieuDuJoueur = (chemin: string[]) => atlas && trouverLieu(atlas, chemin);
+/** Une destination quantique, cherchée d'abord dans le système du joueur. */
+export const lieuVise = (nom: string, systeme?: IdSysteme) => atlas && trouverDestination(atlas, nom, systeme);
 export const lieuConnu = (nom: string) => !!atlas && !!trouverNom(atlas, nom);
 export const lieuxPrets = () => atlas !== null;
 

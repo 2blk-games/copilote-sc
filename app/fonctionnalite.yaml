@@ -159,7 +159,21 @@
     telemetrie: [actor.vitals, actor.environment]
     fichiers_locaux: [hologrammes/pilote.glb, hologrammes/pilote_marine_heavy_pose.glb, hologrammes/pilote_marine_heavy.glb]
   tests: [crates/telemetrie/src/demo.rs]
-  notes: "Rendu vérifié en image le 22/12 avec l'armure lourde extraite du jeu de Nate (pose et articulation). La télémétrie ne dit pas quelle armure est portée : la silhouette est la même pour tous. Pouls en courbe de 2 minutes (1 relevé par seconde). Pas de blessures par membre : ActorVitals 5.0.4 ne les donne pas."
+  notes: "Rendu vérifié en image le 22/12 avec l'armure lourde extraite du jeu de Nate (pose et articulation). Armure d'exemple, montrée seulement tant que la vraie tenue n'est pas connue ou pas générée (voir `pied.tenue`). Pouls en courbe de 2 minutes (1 relevé par seconde). Pas de blessures par membre : ActorVitals 5.0.4 ne les donne pas."
+- id: pied.tenue
+  nom: Vraie tenue portée (hologramme, températures, radiations, protection) et alerte de climat
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-24
+  verifie_par: [tests]
+  depend_de:
+    gamelog: [corps_recree, armure_portee, objet_en_main, objet_range]
+    telemetrie: [actor.environment, actor.state.location, vehicle.state.quantum_travel]
+    donnees: [patchs/5.0.0/armurerie.json, patchs/5.0.0/climats.json]
+    fichiers_locaux: [hologrammes/index.json]
+  tests: [app/src-tauri/src/etat.rs, app/src-tauri/src/hologrammes.rs, crates/gamelog/tests/regles.rs, packages/equipement/tests/tenue.test.ts]
+  notes: "Lecture de la tenue rejouée sur 12 vrais Game.log du 20 au 23/12/2026 (changements de tenue et de casque suivis). Modèle généré une fois à la main avec StarBreaker et vu en image ; la génération par l'app et les alertes n'ont pas encore été vues en jeu. Une pièce jetée au sol n'est pas écrite dans le Game.log."
 - id: minage.cadran
   nom: Cadran de puissance du minage (échelle de gaz, aiguille, roche en hologramme dont la taille suit la masse)
   cycle: experimental
