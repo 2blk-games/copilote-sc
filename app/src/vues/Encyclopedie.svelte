@@ -5,18 +5,20 @@
   // Lecture seule : rien n'est envoyé au jeu, et seule la demande de prix à UEX sort du PC.
   import { onMount } from 'svelte';
   import { Icone, Onglets, Tuile, formatJour } from '@copilote/ui';
-  import { chercher, lireFiche, normaliser, ouTrouver, type Fiche, type GenreFiche, type Trouvaille } from '@copilote/encyclopedie';
-  import { chargerEncyclopedie, chargerPrix, lIndex, prix, vue } from '../lib/encyclopedie.svelte';
+  import { chercher, lireFiche, normaliser, ouTrouver, ventes, type Fiche, type GenreFiche, type Trouvaille } from '@copilote/encyclopedie';
+  import { chargerEncyclopedie, lIndex, prix, suivrePrix, vue } from '../lib/encyclopedie.svelte';
+  import { aUEC } from '../lib/ventes.svelte';
+  import Achat from '../composants/Achat.svelte';
+  import EtatPrix from '../composants/EtatPrix.svelte';
 
   let message = $state('');
   let limite = $state(80);
   let champ = $state<HTMLInputElement | null>(null);
 
   onMount(() => {
-    chargerEncyclopedie()
-      .then(() => chargerPrix())
-      .catch((e) => (message = `Données illisibles : ${e}`));
+    chargerEncyclopedie().catch((e) => (message = `Données illisibles : ${e}`));
     champ?.focus();
+    return suivrePrix();
   });
 
   // La saisie est immédiate, le calcul attend une courte pause : une recherche floue coûte cher.
@@ -48,17 +50,15 @@
   const fiche = $derived(index ? (index.parId.get(vue.choisie ?? '')?.fiche ?? liste[0] ?? null) : null);
   const detail = $derived.by(() => { void prix.revision; return index && fiche ? lireFiche(index, fiche.id, { complet: true }) : null; });
   const ou = $derived.by((): Trouvaille[] => { void prix.revision; return index && fiche ? ouTrouver(index, fiche.id) : []; });
-  const achats = $derived(ou.filter((t) => t.genre === 'boutique' && t.prix));
-  const locations = $derived(ou.filter((t) => t.genre === 'boutique' && t.prix_location).sort((a, b) => a.prix_location! - b.prix_location!));
+  const achats = $derived.by(() => { void prix.revision; return index && fiche ? ventes(index, [fiche.id]) : []; });
+  const locations = $derived.by(() => { void prix.revision; return index && fiche ? ventes(index, [fiche.id], 'location') : []; });
   const butin = $derived(ou.filter((t) => t.genre === 'butin'));
   const gisements = $derived(ou.filter((t) => t.genre === 'gisement'));
   const modes = $derived([...new Set(gisements.map((g) => g.detail ?? ''))]);
   const achetable = $derived(fiche?.genre === 'objet' || fiche?.genre === 'vaisseau');
   let toutButin = $state(false);
-  let toutAchat = $state(false);
-  $effect(() => { void fiche?.id; toutButin = false; toutAchat = false; });
+  $effect(() => { void fiche?.id; toutButin = false; });
 
-  const aUEC = (n: number) => `${Math.round(n).toLocaleString('fr-FR')} aUEC`;
   const pct = (n: number | undefined) => (n == null ? '' : `${n.toLocaleString('fr-FR')} %`);
   const jour = (iso: string | number | null | undefined) => (iso ? formatJour(iso) : '');
   const nomDe = (f: Fiche) => f.nom_fr ?? f.nom;
@@ -90,12 +90,7 @@
     <h1>Encyclopédie</h1>
     <Onglets nom="Genre de fiche" choix={GENRES} actif={vue.genre} onchoisir={(id: string) => { vue.genre = id as GenreFiche | ''; vue.choisie = null; }} />
     <div class="droite">
-      <span class="c-legende" role="status">
-        {#if prix.etat === 'chargement'}Demande des prix à UEX…
-        {:else if prix.message}{prix.message}
-        {:else if prix.etat === 'pret'}{prix.nombre.toLocaleString('fr-FR')} prix UEX, demandés le {jour(prix.demande_le)}{/if}
-      </span>
-      <button type="button" class="petit" onclick={() => chargerPrix(true)} disabled={prix.etat === 'chargement' || !index} title="Redemande les prix des boutiques à UEX">Actualiser les prix</button>
+      <EtatPrix />
     </div>
   </header>
 
@@ -142,28 +137,12 @@
           <div class="tuiles">
             <div class="colonne">
               {#if achetable}
-                <Tuile etiquette="Où l'acheter" icone="solde" note={achats.length ? `à partir de ${aUEC(achats[0].prix!)}` : null}>
-                  {#if achats.length}
-                    <table class="c-tableau">
-                      <thead><tr><th>Boutique</th><th>Lieu</th><th class="nombre">Prix</th></tr></thead>
-                      <tbody>
-                        {#each achats.slice(0, toutAchat ? 999 : 8) as t, i (i)}
-                          <tr><td>{t.nom}</td><td class="doux">{t.detail}</td><td class="nombre">{aUEC(t.prix!)}</td></tr>
-                        {/each}
-                      </tbody>
-                    </table>
-                    {#if achats.length > 8 && !toutAchat}<button type="button" class="petit suite" onclick={() => (toutAchat = true)}>Les {achats.length} boutiques</button>{/if}
-                    <p class="c-legende">Prix relevés par les joueurs sur UEX{achats[0].lu_le ? `, dernier relevé le ${jour(achats[0].lu_le)}` : ''}. Ils peuvent avoir changé.</p>
-                  {:else if prix.etat === 'chargement'}<p class="c-vide">Demande des prix à UEX…</p>
-                  {:else if prix.etat === 'erreur' || prix.etat === 'aucun'}<p class="c-vide">Les prix viennent de UEX, pas des fichiers du jeu, et UEX ne répond pas pour l'instant.</p>
-                  {:else}<p class="c-vide">{fiche.genre === 'vaisseau' ? 'Aucun vendeur en jeu connu de UEX.' : 'Aucune boutique connue de UEX ne le vend. Il se gagne, se fabrique ou se ramasse peut-être.'}</p>{/if}
+                <Tuile etiquette="Où l'acheter" icone="solde" note={achats.length ? `à partir de ${aUEC(achats[0].prix)}` : null}>
+                  <Achat ventes={achats} vide={fiche.genre === 'vaisseau' ? 'Aucun vendeur en jeu connu de UEX.' : undefined} />
                 </Tuile>
                 {#if locations.length}
-                  <Tuile etiquette="Où le louer" icone="horloge" note={`à partir de ${aUEC(locations[0].prix_location!)} par jour`}>
-                    <table class="c-tableau">
-                      <thead><tr><th>Loueur</th><th>Lieu</th><th class="nombre">Un jour</th></tr></thead>
-                      <tbody>{#each locations.slice(0, 10) as t, i (i)}<tr><td>{t.nom}</td><td class="doux">{t.detail?.replace(/^location · /, '')}</td><td class="nombre">{aUEC(t.prix_location!)}</td></tr>{/each}</tbody>
-                    </table>
+                  <Tuile etiquette="Où le louer" icone="horloge" note={`à partir de ${aUEC(locations[0].prix)} par jour`}>
+                    <Achat ventes={locations} quoi="location" />
                   </Tuile>
                 {/if}
               {/if}
@@ -292,7 +271,6 @@
   .tuiles { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--e-3); align-items: start; }
   .colonne { display: flex; flex-direction: column; gap: var(--e-3); min-width: 0; }
   .colonne:empty { display: none; }
-  .doux { color: var(--c-texte-doux); }
   .suite { margin-top: var(--e-2); }
   .c-tableau + .c-legende, .suite + .c-legende, .simple + .c-legende { margin-top: var(--e-2); }
   .lien { padding: 0; min-height: 0; height: auto; background: none; box-shadow: none; color: var(--c-accent); font-weight: 500; font-size: inherit; text-align: left; }

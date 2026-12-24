@@ -237,9 +237,11 @@ export function uex(chemin, racine) {
   if (chemin.startsWith('terminals')) return terminaux;
   if (/^(items|vehicles)/.test(chemin)) {
     catalogue ??= JSON.parse(lire(racine, 'donnees/patchs/5.0.0/catalogue.json')).objets;
-    const vendus = catalogue.filter((o) => o.genre !== 'vaisseau' && /P4-AR|MedPen|Laser Pointer|Helmet/i.test(o.nom)).slice(0, 120).concat(catalogue.filter((o) => /Smoothie|Fat Free Ice/.test(o.nom))), vaisseaux = catalogue.filter((o) => o.genre === 'vaisseau').sort((a, b) => /Cutlass|Hermes/.test(b.nom) - /Cutlass|Hermes/.test(a.nom)).slice(0, 60);
+    const vendus = catalogue.filter((o) => o.genre !== 'vaisseau' && /P4-AR|MedPen|Laser Pointer|Helmet/i.test(o.nom)).slice(0, 120).concat(catalogue.filter((o) => /(Pen|Stick) \(|OxyPen/.test(o.nom)), catalogue.filter((o) => /Smoothie|Fat Free Ice/.test(o.nom)), catalogue.filter((o) => ['arme', 'armure', 'arme_vaisseau', 'composant'].includes(o.genre) && !/Helmet|P4-AR/.test(o.nom)).filter((_, i) => i % 5 < 3)), vaisseaux = catalogue.filter((o) => o.genre === 'vaisseau').sort((a, b) => /Cutlass|Hermes/.test(b.nom) - /Cutlass|Hermes/.test(a.nom)).slice(0, 60);
     const releve = { date_added: 1_700_000_000, date_modified: Math.round(Date.now() / 1000) - 86_400 * 3 };
-    if (chemin.startsWith('items_prices_all')) return vendus.flatMap((o, i) => terminaux.slice(0, 1 + (i % 8)).map((t, k) => ({ id: i * 10 + k, id_item: i, id_terminal: t.id, price_buy: 900 + i * 37 + k * 11, price_sell: 0, item_name: o.nom, item_uuid: o.id, terminal_name: `Boutique ${t.nickname}`, ...releve })));
+    // Des relevés de tous les âges : le plus vieux d'un article passe le mois.
+    const age = (k) => ({ date_modified: releve.date_modified - 86_400 * 9 * k });
+    if (chemin.startsWith('items_prices_all')) return vendus.flatMap((o, i) => terminaux.slice(0, 1 + (i % 8)).map((t, k) => ({ id: i * 10 + k, id_item: i, id_terminal: t.id, price_buy: 900 + i * 37 + k * 11, price_sell: 0, item_name: o.nom, item_uuid: o.id, terminal_name: `Boutique ${t.nickname}`, ...releve, ...age(k) })));
     if (chemin.startsWith('vehicles_')) return vaisseaux.flatMap((o, i) => terminaux.slice(0, 1 + (i % 3)).map((t, k) => ({ id: i * 10 + k, id_vehicle: i + 1, id_terminal: t.id, [chemin.includes('rentals') ? 'price_rent' : 'price_buy']: chemin.includes('rentals') ? 21_000 + i * 900 + k : 1_100_000 + i * 73_000, vehicle_name: o.nom.split(' ').slice(1).join(' '), terminal_name: `${chemin.includes('rentals') ? 'Loueur' : 'Vendeur'} ${t.nickname}`, ...releve })));
     return vaisseaux.map((o, i) => ({ id: i + 1, name: o.nom, name_full: o.nom, uuid: o.id, is_spaceship: 1, scu: /Hermes/.test(o.nom) ? 288 : (i * 37) % 5 ? 8 + ((i * 53) % 400) : 0, container_sizes: '1,2,4,8,16,24,32' }));
   }

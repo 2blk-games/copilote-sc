@@ -3,6 +3,9 @@
   // triées par la colonne qui t'intéresse.
   import { Tuile, formatNombre } from '@copilote/ui';
   import { GENRES_DEGATS, aMunitions, alpha, autonomie, correspond, dps, genrePrincipal, nomAffiche, portee, sansJumelles, tirsParSeconde, type Arme, type Arsenal } from '@copilote/equipement';
+  import Prix from '../composants/Prix.svelte';
+  import Achat from '../composants/Achat.svelte';
+  import { prixMini, ventesDe } from '../lib/ventes.svelte';
 
   let { ars }: { ars: Arsenal } = $props();
 
@@ -10,20 +13,22 @@
   let genre = $state('');
   let texte = $state('');
   let propres = $state(false);
-  let tri = $state<'dps' | 'alpha' | 'portee' | 'vitesse' | 'cadence'>('dps');
+  let enVente = $state(false);
+  let ouvert = $state<string | null>(null);
+  let tri = $state<'dps' | 'alpha' | 'portee' | 'vitesse' | 'cadence' | 'prix'>('dps');
 
-  const TRIS = { dps: 'Dégâts par seconde', alpha: 'Dégâts par tir', portee: 'Portée', vitesse: 'Vitesse du projectile', cadence: 'Cadence' };
+  const TRIS = { dps: 'Dégâts par seconde', alpha: 'Dégâts par tir', portee: 'Portée', vitesse: 'Vitesse du projectile', cadence: 'Cadence', prix: 'Prix, le moins cher d’abord' };
   const valeur = (a: Arme) =>
-    (tri === 'dps' ? dps(a) : tri === 'alpha' ? alpha(a) : tri === 'portee' ? portee(a) : tri === 'vitesse' ? a.vitesse_m_s : tirsParSeconde(a)) ?? -1;
+    (tri === 'prix' ? -(prixMini({ classe: a.id }) ?? Infinity) : tri === 'dps' ? dps(a) : tri === 'alpha' ? alpha(a) : tri === 'portee' ? portee(a) : tri === 'vitesse' ? a.vitesse_m_s : tirsParSeconde(a)) ?? -1;
   const tailles = $derived([...new Set(ars.paquet.armes.map((a) => a.taille ?? 0))].sort((a, b) => a - b));
   // Seulement les genres que des armes de vaisseau infligent d'après les fiches : pas de filtre toujours vide.
   const genres = $derived(Object.entries(GENRES_DEGATS).filter(([id]) => ars.paquet.armes.some((a) => genrePrincipal(a) === id)));
   const liste = $derived(
     sansJumelles(ars.paquet.armes)
-      .filter((a) => (propres || !a.propre) && (taille === '' || a.taille === Number(taille))
+      .filter((a) => (propres || !a.propre) && (!enVente || prixMini({ classe: a.id }) !== null) && (taille === '' || a.taille === Number(taille))
         && (genre === '' || (genre === 'munitions' ? aMunitions(a) : genre === 'sans' ? !aMunitions(a) : genrePrincipal(a) === genre))
         && correspond(`${a.nom} ${a.nom_fr ?? ''} ${a.fabricant ?? ''}`, texte))
-      .sort((x, y) => valeur(y) - valeur(x)));
+      .sort((x, y) => valeur(y) - valeur(x) || 0)); // deux armes sans prix : Infinity − Infinity n'est pas un nombre
   const maxi = $derived(Math.max(1, ...liste.map((a) => dps(a) ?? 0)));
   const n = (x: number | null | undefined, chiffres = 0) =>
     x === null || x === undefined ? '—' : chiffres ? x.toLocaleString('fr-FR', { maximumFractionDigits: chiffres }) : formatNombre(Math.round(x));
@@ -50,13 +55,14 @@
     <input type="search" bind:value={texte} placeholder="Ex. : panther, behr" />
   </label>
   <label class="case"><input type="checkbox" bind:checked={propres} /> Montrer aussi les armes propres à un vaisseau</label>
+  <label class="case"><input type="checkbox" bind:checked={enVente} /> En vente seulement</label>
 </div>
 
 <div class="tableau">
 <Tuile etiquette="Armes de vaisseau" icone="armes" note={`${liste.length} arme${liste.length > 1 ? 's' : ''}`} nue>
   <div class="defile">
     <table class="c-tableau">
-      <thead><tr><th>Arme</th><th>Taille</th><th>Tir</th><th>Dégâts</th><th class="nombre">Dég./s</th><th class="barre"></th><th class="nombre">Par tir</th><th class="nombre">Tirs/s</th><th class="nombre">Portée</th><th class="nombre">Vitesse</th><th class="nombre">Munitions</th></tr></thead>
+      <thead><tr><th>Arme</th><th>Taille</th><th>Tir</th><th>Dégâts</th><th class="nombre">Dég./s</th><th class="barre"></th><th class="nombre">Par tir</th><th class="nombre">Tirs/s</th><th class="nombre">Portée</th><th class="nombre">Vitesse</th><th class="nombre">Munitions</th><th class="nombre">Prix</th></tr></thead>
       <tbody>
         {#each liste as a (a.id)}
           <tr>
@@ -71,9 +77,11 @@
             <td class="nombre">{portee(a) ? `${n(portee(a))} m` : '—'}</td>
             <td class="nombre">{a.vitesse_m_s ? `${n(a.vitesse_m_s)} m/s` : '—'}</td>
             <td class="nombre">{aMunitions(a) ? `${n(a.munitions)}${autonomie(a) ? ` · ${n(autonomie(a))} s` : ''}` : '—'}</td>
+            <td class="nombre"><Prix article={{ classe: a.id }} ouvert={ouvert === a.id} onclick={() => (ouvert = ouvert === a.id ? null : a.id)} /></td>
           </tr>
+          {#if ouvert === a.id}<tr class="detail"><td colspan="12"><Achat ventes={ventesDe({ classe: a.id })} /></td></tr>{/if}
         {:else}
-          <tr><td colspan="11" class="c-vide">Aucune arme ne correspond à ces filtres.</td></tr>
+          <tr><td colspan="12" class="c-vide">Aucune arme ne correspond à ces filtres.</td></tr>
         {/each}
       </tbody>
     </table>
@@ -100,5 +108,6 @@
   .fort, .nom { color: var(--c-texte-fort); font-weight: 600; }
   td .c-legende { margin-left: 8px; }
   .barre { width: 120px; }
+  tr.detail > td { background: var(--c-voile); }
   .note { margin: var(--e-3) 0 0; max-width: 1500px; }
 </style>

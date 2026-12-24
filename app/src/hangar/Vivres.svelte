@@ -2,12 +2,16 @@
   // Ce qui se mange et se boit : faim et soif rendues, effets et leur durée, pour choisir quoi emporter.
   import { Tuile, formatNombre } from '@copilote/ui';
   import { EFFETS_VIVRES, dureeEffets, effetsConnus, estGenant, filtrerVivres, nomEffet, type PaquetVivres } from '@copilote/equipement';
+  import Prix from '../composants/Prix.svelte';
+  import Achat from '../composants/Achat.svelte';
+  import { ventesDe } from '../lib/ventes.svelte';
 
   let { paquet }: { paquet: PaquetVivres } = $props();
 
   let genre = $state<'' | 'boisson' | 'nourriture'>('');
   let effet = $state('');
   let sansGene = $state(false);
+  let ouvert = $state<string | null>(null);
   let texte = $state('');
   let tri = $state<'faim' | 'soif' | 'duree' | 'nom'>('faim');
 
@@ -43,7 +47,7 @@
 <Tuile etiquette="Vivres" icone="commerce" note={`${liste.length} sur ${paquet.vivres.length}`} nue>
   <div class="defile">
     <table class="c-tableau">
-      <thead><tr><th>Produit</th><th class="jauge">Faim rendue</th><th class="jauge">Soif rendue</th><th>Effets</th><th class="nombre">Durée</th></tr></thead>
+      <thead><tr><th>Produit</th><th class="jauge">Faim rendue</th><th class="jauge">Soif rendue</th><th>Effets</th><th class="nombre">Durée</th><th class="nombre">Prix</th></tr></thead>
       <tbody>
         {#each liste as v (v.id)}
           <tr>
@@ -56,9 +60,11 @@
               {#if !v.effets.length && v.bdl <= 0}<span class="c-legende">aucun</span>{/if}
             </td>
             <td class="nombre">{minutes(dureeEffets(v)) || '—'}</td>
+            <td class="nombre"><Prix article={{ classe: v.id }} ouvert={ouvert === v.id} onclick={() => (ouvert = ouvert === v.id ? null : v.id)} /></td>
           </tr>
+          {#if ouvert === v.id}<tr class="detail"><td colspan="6"><Achat ventes={ventesDe({ classe: v.id })} /></td></tr>{/if}
         {:else}
-          <tr><td colspan="5" class="c-vide">Rien ne correspond à ces filtres.</td></tr>
+          <tr><td colspan="6" class="c-vide">Rien ne correspond à ces filtres.</td></tr>
         {/each}
       </tbody>
     </table>
@@ -69,6 +75,7 @@
 </div>
 
 <style>
+  tr.detail > td { background: var(--c-voile); }
   .vue { height: 100%; display: flex; flex-direction: column; }
   .filtres, .note { flex: none; }
   .filtres { display: flex; gap: var(--e-3); align-items: end; margin-bottom: var(--e-3); flex-wrap: wrap; }
