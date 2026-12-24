@@ -1,0 +1,12 @@
+name: Essai raccourcis
+on:
+  push:
+    branches: [claude/project-thread-7834it]
+jobs:
+  essai:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo run -p raccourcis --example faux_jeu
+        timeout-minutes: 12
