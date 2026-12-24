@@ -416,3 +416,14 @@
     donnees: [patchs/5.0.0/constructions.json, patchs/5.0.0/actions-telemetrie.json, patchs/5.0.0/raccourcis.json]
   tests: [app/tests/controle.test.ts, app/src-tauri/src/controle.rs]
   notes: "ADR 0025. Manifeste, rythme d'écriture de Data.p4k et empreintes relevés pendant le vrai correctif du 24/12/2026 (5.0.205.33738 vers 5.0.205.51942) : fiches identiques. Écran et bulle vus en images. Même jour, première partie en 5.0.205.51942 relue dans le journal et le Game.log d'un vrai PC : télémétrie connectée, solde, lieu, entrée dans l'univers et armure reconnus. À vérifier : ce contrôle lui-même, bulle comprise, dans l'app installée."
+- id: app.raccourcis_jeu
+  nom: Raccourcis clavier pendant le jeu (Copilote devant et retour au jeu, HUD, recherche, carte), touches réglables
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-24
+  verifie_par: [tests]
+  depend_de:
+    donnees: [patchs/5.0.0/commandes.json]
+  tests: [app/tests/raccourcisJeu.test.ts, app/src-tauri/src/raccourcis.rs]
+  notes: "ADR 0026. Touches d'origine absentes des 745 commandes de la 5.0 (test) et des touches de Nate (relevé du 24/12/2026). Réglage vu en images. À vérifier sous Windows et en jeu : passage devant et retour au jeu en Plein écran et en Fenêtré sans bordure, HUD affiché par la touche."

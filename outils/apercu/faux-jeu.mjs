@@ -170,7 +170,7 @@ export function reponses(racine, scene, options = {}) {
       derniers_evenements: vide ? [] : journal,
       stats_journal: vide ? { total: 0, parGenre: [], fichier: 'C:\\Users\\joueur\\AppData\\Local\\CopiloteSC\\journal.sqlite' } : { total: 18_432, parGenre, fichier: 'C:\\Users\\joueur\\AppData\\Local\\CopiloteSC\\journal.sqlite' },
       importer_historique: { fichiers: 12, evenements: 3480 },
-      lire_scan: null, regler_hud: null, ...assistantIa(options.ia ?? 'sans'),
+      lire_scan: null, regler_hud: null, regler_raccourcis: options.touchePrise ? [{ id: 'hud', raison: 'prise' }] : [], revenir_au_jeu: null, ...assistantIa(options.ia ?? 'sans'),
       hologrammes_index: options.sansModele ? null : { version_jeu: '5.0.0', tenues: options.tenue ? [{ cle: CLE_TENUE, fichier: 'tenue-apercu.glb' }] : [], vaisseaux: { rsi_hermes: { nom: 'RSI Hermes', fichier: 'rsi_hermes.glb', genre: 'vaisseau' }, misc_prospector: { nom: 'MISC Prospector', fichier: 'misc_prospector.glb', genre: 'vaisseau' } } },
       generer_hologramme: null,
       modele_stick_present: !!options.modeleStick, telecharger_modele_stick: null,

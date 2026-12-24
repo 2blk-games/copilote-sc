@@ -36,6 +36,7 @@ sha2.workspace = true
 ureq.workspace = true
 roxmltree = "0.20"
 arboard = { version = "3.7", default-features = false }
+tauri-plugin-global-shortcut = "2"
 
 [target.'cfg(windows)'.dependencies]
 keyring = { version = "3", features = ["windows-native"] }

@@ -22,7 +22,7 @@ Ce relevé aide, il ne remplace pas de regarder les images.
 - **Options** : `--setup <pret|a-faire|double|sans>` (écran Lancement), `--outils <tous|sticks|webcam|aucun|question>` (ce que le joueur utilise ; `question` : premier démarrage), `--telephone <eteint|code|secours|bloque|relie>` (Paramètres › Téléphone), `--controle <rien|installe|casse|fini>` (le jeu vient d'être mis à jour), `--session` (carnet rempli : minuteurs dont un échu, tournée, objectif), `--flotte` (Hangar : quatre vaisseaux), `--sans-uex` (UEX
   injoignable), `--ia <sans|avec|erreur|plafond|lent>`, `--hud <complet|bande>`, `--fond <sombre|clair>`,
   `--maj 0.9.0` (version disponible), `--assistant` (premier lancement), `--sans-modele`
-  (pas d'hologramme), `--tenue <fichier.glb>` (la tenue portée, exportée du jeu : hors du dépôt), `--sans-commandes` (pas de profil), `--modele-stick <fichier.glb>` (le modèle 3D du
+  (pas d'hologramme), `--tenue <fichier.glb>` (la tenue portée, exportée du jeu : hors du dépôt), `--sans-commandes` (pas de profil), `--touche-prise` (Windows refuse le raccourci du HUD), `--modele-stick <fichier.glb>` (le modèle 3D du
   SOL-R, qui n'est pas dans le dépôt : sans lui, l'écran Commandes montre l'invitation à le télécharger),
   `--trajet` (un trajet en cours vers Levski), `--clic <bouton ou css=…>` (répétable),
   `--texte <recherche>`, `--attente <ms>`, `--dist <dossier>`.

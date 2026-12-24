@@ -30,3 +30,4 @@ Modèle : Contexte, Décision, Conséquences, Statut (proposée, acceptée, remp
 | [0023](0023-fiches-de-mission.md) | Une fiche par mission : étapes d'avance lues dans les fichiers du jeu, où trouver chaque objet, suivi par Game.log | Acceptée |
 | [0024](0024-tenue-portee-et-alerte-de-climat.md) | La tenue portée vient du Game.log ; son hologramme est généré sur le PC ; alerte de climat sur place (mesure) et avant l'arrivée (relevés du joueur, sinon estimation) | Acceptée |
 | [0025](0025-controle-apres-une-mise-a-jour-du-jeu.md) | Contrôle de l'app après chaque mise à jour du jeu, correctifs compris : fichiers dès l'installation, le reste pendant la première partie ; lecture seule | Acceptée |
+| [0026](0026-raccourcis-clavier-en-jeu.md) | Raccourcis clavier en jeu : touches confiées à Windows, libres dans le jeu, qui ne pilotent que les fenêtres de l'app | Acceptée |

@@ -232,6 +232,11 @@ export const api = {
   /** HUD sur le jeu : fenêtre transparente toujours devant, posée dans un coin de l'écran principal. */
   reglerHud: (affiche: boolean, ancre: string, marge: number, largeur: number, hauteur: number) =>
     invoke<void>('regler_hud', { affiche, ancre, marge, largeur, hauteur }),
+  /** Raccourcis clavier qui marchent pendant le jeu : remplace tout, rend ceux que Windows a refusés. */
+  reglerRaccourcis: (raccourcis: { id: string; touche: string }[]) =>
+    invoke<{ id: string; raison: 'prise' | 'refusee' }[]>('regler_raccourcis', { raccourcis }),
+  /** Rend le clavier à la fenêtre d'avant le raccourci (le jeu), sinon réduit l'app. */
+  revenirAuJeu: () => invoke<void>('revenir_au_jeu'),
   etatCommandes: () => invoke<EtatCommandes>('etat_commandes'),
   /** Écrit `layout_<nom>.xml` à côté des exports du jeu ; rend son chemin. N'écrase rien. */
   ecrireProfilCommandes: (nom: string, contenu: string) => invoke<string>('ecrire_profil_commandes', { nom, contenu }),

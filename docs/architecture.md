@@ -288,7 +288,14 @@ Idées reprises de l'analyse de Spooner Systems (idées seulement, aucun code ni
 
 ### HUD sur le jeu (23 décembre 2026)
 
-Première version de la fenêtre HUD décrite plus haut : `app/src-tauri/src/hud.rs` (commande `regler_hud`), `app/src/vues/Hud.svelte`, réglages dans Paramètres (coin de l'écran, écart au bord, forme). Détail et limites dans l'ADR 0004. Pas encore essayée en jeu ; pas de raccourci clavier.
+Première version de la fenêtre HUD décrite plus haut : `app/src-tauri/src/hud.rs` (commande `regler_hud`), `app/src/vues/Hud.svelte`, réglages dans Paramètres (coin de l'écran, écart au bord, forme). Détail et limites dans l'ADR 0004. Pas encore essayée en jeu.
+
+### Raccourcis clavier en jeu (24 décembre 2026, ADR 0026)
+
+- **Demande de Nate** : poser l'interface sur le jeu ou ouvrir l'app sans quitter le clavier.
+- **Quatre raccourcis**, réglables dans Paramètres : Copilote devant le jeu (Alt + Inser, un second appui rend le jeu), HUD (Alt + Suppr), Recherche (Alt + Pause), Carte (aucune touche d'origine).
+- **Code** : `app/src-tauri/src/raccourcis.rs` (touches remises à Windows, passage devant, retour au jeu), `app/src/lib/raccourcis.ts` (liste, lecture d'un appui, avertissements ; pur), `raccourcis.svelte.ts` (réponse à l'appui), `app/src/composants/RaccourcisJeu.svelte` (réglage). Les choix du joueur sont dans `reglages.raccourcis`.
+- **Limites** : le jeu reçoit peut-être aussi la touche, d'où des touches qu'il n'utilise pas. Pas encore essayé sous Windows ni en jeu.
 
 ### Écran Session (23 décembre 2026)
 
