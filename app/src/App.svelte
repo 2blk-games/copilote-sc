@@ -165,6 +165,10 @@
   .mot.attention { color: var(--c-attention); }
   .mot.neutre { color: var(--c-texte-discret); }
   .cadre { display: grid; grid-template-columns: auto 1fr; height: calc(100 * var(--vh, 1vh)); }
+  /* Changer d'écran ou de vue : un fondu bref, pour que le contenu n'apparaisse pas d'un bloc. */
+  main:not(.seul) > :global(*) { animation: ecran-entree 0.16s ease-out; }
+  @keyframes -global-ecran-entree { from { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { main > :global(*) { animation: none; } }
   main { overflow: auto; padding: var(--page-haut) var(--page-cote) var(--page-bas); min-width: 0; }
   /* Dans une page, les tuiles respirent ; le tableau de bord et les panneaux gardent leur gabarit serré. */
   main:not(.bord, .seul, .panneau) { --tuile-marge: 18px 22px 20px; --tuile-tete: 18px 22px 0; --tuile-ecart: var(--e-3); --tuile-bord: 22px; line-height: 1.45; }

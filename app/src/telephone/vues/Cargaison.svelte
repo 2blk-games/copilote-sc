@@ -44,12 +44,16 @@
   .cargaison { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, 1fr); }
   p { margin: 0; }
   .soute, .solde { display: flex; flex-direction: column; gap: 0.5rem; overflow: hidden; }
+  /* Le chiffre tient le milieu du bloc, la phrase se pose en bas : pas de trou sous le texte. */
+  .soute .t-geant { margin-block: auto; }
   .solde .t-grand { font-size: 1.85rem; white-space: normal; }
   .doux { font-size: 1.05rem; line-height: 1.3; color: var(--c-texte-doux); }
   .suite { margin-top: auto; }
   .titre { font-size: 1.2rem; font-weight: 600; line-height: 1.2; color: var(--c-texte-fort); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
   .touches { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(3.6rem, 1fr); gap: 8px; min-height: 0; }
   .avis { grid-column: 1 / -1; align-self: center; font-size: var(--t-mini); color: var(--c-attention-texte); }
+  /* Debout : la moitié basse aux quatre touches du départ, larges sous le pouce. */
+  @media (orientation: portrait) { .cargaison { grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); } }
   @media (orientation: landscape) {
     .cargaison { grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 0.9fr); }
     .touches { grid-column: auto; grid-template-columns: 1fr; grid-auto-rows: minmax(0, 1fr); gap: 6px; }

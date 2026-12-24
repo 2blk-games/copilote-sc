@@ -4,6 +4,8 @@
 
 Validée pour le jeu : 5.0.0 par tests et en images. Pas encore essayée en jeu. Les durées et le carburant de la vue Quantique sont des estimations.
 
+- Interface affinée, sur le PC : l'onglet ouvert s'éclaire au lieu de s'afficher en aplat bleu, qui reste réservé au bouton principal de l'écran ; les nombres négatifs portent un vrai signe moins ; un écran qui n'a encore rien à montrer pose sa phrase au milieu de la place libre (Session, Hangar, Plans) ; un fondu bref accompagne le changement d'écran ; la barre de titre de la fenêtre passe en sombre sous Windows.
+- Interface affinée, sur le téléphone : le cadenas ne se répète plus sur chaque touche. Verrou fermé, les touches sont posées à plat ; verrou ouvert, elles prennent toutes leur relief d'un coup. Ce qui tourne se lit à un voyant vert à gauche de la touche. La page ouverte porte le même voyant que l'écran actif dans le menu du PC. Cargaison et Combat n'ont plus de case vide, et la page change avec un fondu court.
 - Listes déroulantes : dès qu'une liste est longue (vaisseau et lieu du Trading, vaisseau du minage…), tape un bout de nom au clavier pour la resserrer, avec ou sans accents, puis Entrée. « herm » suffit pour l'Hermes.
 - Hangar : où acheter et à quel prix, directement sur chaque écran. Un vaisseau montre ses vendeurs et ses loueurs ; les armes, armures, moteurs quantiques, stylos et vivres ont une colonne de prix, et un clic ouvre la liste des boutiques avec le lieu, la distance depuis toi et la date du relevé. Tri par prix et filtre « En vente seulement ».
 - Encyclopédie et Hangar : les prix UEX sont redemandés toutes les heures au lieu d'une fois par jour, et chaque prix porte sa date. Un relevé de plus d'un mois est signalé.

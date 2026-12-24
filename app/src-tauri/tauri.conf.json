@@ -14,6 +14,7 @@
       {
         "label": "principale",
         "title": "Copilote SC",
+        "theme": "Dark",
         "width": 1600,
         "height": 900,
         "maximized": true,
