@@ -14,7 +14,7 @@ Ce relevé aide, il ne remplace pas de regarder les images.
 
 - **Scènes** : vide (jeu fermé), croisiere, combat, missile, quantum, hostile (saut vers une lune trop chaude), pose, pied, froid, fournaise, minage, cargaison,
   gamelog (journal seul, sans télémétrie), demo, menu (jeu lancé, au menu). Elles sont dans `scenes.mjs`.
-- **Routes** : `#/tableau/<general|vol|pied|minage|trading|carte|actions|session>`, `#/trading/<routes|plans|livraisons|loi|journal|doc>`,
+- **Routes** : `#/tableau/<general|vol|pied|minage|trading|carte|actions|session>`, `#/trading/<routes|livraisons|loi|journal|doc>`,
   `#/carte`, `#/plans/<plans|wikelo|chasse|rangs>`, `#/minage/<casse|pied>`, `#/commandes`, `#/lancement`,
   `#/parametres/<reglages|traduction>`, `#/session/<bilan|partage|minuteurs|tournee|affaires|depart|journal>`, `#/missions` (scène `wikelo`), `#/encyclopedie`,
   `#/hangar/<equipement|armes|quantique|comparer|flotte|armes-pied|armures|soins|vivres>`,

@@ -1,13 +1,13 @@
 <script lang="ts">
-  // Trading : les routes de commerce, les enchaînements, les contrats de livraison, le carnet de ventes et la méthode,
+  // Trading : les routes de commerce et la session qui les enchaîne, les contrats de livraison, le carnet de ventes et la méthode,
   // sous un seul titre et une seule rangée d'onglets. Tout est dessiné par l'app (la page v1 n'est plus montée ici).
   import { onMount } from 'svelte';
   import { Onglets } from '@copilote/ui';
   import { nav } from '../lib/navigation.svelte';
   import { ouvrirMarche } from '../lib/marche.svelte';
+  import { tenirSessionTrading } from '../lib/session-trading.svelte';
   import Situation from '../trading/Situation.svelte';
   import Routes from '../trading/Routes.svelte';
-  import Enchainements from '../trading/Enchainements.svelte';
   import Livraisons from '../trading/Livraisons.svelte';
   import Carnet from '../trading/Carnet.svelte';
   import Methode from '../trading/Methode.svelte';
@@ -15,14 +15,16 @@
 
   const onglets = [
     { id: 'routes', nom: 'Routes' },
-    { id: 'plans', nom: 'Enchaînements' },
     { id: 'livraisons', nom: 'Livraisons' },
     { id: 'loi', nom: 'Loi' },
     { id: 'journal', nom: 'Carnet de ventes' },
     { id: 'doc', nom: 'Méthode' },
   ];
   const vue = $derived(nav.vues.trading ?? 'routes');
-  onMount(ouvrirMarche);
+  onMount(() => {
+    const fermerMarche = ouvrirMarche(), fermerSession = tenirSessionTrading();
+    return () => { fermerSession(); fermerMarche(); };
+  });
 </script>
 
 <div class="ecran">
@@ -37,8 +39,8 @@
     {:else if vue === 'journal'}<Carnet />
     {:else if vue === 'doc'}<Methode />
     {:else}
-      <Situation />
-      {#if vue === 'plans'}<Enchainements />{:else}<Routes />{/if}
+      <Situation replie />
+      <Routes />
     {/if}
   </div>
 </div>
