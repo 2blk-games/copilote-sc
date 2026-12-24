@@ -33,3 +33,4 @@ Rien n'est envoyé au jeu : l'app ouvre des programmes du joueur et règle ses p
 - « Gremlin ouvert avec le bon profil » ne prouve pas que le profil est actif : seul l'essai des sticks le montre.
 - Windows ne donne que les 32 premiers boutons et 6 axes d'un vJoy à cet essai.
 - Un stick caché ne marche plus dans un jeu joué sans Gremlin tant qu'on ne l'a pas remontré.
+- Le lanceur RSI peut tourner sans fenêtre. L'app regarde donc sa fenêtre, pas seulement son programme, et le relance pour qu'il la rouvre. Ce dernier point suppose que le lanceur réagit comme à un double-clic sur son raccourci : à confirmer chez Nate.

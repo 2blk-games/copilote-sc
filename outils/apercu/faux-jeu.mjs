@@ -102,7 +102,7 @@ function lancement(setup) {
   return {
     lancement_gremlin: gremlin(pret || setup === 'double'), lancement_hidhide: hidhide(pret), lancement_masquer: hidhide(true),
     lancement_manettes: sans ? [] : [0, 1].map((index) => ({ index, vjoy: true, axes, boutons: 0, chapeau: 65535 })),
-    lancement_jeu: { lance: false, lanceur: sans ? null : 'C:\\Program Files\\Roberts Space Industries\\RSI Launcher\\RSI Launcher.exe', lanceurOuvert: pret },
+    lancement_jeu: { lance: false, lanceur: sans ? null : 'C:\\Program Files\\Roberts Space Industries\\RSI Launcher\\RSI Launcher.exe', lanceurOuvert: pret, lanceurVisible: pret },
     lancement_ouvrir_gremlin: null, lancement_fermer_gremlin: null, lancement_copier_profil: `${dossier}copie.xml`, lancement_ouvrir_lanceur: null,
   };
 }
@@ -230,7 +230,7 @@ export function poserFauxTauri({ commandes, binaires, etiquette, stockage = {}, 
       }
       if (commande === 'lancement_masquer') commandes.lancement_hidhide = commandes.lancement_masquer;
       if (commande === 'lancement_ouvrir_gremlin') commandes.lancement_gremlin.lance = true;
-      if (commande === 'lancement_ouvrir_lanceur') commandes.lancement_jeu.lanceurOuvert = true;
+      if (commande === 'lancement_ouvrir_lanceur') commandes.lancement_jeu.lanceurOuvert = commandes.lancement_jeu.lanceurVisible = true;
       if (commande in commandes) return structuredClone(commandes[commande]);
       if (commande.startsWith('plugin:window|') || commande.startsWith('plugin:resources|')) return null;
       inconnues.push(commande);

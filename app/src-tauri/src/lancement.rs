@@ -46,7 +46,10 @@ pub struct EtatGremlin {
 pub struct EtatJeu {
     pub lance: bool,
     pub lanceur: Option<PathBuf>,
+    /// Le programme tourne, peut-être sans fenêtre (près de l'horloge).
     pub lanceur_ouvert: bool,
+    /// Il a une fenêtre, même réduite.
+    pub lanceur_visible: bool,
 }
 
 /// Une manette telle que Windows la donne à un programme ordinaire.
@@ -79,25 +82,34 @@ fn sortie(prog: &str, args: &[&str]) -> Option<String> {
     Some(String::from_utf8_lossy(&c.output().ok()?.stdout).into_owned())
 }
 
-/// Noms des programmes ouverts, tirés de `tasklist /FO CSV /NH`.
-fn noms_programmes(csv: &str) -> Vec<String> {
+/// Noms et numéros des programmes ouverts, tirés de `tasklist /FO CSV /NH`.
+fn lire_programmes(csv: &str) -> Vec<(String, u32)> {
     csv.lines()
-        .filter_map(|l| l.strip_prefix('"')?.split('"').next())
-        .map(str::to_lowercase)
+        .filter_map(|l| {
+            let mut champs = l.strip_prefix('"')?.split("\",\"");
+            Some((champs.next()?.to_string(), champs.next()?.parse().ok()?))
+        })
         .collect()
 }
 
-struct Programmes(Vec<String>);
+struct Programmes(Vec<(String, u32)>);
 impl Programmes {
     fn lire() -> Self {
         Self(
             sortie("tasklist", &["/FO", "CSV", "/NH"])
-                .map(|s| noms_programmes(&s))
+                .map(|s| lire_programmes(&s))
                 .unwrap_or_default(),
         )
     }
     fn ouvert(&self, exe: &str) -> bool {
-        self.0.iter().any(|n| n.eq_ignore_ascii_case(exe))
+        !self.numeros(exe).is_empty()
+    }
+    fn numeros(&self, exe: &str) -> Vec<u32> {
+        self.0
+            .iter()
+            .filter(|(n, _)| n.eq_ignore_ascii_case(exe))
+            .map(|(_, numero)| *numero)
+            .collect()
     }
 }
 
@@ -371,6 +383,7 @@ fn etat_jeu(p: &Partage) -> EtatJeu {
     EtatJeu {
         lance: programmes.ouvert(JEU),
         lanceur_ouvert: programmes.ouvert(LANCEUR),
+        lanceur_visible: fenetres::trouver(&programmes.numeros(LANCEUR)).is_some(),
         lanceur: trouver_lanceur(regle.as_deref(), dossier.as_deref()),
     }
 }
@@ -465,6 +478,79 @@ mod winmm {
     const _: () = assert!(std::mem::size_of::<Capacites>() == 728);
 }
 
+/// La fenêtre principale d'un programme : la trouver, la remettre devant.
+#[cfg(windows)]
+mod fenetres {
+    use std::ffi::c_void;
+
+    type Fenetre = *mut c_void;
+    #[link(name = "user32")]
+    extern "system" {
+        fn EnumWindows(rappel: extern "system" fn(Fenetre, isize) -> i32, donnees: isize) -> i32;
+        fn GetWindowThreadProcessId(f: Fenetre, programme: *mut u32) -> u32;
+        fn IsWindowVisible(f: Fenetre) -> i32;
+        fn IsIconic(f: Fenetre) -> i32;
+        fn GetWindow(f: Fenetre, lien: u32) -> Fenetre;
+        fn GetWindowTextLengthW(f: Fenetre) -> i32;
+        fn ShowWindow(f: Fenetre, ordre: i32) -> i32;
+        fn SetForegroundWindow(f: Fenetre) -> i32;
+    }
+    const PROPRIETAIRE: u32 = 4;
+    const RESTAURER: i32 = 9;
+
+    struct Recherche<'a> {
+        programmes: &'a [u32],
+        trouvee: Option<isize>,
+    }
+
+    extern "system" fn examiner(f: Fenetre, donnees: isize) -> i32 {
+        // `donnees` pointe la `Recherche` de `trouver`, vivante pendant tout l'appel d'EnumWindows.
+        unsafe {
+            let r = &mut *(donnees as *mut Recherche);
+            let mut programme = 0;
+            GetWindowThreadProcessId(f, &mut programme);
+            let principale = r.programmes.contains(&programme)
+                && IsWindowVisible(f) != 0
+                && GetWindow(f, PROPRIETAIRE).is_null()
+                && GetWindowTextLengthW(f) > 0;
+            if principale {
+                r.trouvee = Some(f as isize);
+            }
+            i32::from(!principale)
+        }
+    }
+
+    /// Une fenêtre réduite compte ; une fenêtre cachée (programme près de l'horloge), non.
+    pub fn trouver(programmes: &[u32]) -> Option<isize> {
+        if programmes.is_empty() {
+            return None;
+        }
+        let mut r = Recherche {
+            programmes,
+            trouvee: None,
+        };
+        unsafe { EnumWindows(examiner, &mut r as *mut Recherche as isize) };
+        r.trouvee
+    }
+
+    pub fn devant(f: isize) {
+        let f = f as Fenetre;
+        unsafe {
+            if IsIconic(f) != 0 {
+                ShowWindow(f, RESTAURER);
+            }
+            SetForegroundWindow(f);
+        }
+    }
+}
+#[cfg(not(windows))]
+mod fenetres {
+    pub fn trouver(_: &[u32]) -> Option<isize> {
+        None
+    }
+    pub fn devant(_: isize) {}
+}
+
 async fn a_part<T: Send + 'static>(
     f: impl FnOnce() -> Result<T, String> + Send + 'static,
 ) -> Result<T, String> {
@@ -549,13 +635,19 @@ pub async fn lancement_jeu(p: Etat<'_>) -> Result<EtatJeu, String> {
     a_part(move || Ok(etat_jeu(&p))).await
 }
 
-/// Ouvre le lanceur RSI. Le bouton « Launch Game » reste au joueur.
+/// Ouvre le lanceur RSI, ou le remet devant. Le bouton « Launch Game » reste au joueur.
+/// Fermer sa fenêtre peut le laisser tourner sans rien montrer : le relancer lui fait rouvrir sa fenêtre,
+/// comme un double-clic sur son raccourci.
 #[tauri::command]
 pub async fn lancement_ouvrir_lanceur(p: Etat<'_>) -> Result<(), String> {
     let p = std::sync::Arc::clone(&p);
     a_part(move || {
         let e = etat_jeu(&p);
-        if e.lance || e.lanceur_ouvert {
+        if e.lance {
+            return Ok(());
+        }
+        if let Some(f) = fenetres::trouver(&Programmes::lire().numeros(LANCEUR)) {
+            fenetres::devant(f);
             return Ok(());
         }
         demarrer(&e.lanceur.ok_or("Lanceur RSI introuvable")?, &[])
@@ -579,11 +671,12 @@ mod tests {
 
     #[test]
     fn lit_les_programmes_ouverts() {
-        let p = Programmes(noms_programmes(
+        let p = Programmes(lire_programmes(
             "\"System\",\"4\",\"Services\",\"0\",\"8 K\"\r\n\"Joystick_Gremlin.exe\",\"12\",\"Console\",\"1\",\"90 K\"\r\n",
         ));
         assert!(p.ouvert(GREMLIN));
         assert!(!p.ouvert(JEU));
+        assert_eq!(p.numeros(GREMLIN), [12]);
     }
 
     #[test]

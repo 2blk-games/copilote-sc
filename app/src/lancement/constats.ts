@@ -109,8 +109,9 @@ export function constatJeu(j: EtatJeu, aRelancer: boolean): Constat {
   if (j.lance) return aRelancer
     ? { statut: 'attention', resume: 'Le jeu tournait déjà : relance-le', detail: 'Il a ouvert tes sticks avant qu\'ils soient cachés. Il faut le quitter puis le relancer.' }
     : { statut: 'pret', resume: 'Star Citizen est ouvert' };
-  if (j.lanceurOuvert) return { statut: 'pret', resume: 'Lanceur ouvert : clique sur « Launch Game »' };
+  if (j.lanceurVisible) return { statut: 'pret', resume: 'Lanceur ouvert : clique sur « Launch Game »', detail: 'Si une mise à jour du jeu attend, le lanceur la propose à la place : laisse-la finir d\'abord.' };
   if (!j.lanceur) return { statut: 'probleme', resume: 'Lanceur RSI introuvable', detail: 'Montre-moi où est « RSI Launcher.exe » : l\'app le retient.' };
+  if (j.lanceurOuvert) return { statut: 'a_faire', resume: 'Lanceur RSI ouvert sans fenêtre : à rouvrir', detail: 'S\'il est en train de se mettre à jour, sa fenêtre revient à la fin.' };
   return { statut: 'a_faire', resume: 'Lanceur RSI fermé' };
 }
 
