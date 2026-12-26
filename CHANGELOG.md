@@ -4,6 +4,8 @@
 
 Validée pour le jeu : 5.0.0 par tests et en images. Pas encore essayée en jeu. Les durées et le carburant de la vue Quantique sont des estimations.
 
+- FOIP et suivi de la tête : le Copilote ne les rallume plus. « Préparer et lancer » les réactivait à chaque fois, même coupés exprès. Coupés, ils sont maintenant un choix normal, sans rien à régler. Deux interrupteurs séparés les activent ou les coupent en un clic, jeu fermé, dans Paramètres › Webcam et tête et dans Lancement.
+- Webcam et tête : les touches pour couper le suivi, recentrer et recalibrer s'affichent à leur place sur tes sticks. Une action sans bouton se pose avec « Mettre sur un stick ».
 - Téléphone, page Actions : plus aucun nom de touche coupé par « … ». Chaque libellé du jeu s'écrit en entier et la touche grandit. Les variantes d'une même fonction (activer, désactiver, ON/OFF) sont réunies dans un bloc qui porte son nom une seule fois : la famille Vol passe de 55 touches à 30 éléments. Deux touches ne portent plus jamais le même nom. Un long nom de vaisseau passe sur deux lignes.
 - Vaisseaux en vraies couleurs : l'écran Vol montre ton vaisseau avec sa peinture d'origine, ses marquages et ses vitrages, dans la bulle de son bouclier. Son contour vire à l'ambre puis au rouge quand la coque souffre.
 - À pied, ton personnage porte ta vraie armure avec ses vraies textures : plaques, tissus, métal, casque. Son visage est celui du dernier personnage que tu as enregistré dans l'éditeur du jeu. Dans Plans, les objets ont aussi leurs textures, et une pièce d'armure se voit portée au lieu d'une simple caisse.

@@ -3,11 +3,11 @@
   cycle: experimental
   cree_pour: 5.0.0
   verifie_pour: 5.0.0
-  verifie_le: 2026-12-23
+  verifie_le: 2026-12-26
   verifie_par: [tests]
   depend_de:
     gamelog: [camera_foip]
     donnees: [patchs/5.0.0/suivi_visage.json, patchs/5.0.0/commandes.json]
     fichiers_locaux: [attributes.xml]
   tests: [packages/suivi-visage/tests/visage.test.ts, app/tests/visage.test.ts, app/src-tauri/src/visage.rs]
-  notes: "Écriture essayée sur des profils de test et sur une copie d'un vrai profil 5.0.205 (seules les lignes voulues changent, retour à l'octet près) : aucun profil écrit par l'app n'a encore été relu par le jeu. À vérifier en jeu : la FOIP s'allume, la vue suit la tête, le sens de la rotation 90° / 270°. La webcam elle-même se choisit dans le jeu."
+  notes: "Écriture essayée sur des profils de test et sur une copie d'un vrai profil 5.0.205 (seules les lignes voulues changent, retour à l'octet près) : le 26 décembre, un vrai profil 5.0 montre que le jeu a gardé les réglages, et le joueur a vu la FOIP et le suivi marcher (jugés inconfortables). À vérifier en jeu : les interrupteurs, le sens de la rotation 90° / 270°. La webcam elle-même se choisit dans le jeu."

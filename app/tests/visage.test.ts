@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bilanVisage, nomTouche, paquetVisage, touchesSuivi } from '../src/lib/visage';
+import { bilanVisage, interrupteurs, nomTouche, paquetVisage, touchesSuivi } from '../src/lib/visage';
 import { paquetCommandes } from '../src/lib/commandes';
 
 describe('touches du suivi de la tête', () => {
@@ -22,10 +22,18 @@ describe('touches du suivi de la tête', () => {
 });
 
 describe('étape du lancement de session', () => {
-  const vue = { valeurs: { ...paquetVisage.conseil_webcam }, cameraChoisie: true, camera: null, jeuOuvert: false, peutRevenir: false };
+  const ACTIFS = { ...paquetVisage.conseil_webcam, EnableFacewareSystemLive: 1, HeadtrackingToggle: 1 };
+  const vue = (valeurs: Record<string, number>) => ({ valeurs, cameraChoisie: true, camera: null, jeuOuvert: false, peutRevenir: false });
   it('dit bon quand tout y est, sinon ce qui manque', () => {
-    expect(bilanVisage(vue, true)).toMatchObject({ etat: 'ok', points: [] });
-    expect(bilanVisage(vue, false)).toMatchObject({ etat: 'a_regler', resume: 'Aucune webcam branchée' });
-    expect(bilanVisage({ ...vue, valeurs: { FoIPCameraRotation: 1, HeadtrackingSource: 2 } }, true)).toMatchObject({ etat: 'a_regler', resume: '3 points à régler' });
+    expect(bilanVisage(vue(ACTIFS), true)).toMatchObject({ etat: 'ok', resume: 'FOIP active, suivi de la tête actif', points: [] });
+    expect(bilanVisage(vue(ACTIFS), false)).toMatchObject({ etat: 'a_regler', resume: 'Aucune webcam branchée' });
+    expect(bilanVisage(vue({ ...ACTIFS, FoIPCameraRotation: 1 }), false)).toMatchObject({ etat: 'a_regler', resume: '2 points à régler' });
+  });
+  it('FOIP coupée : rien à régler, même sans webcam', () => {
+    expect(bilanVisage(vue({ EnableFacewareSystemLive: 0, HeadtrackingSource: 2 }), false)).toEqual({ etat: 'ok', resume: 'FOIP coupée, suivi de la tête coupé', points: [] });
+  });
+  it('propose un interrupteur pour chacun', () => {
+    expect(interrupteurs(vue({ EnableFacewareSystemLive: 0 })).map((i) => i.geste)).toEqual(['Activer la FOIP', 'Activer le suivi de la tête']);
+    expect(interrupteurs(vue(ACTIFS)).map((i) => i.geste)).toEqual(['Couper la FOIP', 'Couper le suivi de la tête']);
   });
 });
