@@ -24,6 +24,7 @@
   import Hangar from './vues/Hangar.svelte';
   import Commandes from './vues/Commandes.svelte';
   import PremierDemarrage from './vues/PremierDemarrage.svelte';
+  import Graphismes from './vues/Graphismes.svelte';
   import Parametres from './vues/Parametres.svelte';
   import MiseAJour from './composants/MiseAJour.svelte';
   import BulleControle from './composants/BulleControle.svelte';
@@ -61,6 +62,7 @@
     { id: 'commandes', groupe: 'Vaisseau', nom: 'Commandes', icone: 'M7 3v8M17 3v8M4 11h6v4H4zM14 11h6v4h-6zM7 15v6M17 15v6' },
     { id: 'carte', groupe: 'Savoir', nom: 'Carte', icone: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM3 12a9 4.5 0 1 0 18 0 9 4.5 0 1 0-18 0M19 8.5a1 1 0 1 0 .1 0' },
     { id: 'encyclopedie', groupe: 'Savoir', nom: 'Encyclopédie', icone: 'M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6zM15 9h2' },
+    { id: 'graphismes', groupe: '', nom: 'Graphismes', icone: 'M3 5h18v11H3zM9 20h6M12 16v4M6.5 13l3.5-4 2.5 2.5L15 8.5l2.5 4.5' },
     { id: 'parametres', groupe: '', nom: 'Paramètres', icone: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3' },
   ];
   const menu = $derived(modules.filter((m) => disponible(m.id)));
@@ -149,6 +151,7 @@
       {:else if actif === 'encyclopedie'}<Encyclopedie />
       {:else if actif === 'minage'}<EcranMinage />
       {:else if actif === 'commandes'}<Commandes />
+      {:else if actif === 'graphismes'}<Graphismes />
       {:else}<Parametres {assistant} ontermine={() => { assistant = false; aller('tableau'); }} />
       {/if}
     </main>

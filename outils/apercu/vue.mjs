@@ -17,12 +17,13 @@ const RACINE = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 // Une route = ce que le joueur ouvre. Les fenêtres à part (#/ecran, #/panneau-…) ont une vraie adresse dans l'app ;
 // les autres sont des clics dans la fenêtre principale : bouton du menu, puis onglet.
 const ONGLETS = { general: 'Général', vol: 'Vol', pied: 'À pied', minage: 'Minage', trading: 'Trading', carte: 'Carte', actions: 'Actions', session: 'Session' };
-const MODULES = { tableau: 'Tableau de bord', missions: 'Missions', session: 'Session', encyclopedie: 'Encyclopédie', hangar: 'Hangar', trading: 'Trading', carte: 'Carte', plans: 'Plans', minage: 'Minage', commandes: 'Commandes', lancement: 'Lancement', parametres: 'Paramètres' };
+const MODULES = { tableau: 'Tableau de bord', missions: 'Missions', session: 'Session', encyclopedie: 'Encyclopédie', hangar: 'Hangar', trading: 'Trading', carte: 'Carte', plans: 'Plans', minage: 'Minage', commandes: 'Commandes', lancement: 'Lancement', graphismes: 'Graphismes', parametres: 'Paramètres' };
 const VUES_PLANS = { plans: 'Plans', wikelo: 'Wikelo', chasse: 'Ma chasse', rangs: 'Mes rangs' };
 const VUES_HANGAR = { equipement: 'Équipement', armes: 'Armes', quantique: 'Quantique', comparer: 'Comparer', marche: 'Acheter, louer', flotte: 'Ma flotte', 'armes-pied': 'Armes à pied', armures: 'Armures', soins: 'Soins', vivres: 'Vivres' };
 const VUES_TRADING = { routes: 'Routes', livraisons: 'Livraisons', loi: 'Loi', journal: 'Carnet de ventes', doc: 'Méthode' };
 const VUES_MINAGE = { casse: 'Casse de roche', pied: 'À pied et au ROC' };
 const VUES_PARAMETRES = { reglages: 'Réglages', visage: 'Webcam et tête', telephone: 'Téléphone', traduction: 'Traduction du jeu', controle: 'Après une mise à jour' };
+const VUES_GRAPHISMES = { reglages: 'Réglages', mesures: 'Mesures', outils: 'Aller plus loin' };
 const VUES_SESSION = { bilan: 'Bilan', partage: 'Partage', minuteurs: 'Minuteurs', tournee: 'Tournée', affaires: 'Mes affaires', depart: 'Avant de partir', journal: 'Journal' };
 
 // Ce que `--tout` parcourt : chaque écran, dans les scènes où il a quelque chose à montrer.
@@ -52,6 +53,7 @@ const TOURNEE = [
   ...['eteint', 'code', 'secours', 'bloque', 'relie'].map((telephone) => ['#/parametres/telephone', 'vide', { telephone }]),
   ['#/session/journal', 'vide'], ['#/parametres/visage', 'vide'], ['#/parametres/visage', 'croisiere'], ['#/parametres/visage', 'vide', { clic: ['Régler pour ma webcam', 'Allumer la webcam'] }], ['#/parametres/traduction', 'vide'], ['#/parametres/traduction', 'croisiere'],
   ...['installe', 'casse', 'fini'].map((controle) => ['#/parametres/controle', 'vide', { controle }]),
+  ...Object.keys(VUES_GRAPHISMES).flatMap((v) => [[`#/graphismes/${v}`, 'croisiere'], [`#/graphismes/${v}`, 'vide', { pc: 'inconnu' }]]), ['#/graphismes/outils', 'vide', { pc: 'reshade' }],
   ['#/commandes', 'croisiere', { clic: ['Gauche', 'css=[data-commande="gachette"] .titre'] }],
   ['#/palette', 'croisiere'], ['#/palette', 'croisiere', { texte: 'daymar' }], ['#/palette', 'croisiere', { texte: 'où miner de la laranite' }],
   ...['sans', 'avec', 'erreur', 'plafond', 'lent'].map((ia) => ['#/palette', 'croisiere', { ia, texte: 'par où commencer le minage en solo ?', clic: ia === 'sans' || ia === 'plafond' ? [] : ["Demander à l'IA"] }]),
@@ -65,7 +67,7 @@ const { values: o } = parseArgs({ options: {
   sortie: { type: 'string', default: 'apercu.png' }, tout: { type: 'string' }, filtre: { type: 'string' }, dist: { type: 'string', default: join(RACINE, 'app/dist') },
   clic: { type: 'string', multiple: true, default: [] }, texte: { type: 'string' }, attente: { type: 'string', default: '900' }, maj: { type: 'string' },
   assistant: { type: 'boolean', default: false }, 'sans-modele': { type: 'boolean', default: false }, 'sans-commandes': { type: 'boolean', default: false }, 'touche-prise': { type: 'boolean', default: false }, aide: { type: 'boolean', default: false },
-  tenue: { type: 'string' }, vaisseau: { type: 'string' }, ia: { type: 'string', default: 'sans' }, setup: { type: 'string', default: 'pret' }, outils: { type: 'string', default: 'tous' }, telephone: { type: 'string', default: 'eteint' }, controle: { type: 'string', default: 'rien' }, session: { type: 'boolean', default: false }, trajet: { type: 'boolean', default: false }, flotte: { type: 'boolean', default: false }, 'sans-uex': { type: 'boolean', default: false }, hud: { type: 'string' }, fond: { type: 'string', default: 'sombre' }, 'modele-stick': { type: 'string' },
+  tenue: { type: 'string' }, vaisseau: { type: 'string' }, ia: { type: 'string', default: 'sans' }, setup: { type: 'string', default: 'pret' }, outils: { type: 'string', default: 'tous' }, telephone: { type: 'string', default: 'eteint' }, controle: { type: 'string', default: 'rien' }, pc: { type: 'string', default: 'connu' }, session: { type: 'boolean', default: false }, trajet: { type: 'boolean', default: false }, flotte: { type: 'boolean', default: false }, 'sans-uex': { type: 'boolean', default: false }, hud: { type: 'string' }, fond: { type: 'string', default: 'sombre' }, 'modele-stick': { type: 'string' },
 } });
 if (o.aide || !SCENES[o.scene]) {
   console.log(readFileSync(join(RACINE, 'outils/apercu/LISEZMOI.md'), 'utf8'));
@@ -139,7 +141,7 @@ async function capturer({ route, scene, taille, sortie, ...plus }) {
     if (u.hostname === 'api.star-citizen.wiki') return r.fulfill({ json: { data: [], meta: { last_page: 1 } }, headers: entetes });
     return r.abort();
   });
-  await page.addInitScript(poserFauxTauri, { ...reponses(RACINE, scene, { maj: p.maj, assistant: p.assistant, sansModele: p['sans-modele'], tenue: !!o.tenue, vaisseau: !!o.vaisseau, sansCommandes: p['sans-commandes'], ia: p.ia, setup: p.setup, outils: p.outils, telephone: p.telephone, touchePrise: p['touche-prise'], controle: p.controle, session: p.session, trajet: p.trajet, hud: p.hud, modeleStick: !!o['modele-stick'] }), vaisseau: !!o.vaisseau, etiquette: module === 'hud' ? 'hud' : aPart ? `f-${module}` : 'principale' });
+  await page.addInitScript(poserFauxTauri, { ...reponses(RACINE, scene, { maj: p.maj, assistant: p.assistant, sansModele: p['sans-modele'], tenue: !!o.tenue, vaisseau: !!o.vaisseau, sansCommandes: p['sans-commandes'], ia: p.ia, setup: p.setup, outils: p.outils, telephone: p.telephone, touchePrise: p['touche-prise'], controle: p.controle, pc: p.pc, session: p.session, trajet: p.trajet, hud: p.hud, modeleStick: !!o['modele-stick'] }), vaisseau: !!o.vaisseau, etiquette: module === 'hud' ? 'hud' : aPart ? `f-${module}` : 'principale' });
   if (scene === 'minage') await page.addInitScript(() => localStorage.setItem('copilote.minage.v1', JSON.stringify({ masse: 6200, resistance: 24, instabilite: 0.3 })));
   if (module === 'plans' && sous && sous !== 'plans') await page.addInitScript((l) => localStorage.setItem('copilote.plans.v1', l), chasse());
   if (module === 'hangar' && sous === 'comparer') await page.addInitScript(() => localStorage.setItem('copilote.comparer.v1', JSON.stringify(['DRAK_Cutlass_Black', 'MISC_Freelancer', 'AEGS_Gladius'])));
@@ -150,7 +152,7 @@ async function capturer({ route, scene, taille, sortie, ...plus }) {
   if (module === 'palette') { await page.keyboard.press('Control+k'); await page.locator('.palette .exemples').waitFor({ timeout: 15000 }).catch(() => erreurs.push('palette : données jamais prêtes')); }
   const clic = async (cible) => { await cible.first().click({ timeout: 12000 }).catch((e) => erreurs.push(`introuvable : ${e.message.split('\n').slice(0, 6).join(' | ')}`)); await page.waitForTimeout(250); };
   if (!aPart && MODULES[module] && module !== 'tableau') await clic(page.getByRole('navigation', { name: 'Modules' }).getByRole('button', { name: MODULES[module], exact: true }));
-  const vue = { plans: VUES_PLANS, session: VUES_SESSION, hangar: VUES_HANGAR, trading: VUES_TRADING, minage: VUES_MINAGE, parametres: VUES_PARAMETRES }[module]?.[sous];
+  const vue = { plans: VUES_PLANS, session: VUES_SESSION, hangar: VUES_HANGAR, trading: VUES_TRADING, minage: VUES_MINAGE, graphismes: VUES_GRAPHISMES, parametres: VUES_PARAMETRES }[module]?.[sous];
   if (sous) await clic(page.getByRole('group', { name: vue ? 'Vues' : 'Écrans', exact: true }).getByRole('button', { name: vue ? new RegExp(`^${vue}( \\(.*)?$`) : ONGLETS[sous], exact: true }));
   if (module === 'encyclopedie') await page.locator('.ecran .deux').waitFor({ timeout: 15000 }).catch(() => erreurs.push('encyclopédie : données jamais prêtes'));
   if (module === 'missions') await page.locator('.ecran .deux').waitFor({ timeout: 15000 }).catch(() => erreurs.push('missions : données jamais prêtes'));

@@ -6,6 +6,7 @@ import { annoncer, controler, nouvelleVersion, type Point, type Releve } from '.
 import { etat } from './etat.svelte';
 import { utilise } from './outils';
 import { reglages } from './reglages.svelte';
+import { aRemesurer } from '@copilote/graphismes';
 import { verifierVisage } from './visage';
 import { ecran } from '../commandes/etat.svelte';
 import connues from '../../../donnees/patchs/5.0.0/actions-telemetrie.json';
@@ -74,7 +75,9 @@ class Controle {
       }
       const numero = faits.installe?.version;
       if (complet || !this.#fichiers || this.#fichiers.version !== numero) this.#fichiers = { version: numero, lu: await this.#lireFichiers() };
+      const minutes = (await api.mesuresGraphismes().catch(() => null))?.minutes ?? [];
       const releve: Releve = {
+        aRemesurer: numero && minutes.length ? aRemesurer(minutes, numero) : null,
         ...this.#fichiers.lu, faits, nomAction,
         connexion: etat.connexions.telemetrie,
         actionsConnues: acceptees, actionsUtiles: utiles,

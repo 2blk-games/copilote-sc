@@ -15,11 +15,11 @@ Ce relevé aide, il ne remplace pas de regarder les images.
 - **Scènes** : vide (jeu fermé), croisiere, combat, missile, quantum, hostile (saut vers une lune trop chaude), pose, pied, froid, fournaise, minage, cargaison,
   gamelog (journal seul, sans télémétrie), demo, menu (jeu lancé, au menu). Elles sont dans `scenes.mjs`.
 - **Routes** : `#/tableau/<general|vol|pied|minage|trading|carte|actions|session>`, `#/trading/<routes|livraisons|loi|journal|doc>`,
-  `#/carte`, `#/plans/<plans|wikelo|chasse|rangs>`, `#/minage/<casse|pied>`, `#/commandes`, `#/lancement`,
+  `#/carte`, `#/plans/<plans|wikelo|chasse|rangs>`, `#/minage/<casse|pied>`, `#/commandes`, `#/lancement`, `#/graphismes/<reglages|mesures|outils>`,
   `#/parametres/<reglages|traduction|controle>`, `#/session/<bilan|partage|minuteurs|tournee|affaires|depart|journal>`, `#/missions` (scène `wikelo`), `#/encyclopedie`,
   `#/hangar/<equipement|armes|quantique|comparer|flotte|armes-pied|armures|soins|vivres>`,
   `#/palette` (recherche rapide ouverte), `#/hud` (fenêtre posée sur le jeu), `#/ecran` (2e écran) et `#/panneau-<id>` (panneau détaché).
-- **Options** : `--setup <pret|a-faire|double|sans>` (écran Lancement), `--outils <tous|sticks|webcam|aucun|question>` (ce que le joueur utilise ; `question` : premier démarrage), `--telephone <eteint|code|secours|bloque|relie>` (Paramètres › Téléphone), `--controle <rien|installe|casse|fini>` (le jeu vient d'être mis à jour), `--session` (carnet rempli : minuteurs dont un échu, tournée, objectif), `--flotte` (Hangar : quatre vaisseaux), `--sans-uex` (UEX
+- **Options** : `--setup <pret|a-faire|double|sans>` (écran Lancement), `--outils <tous|sticks|webcam|aucun|question>` (ce que le joueur utilise ; `question` : premier démarrage), `--telephone <eteint|code|secours|bloque|relie>` (Paramètres › Téléphone), `--controle <rien|installe|casse|fini>` (le jeu vient d'être mis à jour), `--pc <connu|inconnu|reshade>` (écran Graphismes), `--session` (carnet rempli : minuteurs dont un échu, tournée, objectif), `--flotte` (Hangar : quatre vaisseaux), `--sans-uex` (UEX
   injoignable), `--ia <sans|avec|erreur|plafond|lent>`, `--hud <complet|bande>`, `--fond <sombre|clair>`,
   `--maj 0.9.0` (version disponible), `--assistant` (premier lancement), `--sans-modele`
   (pas d'hologramme), `--tenue <fichier.glb>` (la tenue portée, exportée du jeu : hors du dépôt), `--vaisseau <fichier.glb>` (le vaisseau piloté en vrai modèle, sorti de `cargo run --release -p modele3d --example alleger` : hors du dépôt lui aussi), `--sans-commandes` (pas de profil), `--touche-prise` (Windows refuse le raccourci du HUD), `--modele-stick <fichier.glb>` (le modèle 3D du

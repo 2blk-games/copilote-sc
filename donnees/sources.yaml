@@ -98,3 +98,12 @@
   version_jeu: 5.0.0
   fiabilite: moyenne
   verifie_le: 2026-12-21
+
+- id: avis-copilote
+  nom: Conseils du Copilote
+  type: avis
+  couvre: [reglages_graphismes_conseilles]
+  remarque: points de départ choisis par l'app (niveaux par mémoire vidéo et par objectif), pas des valeurs du jeu ; l'écran le dit et propose de les vérifier par un essai sur le PC du joueur
+  version_jeu: 5.0.0
+  fiabilite: faible
+  verifie_le: 2026-12-26

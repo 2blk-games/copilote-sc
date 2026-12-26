@@ -1,0 +1,687 @@
+{
+ "version_jeu": "5.0.0",
+ "lu_le": "2026-12-26T17:20:00Z",
+ "source": "fichiers-jeu-local",
+ "confiance": "haute",
+ "remarque": "Identifiants et valeurs d'origine : Data/Libs/Config/Profiles/default/attributes.xml ; niveaux permis et effets chiffrés : Engine/Config/CVarGroups/sys_spec_*.cfg ; noms anglais : global.ini, du jeu 5.0.205.51942. La valeur -1 laisse le jeu choisir. Le sens des valeurs de Upscaling, UpscalingTechnique, UpscalingModel et WindowMode n'est pas établi : l'app ne les écrit pas. Les blocs `vram_textures`, `paliers`, `objectifs`, `outils` et `reshade` ont leur propre source.",
+ "constructions": [
+  "5.0.205.51942"
+ ],
+ "empreintes": {
+  "sys_spec_Fog.cfg": "85e9b0f6111d734cb9f30cec7daf889aa068bbb03cf511c4a96053db5cb91365",
+  "sys_spec_Full.cfg": "029e2797238d69fb15c799e62f9877f697aaf465579b6b5b23045b24bdaef623",
+  "sys_spec_GasCloud.cfg": "3465252de3ef2106369b9b8f0513add6a6d62ea6681f970374d8f043150f8573",
+  "sys_spec_GlobalIllumination.cfg": "4f9f203a8ea18651490edae3be6cbd4bfe09c11cc336b2f5f1d0198db9831a87",
+  "sys_spec_ObjectDetail.cfg": "aff86a1fe8c52f2680de215a8192615938201b443a343c1d73e49b6463c82846",
+  "sys_spec_ObjectViewDistance.cfg": "91adac48a11499d76d934c11438e76b23035982104fef9a9fb8b41567131442f",
+  "sys_spec_Particles.cfg": "1a6f49dc82d0df24e3f65e3c7d5add6ba725d6433d8f4ba6021667c8c05d2f2f",
+  "sys_spec_Physics.cfg": "0b100b9bf31feac27c29563281c21db79d609e748850a9fe14b6470e0db2af09",
+  "sys_spec_PlanetScatter.cfg": "912d99a988300422d5bad5d7c398147cdabc32ddbd6901a309ef3f2ebb11af35",
+  "sys_spec_PlanetTerrainVirtualTextures.cfg": "c6d3af49be1bbadf55cb6773f2936cd3fdbfb90ef839c920c76f286681e8786a",
+  "sys_spec_PlanetVolumetricClouds.cfg": "95e5381cfef46d0e590a528fc59ee7fa99ae134c1c3d2a7a804469e3d6b5b35d",
+  "sys_spec_PostProcessing.cfg": "40f9d36f9ca31c52f3661e481163c041f4f945890e2579d9a25abbbc2f270b87",
+  "sys_spec_Shading.cfg": "1ebe7ecdf7f9207233576f70277964c9709895be157e260d1ce7356756df4498",
+  "sys_spec_ShadowMaps.cfg": "a86d0b38d5a8d79419073d9b4c450d11631891d3463d8ff7bb5d3937967ceca9",
+  "sys_spec_ShadowScreenSpace.cfg": "8c0f37f19785f9b2cb43b6e2d072dd2eec4f9aaa1ab0351e6918e708c17c4cd2",
+  "sys_spec_TextureDetail.cfg": "d7247e7e6c9efd0d5b66a91f0051937b046d9e980e52cf05b87714e75ddf8005",
+  "sys_spec_TextureFiltering.cfg": "35fa734b9caadcd0051340dad012bd21d72ee5b330b9015b7295bcad856ca0d0",
+  "sys_spec_TextureGround.cfg": "325f4581c81263eaa89d6cd2f705fbf7c5f7937e0f275575160cbcf3a16127ae",
+  "sys_spec_TextureQuality.cfg": "ab0316884767e8cd8709bbad3ddcd9a0ae503a729c1c9b29a0ad10cc92b273d0",
+  "sys_spec_VideoComms.cfg": "ab75b2ffd6ab4528129c87a2e39b3bfb80376cc6e7ed6cc01d969e8c8140c31f",
+  "sys_spec_WaterCaustics.cfg": "73108e5a9728b0fa11dedef4fdbec4f3f56a39e1ed41d49fdacb382213324d42",
+  "sys_spec_WaterSim.cfg": "bc1fefed10b4ef53d33efd979bc811ec0ce34ff20a8aac5e1d87ef1bd4eab33f"
+ },
+ "niveaux": {
+  "-1": "Choisi par le jeu",
+  "1": "Low",
+  "2": "Medium",
+  "3": "High",
+  "4": "Very High",
+  "5": "Ultra"
+ },
+ "noms_niveaux_particuliers": {
+  "SysSpec_TextureGround": {
+   "3": "Medium",
+   "4": "High"
+  }
+ },
+ "reglages": [
+  {
+   "id": "SysSpec_TextureQuality",
+   "nom": "Qualité des textures",
+   "nom_jeu": "Textures Quality",
+   "type": "niveau",
+   "niveaux": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "defaut": -1,
+   "charge": [
+    "memoire"
+   ],
+   "effet": "Réserve de mémoire vidéo pour les textures. Au-delà de ce que la carte peut tenir, le jeu tombe de 60 à 10 images par seconde (CIG).",
+   "confiance": "haute"
+  },
+  {
+   "id": "SysSpec_PlanetVolumetricClouds",
+   "nom": "Nuages volumétriques",
+   "nom_jeu": "Planet Volumetric Clouds Quality",
+   "type": "niveau",
+   "niveaux": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "defaut": -1,
+   "charge": [
+    "carte"
+   ],
+   "effet": "Parmi les plus lourds : 50 étapes de calcul par rayon jusqu'à High, 200 à partir de Very High. Low et Medium perdent les ombres dans les nuages.",
+   "confiance": "haute"
+  },
+  {
+   "id": "SysSpec_GasCloud",
+   "nom": "Nuages de gaz",
+   "nom_jeu": "Gas Clouds",
+   "type": "niveau",
+   "niveaux": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "defaut": -1,
+   "charge": [
+    "carte"
+   ],
+   "effet": "Finesse du calcul dans les nuages de gaz de l'espace.",
+   "confiance": "haute"
+  },
+  {
+   "id": "SysSpec_Fog",
+   "nom": "Brouillard",
+   "nom_jeu": "Fog",
+   "type": "niveau",
+   "niveaux": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "defaut": -1,
+   "charge": [
+    "carte"
+   ],
+   "effet": "Brouillard et rayons de lumière.",
+   "confiance": "haute"
+  },
+  {
+   "id": "SysSpec_ShadowMaps",
+   "nom": "Ombres",
+   "nom_jeu": "Shadow Maps",
+   "type": "niveau",
+   "niveaux": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "defaut": -1,
+   "charge": [
+    "carte",
+    "memoire"
+   ],
+   "effet": "Réserve d'ombres de 4096 en Medium, 8192 en High et Very High, 16384 en Ultra.",
+   "confiance": "haute"
+  },
+  {
+   "id": "SysSpec_ShadowScreenSpace",
+   "nom": "Ombres de contact",
+   "nom_jeu": "Screen Space Shadows",
+   "type": "niveau",
+   "niveaux": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "defaut": -1,
+   "charge": [
+    "carte"
+   ],
+   "effet": "High et Very High sont identiques dans les fichiers du jeu.",
+   "confiance": "haute"
+  },
+  {
+   "id": "SysSpec_Shading",
+   "nom": "Shaders",
+   "nom_jeu": "Shader Quality",
+   "type": "niveau",
+   "niveaux": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "defaut": -1,
+   "charge": [
+    "carte"
+   ],
+   "effet": "Finesse des matières et de l'éclairage. Un changement fait recalculer les shaders au lancement.",
+   "confiance": "haute"
+  },
+  {
+   "id": "SysSpec_PostProcessing",
+   "nom": "Effets de fin d'image",
+   "nom_jeu": "Post Processing",
+   "type": "niveau",
+   "niveaux": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "defaut": -1,
+   "charge": [
+    "carte"
+   ],
+   "effet": "Effets ajoutés à l'image une fois calculée.",
+   "confiance": "haute"
+  },
+  {
+   "id": "SysSpec_Particles",
+   "nom": "Particules",
+   "nom_jeu": "Particles",
+   "type": "niveau",
+   "niveaux": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "defaut": -1,
+   "charge": [
+    "carte"
+   ],
+   "effet": "Fumées, poussières et étincelles.",
+   "confiance": "haute"
+  },
+  {
+   "id": "SysSpec_ObjectDetail",
+   "nom": "Détail des objets",
+   "nom_jeu": "Object Detail",
+   "type": "niveau",
+   "niveaux": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "defaut": -1,
+   "charge": [
+    "carte"
+   ],
+   "effet": "Distance à laquelle les objets se simplifient. High et Very High ont la même distance.",
+   "confiance": "haute"
+  },
+  {
+   "id": "SysSpec_ObjectViewDistance",
+   "nom": "Distance d'affichage",
+   "nom_jeu": "Object View Distance",
+   "type": "niveau",
+   "niveaux": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "defaut": -1,
+   "charge": [
+    "carte",
+    "processeur"
+   ],
+   "effet": "Portée : 75 % en Low et Medium, 100 % en High, 125 % puis 150 % au-dessus. Pèse aussi un peu sur le processeur (CIG).",
+   "confiance": "haute"
+  },
+  {
+   "id": "SysSpec_PlanetScatter",
+   "nom": "Végétation et rochers au loin",
+   "nom_jeu": "Planet Object Draw Distance (Nyx)",
+   "type": "niveau",
+   "niveaux": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "defaut": -1,
+   "charge": [
+    "carte",
+    "memoire"
+   ],
+   "effet": "Sur le nouveau terrain de Nyx. Des testeurs signalent des arbres manquants en Low et Medium.",
+   "confiance": "haute"
+  },
+  {
+   "id": "SysSpec_PlanetTerrainVirtualTextures",
+   "nom": "Terrain des planètes",
+   "nom_jeu": "Planet Terrain Quality (Nyx)",
+   "type": "niveau",
+   "niveaux": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "defaut": -1,
+   "charge": [
+    "carte",
+    "memoire"
+   ],
+   "effet": "Finesse du sol sur le nouveau terrain.",
+   "confiance": "haute"
+  },
+  {
+   "id": "SysSpec_TextureGround",
+   "nom": "Textures du sol",
+   "nom_jeu": "Ground Textures",
+   "type": "niveau",
+   "niveaux": [
+    3,
+    4
+   ],
+   "defaut": -1,
+   "charge": [
+    "memoire"
+   ],
+   "effet": "Medium ou High seulement. High charge des textures 2K et 4K.",
+   "confiance": "haute"
+  },
+  {
+   "id": "SysSpec_TextureDetail",
+   "nom": "Textures de détail",
+   "nom_jeu": "Detail Textures",
+   "type": "niveau",
+   "niveaux": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "defaut": -1,
+   "charge": [
+    "carte"
+   ],
+   "effet": "High et Very High sont identiques dans les fichiers du jeu.",
+   "confiance": "haute"
+  },
+  {
+   "id": "SysSpec_TextureFiltering",
+   "nom": "Filtrage des textures",
+   "nom_jeu": "Texture Filtering",
+   "type": "niveau",
+   "niveaux": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "defaut": -1,
+   "charge": [
+    "carte"
+   ],
+   "effet": "Netteté des surfaces vues de biais. Coût faible.",
+   "confiance": "haute"
+  },
+  {
+   "id": "SysSpec_WaterSim",
+   "nom": "Simulation de l'eau",
+   "nom_jeu": "Water Simulations",
+   "type": "niveau",
+   "niveaux": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "defaut": -1,
+   "charge": [
+    "carte"
+   ],
+   "effet": "Zones d'eau animées autour de toi.",
+   "confiance": "haute"
+  },
+  {
+   "id": "SysSpec_WaterCaustics",
+   "nom": "Reflets sous l'eau",
+   "nom_jeu": "Water Caustics",
+   "type": "niveau",
+   "niveaux": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "defaut": -1,
+   "charge": [
+    "carte"
+   ],
+   "effet": "Medium, High et Very High sont identiques dans les fichiers du jeu.",
+   "confiance": "haute"
+  },
+  {
+   "id": "VSync",
+   "nom": "Synchro verticale (VSync)",
+   "nom_jeu": "VSync",
+   "type": "bascule",
+   "niveaux": [
+    0,
+    1
+   ],
+   "defaut": 1,
+   "charge": [],
+   "effet": "Évite les images déchirées, mais bloque la cadence sur un diviseur de la fréquence de l'écran (CIG).",
+   "confiance": "haute"
+  },
+  {
+   "id": "MotionBlur",
+   "nom": "Flou de mouvement",
+   "nom_jeu": "Motion Blur",
+   "type": "bascule",
+   "niveaux": [
+    0,
+    1
+   ],
+   "defaut": 1,
+   "charge": [],
+   "effet": "Affaire de goût. Coupé, l'image reste nette quand tu tournes la tête.",
+   "confiance": "haute"
+  },
+  {
+   "id": "FilmGrain",
+   "nom": "Grain de film",
+   "nom_jeu": "Film Grain",
+   "type": "bascule",
+   "niveaux": [
+    0,
+    1
+   ],
+   "defaut": 1,
+   "charge": [],
+   "effet": "Affaire de goût. Coupé, l'image est plus propre.",
+   "confiance": "haute"
+  },
+  {
+   "id": "ChromaticAberration",
+   "nom": "Aberration chromatique",
+   "nom_jeu": "Chromatic Aberration",
+   "type": "bascule",
+   "niveaux": [
+    0,
+    1
+   ],
+   "defaut": 1,
+   "charge": [],
+   "effet": "Affaire de goût. Coupée, les bords de l'écran sont plus nets.",
+   "confiance": "haute"
+  },
+  {
+   "id": "GameTelemetryDebugInfo",
+   "nom": "Mesures envoyées au Copilote",
+   "nom_jeu": "Game Telemetry Debug Info",
+   "type": "bascule",
+   "niveaux": [
+    0,
+    1
+   ],
+   "defaut": 0,
+   "charge": [],
+   "effet": "Le jeu envoie chaque seconde images, temps de calcul et mémoire vidéo aux apps reliées sur ce PC.",
+   "confiance": "haute"
+  }
+ ],
+ "vram_textures": {
+  "source": "https://robertsspaceindustries.com/spectrum/community/SC/forum/65292/thread/star-citizen-graphics-settings",
+  "lu_le": "2026-12-26",
+  "version_jeu": "4.5.0",
+  "confiance": "moyenne",
+  "remarque": "Donné par CIG le 19 décembre 2025, avant la 5.0.",
+  "mo": {
+   "1": 1400,
+   "2": 2300,
+   "3": 3300,
+   "4": 4300,
+   "5": 5800
+  }
+ },
+ "paliers": {
+  "source": "avis-copilote",
+  "lu_le": "2026-12-26",
+  "version_jeu": "5.0.0",
+  "confiance": "basse",
+  "remarque": "Point de départ de l'app, d'après la mémoire vidéo : réserves de textures de CIG et test de 14 cartes sur Nyx du 24 décembre 2026 (starzen.space/t/41779). `ecart` décale les niveaux du profil, `plafond` les borne.",
+  "liste": [
+   {
+    "vram_min_mo": 0,
+    "textures": 1,
+    "sol": 3,
+    "ecart": -1,
+    "plafond": 2
+   },
+   {
+    "vram_min_mo": 7000,
+    "textures": 2,
+    "sol": 3,
+    "ecart": 0,
+    "plafond": 3
+   },
+   {
+    "vram_min_mo": 11000,
+    "textures": 3,
+    "sol": 4,
+    "ecart": 0,
+    "plafond": 4
+   },
+   {
+    "vram_min_mo": 15000,
+    "textures": 4,
+    "sol": 4,
+    "ecart": 0,
+    "plafond": 4
+   }
+  ]
+ },
+ "objectifs": {
+  "source": "avis-copilote",
+  "lu_le": "2026-12-26",
+  "version_jeu": "5.0.0",
+  "confiance": "basse",
+  "liste": [
+   {
+    "id": "fluide",
+    "nom": "Fluide",
+    "phrase": "Le plus d'images par seconde, sans vider les paysages.",
+    "niveaux": {
+     "SysSpec_PlanetVolumetricClouds": 2,
+     "SysSpec_GasCloud": 2,
+     "SysSpec_Fog": 2,
+     "SysSpec_ShadowMaps": 2,
+     "SysSpec_ShadowScreenSpace": 2,
+     "SysSpec_Shading": 3,
+     "SysSpec_PostProcessing": 2,
+     "SysSpec_Particles": 2,
+     "SysSpec_ObjectDetail": 2,
+     "SysSpec_ObjectViewDistance": 2,
+     "SysSpec_PlanetScatter": 3,
+     "SysSpec_PlanetTerrainVirtualTextures": 3,
+     "SysSpec_TextureDetail": 3,
+     "SysSpec_TextureFiltering": 3,
+     "SysSpec_WaterSim": 2,
+     "SysSpec_WaterCaustics": 2
+    }
+   },
+   {
+    "id": "equilibre",
+    "nom": "Équilibré",
+    "phrase": "Le meilleur compromis : belle image, sans les niveaux les plus lourds.",
+    "niveaux": {
+     "SysSpec_PlanetVolumetricClouds": 3,
+     "SysSpec_GasCloud": 3,
+     "SysSpec_Fog": 3,
+     "SysSpec_ShadowMaps": 3,
+     "SysSpec_ShadowScreenSpace": 3,
+     "SysSpec_Shading": 3,
+     "SysSpec_PostProcessing": 3,
+     "SysSpec_Particles": 3,
+     "SysSpec_ObjectDetail": 3,
+     "SysSpec_ObjectViewDistance": 3,
+     "SysSpec_PlanetScatter": 3,
+     "SysSpec_PlanetTerrainVirtualTextures": 3,
+     "SysSpec_TextureDetail": 3,
+     "SysSpec_TextureFiltering": 3,
+     "SysSpec_WaterSim": 3,
+     "SysSpec_WaterCaustics": 3
+    }
+   },
+   {
+    "id": "beau",
+    "nom": "Beau",
+    "phrase": "Pour une carte graphique qui a de la marge.",
+    "niveaux": {
+     "SysSpec_PlanetVolumetricClouds": 4,
+     "SysSpec_GasCloud": 4,
+     "SysSpec_Fog": 4,
+     "SysSpec_ShadowMaps": 3,
+     "SysSpec_ShadowScreenSpace": 3,
+     "SysSpec_Shading": 4,
+     "SysSpec_PostProcessing": 4,
+     "SysSpec_Particles": 4,
+     "SysSpec_ObjectDetail": 3,
+     "SysSpec_ObjectViewDistance": 4,
+     "SysSpec_PlanetScatter": 3,
+     "SysSpec_PlanetTerrainVirtualTextures": 4,
+     "SysSpec_TextureDetail": 3,
+     "SysSpec_TextureFiltering": 4,
+     "SysSpec_WaterSim": 3,
+     "SysSpec_WaterCaustics": 3
+    }
+   }
+  ]
+ },
+ "outils": [
+  {
+   "id": "cadence",
+   "nom": "Écran et limite d'images",
+   "marques": [
+    "nvidia"
+   ],
+   "etapes": [
+    "Dans les réglages d'écran de l'app NVIDIA, active G-SYNC si ton écran le propose.",
+    "Dans ses réglages de jeu, choisis Star Citizen, puis active la synchro verticale (« Vertical sync »).",
+    "Règle la limite d'images (« Max Frame Rate ») sur la valeur conseillée ici.",
+    "Dans le jeu, coupe VSync."
+   ],
+   "pourquoi": "G-SYNC suit la cadence réelle au lieu de la faire tomber par paliers. La limite évite de charger le PC pour des images que l'écran ne montre pas.",
+   "reserve": "CIG conseille plutôt de garder VSync avec l'écran à sa fréquence maximale. Sans G-SYNC, l'image peut se déchirer : dans ce cas, remets VSync.",
+   "source": "https://www.blurbusters.com/gsync/gsync101-input-lag-tests-and-settings/14/",
+   "lu_le": "2026-12-26",
+   "confiance": "moyenne"
+  },
+  {
+   "id": "cadence-amd",
+   "nom": "Écran et limite d'images",
+   "marques": [
+    "amd"
+   ],
+   "etapes": [
+    "Dans AMD Software, active FreeSync si ton écran le propose.",
+    "Règle la limite d'images par seconde sur la valeur conseillée ici.",
+    "Dans le jeu, coupe VSync."
+   ],
+   "pourquoi": "FreeSync suit la cadence réelle au lieu de la faire tomber par paliers.",
+   "reserve": "CIG conseille plutôt de garder VSync. Sans FreeSync, l'image peut se déchirer : dans ce cas, remets VSync.",
+   "source": "https://www.blurbusters.com/gsync/gsync101-input-lag-tests-and-settings/14/",
+   "lu_le": "2026-12-26",
+   "confiance": "basse"
+  },
+  {
+   "id": "dlss",
+   "nom": "DLSS dans le jeu",
+   "marques": [
+    "nvidia"
+   ],
+   "etapes": [
+    "Dans le jeu : Options, Graphismes, « Upscaling Technique ».",
+    "Choisis DLSS, puis « Upscaling » sur Quality.",
+    "Entre dans l'univers, puis reviens ici : l'app voit dans le journal si DLSS a démarré."
+   ],
+   "pourquoi": "CIG conseille DLSS sur les cartes NVIDIA et CIG-TSR sur les autres.",
+   "reserve": "L'app ne change pas ce réglage elle-même : le sens de ses valeurs n'est pas établi.",
+   "source": "https://robertsspaceindustries.com/spectrum/community/SC/forum/65292/thread/star-citizen-graphics-settings",
+   "lu_le": "2026-12-26",
+   "confiance": "haute"
+  },
+  {
+   "id": "modele-dlss",
+   "nom": "Modèle DLSS plus récent",
+   "marques": [
+    "nvidia"
+   ],
+   "etapes": [
+    "Dans les réglages de jeu de l'app NVIDIA, choisis Star Citizen.",
+    "Dans les options de remplacement du DLSS (« DLSS Override »), choisis le modèle K en Quality et Balanced.",
+    "Fais un essai avant et après : les modèles récents coûtent plus cher."
+   ],
+   "pourquoi": "Une image plus stable et plus nette pour la même résolution de calcul.",
+   "reserve": "À couper si le jeu se comporte mal.",
+   "source": "https://www.nvidia.com/en-us/geforce/news/dlss-4-5-super-resolution-available-now/",
+   "lu_le": "2026-12-26",
+   "confiance": "moyenne"
+  },
+  {
+   "id": "smooth-motion",
+   "nom": "NVIDIA Smooth Motion",
+   "marques": [
+    "nvidia"
+   ],
+   "etapes": [
+    "Réservé aux cartes RTX 40 et 50.",
+    "Dans les réglages de jeu de l'app NVIDIA, choisis Star Citizen.",
+    "Active « Smooth Motion », puis relance le jeu."
+   ],
+   "pourquoi": "Le pilote ajoute des images intermédiaires. Utile quand le processeur limite.",
+   "reserve": "Ajoute un peu de délai aux commandes. CIG dit de couper ces options du pilote en cas de problème, et annonce sa propre génération d'images après Squadron 42.",
+   "source": "https://robertsspaceindustries.com/spectrum/community/SC/forum/50259/thread/is-frame-generation-lossless-scaling-lsfg-vk-allow",
+   "lu_le": "2026-12-26",
+   "confiance": "moyenne"
+  }
+ ],
+ "reshade": {
+  "source": "https://robertsspaceindustries.com/spectrum/community/SC/forum/3/thread/reshade-in-4-10",
+  "lu_le": "2026-12-26",
+  "version_jeu": "4.10.0",
+  "confiance": "basse",
+  "remarque": "Témoignages de joueurs sur la 4.10. Aucun essai confirmé en 5.0, aucun texte officiel de CIG qui autorise ReShade.",
+  "site": "https://reshade.me/",
+  "version_conseillee": "6.7.3",
+  "versions_a_eviter": [
+   "6.8.0"
+  ],
+  "prereglage": {
+   "nom": "Copilote.ini",
+   "nettete": 0.5,
+   "eclat": 0.12
+  }
+ }
+}

@@ -56,7 +56,8 @@ pub struct Evenement {
 }
 
 /// Migrations, dans l'ordre. `PRAGMA user_version` dit combien sont appliquées.
-const MIGRATIONS: &[&str] = &[r#"
+const MIGRATIONS: &[&str] = &[
+    r#"
 CREATE TABLE evenements (
     id          INTEGER PRIMARY KEY,
     ts_ms       INTEGER NOT NULL,
@@ -69,7 +70,18 @@ CREATE TABLE evenements (
 CREATE INDEX evenements_ts ON evenements (ts_ms);
 CREATE INDEX evenements_genre ON evenements (genre, ts_ms);
 CREATE TABLE meta (cle TEXT PRIMARY KEY, valeur TEXT NOT NULL);
-"#];
+"#,
+    // Performances du jeu : à part des événements, une ligne par minute noierait le journal.
+    r#"
+CREATE TABLE mesures (
+    ts_ms       INTEGER PRIMARY KEY,
+    genre       TEXT    NOT NULL,
+    version_jeu TEXT,
+    donnees     TEXT    NOT NULL
+);
+CREATE INDEX mesures_genre ON mesures (genre, ts_ms);
+"#,
+];
 
 /// Vrai si `a` dit tout ce que dit `b` (mêmes champs, mêmes valeurs, dans n'importe quel ordre).
 fn contient(a: &serde_json::Value, b: &serde_json::Value) -> bool {
@@ -80,6 +92,16 @@ fn contient(a: &serde_json::Value, b: &serde_json::Value) -> bool {
         }
         _ => a == b,
     }
+}
+
+/// Une mesure de performances du jeu. Reste sur le PC, comme le journal.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Mesure {
+    pub ts_ms: i64,
+    pub genre: String,
+    pub version_jeu: Option<String>,
+    pub donnees: serde_json::Value,
 }
 
 pub struct Journal {
@@ -218,6 +240,43 @@ impl Journal {
     }
 
     /// Heure du plus ancien événement ; `None` si le journal est vide.
+    /// Garde une mesure de performances (`minute` ou `essai`).
+    pub fn ajouter_mesure(&self, m: &Mesure) -> Resultat<()> {
+        self.db.execute(
+            "INSERT OR REPLACE INTO mesures (ts_ms, genre, version_jeu, donnees) VALUES (?1, ?2, ?3, ?4)",
+            params![m.ts_ms, m.genre, m.version_jeu, m.donnees.to_string()],
+        )?;
+        Ok(())
+    }
+
+    /// Les `n` dernières mesures d'un genre, de la plus récente à la plus ancienne.
+    pub fn mesures(&self, genre: &str, n: usize) -> Resultat<Vec<Mesure>> {
+        let mut st = self.db.prepare_cached(
+            "SELECT ts_ms, genre, version_jeu, donnees FROM mesures
+             WHERE genre = ?1 ORDER BY ts_ms DESC LIMIT ?2",
+        )?;
+        let lignes = st.query_map(params![genre, n as i64], |r| {
+            Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get::<_, String>(3)?))
+        })?;
+        let mut v = Vec::new();
+        for l in lignes {
+            let (ts_ms, genre, version_jeu, donnees) = l?;
+            v.push(Mesure {
+                ts_ms,
+                genre,
+                version_jeu,
+                donnees: serde_json::from_str(&donnees)?,
+            });
+        }
+        Ok(v)
+    }
+
+    pub fn effacer_mesures(&self, genre: &str) -> Resultat<usize> {
+        Ok(self
+            .db
+            .execute("DELETE FROM mesures WHERE genre = ?1", [genre])?)
+    }
+
     pub fn premier_ts(&self) -> Resultat<Option<i64>> {
         Ok(self
             .db
@@ -306,6 +365,26 @@ mod tests {
             json!({"article": "glace", "prix": 7.0}),
         );
         assert_eq!(j.ajouter(&[autre]).unwrap(), 1);
+    }
+
+    #[test]
+    fn les_mesures_ne_vont_pas_dans_le_journal() {
+        let j = Journal::en_memoire().unwrap();
+        for ts_ms in [1, 2] {
+            j.ajouter_mesure(&Mesure {
+                ts_ms,
+                genre: "minute".into(),
+                version_jeu: Some("5.0.205.51942".into()),
+                donnees: json!({"imagesS": 60 + ts_ms}),
+            })
+            .unwrap();
+        }
+        let m = j.mesures("minute", 10).unwrap();
+        assert_eq!(m.iter().map(|m| m.ts_ms).collect::<Vec<_>>(), [2, 1]);
+        assert_eq!(m[0].donnees, json!({"imagesS": 62}));
+        assert!(j.mesures("essai", 10).unwrap().is_empty());
+        assert!(j.derniers(10, None).unwrap().is_empty());
+        assert_eq!(j.effacer_mesures("minute").unwrap(), 2);
     }
 
     #[test]

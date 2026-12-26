@@ -235,7 +235,8 @@
 <section class="confidentialite">
   <h2>Ce que l'app fait de tes données</h2>
   <ul>
-    <li>Elle lit Game.log, les anciens journaux, user.cfg et le mot de passe de télémétrie du profil du jeu. Elle n'écrit dans le dossier du jeu que si tu cliques : « L'activer pour moi » ci-dessus, « Préparer » dans l'écran Lancement, les boutons de l'écran Traduction, un nouveau profil de commandes, ou « Enregistrer dans le jeu » de l'écran Webcam et tête (avec retour en arrière).</li>
+    <li>Elle lit Game.log, les anciens journaux, user.cfg et le mot de passe de télémétrie du profil du jeu. Elle n'écrit dans le dossier du jeu que si tu cliques : « L'activer pour moi » ci-dessus, « Préparer » dans l'écran Lancement, les boutons de l'écran Traduction, un nouveau profil de commandes, ou « Enregistrer dans le jeu » des écrans Webcam et tête et Graphismes (avec retour en arrière).</li>
+    <li>Quand l'option « Game Telemetry Debug Info » du jeu est allumée, elle garde une moyenne de tes performances par minute (images par seconde, temps de calcul, mémoire vidéo, lieu). Tu peux tout effacer dans Graphismes › Mesures. ReShade n'est ni fourni ni installé par l'app.</li>
     <li>Après une mise à jour du jeu, elle lit quatre fichiers du jeu pour voir s'ils ont changé, puis efface sa copie. Elle ne modifie rien.</li>
     <li>L'image de ta webcam s'affiche seulement dans l'écran Webcam et tête, quand tu l'allumes. Elle n'est ni enregistrée ni envoyée.</li>
     <li>Tout est gardé sur ton PC, dans le dossier de données ci-dessus. La télémétrie ne part jamais sur Internet. Si tu relies un téléphone (vue Téléphone, éteinte par défaut), il la reçoit chiffrée, par ton réseau local.</li>
