@@ -86,7 +86,7 @@
   @container (max-height: 960px) {
     .mention { display: none; }
     .groupe { margin-top: 4px; }
-    button { padding: 5px 2px; gap: 2px; }
+    button { padding: 4px 2px; gap: 2px; }
     button svg { width: 19px; height: 19px; }
   }
 </style>
