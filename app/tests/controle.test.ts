@@ -12,7 +12,7 @@ const faits = (p: Partial<FaitsControle> = {}): FaitsControle => ({
 });
 const INFO: InfoDossierJeu = { valide: true, gameLog: true, version: '5.0.0', sauvegardes: 1, motDePasseTrouve: true, telemetrieUserCfg: true, actionsAutorisees: true };
 const releve = (f: Partial<FaitsControle> = {}, p: Partial<Releve> = {}): Releve => ({
-  faits: faits(f), info: INFO, telemetrieVoulue: true, connexion: 'deconnectee', traduction: null, commandes: { lues: true, problemes: 0 }, visage: null,
+  faits: faits(f), info: INFO, telemetrieVoulue: true, connexion: 'deconnectee', traduction: null, commandes: { lues: true, problemes: 0 }, visage: null, aRemesurer: null,
   actionsConnues: ['v_lights', 'v_autre'], actionsUtiles: ['v_lights'], nomAction: (id) => id, fiches: { patch: '5.0.0', verifiees: [AVANT, APRES] }, maintenant: T, ...p,
 });
 const statuts = (r: Releve) => Object.fromEntries(controler(r).map((p) => [p.id, p.statut]));
@@ -40,6 +40,11 @@ describe('contrôle après une mise à jour du jeu', () => {
     const r = releve(enJeu(), { connexion: 'connectee' });
     expect(controler(r).filter((p) => p.statut !== 'ok')).toEqual([]);
     expect(annoncer(r.faits, controler(r))).toMatchObject({ cle: `${APRES}|fini`, ton: 'ok' });
+  });
+  it('attend de nouvelles mesures de performances, si le joueur en avait', () => {
+    expect(statuts(releve()).performances).toBeUndefined();
+    expect(statuts(releve({}, { aRemesurer: true })).performances).toBe('attente');
+    expect(statuts(releve({}, { aRemesurer: false })).performances).toBe('ok');
   });
   it('laisse trois minutes au jeu avant de parler de panne', () => {
     const debut = releve(enJeu({ enJeuLe: T - 60_000, solde: false, actions: null as never }));

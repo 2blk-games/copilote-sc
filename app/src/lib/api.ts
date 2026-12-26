@@ -1,4 +1,5 @@
 // Les commandes du moteur Rust (app/src-tauri/src/lib.rs), typées.
+import type { Bilan, Essai, Gardee, Materiel, Mesure, Minute } from '@copilote/graphismes';
 import { invoke } from './pont';
 import type { ActionJeu, EvenementJournal } from '@copilote/domaine';
 
@@ -163,6 +164,20 @@ export interface VueVisage {
   peutRevenir: boolean;
 }
 
+/** Matériel, réglages graphiques et bilans du jeu (app/src-tauri/src/graphismes.rs). */
+export interface VueGraphismes {
+  /** Présents dans le fichier du jeu ; un absent vaut la valeur d'origine du jeu. */
+  valeurs: Record<string, number>;
+  /** Empreinte de ces réglages, la même que sur les minutes mesurées avec eux. */
+  profil: string;
+  jeuOuvert: boolean;
+  peutRevenir: boolean;
+  materiel: Materiel | null;
+  bilans: Bilan[];
+  reshade: { version: string | null; fichiers: string[] } | null;
+}
+export interface MesuresGraphismes { minutes: Gardee<Minute>[]; essais: Gardee<Essai>[] }
+
 /** Panneau sur un téléphone (app/src-tauri/src/telephone_app.rs). */
 export interface VueTelephone {
   actif: boolean;
@@ -198,6 +213,17 @@ export const api = {
   /** Jeu fermé seulement. N'écrit que les réglages donnés. */
   enregistrerVisage: (valeurs: Record<string, number>) => invoke<VueVisage>('enregistrer_visage', { valeurs }),
   revenirVisage: () => invoke<VueVisage>('revenir_visage'),
+  lireGraphismes: () => invoke<VueGraphismes>('lire_graphismes'),
+  /** Jeu fermé seulement. N'écrit que les réglages donnés. */
+  enregistrerGraphismes: (valeurs: Record<string, number>) => invoke<VueGraphismes>('enregistrer_graphismes', { valeurs }),
+  revenirGraphismes: () => invoke<VueGraphismes>('revenir_graphismes'),
+  mesuresGraphismes: () => invoke<MesuresGraphismes>('mesures_graphismes'),
+  /** Une mesure par seconde, sur les cinq dernières minutes au plus. */
+  directGraphismes: (depuisMs: number) => invoke<[number, Mesure][]>('direct_graphismes', { depuisMs }),
+  garderEssaiGraphismes: (tsMs: number, versionJeu: string | null, essai: Essai) => invoke<void>('garder_essai_graphismes', { tsMs, versionJeu, essai }),
+  effacerMesuresGraphismes: () => invoke<void>('effacer_mesures_graphismes'),
+  /** Écrit le préréglage ReShade dans le dossier du Copilote et le montre dans l'explorateur. */
+  preparerPresetGraphismes: () => invoke<string>('preparer_preset_graphismes'),
   iaEtat: () => invoke<VueIa>('ia_etat'),
   /** Chaîne vide = effacer la clé. */
   iaEnregistrerCle: (cle: string) => invoke<VueIa>('ia_enregistrer_cle', { cle }),

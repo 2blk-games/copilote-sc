@@ -8,12 +8,12 @@
 use sc_telemetry_proto::v1::{
     vehicle_annunciator::AnnunciatorState as V, ActorContract, ActorCrewRole, ActorEnvironment,
     ActorFrame, ActorLocation, ActorLocomotionState, ActorOperatorMode, ActorState, ActorVitals,
-    Availability, ContractDetails, ContractObjective, Countermeasures, FrameHeader, GameFrame,
-    GameState, Gauge, LocationName, QuantumTravelState, TelemetryStreamResponse,
+    Availability, ContractDetails, ContractObjective, Countermeasures, FrameHeader, GameDebugInfo,
+    GameFrame, GameState, Gauge, LocationName, QuantumTravelState, TelemetryStreamResponse,
     VehicleAnnunciator, VehicleComponentDeploymentState, VehicleDoorState, VehicleFlight,
     VehicleFlightInstruments, VehicleFlightSettings, VehicleFlightState, VehicleFrame,
     VehicleMasterMode, VehicleMasterModeState, VehiclePowerState, VehicleQuantumTravel,
-    VehicleShields, VehicleState, VehicleThrusterBoost, WeaponState, WeaponsFrame,
+    VehicleShields, VehicleState, VehicleThrusterBoost, VideoMemory, WeaponState, WeaponsFrame,
 };
 
 use crate::ActionJeu;
@@ -336,8 +336,26 @@ pub fn trame(t: f64, sequence: u64) -> TelemetryStreamResponse {
         game: Some(GameFrame {
             state: GameState::InGame as i32,
             menu_open: false,
+            debug: Some(performances(t)),
             ..Default::default()
         }),
+    }
+}
+
+/// Un PC simulé, tenu par son processeur : les mesures ondulent autour de 70 images par seconde.
+fn performances(t: f64) -> GameDebugInfo {
+    let image_ms = 14.2 + 1.6 * (t / 9.0).sin() as f32;
+    GameDebugInfo {
+        fps: 1000.0 / image_ms,
+        frame_time_ms: image_ms,
+        main_thread_ms: image_ms - 0.6,
+        render_thread_ms: 8.1,
+        gpu_ms: Some(9.3),
+        vram: Some(VideoMemory {
+            used_mb: 7600,
+            budget_mb: 11_100,
+        }),
+        ..Default::default()
     }
 }
 

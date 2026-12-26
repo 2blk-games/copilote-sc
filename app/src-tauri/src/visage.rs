@@ -5,19 +5,18 @@
 //! gardé à l'octet près. Écriture sur un clic du joueur seulement, jeu fermé : le jeu réécrit ce
 //! fichier lui-même quand il tourne.
 
-use std::collections::{BTreeMap, HashMap};
-use std::path::{Path, PathBuf};
+use std::collections::BTreeMap;
+use std::path::Path;
 use std::sync::{Arc, LazyLock};
 
 use serde::{Deserialize, Serialize};
 use tauri::State;
 
+use crate::attributs::{lire, Avant, Fichier};
 use crate::moteur::Partage;
 use crate::traduction::jeu_ouvert;
 
 type Appli<'a> = State<'a, Arc<Partage>>;
-/// Attribut → valeur, telle qu'écrite dans le fichier ; `None` = absent du fichier.
-type Avant = BTreeMap<String, Option<String>>;
 
 #[derive(Deserialize)]
 struct Paquet {
@@ -96,147 +95,18 @@ fn valeur_permise(id: &str, v: f64) -> Result<String, String> {
     Ok(format!("{}", (v * 10_000.0).round() / 10_000.0))
 }
 
-fn document(xml: &str) -> Result<roxmltree::Document<'_>, String> {
-    let doc = roxmltree::Document::parse(xml)
-        .map_err(|_| "Le fichier de réglages du jeu est illisible.".to_string())?;
-    if !doc.root_element().has_tag_name("Attributes") {
-        return Err("Ce n'est pas un fichier de réglages du jeu.".into());
-    }
-    Ok(doc)
-}
+const COPIE: &str = "suivi-visage-avant";
 
-/// Les attributs demandés, et eux seuls.
-fn lire(xml: &str, voulu: impl Fn(&str) -> bool) -> Result<HashMap<String, String>, String> {
-    Ok(document(xml)?
-        .root_element()
-        .children()
-        .filter(|n| n.has_tag_name("Attr"))
-        .filter_map(|n| Some((n.attribute("name")?, n.attribute("value")?)))
-        .filter(|(nom, _)| voulu(nom))
-        .map(|(nom, v)| (nom.to_owned(), v.to_owned()))
-        .collect())
-}
-
-/// Le même fichier avec ces attributs changés, ajoutés à leur place alphabétique, ou retirés (`None`).
-fn modifier(xml: &str, changements: &Avant) -> Result<String, String> {
-    let doc = document(xml)?;
-    let racine = doc.root_element();
-    let attrs: Vec<_> = racine
-        .children()
-        .filter(|n| n.has_tag_name("Attr"))
-        .collect();
-    let fin_ligne = if xml.contains("\r\n") { "\r\n" } else { "\n" };
-    // (début, fin, texte), posés de la fin vers le début pour ne pas décaler les suivants.
-    let mut coupes: Vec<(usize, usize, String)> = Vec::new();
-    for (nom, valeur) in changements {
-        let en_place = attrs
-            .iter()
-            .find(|n| n.attribute("name") == Some(nom.as_str()));
-        match (en_place, valeur) {
-            (Some(n), Some(v)) => {
-                let a = n
-                    .attributes()
-                    .find(|a| a.name() == "value")
-                    .ok_or("Un réglage du jeu n'a pas de valeur.")?;
-                let r = a.range_value();
-                coupes.push((r.start, r.end, v.clone()));
-            }
-            (Some(n), None) => {
-                // La ligne entière, avec son retrait et sa fin de ligne.
-                let r = n.range();
-                let debut = xml[..r.start].trim_end_matches([' ', '\t']).len();
-                let reste = &xml[r.end..];
-                let fin = r.end
-                    + if reste.starts_with("\r\n") {
-                        2
-                    } else {
-                        usize::from(reste.starts_with('\n'))
-                    };
-                coupes.push((debut, fin, String::new()));
-            }
-            (None, Some(v)) => {
-                let suivant = attrs
-                    .iter()
-                    .find(|n| n.attribute("name").is_some_and(|x| x > nom.as_str()));
-                let ou = match suivant {
-                    Some(n) => xml[..n.range().start].trim_end_matches([' ', '\t']).len(),
-                    None => xml
-                        .rfind("</Attributes>")
-                        .ok_or("Le fichier de réglages du jeu est vide.")?,
-                };
-                coupes.push((
-                    ou,
-                    ou,
-                    format!(" <Attr name=\"{nom}\" value=\"{v}\"/>{fin_ligne}"),
-                ));
-            }
-            (None, None) => {}
-        }
-    }
-    // Tri stable : deux ajouts au même endroit, posés à l'envers, restent dans l'ordre alphabétique.
-    coupes.sort_by_key(|c| (c.0, c.1));
-    let mut sortie = xml.to_owned();
-    for (debut, fin, texte) in coupes.into_iter().rev() {
-        sortie.replace_range(debut..fin, &texte);
-    }
-    document(&sortie)?;
-    Ok(sortie)
-}
-
-/// Écrit à côté puis remplace : une coupure ne laisse jamais un fichier de réglages à moitié écrit.
-fn remplacer(fichier: &Path, contenu: &str) -> Result<(), String> {
-    let voisin = fichier.with_extension("xml.copilote");
-    std::fs::write(&voisin, contenu)
-        .and_then(|()| std::fs::rename(&voisin, fichier))
-        .map_err(|e| {
-            let _ = std::fs::remove_file(&voisin);
-            format!("Écriture impossible : {e}")
-        })
-}
-
-struct Lieux {
-    jeu: PathBuf,
-    attributs: PathBuf,
-    /// Nos réglages d'avant (jamais le fichier entier : il contient le mot de passe de télémétrie).
-    avant: PathBuf,
-}
+struct Lieux(Fichier);
 
 impl Lieux {
-    fn depuis(jeu: PathBuf, dossier_app: &Path) -> Result<Self, String> {
-        let attributs = telemetrie::fichiers_profil(&jeu)
-            .into_iter()
-            .next()
-            .ok_or("Le jeu n'a pas encore de réglages enregistrés : lance-le une fois.")?;
-        // Un fichier par canal du jeu : LIVE et PTU ont chacun leurs réglages.
-        let canal: String = jeu
-            .file_name()
-            .unwrap_or_default()
-            .to_string_lossy()
-            .chars()
-            .filter(char::is_ascii_alphanumeric)
-            .collect();
-        Ok(Self {
-            avant: dossier_app.join(format!("suivi-visage-avant-{canal}.json")),
-            jeu,
-            attributs,
-        })
-    }
-
     fn du_joueur(p: &Partage) -> Result<Self, String> {
-        // Verrou relâché à la fin de cette ligne.
-        let jeu = p.config.lock().unwrap().dossier_jeu.clone();
-        let jeu = jeu.ok_or("Choisis d'abord le dossier du jeu dans les Réglages.")?;
-        Self::depuis(jeu, &p.dossier_app)
-    }
-
-    fn xml(&self) -> Result<String, String> {
-        std::fs::read_to_string(&self.attributs)
-            .map_err(|e| format!("Réglages du jeu illisibles : {e}"))
+        Fichier::du_joueur(p, COPIE).map(Self)
     }
 
     fn vue(&self, jeu_ouvert: bool) -> Result<VueVisage, String> {
         let camera_choisie = &PAQUET.camera_choisie;
-        let lus = lire(&self.xml()?, |n| {
+        let lus = lire(&self.0.xml()?, |n| {
             n == camera_choisie || PAQUET.reglages.iter().any(|r| r.id == n)
         })?;
         Ok(VueVisage {
@@ -246,9 +116,9 @@ impl Lieux {
                 .filter(|(n, _)| n != camera_choisie)
                 .filter_map(|(n, v)| Some((n, v.parse().ok()?)))
                 .collect(),
-            camera: derniere_camera(&self.jeu),
+            camera: derniere_camera(&self.0.jeu),
             jeu_ouvert,
-            peut_revenir: self.avant.is_file(),
+            peut_revenir: self.0.peut_revenir(),
         })
     }
 
@@ -257,55 +127,19 @@ impl Lieux {
         for (id, v) in valeurs {
             changements.insert(id.clone(), Some(valeur_permise(id, *v)?));
         }
-        let xml = self.xml()?;
-        let nouveau = modifier(&xml, &changements)?;
-        // Les valeurs d'avant le premier changement gagnent sur celles des passages suivants.
-        let lus = lire(&xml, |n| changements.contains_key(n))?;
-        let mut avant = self.lire_avant().unwrap_or_default();
-        for id in changements.keys() {
-            avant
-                .entry(id.clone())
-                .or_insert_with(|| lus.get(id).cloned());
-        }
-        if let Some(d) = self.avant.parent() {
-            std::fs::create_dir_all(d).map_err(|e| e.to_string())?;
-        }
-        let copie = serde_json::to_string_pretty(&avant).map_err(|e| e.to_string())?;
-        std::fs::write(&self.avant, copie).map_err(|e| format!("Copie impossible : {e}"))?;
-        remplacer(&self.attributs, &nouveau)
-    }
-
-    fn lire_avant(&self) -> Option<Avant> {
-        serde_json::from_str(&std::fs::read_to_string(&self.avant).ok()?).ok()
+        self.0.changer(&changements)
     }
 
     fn revenir(&self) -> Result<(), String> {
-        let mut avant = self
-            .lire_avant()
-            .ok_or("Aucun réglage d'avant à remettre.")?;
-        // La copie est un fichier modifiable : on n'en reprend que nos réglages, en nombres.
-        avant.retain(|id, v| {
-            PAQUET.reglages.iter().any(|r| r.id == *id)
-                && v.as_ref().is_none_or(|v| v.parse::<f64>().is_ok())
-        });
-        remplacer(&self.attributs, &modifier(&self.xml()?, &avant)?)?;
-        std::fs::remove_file(&self.avant).map_err(|e| e.to_string())
+        self.0
+            .revenir(|id| PAQUET.reglages.iter().any(|r| r.id == *id))
     }
 }
 
 /// La dernière webcam ouverte par le jeu, d'après Game.log puis les dix derniers anciens journaux.
 fn derniere_camera(jeu: &Path) -> Option<Camera> {
-    let mut anciens: Vec<_> = std::fs::read_dir(jeu.join("logbackups"))
+    gamelog::journaux_recents(jeu, 10)
         .into_iter()
-        .flatten()
-        .flatten()
-        .map(|e| e.path())
-        .filter(|f| f.extension().is_some_and(|x| x == "log"))
-        .filter_map(|f| Some((std::fs::metadata(&f).ok()?.modified().ok()?, f)))
-        .collect();
-    anciens.sort_by_key(|(date, _)| std::cmp::Reverse(*date));
-    std::iter::once(jeu.join("Game.log"))
-        .chain(anciens.into_iter().take(10).map(|(_, f)| f))
         .find_map(|f| {
             let octets = std::fs::read(f).ok()?;
             String::from_utf8_lossy(&octets)
@@ -373,6 +207,7 @@ pub async fn revenir_visage(p: Appli<'_>) -> Result<VueVisage, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::attributs::modifier;
 
     const PROFIL: &str = "<Attributes Version=\"35\">\r\n <Attr name=\"FOV\" value=\"58.7155\"/>\r\n <Attr name=\"FoIPCameraRotation\" value=\"1\"/>\r\n <Attr name=\"FoIPCameraSelection\" value=\"-12345\"/>\r\n <Attr name=\"GameTelemetryPassphrase\" value=\"secret &amp; exemple\"/>\r\n <Attr name=\"HeadtrackingSource\" value=\"2\"/>\r\n <Attr name=\"Width\" value=\"2560\"/>\r\n</Attributes>\r\n";
 
@@ -383,7 +218,7 @@ mod tests {
         let profil = base.join("LIVE/user/client/0/Profiles/default");
         std::fs::create_dir_all(&profil).unwrap();
         std::fs::write(profil.join("attributes.xml"), PROFIL).unwrap();
-        Lieux::depuis(base.join("LIVE"), &base.join("app")).unwrap()
+        Lieux(Fichier::depuis(base.join("LIVE"), &base.join("app"), COPIE).unwrap())
     }
 
     fn v(liste: &[(&str, f64)]) -> BTreeMap<String, f64> {
@@ -410,13 +245,13 @@ mod tests {
                 " <Attr name=\"Width\"",
                 " <Attr name=\"HeadtrackingThirdPersonCameraToggle\" value=\"1\"/>\r\n <Attr name=\"HeadtrackingToggle\" value=\"1\"/>\r\n <Attr name=\"Width\"",
             );
-        assert_eq!(l.xml().unwrap(), attendu);
+        assert_eq!(l.0.xml().unwrap(), attendu);
 
         // Un second passage ne fait pas oublier les réglages d'origine.
         l.enregistrer(&v(&[("FoIPCameraRotation", 2.0)])).unwrap();
         assert!(l.vue(false).unwrap().peut_revenir);
         l.revenir().unwrap();
-        assert_eq!(l.xml().unwrap(), PROFIL);
+        assert_eq!(l.0.xml().unwrap(), PROFIL);
         assert!(!l.vue(false).unwrap().peut_revenir);
     }
 
@@ -425,7 +260,7 @@ mod tests {
         let l = lieux("secret");
         l.enregistrer(&v(&[("HeadtrackingToggle", 1.0)])).unwrap();
         let vue = serde_json::to_string(&l.vue(false).unwrap()).unwrap();
-        let copie = std::fs::read_to_string(&l.avant).unwrap();
+        let copie = std::fs::read_to_string(&l.0.avant).unwrap();
         for t in [&vue, &copie] {
             assert!(!t.contains("secret") && !t.contains("Telemetry"), "{t}");
         }
@@ -445,8 +280,8 @@ mod tests {
         ] {
             assert!(l.enregistrer(&v(&[(id, x)])).is_err(), "{id} = {x}");
         }
-        assert_eq!(l.xml().unwrap(), PROFIL);
-        assert!(!l.avant.exists());
+        assert_eq!(l.0.xml().unwrap(), PROFIL);
+        assert!(!l.0.avant.exists());
         assert_eq!(
             valeur_permise("HeadtrackingGlobalSmoothingRotation", 0.15000000000000002).unwrap(),
             "0.15"
@@ -462,20 +297,20 @@ mod tests {
     #[test]
     fn retrouve_la_derniere_webcam_dans_les_anciens_journaux() {
         let l = lieux("camera");
-        assert_eq!(derniere_camera(&l.jeu), None);
+        assert_eq!(derniere_camera(&l.0.jeu), None);
         std::fs::write(
-            l.jeu.join("Game.log"),
+            l.0.jeu.join("Game.log"),
             "<2026-12-22T10:35:07.406Z> FileVersion: 5.0.205.33738\n",
         )
         .unwrap();
-        std::fs::create_dir_all(l.jeu.join("logbackups")).unwrap();
+        std::fs::create_dir_all(l.0.jeu.join("logbackups")).unwrap();
         std::fs::write(
-            l.jeu.join("logbackups/a.log"),
+            l.0.jeu.join("logbackups/a.log"),
             "<2026-12-21T21:21:51.808Z> [FACEWARE] Selected camera: 960x720 30.00 fps - H264 HD Pro Webcam C920\n<2026-12-21T21:21:56.764Z> [FACEWARE] Selected camera: 1920x1080 30.00 fps - MJPG HD Pro Webcam C920\n<2026-12-21T21:21:56.816Z> [FACEWARELIVE][STATUS] Switching to Camera: HD Pro Webcam C920\n",
         )
         .unwrap();
         assert_eq!(
-            derniere_camera(&l.jeu),
+            derniere_camera(&l.0.jeu),
             Some(Camera {
                 nom: "HD Pro Webcam C920".into(),
                 largeur: 1920,

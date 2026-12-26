@@ -139,6 +139,25 @@ function controle(cas, racine) {
   };
 }
 
+/** Écran Graphismes : `connu` (le PC et les bilans réels du 24 décembre), `inconnu` (jeu jamais lancé) ou `reshade`. Les essais et les minutes sont inventés. */
+function graphismes(cas, jeuOuvert) {
+  const V = '5.0.205.51942', AVANT = '5.0.205.33738', H = 3_600_000, maintenant = Date.now();
+  if (cas === 'inconnu') return { valeurs: {}, profil: 'b', jeuOuvert: false, peutRevenir: false, materiel: null, bilans: [], reshade: null, minutes: [], essais: [] };
+  const niveaux = Object.fromEntries(['TextureQuality', 'Fog', 'ShadowMaps', 'ShadowScreenSpace', 'Shading', 'PostProcessing', 'Particles', 'ObjectDetail', 'ObjectViewDistance', 'PlanetScatter', 'PlanetTerrainVirtualTextures', 'TextureDetail', 'TextureFiltering', 'WaterSim', 'WaterCaustics'].map((n) => [`SysSpec_${n}`, 3]));
+  const valeurs = { ...niveaux, SysSpec_PlanetVolumetricClouds: 4, SysSpec_GasCloud: 4, SysSpec_TextureGround: 4, MotionBlur: 0, FilmGrain: 0, ChromaticAberration: 0, GameTelemetryDebugInfo: 1 };
+  const bilan = (tsMs, version, dureeS, imagesS, principalMs, carteMs, tranches) => ({ tsMs, version, images: Math.round(dureeS * imagesS), dureeS, imagesS, imageMs: 1000 / imagesS, principalMs, carteMs, tranches, memoireMaxMo: 30476 });
+  const essai = (il, nom, imagesS, imagesSBas, vsync) => ({ tsMs: maintenant - il * H, versionJeu: V, donnees: { nom, imagesS, imagesSBas, ecart: 5.2, principalMs: 10.2, carteMs: 7.6, vramMo: 7400, serveurS: 28, lieu: 'New Babbage', secondes: 120, reglages: { ...valeurs, VSync: vsync } } });
+  const minutes = (versionJeu, profil, lieu, n, imagesS, imagesSBas, carteMs) => Array.from({ length: n }, (_, i) => ({ tsMs: maintenant - H - i * 60_000, versionJeu, donnees: { imagesS, imagesSBas, principalMs: 10.4, renduMs: 6, carteMs, vramMo: 7400, vramBudgetMo: 11100, serveurS: 28, lieu, secondes: 60, profil } }));
+  return {
+    valeurs, profil: 'a', jeuOuvert, peutRevenir: true,
+    materiel: { processeur: 'Intel(R) Core(TM) i9-9900K CPU @ 3.60GHz', coeursLogiques: 16, memoireMo: 32684, carte: 'NVIDIA GeForce RTX 5070', vramMo: 11943, pilote: '621.47', vulkan: true, largeur: 2560, hauteur: 1440, hz: 144.001, modeFenetre: 'Borderless', rendu: [1707, 960], hdr: false, dlssDisponible: true, dlssDemarre: false },
+    bilans: [bilan(maintenant - 48 * H, V, 5210, 62.9, 10.1, 7.4, [72.2, 0.4, 27, 0.2, 0.1, 0.1, 0, 0, 0]), bilan(maintenant - 70 * H, AVANT, 3600, 58.4, 11.2, null, [60, 0.6, 38, 0.8, 0.4, 0.2, 0, 0, 0])],
+    reshade: cas === 'reshade' ? { version: '6.7.3.2098', fichiers: ['ReShade.ini', 'ReShade.log', 'reshade-shaders'] } : null,
+    minutes: [...minutes(V, 'a', 'New Babbage', 34, 61.8, 48, 7.9), ...minutes(V, 'a', 'Daymar', 12, 74.2, 66, 7.1), ...minutes(AVANT, 'c', 'New Babbage', 22, 55.3, 41, 8.8)],
+    essais: [essai(1, 'VSync coupée', 84.6, 71.2, 0), essai(2, 'Départ', 62.1, 48.3, 1)],
+  };
+}
+
 /** Toutes les réponses pour une scène. `options` : maj (version proposée), assistant (premier lancement), sansModele, ia, session, hud. */
 export function reponses(racine, scene, options = {}) {
   const maintenant = Date.now();
@@ -148,6 +167,7 @@ export function reponses(racine, scene, options = {}) {
   const journal = evenements(maintenant);
   const parGenre = Object.entries(Object.groupBy(journal, (e) => e.genre)).map(([g, l]) => [g, l.length]);
   const vide = scene === 'vide';
+  const { minutes, essais, ...pc } = graphismes(options.pc ?? 'connu', !vide);
   // Les actions de la démo, lues dans le Rust pour rester à jour avec elle.
   const actions = [...lire(racine, 'crates/telemetrie/src/demo.rs').matchAll(/^\s+\("(\w+)", "([^"]+)"\),$/gm)].map(([, nom, categorie]) => ({ nom, categorie, maintien: nom === 'v_invoke_ping' }));
   return {
@@ -182,6 +202,9 @@ export function reponses(racine, scene, options = {}) {
       ...lancement(options.setup ?? 'pret'), ...telephone(options.telephone ?? 'eteint'),
       actions_jeu: etat.actionsDisponibles ? actions : [],
       declencher_action: 'ok', copier_texte: null, noms_du_jeu: { Stanton_Nyx_JPStation: 'Porte de Nyx', Nyx_Stanton_JPStation: 'Porte de Stanton' },
+      lire_graphismes: pc, enregistrer_graphismes: { ...pc, peutRevenir: true }, revenir_graphismes: { ...pc, peutRevenir: false }, mesures_graphismes: { minutes, essais }, // De quoi finir un essai lancé dans les premières secondes (--attente 135000).
+      direct_graphismes: Array.from({ length: 150 }, (_, i) => [maintenant + i * 1000, { imagesS: 70 + (i % 7), imageMs: 13.7, principalMs: 12.9, renduMs: 8.1, carteMs: 9.3, vramMo: 7600, vramBudgetMo: 11100, pingMs: 31, serveurS: 29 }]),
+      garder_essai_graphismes: null, effacer_mesures_graphismes: null, preparer_preset_graphismes: 'C:\\Users\\joueur\\AppData\\Local\\CopiloteSC\\reshade\\Copilote.ini',
       // D'après un vrai profil 5.0 (22 décembre 2026) : image tournée de 90°.
       comparer_fiches: { differents: [] }, lire_controle: controle(options.controle ?? 'rien', racine),
       lire_visage: { ...VISAGE, valeurs: { ...VISAGE.valeurs, ...FOIP[options.foip ?? 'active'] }, jeuOuvert: !vide }, enregistrer_visage: { ...VISAGE, valeurs: { ...VISAGE.valeurs, ...FOIP.active, FoIPCameraRotation: 0 }, peutRevenir: true }, revenir_visage: VISAGE,

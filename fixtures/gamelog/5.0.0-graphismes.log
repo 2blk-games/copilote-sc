@@ -1,0 +1,29 @@
+<2026-12-24T12:33:08.584Z> FileVersion: 5.0.205.51942
+<2026-12-24T12:33:08.584Z> Host CPU: Intel(R) Core(TM) i9-9900K CPU @ 3.60GHz
+<2026-12-24T12:33:08.584Z> Logical CPU Count: 16
+<2026-12-24T12:33:09.326Z> 32684MB physical memory installed, 16849MB available, 48 percent of memory in use
+<2026-12-24T12:33:09.432Z> Logging video adapters:
+<2026-12-24T12:33:12.251Z> - NVIDIA GeForce RTX 5070 (vendor = 0x10de, device = 0x2f04)
+<2026-12-24T12:33:12.251Z>   - Adapter index: 0
+<2026-12-24T12:33:12.251Z>   - Dedicated video memory: 11943 MB
+<2026-12-24T12:33:12.251Z>   - Suitable rendering device: yes
+<2026-12-24T12:33:12.355Z> - Microsoft Basic Render Driver (vendor = 0x1414, device = 0x008c)
+<2026-12-24T12:33:12.355Z>   - Adapter index: 1
+<2026-12-24T12:33:12.355Z>   - Dedicated video memory: 0 MB
+<2026-12-24T12:33:12.355Z>   - Suitable rendering device: no
+<2026-12-24T12:33:15.274Z> [VK] Chosen Vulkan GPU Device (NVIDIA GeForce RTX 5070) Driver Version (621.47.0.0) Vulkan API (1.4.357) 
+<2026-12-24T12:33:17.461Z> Found no active HDR display.
+<2026-12-24T12:33:23.596Z> GPU: DLSS Support = Available
+<2026-12-24T12:33:29.995Z> Change resolution: 2560x1440 (Borderless at 144.001Hz)
+<2026-12-24T12:33:30.100Z> Reallocating render resources with scale factor 0.67 (1707x960)
+<2026-12-24T14:01:44.181Z> === Level Profile Statistics===
+<2026-12-24T14:01:44.181Z> Frames              : 327734
+<2026-12-24T14:01:44.181Z> Entities            : Min: 2 Max: 30514 Avg: 18323
+<2026-12-24T14:01:44.181Z> Component Updates   : Avg: 8945
+<2026-12-24T14:01:44.181Z> Component Events    : Avg: 305
+<2026-12-24T14:01:44.181Z> Memory (Committed)  : Min: 20830.02 MB Max 30476.01
+<2026-12-24T14:01:44.181Z> Memory (WorkingSet) : Min: 9559.74 MB Max 18272.26
+<2026-12-24T14:01:44.181Z> Buckets             :     Avg         |<16ms|<20ms|<25ms|<30ms|<35ms|<40ms|<45ms|<50ms|slower
+<2026-12-24T14:01:44.181Z> CPU (MainThread)    : 98.8 FPS (10.1 ms)|98.6%| 0.7%| 0.3%| 0.1%| 0.1%| 0.1%| 0.0%| 0.0%| 0.0%
+<2026-12-24T14:01:44.181Z> CPU (WholeFrame)    : 62.9 FPS (15.9 ms)|72.2%| 0.4%|27.0%| 0.2%| 0.1%| 0.1%| 0.0%| 0.0%| 0.0%
+<2026-12-24T14:01:44.181Z> GPU                 : 135.1 FPS ( 7.4 ms)|100.0%| 0.0%| 0.0%| 0.0%| 0.0%| 0.0%| 0.0%| 0.0%| 0.0%

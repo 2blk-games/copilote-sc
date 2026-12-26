@@ -9,13 +9,32 @@
 //! reconnu par la règle du même id : une règle sans fiche, ou une fiche sans règle, fait échouer
 //! les tests.
 
+pub mod graphismes;
 mod regles;
 mod suiveur;
 
 pub use regles::{analyser_ligne, ids_regles, VERSION_REGLES};
 pub use suiveur::{lire_fichier_entier, Suiveur};
 
+use std::path::{Path, PathBuf};
+
 use serde::Serialize;
+
+/// Le Game.log puis les `n` anciens journaux les plus récents.
+pub fn journaux_recents(jeu: &Path, n: usize) -> Vec<PathBuf> {
+    let mut anciens: Vec<_> = std::fs::read_dir(jeu.join("logbackups"))
+        .into_iter()
+        .flatten()
+        .flatten()
+        .map(|e| e.path())
+        .filter(|f| f.extension().is_some_and(|x| x == "log"))
+        .filter_map(|f| Some((std::fs::metadata(&f).ok()?.modified().ok()?, f)))
+        .collect();
+    anciens.sort_by_key(|(date, _)| std::cmp::Reverse(*date));
+    std::iter::once(jeu.join("Game.log"))
+        .chain(anciens.into_iter().take(n).map(|(_, f)| f))
+        .collect()
+}
 
 /// Une ligne du Game.log reconnue par une règle.
 #[derive(Clone, Debug, PartialEq, Serialize)]

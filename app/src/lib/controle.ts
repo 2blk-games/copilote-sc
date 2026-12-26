@@ -28,6 +28,8 @@ export interface Releve {
   commandes: { lues: boolean; problemes: number } | null;
   /** `null` : le joueur n'a pas de webcam. */
   visage: Pick<EtapeVisage, 'etat' | 'resume' | 'points'> | null;
+  /** Des performances ont été mesurées dans une version d'avant, pas encore assez dans celle-ci. `null` : jamais mesurées. */
+  aRemesurer: boolean | null;
   /** Actions que le jeu acceptait avant, et celles derrière un bouton de l'app. */
   actionsConnues: string[];
   actionsUtiles: string[];
@@ -136,6 +138,9 @@ export function controler(r: Releve): Point[] {
   points.push(vu('armure_portee') ? { id: 'tenue', nom: 'Armure portée', statut: 'ok', resume: 'Tenue reconnue' }
     : installe && f.avant.includes('armure_portee') ? { id: 'tenue', nom: 'Armure portée', statut: 'attention', resume: 'Tenue pas reconnue depuis la mise à jour', detail: 'Normal si tu ne portes rien. Sinon, l\'alerte de climat ne marche plus.' }
     : { id: 'tenue', nom: 'Armure portée', statut: 'attente', resume: 'Se vérifie en jeu, en tenue' });
+  if (r.aRemesurer !== null) points.push(r.aRemesurer
+    ? { id: 'performances', nom: 'Performances', statut: 'attente', resume: 'Se mesurent en jouant', detail: 'Dix minutes de jeu suffisent pour comparer avec la version d\'avant.', aller: { nom: 'Voir les mesures', module: 'graphismes', vue: 'mesures' } }
+    : { id: 'performances', nom: 'Performances', statut: 'ok', resume: 'Mesurées dans cette version' });
   return points;
 }
 

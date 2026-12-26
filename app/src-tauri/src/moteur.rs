@@ -13,12 +13,13 @@ use gamelog::{LigneLue, Suiveur};
 use journal::{Journal, NouvelEvenement};
 use serde_json::json;
 use tauri::{AppHandle, Emitter};
-use telemetrie::{Apercu, EtatConnexion};
+use telemetrie::{Apercu, EtatConnexion, Mesure};
 use tokio::sync::mpsc;
 
 use crate::config::{dossier_donnees_defaut, Config};
 use crate::controle::{self, Preuves};
 use crate::etat::{EtatDirect, Fusion, PiecePortee};
+use crate::graphismes::{self, Releveur};
 use crate::secret;
 
 pub const EVENEMENT_ETAT: &str = "etat-direct";
@@ -60,6 +61,8 @@ pub struct Partage {
     pub tele: Mutex<Option<telemetrie::Receivers>>,
     /// Mode démo actif (les actions sont simulées).
     pub demo: std::sync::atomic::AtomicBool,
+    /// Performances du jeu, seconde par seconde, sur les dernières minutes.
+    pub mesures: Mutex<Releveur>,
     /// Heure du dernier envoi de chaque action (limite de 200 ms).
     pub derniere_action: Mutex<std::collections::HashMap<String, std::time::Instant>>,
     pub commandes: mpsc::UnboundedSender<Commande>,
@@ -429,6 +432,13 @@ pub async fn boucle(app: AppHandle, p: Arc<Partage>, mut rx: mpsc::UnboundedRece
                 t_demo = t;
                 let trame = telemetrie::demo::trame(t, tour);
                 contrat_demo.absorb(&trame);
+                // De quoi essayer l'écran Graphismes ; rien n'est gardé en démo.
+                if tour.is_multiple_of(4) {
+                    if let Some(m) = Mesure::depuis_trame(&trame) {
+                        let mut r = p.mesures.lock().unwrap();
+                        r.noter(maintenant_ms(), m, None);
+                    }
+                }
                 let apercu = Some(Apercu::depuis_trame(&trame, &contrat_demo));
                 if apercu != dernier_apercu {
                     fusion.appliquer_tele(apercu.clone());
@@ -460,6 +470,19 @@ pub async fn boucle(app: AppHandle, p: Arc<Partage>, mut rx: mpsc::UnboundedRece
                     }
                     fusion.appliquer_tele(apercu.clone());
                     dernier_apercu = apercu;
+                }
+                // Le jeu envoie ses performances une fois par seconde.
+                if tour.is_multiple_of(4) {
+                    let mesure = r.frames.borrow().as_ref().and_then(Mesure::depuis_trame);
+                    if let Some(m) = mesure {
+                        graphismes::relever(
+                            &p,
+                            maintenant_ms(),
+                            m,
+                            dernier_apercu.as_ref(),
+                            fusion.build(),
+                        );
+                    }
                 }
                 // Chaque seconde suffit pour le contrôle après une mise à jour du jeu.
                 if tour.is_multiple_of(4) && fusion.statut_tele == EtatConnexion::Connectee {

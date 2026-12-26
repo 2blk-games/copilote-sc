@@ -367,7 +367,7 @@ pub fn ids_regles() -> Vec<&'static str> {
     REGLES.iter().map(|r| r.id).collect()
 }
 
-fn horodatage(ligne: &str) -> i64 {
+pub(crate) fn horodatage(ligne: &str) -> i64 {
     // « <2026-12-20T19:28:13.997Z> ... »
     ligne
         .strip_prefix('<')

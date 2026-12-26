@@ -1,9 +1,11 @@
 //! Copilote SC : démarrage de l'app, fenêtres et commandes appelées par l'interface.
 
+mod attributs;
 mod commandes;
 mod config;
 mod controle;
 mod etat;
+mod graphismes;
 mod hidhide;
 mod hologrammes;
 mod hud;
@@ -504,6 +506,7 @@ fn commande_permise(fenetre: &str, commande: &str) -> bool {
                 && !commande.starts_with("lancement_")
                 && !commande.starts_with("telephone_")
                 && !commande.ends_with("_visage")
+                && !commande.ends_with("_graphismes")
                 && !matches!(
                     commande,
                     "regler_hud" | "regler_raccourcis" | "revenir_au_jeu"
@@ -546,6 +549,14 @@ pub fn run() {
             visage::lire_visage,
             visage::enregistrer_visage,
             visage::revenir_visage,
+            graphismes::lire_graphismes,
+            graphismes::enregistrer_graphismes,
+            graphismes::revenir_graphismes,
+            graphismes::mesures_graphismes,
+            graphismes::direct_graphismes,
+            graphismes::garder_essai_graphismes,
+            graphismes::effacer_mesures_graphismes,
+            graphismes::preparer_preset_graphismes,
             etat_commandes,
             ecrire_profil_commandes,
             lire_scan,
@@ -613,6 +624,7 @@ pub fn run() {
                 etat: Mutex::new(Fusion::default().etat()),
                 tele: Mutex::new(None),
                 demo: Default::default(),
+                mesures: Default::default(),
                 derniere_action: Mutex::new(std::collections::HashMap::new()),
                 commandes: tx,
             });
@@ -650,6 +662,7 @@ mod tests {
             etat: Mutex::new(Fusion::default().etat()),
             tele: Mutex::new(None),
             demo: Default::default(),
+            mesures: Default::default(),
             derniere_action: Mutex::new(std::collections::HashMap::new()),
             commandes: tx,
         }
@@ -697,6 +710,7 @@ mod tests {
         assert!(!commande_permise("f-ecran", "ia_demander"));
         assert!(!commande_permise("f-ecran", "lancement_ouvrir_gremlin"));
         assert!(!commande_permise("f-ecran", "enregistrer_visage"));
+        assert!(!commande_permise("f-ecran", "enregistrer_graphismes"));
         assert!(!commande_permise("f-ecran", "telephone_inviter"));
         assert!(!commande_permise("f-ecran", "regler_raccourcis"));
         assert!(commande_permise("f-ecran", "fenetre_focusable"));
