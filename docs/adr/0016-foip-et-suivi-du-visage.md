@@ -19,6 +19,15 @@ Statut : acceptée (23 décembre 2026). Nate a demandé de régler la FOIP et le
 - Pendant la partie, recalibrer, recentrer ou allumer le suivi passe par les touches du joueur, ou par `TriggerGameAction` si le jeu propose l'action, avec le cadenas de l'ADR 0006.
 - `verifierVisage()` (`app/src/lib/visage.ts`) résume le tout en une étape (bon, à régler, erreur, correction sur un clic) pour le lancement de session centralisé demandé par Nate le même jour.
 
+## Révision du 26 décembre 2026
+
+Nate a coupé la FOIP (« ça donne un peu le vomi ») et l'app la rallumait à chaque « Préparer et lancer », parce qu'elle tenait une FOIP coupée pour un défaut.
+
+- **Coupé est un choix, pas un défaut.** Le diagnostic ne regarde que ce que le joueur a allumé ; `conseil_webcam` ne contient plus ni la FOIP ni le suivi, et aucune correction ne les allume (vérifié par un test).
+- L'étape webcam du Lancement n'a plus de `preparer` : la séquence ne touche à aucun réglage de webcam.
+- Deux interrupteurs séparés, FOIP et suivi de la tête, dans l'écran « Webcam et tête » et sur la fiche de l'étape. Un clic écrit tout de suite, jeu fermé.
+- Les touches de la partie sont montrées à leur place sur les sticks ; « Mettre sur un stick » passe par le profil neuf de l'ADR 0012. Le jeu n'ouvre pas `foip_recalibrate` aux applications : recalibrer demande une touche.
+
 ## Conséquences
 
 - À revérifier à chaque patch : la liste des réglages et le sens des choix.

@@ -7,7 +7,7 @@ import { api } from '../lib/api';
 import { aller } from '../lib/navigation.svelte';
 import { utilise } from '../lib/outils';
 import { reglages } from '../lib/reglages.svelte';
-import { verifierVisage, type EtapeVisage } from '../lib/visage';
+import { verifierVisage } from '../lib/visage';
 import { constatCommandes, constatEssai, constatGremlin, constatHidHide, constatJeu, constatLien, constatSticks, sticksManquants } from './constats';
 import { lancement as l } from './etat.svelte';
 import PanneauEssai from './PanneauEssai.svelte';
@@ -86,17 +86,18 @@ const actions: Etape = {
   },
 };
 
-let vueVisage: EtapeVisage | null = null;
+// Sans `preparer` : « Préparer et lancer » ne touche jamais à la FOIP ni au suivi. Les allumer est un geste à part.
 const visage: Etape = {
-  id: 'visage', nom: 'Webcam et suivi de la tête', ordre: 60, outil: 'webcam', bloquante: false, surClicSeulement: true,
-  pourquoi: 'Le jeu lit ses réglages FOIP en démarrant : ils doivent être bons avant.',
+  id: 'visage', nom: 'Webcam et suivi de la tête', ordre: 60, outil: 'webcam', bloquante: false,
+  pourquoi: 'Le jeu lit ces réglages en démarrant : c\'est ici, avant de jouer, qu\'on allume ou coupe la FOIP. Le Copilote ne le fait jamais de lui-même.',
   async verifier() {
-    const v = (vueVisage = await verifierVisage());
+    const v = await verifierVisage();
     const detail = v.points.length > 1 ? `${v.points.join('. ')}.` : undefined;
-    const statut = v.etat === 'ok' ? 'pret' : v.etat === 'a_regler' && v.corriger ? 'a_faire' : 'attention';
-    return { statut, resume: v.resume, detail, corrections: [{ nom: 'Régler la webcam', faire: () => aller('visage') }] };
+    return {
+      statut: v.etat === 'ok' ? 'pret' : 'attention', resume: v.resume, detail,
+      corrections: [...(v.interrupteurs ?? []).map((i) => ({ nom: i.geste, faire: i.faire })), { nom: 'Régler la webcam', faire: () => aller('visage') }],
+    };
   },
-  preparer: async () => { await vueVisage?.corriger?.(); },
 };
 
 const lien: Etape = {

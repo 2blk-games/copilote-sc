@@ -85,6 +85,9 @@ const VISAGE = {
   cameraChoisie: true, camera: { nom: 'HD Pro Webcam C920', largeur: 1920, hauteur: 1080, ips: 30, format: 'MJPG' }, jeuOuvert: false, peutRevenir: false,
 };
 
+/** Ce que le joueur a choisi, avec `foip` : active (et le suivi) ou coupee. */
+const FOIP = { active: { EnableFacewareSystemLive: 1, HeadtrackingToggle: 1 }, coupee: { EnableFacewareSystemLive: 0, FoIPCameraRotation: 0 } };
+
 /** Écran Lancement : `setup` = pret (tout est réglé), a-faire (rien n'est lancé), double (sticks visibles, Gremlin ouvert), sans (rien d'installé). */
 function lancement(setup) {
   const exe = 'D:\\Jeux\\Joystick\\Joystick Gremlin\\joystick_gremlin.exe', dossier = 'D:\\Jeux\\Joystick\\Preset SOL-R 2\\';
@@ -179,9 +182,9 @@ export function reponses(racine, scene, options = {}) {
       ...lancement(options.setup ?? 'pret'), ...telephone(options.telephone ?? 'eteint'),
       actions_jeu: etat.actionsDisponibles ? actions : [],
       declencher_action: 'ok', copier_texte: null, noms_du_jeu: { Stanton_Nyx_JPStation: 'Porte de Nyx', Nyx_Stanton_JPStation: 'Porte de Stanton' },
-      // Un vrai profil 5.0 (22 décembre 2026) : image tournée de 90°, FOIP jamais choisie, suivi éteint.
+      // D'après un vrai profil 5.0 (22 décembre 2026) : image tournée de 90°.
       comparer_fiches: { differents: [] }, lire_controle: controle(options.controle ?? 'rien', racine),
-      lire_visage: { ...VISAGE, jeuOuvert: !vide }, enregistrer_visage: { ...VISAGE, peutRevenir: true }, revenir_visage: VISAGE,
+      lire_visage: { ...VISAGE, valeurs: { ...VISAGE.valeurs, ...FOIP[options.foip ?? 'active'] }, jeuOuvert: !vide }, enregistrer_visage: { ...VISAGE, valeurs: { ...VISAGE.valeurs, ...FOIP.active, FoIPCameraRotation: 0 }, peutRevenir: true }, revenir_visage: VISAGE,
       lire_traductions: { ...TRADUCTIONS, jeuOuvert: !vide && scene !== 'gamelog' }, installer_traduction: TRADUCTIONS, activer_traduction: TRADUCTIONS, desinstaller_traduction: { ...TRADUCTIONS, etat: { ...TRADUCTIONS.etat, installee: null, active: false } },
       'plugin:updater|check': options.maj ? { rid: 7, currentVersion: '0.8.0', version: options.maj, date: null, body: 'Nouvel écran Plans et récompenses.\nÉcran Commandes : tes deux sticks dessinés.\nCorrections de l’écran Vol.', rawJson: {} } : null,
       'plugin:app|version': options.maj ? '0.8.0' : JSON.parse(lire(racine, 'app/package.json')).version,

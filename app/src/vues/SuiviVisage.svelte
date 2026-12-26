@@ -3,10 +3,15 @@
   // Rien n'est écrit sans clic sur « Enregistrer », et seulement jeu fermé (ADR 0016).
   import { onMount } from 'svelte';
   import { Alerte, Curseur, ListeDeroulante, Pastille } from '@copilote/ui';
-  import { changements, diagnostiquer, type Reglage, type Valeurs } from '@copilote/suivi-visage';
+  import { allumes, changements, diagnostiquer, type Reglage, type Valeurs } from '@copilote/suivi-visage';
   import { api, type VueVisage } from '../lib/api';
   import { commande, envoyer, proposee, suivreActions } from '../lib/commande.svelte';
-  import { completerVisage, paquetVisage as paquet, touchesSuivi } from '../lib/visage';
+  import { ecran } from '../commandes/etat.svelte';
+  import { nomSource } from '@copilote/commandes';
+  import { aller } from '../lib/navigation.svelte';
+  import { utilise } from '../lib/outils';
+  import { reglages } from '../lib/reglages.svelte';
+  import { CARTE_SUIVI, completerVisage, interrupteurs, paquetVisage as paquet, touchesSuivi, type Interrupteur } from '../lib/visage';
   import EssaiWebcam from '../composants/EssaiWebcam.svelte';
   import Verrou from '../composants/Verrou.svelte';
 
@@ -15,7 +20,6 @@
   let message = $state('');
   let erreur = $state('');
   let occupe = $state(false);
-  let touches = $state(touchesSuivi([]));
 
   const enPlace = $derived(completerVisage(vue?.valeurs ?? {}));
   const modifs = $derived(changements(enPlace, valeurs));
@@ -23,7 +27,32 @@
   const constats = $derived(vue ? diagnostiquer(paquet, valeurs, vue.cameraChoisie, vue.camera) : []);
   const bloquants = $derived(constats.filter((c) => c.ton !== 'info').length);
   const corrigeable = $derived(constats.some((c) => c.correction));
-  const parGroupe = (g: Reglage['groupe']) => paquet.reglages.filter((r) => r.groupe === g);
+  const actifs = $derived(allumes(enPlace));
+  // Ces deux-là ont leur interrupteur en haut de l'écran, écrit tout de suite.
+  const INTERRUPTEURS = ['EnableFacewareSystemLive', 'HeadtrackingToggle'];
+  const parGroupe = (g: Reglage['groupe']) => paquet.reglages.filter((r) => r.groupe === g && !INTERRUPTEURS.includes(r.id));
+  const AIDES: Record<Interrupteur['id'], { nom: string; aide: string }> = {
+    foip: { nom: 'FOIP', aide: 'Ton visage anime ton personnage. La couper arrête aussi le suivi par webcam.' },
+    suivi: { nom: 'Suivi de la tête', aide: 'La vue tourne avec ta tête. Si ça te donne la nausée, coupe-le et garde la FOIP.' },
+  };
+
+  // Les touches du joueur : sa place sur les sticks quand le profil Gremlin est connu, sinon le nom lu dans le jeu.
+  const touches = $derived(touchesSuivi(ecran.brut?.profil.liaisons ?? []));
+  const sticks = $derived(utilise(reglages.outils, 'sticks') && !!ecran.actuel);
+  function surStick(action: string): string | null {
+    const s = ecran.ou(CARTE_SUIVI, action);
+    if (!s) return null;
+    const couche = s.mode === ecran.montage.modes[0]?.id ? null : ecran.montage.modes.find((m) => m.id === s.mode)?.nom;
+    return `${nomSource(s)}${couche ? ` · couche ${couche}` : ''}`;
+  }
+  /** L'écran Commandes s'ouvre, boutons libres montrés : le prochain cliqué reçoit l'action. */
+  function choisirBouton(t: { id: string; nom: string }) {
+    ecran.selection = null;
+    ecran.contexte = 'tous';
+    ecran.libres = true;
+    ecran.pose = { carte: CARTE_SUIVI, action: t.id, nom: t.nom };
+    aller('commandes');
+  }
   const nombre = (x: number) => x.toLocaleString('fr-FR', { maximumFractionDigits: 2 });
 
   function recevoir(v: VueVisage, garder: Valeurs = {}) {
@@ -40,11 +69,11 @@
       erreur = String(e);
     }
   }
-  async function ecrire(action: () => Promise<VueVisage>, fini: string) {
+  async function ecrire(action: () => Promise<VueVisage>, fini: string, garder: Valeurs = {}) {
     occupe = true;
     erreur = message = '';
     try {
-      recevoir(await action());
+      recevoir(await action(), garder);
       message = fini;
     } catch (e) {
       erreur = String(e);
@@ -55,12 +84,14 @@
 
   onMount(() => {
     relire();
-    api.etatCommandes().then((e) => (touches = touchesSuivi(e.profil.liaisons))).catch(() => {});
+    if (!ecran.brut) ecran.charger();
     // Le joueur ferme le jeu puis revient ici : on relit à son retour.
     window.addEventListener('focus', relire);
     return () => window.removeEventListener('focus', relire);
   });
   $effect(suivreActions);
+  /** Écrit tout de suite, sans emporter ni perdre les autres changements en attente. */
+  const basculerMaintenant = (i: Interrupteur) => ecrire(i.faire, `${AIDES[i.id].nom} : ${i.allume ? 'coupé' : 'activé'}${i.id === 'foip' ? 'e' : ''}. Ça compte au prochain lancement du jeu.`, modifs);
 </script>
 
 {#snippet bascule(r: Reglage)}
@@ -84,6 +115,17 @@
 {#if message}<div class="bloc"><Alerte ton="accent">{message}</Alerte></div>{/if}
 
 {#if vue}
+<section class="allumer">
+  {#each interrupteurs(vue) as i (i.id)}
+    <div class="inter">
+      <span><strong>{AIDES[i.id].nom}</strong><small>{AIDES[i.id].aide}</small></span>
+      <Pastille ton={i.allume ? 'ok' : 'neutre'}>{i.allume ? 'Actif' : i.id === 'foip' && actifs.foip === null ? 'Pas choisi' : 'Coupé'}</Pastille>
+      <button type="button" disabled={occupe || vue.jeuOuvert} onclick={() => basculerMaintenant(i)}>{i.allume ? 'Couper' : 'Activer'}</button>
+    </div>
+  {/each}
+  <p class="doux petit">Le Copilote ne les allume jamais de lui-même, ni ici ni au lancement.{#if vue.jeuOuvert} Pendant la partie, le suivi se coupe avec ta touche ci-dessous, et la FOIP dans le jeu : {paquet.menu_jeu}.{/if}</p>
+</section>
+
 <div class="colonnes">
   <div>
     <section>
@@ -97,10 +139,12 @@
             <li class={c.ton}><strong>{c.titre}</strong><p>{c.texte}</p></li>
           {/each}
         </ul>
+      {:else if !actifs.foip && !actifs.suivi}
+        <p class="doux">La webcam ne sert pas en jeu : il n'y a rien à régler.</p>
       {:else}
         <p class="doux">Rien ne bloque dans les réglages. En jeu, calibre ton visage une fois, regard droit et expression neutre.</p>
       {/if}
-      {#if corrigeable}<p><button type="button" class="principal" onclick={() => Object.assign(valeurs, paquet.conseil_webcam)}>Régler pour ma webcam</button></p>{/if}
+      {#if corrigeable}<p><button type="button" class="principal" onclick={() => { for (const c of constats) Object.assign(valeurs, c.correction); }}>Corriger</button></p>{/if}
       <p class="doux petit">{vue.camera ? `Webcam ouverte par le jeu la dernière fois : ${vue.camera.nom}, ${vue.camera.largeur}x${vue.camera.hauteur}, ${nombre(vue.camera.ips)} images par seconde, ${vue.camera.format}.` : "Le jeu n'a pas ouvert de webcam dans ses derniers journaux."} Elle se choisit dans le jeu.</p>
     </section>
 
@@ -113,10 +157,12 @@
       <header><h2>Pendant la partie</h2><Verrou court /></header>
       <ul class="touches">
         {#each touches as t (t.id)}
+          {const stick = $derived(surStick(t.id))}
           <li>
             <span>{t.nom}</span>
             {#if commande.retours[t.id]}<small class={{ ok: commande.retours[t.id].ok }} role="status">{commande.retours[t.id].texte}</small>{/if}
-            {#if t.touche}<kbd>{t.touche}</kbd>{:else}<small>aucune touche</small>{/if}
+            {#if stick ?? t.touche}<kbd>{stick ?? t.touche}</kbd>{:else}<small>aucune touche</small>{/if}
+            {#if sticks && !stick}<button type="button" onclick={() => choisirBouton(t)}>Mettre sur un stick</button>{/if}
             {#if proposee(t.id)}<button type="button" onclick={() => envoyer(t.id)}>Envoyer</button>{/if}
           </li>
         {/each}
@@ -164,6 +210,9 @@
   header h2 { margin: 0; }
   .intro, .doux { color: var(--c-texte-doux); }
   .intro { max-width: 80ch; margin: 0 0 var(--e-4); }
+  .allumer { display: grid; gap: var(--e-2); }
+  .inter { display: flex; align-items: center; gap: var(--e-4); min-height: 48px; }
+  .inter > span { flex: 1; }
   .petit { font-size: var(--t-petit); margin-bottom: 0; }
   .bloc { margin-bottom: var(--e-4); }
   .colonnes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(480px, 100%), 1fr)); gap: 0 var(--e-4); align-items: start; }
