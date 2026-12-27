@@ -1,14 +1,17 @@
 <script lang="ts">
   // Ce que le Copilote dit de lui-même : combien, comment, et avec quelle voix.
   import { ListeDeroulante, Onglets, Tuile } from '@copilote/ui';
-  import { NIVEAUX, seDit, TOUTES_ANNONCES, type Niveau } from '@copilote/voix';
+  import { NIVEAUX, TOUTES_ANNONCES, type Niveau } from '@copilote/voix';
+  import { annonceSeDit, bavardageVaisseau, doublonsDuVaisseau, REGLAGES_JEU } from '../lib/ordinateur-de-bord.svelte';
   import { dire, moteur, voixWindows } from '../lib/voix.svelte';
   import { enregistrerVoix, voix } from '../lib/voix-reglages.svelte';
   import Telechargement from './Telechargement.svelte';
 
   const niveau = $derived(NIVEAUX.find((n) => n.id === voix.niveau)!);
-  const compte = $derived(TOUTES_ANNONCES.filter((a) => seDit(a, voix)).length);
+  const compte = $derived(TOUTES_ANNONCES.filter((a) => annonceSeDit(a)).length);
   const exemple = $derived(TOUTES_ANNONCES.find((a) => a.id === 'saut_parti')!.exemple[voix.phrases === 'completes' ? 'complet' : 'court']);
+  const verbosite = REGLAGES_JEU.verbosite;
+  const tus = $derived(TOUTES_ANNONCES.filter((a) => doublonsDuVaisseau().has(a.id)).map((a) => a.nom.toLowerCase()).join(' ; '));
   const naturelle = $derived(voix.moteur === 'naturelle');
   const installee = $derived(!!moteur.vue?.modeles.find((m) => m.id === 'voix')?.present);
 
@@ -47,6 +50,9 @@
       <span class="curseur"><input type="range" min="0" max="60" step="5" bind:value={voix.ecart} style:--p={voix.ecart / 0.6} onchange={enregistrerVoix} /></span>
       <span class="doux valeur">{voix.ecart ? `${voix.ecart} s au moins` : 'aucune'}</span>
     </label>
+    <label class="ligne"><input type="checkbox" bind:checked={voix.laisserParlerVaisseau} onchange={enregistrerVoix} /> <span>Ne pas répéter ce que dit déjà le vaisseau</span>
+      <span class="doux">{#if !voix.laisserParlerVaisseau}Je dis tout, même ce que le vaisseau annonce.{:else if tus}Je lui laisse : {tus}. Tu peux en recocher dans la liste plus bas.{:else}Sa voix est coupée dans le jeu, je dis donc tout.{/if}</span></label>
+    <p class="doux petit">Tu préfères l'inverse ? Dans les options audio du jeu, « {verbosite.nom_jeu} » est sur {verbosite.niveaux[bavardageVaisseau()] ?? 'un niveau inconnu'}. À un niveau plus bas, il en dit moins et je prends le relais. « {REGLAGES_JEU.volume.nom_jeu} » règle sa voix à part.</p>
     <label class="ligne"><input type="checkbox" bind:checked={voix.calmeEnCombat} onchange={enregistrerVoix} /> <span>En combat, seulement les dangers</span></label>
     <p class="doux petit">Un danger passe toujours tout de suite, même pendant la pause ou une autre phrase.</p>
   {/if}

@@ -132,6 +132,7 @@ export const CHAMPS: Champ[] = [
   champ('voix.vitesse', 'voix', 'Vitesse', nombre(0.5, 2, '×')),
   champ('voix.volume', 'voix', 'Volume', POURCENT),
   champ('voix.ecart', 'voix', 'Calme entre deux annonces', nombre(0, 600, 's')),
+  champ('voix.laisserParlerVaisseau', 'voix', 'Ne pas répéter ce que dit déjà le vaisseau', OUI_NON),
   champ('voix.calmeEnCombat', 'voix', 'Au combat, seulement les dangers', OUI_NON),
   champ('voix.paliers', 'voix', 'Hauteurs dites en se posant', liste((x) => (PALIERS_POSSIBLES as readonly number[]).includes(x as number), (l) => (l.length ? l.map((m) => `${m} m`).join(', ') : 'aucune'))),
   champ('voix.commandes.actives', 'voix', 'Commandes vocales', OUI_NON),

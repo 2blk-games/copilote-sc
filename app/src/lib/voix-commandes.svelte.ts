@@ -1,5 +1,6 @@
 // Les commandes vocales : bouton tenu, phrase, UNE action ou une réponse (ADR 0032). Fenêtre principale seulement.
 import { propre, repondre, vocabulaire, type CommandeVocale, type Lecture } from '@copilote/voix';
+import { vaisseauLeDit } from './ordinateur-de-bord.svelte';
 import paquet from '../../../donnees/patchs/5.0.0/voix.json';
 import { api } from './api';
 import { etat } from './etat.svelte';
@@ -109,7 +110,7 @@ async function traiter(x: Entendu) {
   if (c.annonce && voix.commandes.reponse !== 'aucune') veilleur.taire(c.annonce, Date.now() + 9000);
   const suite = await executer(c, { etat: () => etat, envoyer: () => api.voixAction(ACTIONS[c.id]), attendre: (ms) => new Promise((r) => setTimeout(r, ms)) }, voix.commandes.reponse === 'verifiee');
   noter({ ...fiche, commande: c, lecture: lu.lecture, suite: SUITES[suite] });
-  const r = reponse(c, suite, voix.commandes.reponse);
+  const r = reponse(c, suite, voix.commandes.reponse, vaisseauLeDit(c.annonce));
   if (r.dire) dire(r.dire);
   if (r.bip) bip(r.bip);
 }

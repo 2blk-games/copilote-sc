@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { EtatDirect } from '@copilote/domaine';
-import { ANNONCES, lireReglages, phraseDepart, REGLAGES_VOIX, seDit, TOUTES_ANNONCES, Veilleur, type Niveau } from '../src/index';
+import bord from '../../../donnees/patchs/5.0.0/ordinateur-de-bord.json';
+import { ANNONCES, lireReglages, phraseDepart, REGLAGES_VOIX, doublonsVaisseau, seDit, TOUTES_ANNONCES, Veilleur, type Niveau } from '../src/index';
 
 type Partie = Record<string, unknown>;
 const etat = (p: Partie = {}) => ({ contexte: 'pilote', menuOuvert: false, contrats: [], ...p }) as unknown as EtatDirect;
@@ -12,7 +13,7 @@ const T = 1_000_000;
 describe('annonces', () => {
   it('identifiants uniques et niveaux qui s\'emboîtent', () => {
     expect(new Set(TOUTES_ANNONCES.map((a) => a.id)).size).toBe(TOUTES_ANNONCES.length);
-    const n = (x: Niveau) => TOUTES_ANNONCES.filter((a) => seDit(a, { niveau: x, choix: {} })).length;
+    const n = (x: Niveau) => TOUTES_ANNONCES.filter((a) => seDit(a, { niveau: x, choix: {}, laisserParlerVaisseau: true })).length;
     expect(n('discret')).toBeLessThan(n('normal'));
     expect(n('normal')).toBeLessThan(n('bavard'));
     expect(n('bavard')).toBe(TOUTES_ANNONCES.length);
@@ -20,8 +21,31 @@ describe('annonces', () => {
 
   it('un choix à la main passe avant le niveau', () => {
     const train = ANNONCES.find((a) => a.id === 'train')!;
-    expect(seDit(train, { niveau: 'discret', choix: { train: true } })).toBe(true);
-    expect(seDit(train, { niveau: 'bavard', choix: { train: false } })).toBe(false);
+    expect(seDit(train, { niveau: 'discret', choix: { train: true }, laisserParlerVaisseau: true })).toBe(true);
+    expect(seDit(train, { niveau: 'bavard', choix: { train: false }, laisserParlerVaisseau: true })).toBe(false);
+  });
+
+  it('laisse au vaisseau ce qu\'il dit déjà, selon son réglage dans le jeu', () => {
+    const connues = TOUTES_ANNONCES.map((a) => a.id);
+    for (const id of [...bord.annonces.map((a) => a.copilote), ...Object.keys(bord.gardees).filter((x) => x !== 'poste')]) expect(connues).toContain(id);
+    const tus = (verbosite: number | null, volume: number | null = 1) => [...doublonsVaisseau(bord, { verbosite, volume })];
+    // Sans réglage lu, celui d'origine du jeu.
+    expect([...doublonsVaisseau(bord, null)]).toEqual(tus(null));
+    expect(tus(null)).toEqual(['boucliers', 'train', 'hydrogene', 'quantum_bas', 'pose']);
+    expect(tus(2)).not.toContain('pose');
+    expect(tus(1)).toEqual(['boucliers']);
+    expect(tus(0)).toEqual([]);
+    expect(tus(4, 0)).toEqual([]);
+
+    const dit = (r: ReturnType<typeof regle>, d = doublonsVaisseau(bord, null)) => {
+      const v = new Veilleur();
+      v.relever(etat({ vaisseau: vaisseau(), vol: vol() }), T, r, [], d);
+      return v.relever(etat({ vaisseau: vaisseau({ coque: 0.1 }), vol: vol({ train: 'sorti', hydrogene: 0.1 }) }), T + 100, r, [], d).map((x) => x.id);
+    };
+    expect(dit(regle())).toEqual(['coque']);
+    expect(dit(regle('bavard', { choix: { train: true } }))).toEqual(['coque', 'train']);
+    expect(dit(regle('bavard', { laisserParlerVaisseau: false }))).toEqual(['coque', 'hydrogene', 'train']);
+    expect(dit(regle(), doublonsVaisseau(bord, { verbosite: 0, volume: 1 }))).toEqual(['coque', 'hydrogene', 'train']);
   });
 
   it('dit un changement une fois, et rien au premier état reçu', () => {

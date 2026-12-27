@@ -6,7 +6,7 @@ Copilote SC est une app personnelle et locale. Cette page dit ce qu'elle lit, ce
 
 - La télémétrie officielle du jeu (service local `127.0.0.1:2942`), si elle est activée dans le jeu.
 - Le Game.log du canal choisi et ses anciennes copies (`logbackups`).
-- Les fichiers de profil : `actionmaps.xml`, layouts exportés, `attributes.xml` (seulement le mot de passe de télémétrie et les réglages FOIP et suivi de la tête), `user.cfg`.
+- Les fichiers de profil : `actionmaps.xml`, layouts exportés, `attributes.xml` (seulement le mot de passe de télémétrie, les réglages FOIP et suivi de la tête, et le bavardage et le volume de la voix du vaisseau), `user.cfg`.
 - La version du jeu installé (`build_manifest.id`) et, après une mise à jour, quatre fichiers de `Data.p4k` : copiés un instant dans le dossier de l'app pour voir s'ils ont changé, puis effacés. Lecture seule, jamais pendant une partie.
 - L'image de la webcam, seulement quand tu l'allumes dans l'écran Webcam et tête. Elle reste dans la fenêtre : ni enregistrée, ni envoyée.
 - Le micro, seulement si tu allumes les commandes vocales et seulement pendant que tu tiens le bouton ou la touche. Le son est compris sur le PC, puis effacé de la mémoire : jamais enregistré, jamais envoyé.

@@ -702,6 +702,7 @@ pub fn run() {
             telephone_app::telephone_pare_feu,
             telephone_app::telephone_ouvrir_pare_feu,
             voix_app::voix_etat,
+            voix_app::voix_vaisseau,
             voix_app::voix_telecharger,
             voix_app::voix_annuler_telechargement,
             voix_app::voix_supprimer,

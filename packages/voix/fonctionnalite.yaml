@@ -22,3 +22,15 @@
     donnees: [patchs/5.0.0/voix.json, patchs/5.0.0/actions-telemetrie.json]
   tests: [packages/voix/tests/reconnaitre.test.ts, packages/voix/tests/reponses.test.ts]
   notes: "Actions comparées à la liste donnée par le jeu. Phrases essayées sur 900 enregistrements de voix de synthèse (mesures dans l'ADR 0032), jamais sur une vraie voix. À vérifier en jeu : l'effet de chaque action."
+- id: voix.vaisseau
+  nom: Se taire sur ce que l'ordinateur de bord du vaisseau dit déjà
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-27
+  verifie_par: [tests]
+  depend_de:
+    donnees: [patchs/5.0.0/ordinateur-de-bord.json]
+    fichiers_locaux: [attributes.xml]
+  tests: [packages/voix/tests/annonces.test.ts, app/tests/voix.test.ts, app/src-tauri/src/voix_app.rs]
+  notes: "Annonces, niveaux et réglages lus dans les fichiers du jeu 5.0.205.51942 (ADR 0047). À vérifier en jeu : ce que le vaisseau dit vraiment à chaque verbosité, et le sens des valeurs 0 à 4."
