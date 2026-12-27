@@ -23,6 +23,7 @@ Copilote SC est une app personnelle et locale. Cette page dit ce qu'elle lit, ce
 - Les températures la plus basse et la plus haute relevées à pied sur chaque astre, pour prévenir avant d'y retourner, et les modèles 3D de tes quatre dernières tenues. Rien de cela ne quitte le PC.
 - Si tu les télécharges : la voix naturelle et le modèle qui comprend tes phrases, dans le dossier de données de l'app. Un bouton les efface.
 - Le texte de tes commandes vocales et ce qu'elles ont lancé, dans le journal d'événements du PC, pour comprendre les erreurs. Jamais le son. Les phrases du banc d'essai n'y vont pas.
+- La dernière minute de télémétrie de ton vaisseau et de ton personnage avant chaque perte ou mort, avec ta note : les 30 dernières et celles que tu épingles. Le reste du temps, deux minutes de relevés vivent en mémoire et s'effacent au fur et à mesure. « Effacer » en retire une ; Paramètres › Fonctions coupe l'enregistrement.
 - Tes repères, tes deux dernières positions `/showlocation` et le nom que tu mets dans tes messages d'entraide. « Effacer » retire un repère ; un danger ou un appel s'efface après une heure.
 - Suppression : effacer le dossier de l'app suffit ; un bouton le fait depuis les Paramètres.
 

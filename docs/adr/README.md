@@ -42,3 +42,4 @@ Modèle : Contexte, Décision, Conséquences, Statut (proposée, acceptée, remp
 | [0036](0036-tout-est-facultatif-et-retenu.md) | Chaque fonction, écran et étape de lancement se coupe ; choix gardés dans un fichier à part ; aucune écriture dans les fichiers du jeu sans un clic | Acceptée |
 | [0037](0037-version-de-test-et-version-publique.md) | Deux canaux de mise à jour pour une seule app : versions de test numérotées par la CI, version publique réservée à ce que Nate a confirmé ; une fiche par nouveauté | Acceptée |
 | [0038](0038-licence-et-notice-avant-installation.md) | Avant l'installation, une notice (ce que fait l'app, limites, données, contact) et la licence du SDK de Star Citizen ; le fichier est livré avec l'app | Acceptée |
+| [0041](0041-derniere-minute-avant-une-perte.md) | La dernière minute avant une perte vit en mémoire et ne s'écrit que sur une perte ou à la demande ; des faits mesurés, jamais un coupable ; tout reste sur le PC | Acceptée |

@@ -54,3 +54,15 @@
     telemetrie: [actor.state.location, actor.state.uec_balance]
   tests: [packages/session/tests/session.test.ts]
   notes: "Le lieu d'un vaisseau est celui du joueur quand il a lâché les commandes : à vérifier en jeu (sortie du siège en plein vol, vaisseau rangé ensuite). Dépôts, notes et objectif sont saisis."
+- id: session.historique
+  nom: Historique du pilote sur des semaines ou des mois (heures, gains, pertes, vaisseaux pilotés, ce qui rapporte, records)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-27
+  verifie_par: [tests]
+  depend_de:
+    telemetrie: [actor.state.uec_balance, vehicle.state.name, vehicle.state.quantum_travel]
+    gamelog: [entree_univers, contrat_accepte, mission_terminee, quantum_route, quantum_arrivee, vaisseau_quitte, mort]
+  tests: [packages/session/tests/historique.test.ts]
+  notes: "Vérifié par tests. Une partie sans solde a des gains inconnus. Les morts et les vaisseaux perdus ne sont suivis que depuis la version qui apporte cet écran. Le temps aux commandes des parties plus anciennes est un minimum déduit des sauts."

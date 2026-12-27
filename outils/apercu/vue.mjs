@@ -24,7 +24,7 @@ const VUES_TRADING = { routes: 'Routes', livraisons: 'Livraisons', loi: 'Loi', j
 const VUES_MINAGE = { casse: 'Casse de roche', pied: 'À pied et au ROC' };
 const VUES_PARAMETRES = { reglages: 'Réglages', fonctions: 'Fonctions', voix: 'Voix', visage: 'Webcam et tête', telephone: 'Téléphone', traduction: 'Traduction du jeu', controle: 'Après une mise à jour', versions: 'Versions' };
 const VUES_GRAPHISMES = { reglages: 'Réglages', mesures: 'Mesures', outils: 'Aller plus loin' };
-const VUES_SESSION = { bilan: 'Bilan', partage: 'Partage', minuteurs: 'Minuteurs', tournee: 'Tournée', affaires: 'Mes affaires', entraide: 'Entraide', depart: 'Avant de partir', journal: 'Journal' };
+const VUES_SESSION = { bilan: 'Bilan', historique: 'Historique', pertes: 'Pertes', partage: 'Partage', minuteurs: 'Minuteurs', tournee: 'Tournée', affaires: 'Mes affaires', entraide: 'Entraide', depart: 'Avant de partir', journal: 'Journal' };
 
 // Ce que `--tout` parcourt : chaque écran, dans les scènes où il a quelque chose à montrer.
 const TOURNEE = [
@@ -39,6 +39,7 @@ const TOURNEE = [
   ['#/missions', 'wikelo'], ['#/missions', 'vide'], ['#/missions', 'croisiere', { texte: 'quartz' }], ['#/tableau/general', 'wikelo'],
   ['#/ecran', 'combat'], ['#/ecran', 'vide'],
   ...Object.keys(VUES_SESSION).flatMap((v) => [[`#/session/${v}`, 'croisiere', { session: true }], [`#/session/${v}`, 'vide']]),
+  ...['Gains', 'Pertes', 'Tout'].map((c) => ['#/session/historique', 'croisiere', { clic: [c === 'Pertes' ? 'css=.milieu .outils button:last-child' : c] }]), ['#/session/pertes', 'vide', { clic: ['Voir un exemple'] }], ['#/session/pertes', 'croisiere', { clic: ['À pied'] }],
   ['#/session/entraide', 'croisiere', { entraide: true }], ['#/session/entraide', 'croisiere', { entraide: true, clic: ["Demander de l'aide"] }], ['#/carte', 'croisiere', { entraide: true }],
   ['#/tableau/session', 'croisiere', { session: true }], ['#/tableau/session', 'vide'],
   ['#/encyclopedie', 'croisiere'], ...['casque', 'P4-AR', 'cutlass black', 'ouratite', 'Daymar', 'zzzz'].map((texte) => ['#/encyclopedie', 'croisiere', { texte }]),

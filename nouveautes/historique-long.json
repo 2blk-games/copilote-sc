@@ -1,0 +1,17 @@
+{
+  "id": "historique-long",
+  "titre": "Ton historique de pilote sur plusieurs semaines",
+  "resume": "Tes heures, gains, pertes, vaisseaux et records par semaine ou par mois. Les parties sans télémétrie gardent leurs heures, leurs gains sont dits inconnus.",
+  "etapes": [
+    "Ouvre Session › Historique et clique « Relire les anciens journaux du jeu ».",
+    "Passe de Heures à Gains, puis clique une barre et une partie : son bilan s'ouvre.",
+    "Regarde tes vaisseaux et tes records : quelque chose te paraît-il faux ?"
+  ],
+  "pr": null,
+  "idee": "historique-long",
+  "entre_le": "2026-12-27",
+  "version_test": null,
+  "publie_dans": null,
+  "confirme_le": null,
+  "corriger": null
+}

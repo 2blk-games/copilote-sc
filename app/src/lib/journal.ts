@@ -33,6 +33,8 @@ const GENRES: Record<string, { nom: string; ton: TonJournal }> = {
   blessure: { nom: 'Blessure', ton: 'attention' },
   soin_lit: { nom: 'Soin au lit médical', ton: 'ok' },
   mort: { nom: 'Mort', ton: 'danger' },
+  perte: { nom: 'Perte vue en direct', ton: 'danger' },
+  pilotage: { nom: 'Temps aux commandes', ton: 'neutre' },
   plan_recu: { nom: 'Plan reçu', ton: 'ok' },
   entree_univers: { nom: "Entrée dans l'univers", ton: 'accent' },
   action_envoyee: { nom: 'Action envoyée', ton: 'neutre' },
@@ -99,6 +101,10 @@ export function detailJournal(e: Pick<EvenementJournal, 'genre' | 'donnees'>, no
       return morceaux(...(Array.isArray(d.parties) ? d.parties : []).map((p) => (NOMS_PARTIES as Record<string, string>)[String(p)]));
     case 'saut_quantique':
       return morceaux([d.depart, d.destination].filter(Boolean).map(lisible).join(' vers '), typeof d.duree_s === 'number' && formatDuree(d.duree_s), typeof d.part_du_plein === 'number' && `${Math.round(d.part_du_plein * 100)} % du plein`);
+    case 'perte':
+      return morceaux(d.quoi === 'mort' ? 'Mort' : d.quoi === 'vaisseau' ? 'Vaisseau perdu' : 'Commandes quittées en plein combat', !!d.nom && String(d.nom), Array.isArray(d.lieu) && d.lieu.length > 0 && String(d.lieu.at(-1)));
+    case 'pilotage':
+      return morceaux(!!(d.nom ?? d.vaisseau) && lisible(d.nom ?? d.vaisseau), typeof d.duree_s === 'number' && formatDuree(d.duree_s));
     case 'quantum_route':
       return d.depart ? `depuis ${lisible(d.depart)}` : '';
   }

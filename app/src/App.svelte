@@ -33,6 +33,7 @@
   import { ecouterMinuteurs } from './lib/session.svelte';
   import { tenirGuidage } from './lib/guidage.svelte';
   import { tenirEntraide } from './lib/entraide.svelte';
+  import { ecouterPertes } from './lib/pertes.svelte';
   import { releverClimats } from './lib/tenue.svelte';
   import { partagerAvecTelephone } from './lib/telephone.svelte';
   import { appliquerHud } from './lib/hud-fenetre';
@@ -74,6 +75,7 @@
       ecouterMinuteurs();
       tenirGuidage();
       tenirEntraide();
+      ecouterPertes().catch((e) => console.error('pertes', e));
       releverClimats();
       partagerAvecTelephone();
       appliquerHud().catch((e) => {

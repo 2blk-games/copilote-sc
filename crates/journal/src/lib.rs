@@ -104,6 +104,19 @@ pub struct Mesure {
     pub donnees: serde_json::Value,
 }
 
+/// Une ligne de la table, son contenu encore en texte.
+fn evenement(r: &rusqlite::Row<'_>) -> rusqlite::Result<(Evenement, String)> {
+    let e = Evenement {
+        id: r.get(0)?,
+        ts_ms: r.get(1)?,
+        source: r.get(2)?,
+        genre: r.get(3)?,
+        version_jeu: r.get(4)?,
+        donnees: serde_json::Value::Null,
+    };
+    Ok((e, r.get(5)?))
+}
+
 pub struct Journal {
     db: Connection,
 }
@@ -192,28 +205,14 @@ impl Journal {
             "SELECT id, ts_ms, source, genre, version_jeu, donnees FROM evenements
              WHERE ?1 IS NULL OR genre = ?1 ORDER BY ts_ms DESC, id DESC LIMIT ?2",
         )?;
-        let lignes = st.query_map(params![genre, n as i64], |r| {
-            Ok((
-                r.get(0)?,
-                r.get(1)?,
-                r.get(2)?,
-                r.get(3)?,
-                r.get(4)?,
-                r.get::<_, String>(5)?,
-            ))
-        })?;
-        let mut v = Vec::new();
-        for l in lignes {
-            let (id, ts_ms, source, genre, version_jeu, donnees) = l?;
-            v.push(Evenement {
-                id,
-                ts_ms,
-                source,
-                genre,
-                version_jeu,
-                donnees: serde_json::from_str(&donnees)?,
-            });
-        }
+        let v = st
+            .query_map(params![genre, n as i64], evenement)?
+            .map(|l| {
+                let (mut e, donnees) = l?;
+                e.donnees = serde_json::from_str(&donnees)?;
+                Ok(e)
+            })
+            .collect::<Resultat<Vec<_>>>()?;
         Ok(v)
     }
 
@@ -239,7 +238,27 @@ impl Journal {
         Ok(v)
     }
 
-    /// Heure du plus ancien événement ; `None` si le journal est vide.
+    /// Tous les événements de ces genres depuis cet instant, du plus ancien au plus récent
+    /// (l'historique du joueur, qui remonte à des mois). `max` borne la lecture : les plus récents restent.
+    pub fn depuis(&self, genres: &[String], debut: i64, max: usize) -> Resultat<Vec<Evenement>> {
+        let mut st = self.db.prepare_cached(
+            "SELECT id, ts_ms, source, genre, version_jeu, donnees FROM evenements
+             WHERE genre IN (SELECT value FROM json_each(?1)) AND ts_ms >= ?2
+             ORDER BY ts_ms DESC, id DESC LIMIT ?3",
+        )?;
+        let genres = serde_json::to_string(genres)?;
+        let mut v = st
+            .query_map(params![genres, debut, max as i64], evenement)?
+            .map(|l| {
+                let (mut e, donnees) = l?;
+                e.donnees = serde_json::from_str(&donnees)?;
+                Ok(e)
+            })
+            .collect::<Resultat<Vec<_>>>()?;
+        v.reverse();
+        Ok(v)
+    }
+
     /// Garde une mesure de performances (`minute` ou `essai`).
     pub fn ajouter_mesure(&self, m: &Mesure) -> Resultat<()> {
         self.db.execute(
@@ -271,12 +290,41 @@ impl Journal {
         Ok(v)
     }
 
+    pub fn mesure(&self, genre: &str, ts_ms: i64) -> Resultat<Option<Mesure>> {
+        let ligne = self
+            .db
+            .query_row(
+                "SELECT version_jeu, donnees FROM mesures WHERE genre = ?1 AND ts_ms = ?2",
+                params![genre, ts_ms],
+                |r| Ok((r.get(0)?, r.get::<_, String>(1)?)),
+            )
+            .optional()?;
+        let Some((version_jeu, donnees)) = ligne else {
+            return Ok(None);
+        };
+        Ok(Some(Mesure {
+            ts_ms,
+            genre: genre.into(),
+            version_jeu,
+            donnees: serde_json::from_str(&donnees)?,
+        }))
+    }
+
+    pub fn effacer_mesure(&self, genre: &str, ts_ms: i64) -> Resultat<()> {
+        self.db.execute(
+            "DELETE FROM mesures WHERE genre = ?1 AND ts_ms = ?2",
+            params![genre, ts_ms],
+        )?;
+        Ok(())
+    }
+
     pub fn effacer_mesures(&self, genre: &str) -> Resultat<usize> {
         Ok(self
             .db
             .execute("DELETE FROM mesures WHERE genre = ?1", [genre])?)
     }
 
+    /// Heure du plus ancien événement ; `None` si le journal est vide.
     pub fn premier_ts(&self) -> Resultat<Option<i64>> {
         Ok(self
             .db
@@ -384,7 +432,32 @@ mod tests {
         assert_eq!(m[0].donnees, json!({"imagesS": 62}));
         assert!(j.mesures("essai", 10).unwrap().is_empty());
         assert!(j.derniers(10, None).unwrap().is_empty());
+        assert_eq!(j.mesure("minute", 1).unwrap().as_ref(), Some(&m[1]));
+        assert!(j.mesure("essai", 1).unwrap().is_none());
+        j.effacer_mesure("essai", 1).unwrap();
         assert_eq!(j.effacer_mesures("minute").unwrap(), 2);
+    }
+
+    #[test]
+    fn l_historique_se_lit_par_genres_et_dans_l_ordre() {
+        let mut j = Journal::en_memoire().unwrap();
+        let lot: Vec<_> = (1..=4)
+            .map(|t| {
+                ev(
+                    t,
+                    if t % 2 == 0 { "solde" } else { "lieu" },
+                    json!({"n": t}),
+                )
+            })
+            .chain([ev(5, "armistice", json!({}))])
+            .collect();
+        j.ajouter(&lot).unwrap();
+        let genres = ["solde".to_string(), "lieu".to_string()];
+        let ts = |v: Vec<Evenement>| v.iter().map(|e| e.ts_ms).collect::<Vec<_>>();
+        assert_eq!(ts(j.depuis(&genres, 2, 100).unwrap()), [2, 3, 4]);
+        assert_eq!(ts(j.depuis(&genres, 0, 2).unwrap()), [3, 4]);
+        assert_eq!(ts(j.depuis(&genres[..1], 0, 100).unwrap()), [2, 4]);
+        assert_eq!(j.depuis(&genres, 4, 9).unwrap()[0].donnees, json!({"n": 4}));
     }
 
     #[test]

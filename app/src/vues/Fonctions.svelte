@@ -84,6 +84,9 @@
       {#if config}
         {@render ligne('Fabriquer les modèles 3D', 'Une fois par vaisseau ou par tenue, en fond, à partir de ton jeu. Demande StarBreaker.', !config.modelesSurDemande, (oui) => regler({ modelesSurDemande: !oui }))}
       {/if}
+      {#if config}
+        {@render ligne('Garder la dernière minute avant une perte', 'Vaisseau perdu ou mort : tu la revois dans Session › Pertes. Elle reste sur ton PC, les 30 dernières.', !config.sansBoiteNoire, (oui) => regler({ sansBoiteNoire: !oui }))}
+      {/if}
       {@render ligne('Tout préparer à l\'ouverture', 'Déroule l\'écran Lancement dès que tu ouvres le Copilote.', lancement.reglages.auto, (oui) => { lancement.reglages.auto = oui; lancement.garderReglages(); })}
       {@render ligne('Se contrôler après une mise à jour du jeu', 'Te prévient si quelque chose ne répond plus.', reglages.auto.controle, (oui) => { reglages.auto.controle = oui; enregistrer(); })}
       {@render ligne('Chercher une nouvelle version du Copilote', 'À l\'ouverture, sur GitHub. Rien ne s\'installe sans ton clic.', reglages.auto.maj, (oui) => { reglages.auto.maj = oui; enregistrer(); })}
