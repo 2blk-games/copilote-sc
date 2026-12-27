@@ -31,6 +31,24 @@ describe('annonces', () => {
     expect(v.relever(etat({ vaisseau: vaisseau(), vol: vol({ train: 'sorti' }) }), T + 200, regle())).toEqual([]);
   });
 
+  it('dit le mode du poste, sans répéter « Combat » ni « Navigation »', () => {
+    const e = (operateur: string | null, modeMaitre = 'scm', p: Partie = {}) => etat({ operateur, vaisseau: vaisseau({ modeMaitre }), vol: vol(), ...p });
+    const dit = (a: EtatDirect, b: EtatDirect, r = regle()) => { const v = new Veilleur(); v.relever(a, T, r); return v.relever(b, T + 100, r).map((d) => d.phrase.court); };
+    expect(dit(e('vol'), e('minage'))).toEqual(['Minage.']);
+    expect(dit(e('minage'), e('vol'))).toEqual(['Vol.']);
+    expect(dit(e('minage'), e('recuperation'))).toEqual(['Récupération.']);
+    // L'annonce du mode du vaisseau parle déjà.
+    expect(dit(e('minage'), e('vol', 'nav'))).toEqual(['Navigation.']);
+    expect(dit(e('vol'), e('combat'))).toEqual([]);
+    expect(dit(e('combat'), e('vol'))).toEqual([]);
+    expect(dit(e('vol'), e('quantum', 'nav'))).toEqual(['Navigation.']);
+    // S'asseoir n'est pas changer de mode, et le jeu peut ne rien dire.
+    expect(dit(e(null), e('minage'))).toEqual([]);
+    expect(dit(e('vol', 'scm', { contexte: 'equipage' }), e('minage'))).toEqual([]);
+    expect(dit(e('vol'), e('minage'), regle('bavard', { choix: { poste: false } }))).toEqual([]);
+    expect(dit(e('vol'), e('minage'), regle('discret', { choix: { poste: true } }))).toEqual(['Minage.']);
+  });
+
   it('se tait quand le jeu ne donne pas l\'hydrogène, moteurs coupés', () => {
     const dit = (hydrogene: number | null) => new Veilleur().relever(etat({ vaisseau: vaisseau(), vol: vol({ hydrogene }) }), T, regle()).map((d) => d.id);
     expect(dit(null)).not.toContain('hydrogene');

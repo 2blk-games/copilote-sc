@@ -1,0 +1,18 @@
+{
+  "id": "voix-mode-minage",
+  "titre": "Le Copilote annonce aussi le mode minage",
+  "resume": "La voix dit « Minage », « Récupération », « Scan », « Missiles » ou « Ravitaillement » quand ton poste change de mode, puis « Vol » au retour. Elle le lit dans le jeu : ça marche avec ou sans Joystick Gremlin.",
+  "etapes": [
+    "Dans Paramètres › Voix, au niveau Bavard, ou en cochant « Mode minage, récupération, scan, missiles, et retour au vol » dans la liste des annonces, clique Écouter.",
+    "Dans un vaisseau de minage, passe en mode minage : tu dois entendre « Minage », une seule fois.",
+    "Reviens au vol : tu dois entendre « Vol », ou « Navigation » si tu passes en navigation.",
+    "Décoche l'annonce : elle doit se taire, et « Navigation » et « Combat » continuer."
+  ],
+  "pr": null,
+  "idee": null,
+  "entre_le": "2026-12-27",
+  "version_test": null,
+  "publie_dans": null,
+  "confirme_le": null,
+  "corriger": null
+}
