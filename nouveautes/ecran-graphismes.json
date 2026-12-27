@@ -1,0 +1,17 @@
+{
+  "id": "ecran-graphismes",
+  "titre": "Écran Graphismes",
+  "resume": "L'app reconnaît ton PC, dit ce qui retient tes images par seconde et propose trois points de départ. Un essai mesure avant et après.",
+  "etapes": [
+    "Ouvre l'écran Graphismes et lis ce qu'il conseille.",
+    "Lance l'essai de deux minutes, coupe la VSync, puis refais l'essai.",
+    "Les images par seconde affichées doivent correspondre à ce que tu vois en jeu."
+  ],
+  "pr": 52,
+  "idee": null,
+  "entre_le": "2026-12-27",
+  "version_test": null,
+  "publie_dans": "0.12.0",
+  "confirme_le": null,
+  "corriger": null
+}

@@ -1,0 +1,17 @@
+{
+  "id": "voix-annonces",
+  "titre": "Le Copilote annonce ce qui compte",
+  "resume": "Il dit à voix haute les dangers, les blessures, la fin d'un saut, le train, le carburant et les missions. Tout est coupé au départ.",
+  "etapes": [
+    "Dans Paramètres › Voix, allume « Le Copilote parle » et clique Écouter.",
+    "Télécharge la voix naturelle (129 Mo) et écoute les dix timbres.",
+    "Fais un saut au niveau Normal : parle-t-il trop, pas assez, au mauvais moment ?"
+  ],
+  "pr": 55,
+  "idee": null,
+  "entre_le": "2026-12-27",
+  "version_test": null,
+  "publie_dans": "0.12.0",
+  "confirme_le": null,
+  "corriger": null
+}

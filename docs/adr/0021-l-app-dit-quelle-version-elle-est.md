@@ -1,6 +1,6 @@
 # 0021 · L'app dit quelle version elle est, et d'où elle vient
 
-Statut : acceptée (23 décembre 2026). Demande de Nate : « ce serait bien d'avoir quelque part dans l'application la version sur laquelle on tourne […] je ne sais pas du tout si j'ai la bonne version ou non ». Il alterne entre les versions publiées et les installeurs d'essai, et deux installeurs d'essai peuvent porter le même numéro de version.
+Statut : acceptée (23 décembre 2026), complétée par l'ADR 0035 (numéro et mise à jour des versions de test). Demande de Nate : « ce serait bien d'avoir quelque part dans l'application la version sur laquelle on tourne […] je ne sais pas du tout si j'ai la bonne version ou non ». Il alterne entre les versions publiées et les installeurs d'essai, et deux installeurs d'essai peuvent porter le même numéro de version.
 
 ## Décision
 

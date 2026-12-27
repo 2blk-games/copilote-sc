@@ -1,6 +1,6 @@
 # 0010 · Mise à jour automatique depuis les versions GitHub
 
-Statut : acceptée (22 décembre 2026, demande de Nate ; il a choisi de rendre le dépôt public plutôt qu'un dépôt de versions à part)
+Statut : acceptée, complétée par l'ADR 0035 pour les versions de test (22 décembre 2026, demande de Nate ; il a choisi de rendre le dépôt public plutôt qu'un dépôt de versions à part)
 
 ## Contexte
 

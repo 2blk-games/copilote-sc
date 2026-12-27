@@ -300,6 +300,16 @@
   depend_de: {}
   tests: [app/tests/version.test.ts]
   notes: "ADR 0021. Indépendant du jeu. Vérifié par tests et en images (essai, publiée, mise à jour disponible). À voir sur un vrai installeur : le numéro rendu par Tauri et les variables posées par la CI."
+- id: app.versions_test
+  nom: Versions de test à part de la version publique, retour à la version publique et liste de ce qui reste à essayer
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-27
+  verifie_par: [tests]
+  depend_de: {}
+  tests: [app/tests/nouveautes.test.ts, app/tests/version.test.ts, app/src-tauri/src/versions.rs]
+  notes: "ADR 0035. Indépendant du jeu. Vérifié par tests et en images. À voir sous Windows : passage d'un essai au suivant et retour à la version publique."
 - id: missions.ecran
   nom: Écran Missions (étapes d'avance, objets et où les trouver, arrêt groupé, livraison) et version courte sur le téléphone
   cycle: experimental

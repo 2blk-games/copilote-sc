@@ -1,0 +1,17 @@
+{
+  "id": "trajet-vers-le-jeu",
+  "titre": "Destination collée dans la carte du jeu",
+  "resume": "Quand tu suis un trajet, le Copilote prépare le nom de la destination : il reste à le coller dans la recherche de la carte du jeu.",
+  "etapes": [
+    "Trace un trajet dans la Carte du Copilote.",
+    "Ouvre la carte du jeu depuis ce trajet, puis fais Ctrl + V dans sa recherche.",
+    "Le bon lieu doit sortir."
+  ],
+  "pr": 36,
+  "idee": null,
+  "entre_le": "2026-12-27",
+  "version_test": null,
+  "publie_dans": "0.12.0",
+  "confirme_le": null,
+  "corriger": null
+}
