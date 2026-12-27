@@ -10,6 +10,7 @@ use cpal::{FromSample, SampleFormat, SizedSample};
 use serde_json::json;
 
 use crate::appareils::{self, Resultat};
+use crate::panne::sans_gravite;
 use crate::protocole::{emettre, erreur, Bip};
 use crate::son;
 
@@ -84,7 +85,12 @@ where
                 trame.fill(T::from_sample(t.suivant()));
             }
         },
-        move |_| panne.lock().unwrap().casse = true,
+        move |e| {
+            // Un simple accroc ne coupe pas la phrase.
+            if !sans_gravite(e.kind()) {
+                panne.lock().unwrap().casse = true;
+            }
+        },
         Some(Duration::from_secs(3)),
     )
 }

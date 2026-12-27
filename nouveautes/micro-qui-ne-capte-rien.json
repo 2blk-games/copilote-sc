@@ -1,0 +1,17 @@
+{
+  "id": "micro-qui-ne-capte-rien",
+  "titre": "Le micro n'est plus coupé au premier accroc",
+  "resume": "Avec certains micros USB, surtout ceux des webcams, le Copilote arrêtait l'écoute aussitôt. Il continue maintenant, et quand un micro ne marche vraiment pas, il dit pourquoi et quoi faire.",
+  "etapes": [
+    "Dans Paramètres › Voix, choisis le micro de ta webcam.",
+    "Dans « Essaie ici », tiens le bouton, attends que la barre bouge, dis « Sors le train », relâche : ta phrase doit s'afficher.",
+    "Si ça échoue encore, lis l'encadré sous le bouton : il donne la cause et les mots de Windows. Copie-les dans ton avis."
+  ],
+  "pr": 72,
+  "idee": null,
+  "entre_le": "2026-12-27",
+  "version_test": null,
+  "publie_dans": null,
+  "confirme_le": null,
+  "corriger": null
+}

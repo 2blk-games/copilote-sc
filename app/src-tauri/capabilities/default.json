@@ -12,7 +12,13 @@
     "core:window:allow-set-always-on-top",
     "core:window:allow-set-content-protected",
     "dialog:allow-open",
-    "opener:allow-open-url",
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [
+        { "url": "ms-settings:privacy-microphone" },
+        { "url": "ms-settings:sound" }
+      ]
+    },
     "opener:allow-default-urls",
     "updater:default",
     "process:allow-restart"

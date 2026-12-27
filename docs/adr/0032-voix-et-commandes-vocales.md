@@ -28,6 +28,16 @@ L'app avait huit alertes lues par la voix de Windows, en tout ou rien. Nate veut
 
 Sur 900 phrases dites par des **voix de synthèse** : 294 bien comprises sur 300 sans bruit, 290 avec un bruit léger, 262 avec un bruit fort ; les autres ont été refusées, aucune n'a lancé la mauvaise commande. Sur 75 phrases hors sujet, deux ou trois lancent une commande au niveau Normale, aucune au niveau Stricte. Les variantes d'écriture ont été réglées sur ces mêmes voix : ces chiffres sont donc optimistes.
 
+## Correction du 27 décembre 2026 : le micro coupé au premier accroc
+
+Premier essai de Nate avec le micro de sa webcam C920 : rien d'entendu, « Le micro ne répond plus ». Le moteur arrêtait l'écoute à la moindre erreur signalée par cpal 0.18, y compris celles qui n'arrêtent pas le son (`Xrun`, un trou de quelques millisecondes, que Windows signale souvent au réveil d'un micro USB ; `RealtimeDenied` ; `DeviceChanged`). La sortie audio avait le même défaut. Désormais :
+
+- ces signalements sont comptés (`accrocs`) et l'écoute continue ;
+- une vraie panne rouvre le micro une fois, sauf si Windows le refuse ou s'il a disparu ;
+- l'écran dit la cause (refusé, débranché, déjà pris, muet, trop faible…), quoi faire, et les mots de Windows ; la cause va au journal (`commande_vocale`, `panne_micro`).
+
+La cause est lue dans le code et concorde avec l'essai, mais seule une nouvelle version essayée sur ce PC peut la confirmer.
+
 ## Conséquences
 
 - Environ 0,9 Go de mémoire quand les deux modèles sont chargés. Ils ne le sont que si les commandes sont allumées et le jeu présent, ou l'écran Voix ouvert.

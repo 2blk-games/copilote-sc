@@ -314,8 +314,9 @@ export function poserFauxTauri({ commandes, binaires, etiquette, stockage = {}, 
         const o = args.ordre, dit = (m, ms) => setTimeout(() => envoyer('voix', m), ms);
         if (o.op === 'charger') dit({ ev: 'pret', quoi: o.quoi }, 30);
         if (o.op === 'appareils') dit({ ev: 'appareils', micros: [{ id: 'm1', nom: 'Microphone (HD Pro Webcam C920)' }], sorties: [{ id: 's1', nom: 'Casque (USB Audio)' }], micro_windows: 'Microphone (HD Pro Webcam C920)', sortie_windows: 'Casque (USB Audio)' }, 20);
+        if (o.op === 'ecouter' && phrase?.startsWith('panne:')) { dit({ ev: 'erreur', quoi: 'micro', cause: phrase.slice(6), message: 'Access is denied. (os error -2147024891)' }, 20); return null; }
         if (o.op === 'ecouter') { dit({ ev: 'micro', ouvert: true }, 20); dit({ ev: 'niveau', v: 0.09 }, 40); }
-        if (o.op === 'fin') { dit({ ev: 'micro', ouvert: false }, 10); dit({ ev: 'entendu', texte: phrase, confiance: 0.94 }, 40); }
+        if (o.op === 'fin' && !phrase?.startsWith('panne:')) { dit({ ev: 'micro', ouvert: false }, 10); dit({ ev: 'entendu', texte: phrase, confiance: 0.94 }, 40); }
         return null;
       }
       if (commande === 'lancement_masquer') commandes.lancement_hidhide = commandes.lancement_masquer;

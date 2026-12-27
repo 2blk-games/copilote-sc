@@ -11,6 +11,7 @@ use serde_json::json;
 use sherpa_onnx::{OfflineRecognizer, OfflineRecognizerConfig, OfflineTransducerModelConfig};
 
 use crate::appareils::{self, Resultat};
+use crate::panne::{sans_gravite, Cause, Panne};
 use crate::protocole::{emettre, erreur};
 use crate::son::{self, CADENCE_ECOUTE};
 
@@ -28,8 +29,11 @@ const DUREE_MAX: Duration = Duration::from_secs(12);
 const TRAINE: Duration = Duration::from_millis(220);
 /// En dessous, le bouton a été effleuré.
 const DUREE_MIN_S: f32 = 0.35;
+const EFFLEURE: Duration = Duration::from_millis(600);
 /// Force sous laquelle le micro n'a rien pris du tout (coupé, mauvais appareil).
 const MUET: f32 = 0.0006;
+/// Le micro d'une webcam met parfois plus d'une seconde à se réveiller.
+const REVEIL: Duration = Duration::from_secs(3);
 
 const FILS: i32 = 4;
 
@@ -77,7 +81,9 @@ pub fn transcrire(r: &OfflineRecognizer, x: &[f32], cadence: u32) -> (String, Op
 #[derive(Default)]
 struct Prise {
     son: Vec<f32>,
-    casse: bool,
+    panne: Option<Panne>,
+    /// Trous signalés par Windows, sans gravité.
+    accrocs: u32,
 }
 
 struct Micro {
@@ -87,6 +93,9 @@ struct Micro {
     demande: Instant,
     debut: Option<Instant>,
     lus: usize,
+    voulu: Option<String>,
+    /// Déjà rouvert une fois pendant cet appui.
+    retente: bool,
 }
 
 /// Un pilote peut rendre des valeurs impossibles : la reconnaissance s'arrêterait net dessus.
@@ -124,15 +133,22 @@ where
                     .map(propre),
             );
         },
-        move |_| panne.lock().unwrap().casse = true,
+        move |e| {
+            let mut p = panne.lock().unwrap();
+            if sans_gravite(e.kind()) {
+                p.accrocs += 1;
+            } else {
+                p.panne.get_or_insert_with(|| Panne::from(&e));
+            }
+        },
         Some(Duration::from_secs(3)),
     )
 }
 
-fn ouvrir_micro(voulu: Option<&str>) -> Resultat<Micro> {
+fn ouvrir_micro(voulu: Option<String>) -> Result<Micro, Panne> {
     let demande = Instant::now();
-    let d = appareils::micro(voulu)?;
-    let reglage = d.default_input_config().map_err(|e| e.to_string())?;
+    let d = appareils::micro(voulu.as_deref()).map_err(|e| Panne::nouvelle(Cause::Debranche, e))?;
+    let reglage = d.default_input_config().map_err(|e| Panne::from(&e))?;
     let (format, cadence) = (reglage.sample_format(), reglage.sample_rate());
     let config: cpal::StreamConfig = reglage.into();
     let prise = Arc::new(Mutex::new(Prise::default()));
@@ -142,10 +158,10 @@ fn ouvrir_micro(voulu: Option<&str>) -> Resultat<Micro> {
         SampleFormat::I16 => brancher::<i16>(&d, config, p),
         SampleFormat::I32 => brancher::<i32>(&d, config, p),
         SampleFormat::U8 => brancher::<u8>(&d, config, p),
-        autre => return Err(format!("Format de micro non géré : {autre}")),
+        autre => return Err(Panne::nouvelle(Cause::Format, autre)),
     }
-    .map_err(|e| format!("Micro refusé par Windows : {e}"))?;
-    flux.play().map_err(|e| e.to_string())?;
+    .map_err(|e| Panne::from(&e))?;
+    flux.play().map_err(|e| Panne::from(&e))?;
     Ok(Micro {
         _flux: flux,
         cadence,
@@ -153,7 +169,16 @@ fn ouvrir_micro(voulu: Option<&str>) -> Resultat<Micro> {
         demande,
         debut: None,
         lus: 0,
+        voulu,
+        retente: false,
     })
+}
+
+fn en_panne(p: &Panne) {
+    emettre(&json!({
+        "ev": "erreur", "quoi": "micro", "cause": p.cause.code(), "message": p.detail,
+    }));
+    emettre(&json!({ "ev": "micro", "ouvert": false }));
 }
 
 fn finir(m: Micro, r: Option<&OfflineRecognizer>) {
@@ -162,22 +187,36 @@ fn finir(m: Micro, r: Option<&OfflineRecognizer>) {
         _flux: flux,
         cadence,
         prise,
+        debut,
+        demande,
         ..
     } = m;
     drop(flux);
     emettre(&json!({ "ev": "micro", "ouvert": false }));
-    let x = std::mem::take(&mut prise.lock().unwrap().son);
+    let (x, accrocs) = {
+        let mut p = prise.lock().unwrap();
+        (std::mem::take(&mut p.son), p.accrocs)
+    };
     let duree = x.len() as f32 / cadence as f32;
     let vide = |raison: &str| {
         emettre(
-            &json!({ "ev": "entendu", "texte": "", "raison": raison, "duree_ms": (duree * 1000.0) as u32 }),
+            &json!({ "ev": "entendu", "texte": "", "raison": raison, "duree_ms": (duree * 1000.0) as u32, "accrocs": accrocs }),
         )
     };
+    // Relâché pendant que le micro s'ouvrait encore : ce n'est pas un effleurement.
+    if debut.is_none() && demande.elapsed() > EFFLEURE {
+        return vide("pas_ouvert");
+    }
     if duree < DUREE_MIN_S {
         return vide("court");
     }
     if son::niveau(&x) < MUET {
-        return vide("muet");
+        // Des zéros parfaits : un bouton « muet » ou Windows qui bloque, pas une voix trop basse.
+        return vide(if x.iter().all(|v| *v == 0.0) {
+            "muet"
+        } else {
+            "faible"
+        });
     }
     let Some(r) = r else {
         return vide("pas_pret");
@@ -186,7 +225,7 @@ fn finir(m: Micro, r: Option<&OfflineRecognizer>) {
     let (texte, confiance) = transcrire(r, &x, cadence);
     emettre(&json!({
         "ev": "entendu", "texte": texte, "confiance": confiance,
-        "duree_ms": (duree * 1000.0) as u32, "cadence": cadence, "calcul_ms": debut.elapsed().as_millis() as u64,
+        "duree_ms": (duree * 1000.0) as u32, "cadence": cadence, "accrocs": accrocs, "calcul_ms": debut.elapsed().as_millis() as u64,
     }));
 }
 
@@ -219,9 +258,9 @@ pub fn boucle(rx: Receiver<Ecouter>) {
             }
             Ok(Ecouter::Ouvrir(voulu)) => {
                 micro = None;
-                match ouvrir_micro(voulu.as_deref()) {
+                match ouvrir_micro(voulu) {
                     Ok(m) => micro = Some(m),
-                    Err(e) => erreur("micro", e),
+                    Err(e) => en_panne(&e),
                 }
             }
             Ok(Ecouter::Fin) => {
@@ -238,12 +277,12 @@ pub fn boucle(rx: Receiver<Ecouter>) {
             Err(RecvTimeoutError::Disconnected) => return,
         }
         let Some(m) = &mut micro else { continue };
-        let (casse, force) = {
+        let (mut panne, force) = {
             let p = m.prise.lock().unwrap();
             let neuf = &p.son[m.lus.min(p.son.len())..];
             let force = (!neuf.is_empty()).then(|| son::niveau(neuf));
             m.lus = p.son.len();
-            (p.casse, force)
+            (p.panne.clone(), force)
         };
         if let Some(force) = force {
             // « Ouvert » part au premier son reçu : c'est là, et pas avant, que l'on peut parler.
@@ -255,10 +294,26 @@ pub fn boucle(rx: Receiver<Ecouter>) {
             }
             emettre(&json!({ "ev": "niveau", "v": force }));
         }
-        if casse || (m.debut.is_none() && m.demande.elapsed() > Duration::from_secs(3)) {
+        if m.debut.is_none() && m.demande.elapsed() > REVEIL {
+            panne.get_or_insert_with(|| Panne::nouvelle(Cause::SansSon, "aucun son en 3 s"));
+        }
+        if let Some(p) = panne {
+            let (voulu, rouvrir) = (m.voulu.take(), !m.retente && p.cause.se_retente());
+            // Fermé avant d'être rouvert, sinon il se gênerait lui-même.
             micro = None;
-            erreur("micro", "Le micro ne répond plus.");
-            emettre(&json!({ "ev": "micro", "ouvert": false }));
+            if !rouvrir {
+                en_panne(&p);
+                continue;
+            }
+            match ouvrir_micro(voulu) {
+                Ok(neuf) => {
+                    micro = Some(Micro {
+                        retente: true,
+                        ..neuf
+                    })
+                }
+                Err(e) => en_panne(&e),
+            }
         } else if m.debut.is_some_and(|d| d.elapsed() > DUREE_MAX) {
             emettre(&json!({ "ev": "trop_long" }));
             finir(micro.take().expect("micro ouvert"), modele.as_ref());
