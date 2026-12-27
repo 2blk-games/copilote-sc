@@ -156,7 +156,8 @@ impl Oxygene {
             .releves
             .iter()
             .any(|(d, p)| t - d <= FENETRE_OXYGENE_S / 2.0 && *p > part + 1e-6);
-        (bouge && baisse >= BAISSE_MIN && duree >= OBSERVATION_MIN_S).then(|| part * duree / baisse)
+        (bouge && baisse >= BAISSE_MIN && duree >= OBSERVATION_MIN_S)
+            .then_some(part * duree / baisse)
     }
 }
 
