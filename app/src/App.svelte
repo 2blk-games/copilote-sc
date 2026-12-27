@@ -139,7 +139,7 @@
           etat={etat.connexions.gamelog === 'lecture' ? 'ok' : 'arret'} />
         <EtatConnexion libelle={libelleTele} etat={tele === 'connectee' ? 'ok' : tele === 'refusee' ? 'attention' : 'arret'} />
         {#if etat.versionJeu}<EtatConnexion libelle={'Jeu ' + etat.versionJeu} etat="ok" />{/if}
-        <button type="button" class="version" title="{versionVue.phrase} Clique pour le détail." onclick={() => aller('parametres', 'reglages')}>
+        <button type="button" class="version" title="{versionVue.phrase} Clique pour le détail." onclick={() => aller('parametres', 'versions')}>
           <span>{versionVue.numero}</span>
           {#if versionVue.mot}<span class={['mot', versionVue.ton]}>{versionVue.mot}</span>{/if}
         </button>

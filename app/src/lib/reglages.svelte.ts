@@ -25,9 +25,11 @@ export interface Reglages {
   outils: Outils;
   /** Ce que l'app vérifie avant un départ, et si elle décoche la liste du joueur une fois en l'air. */
   depart: ReglagesDepart & { decocher: boolean };
+  /** Recevoir les versions de test (ADR 0037). null = jamais choisi : oui dans une version de test, non sinon. */
+  versionsTest: boolean | null;
 }
 
-const DEFAUT: Reglages = { ongletAuto: true, masques: {}, hud: { actif: false, ancre: 'haut-droite', marge: 32, forme: 'complet' }, raccourcis: {}, boutons: DEFAUT_BOUTONS, outils: { sticks: null, webcam: null }, depart: { ...REGLAGES_DEPART, decocher: true } };
+const DEFAUT: Reglages = { ongletAuto: true, masques: {}, hud: { actif: false, ancre: 'haut-droite', marge: 32, forme: 'complet' }, raccourcis: {}, boutons: DEFAUT_BOUTONS, outils: { sticks: null, webcam: null }, versionsTest: null, depart: { ...REGLAGES_DEPART, decocher: true } };
 
 function lire(): Reglages {
   try {

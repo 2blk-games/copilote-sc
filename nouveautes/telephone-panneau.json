@@ -1,0 +1,17 @@
+{
+  "id": "telephone-panneau",
+  "titre": "Panneau tactile sur téléphone",
+  "resume": "Un téléphone relié au PC montre l'essentiel, suit ce que tu fais et garde son écran allumé.",
+  "etapes": [
+    "Dans Paramètres › Téléphone, allume le panneau et scanne le code avec ton téléphone.",
+    "Joue quelques minutes : l'écran doit rester allumé et changer de page avec la situation.",
+    "Sur la page Actions, les noms doivent être entiers."
+  ],
+  "pr": 49,
+  "idee": null,
+  "entre_le": "2026-12-27",
+  "version_test": null,
+  "publie_dans": "0.12.0",
+  "confirme_le": null,
+  "corriger": null
+}

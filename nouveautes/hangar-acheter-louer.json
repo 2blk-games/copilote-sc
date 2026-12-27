@@ -1,0 +1,17 @@
+{
+  "id": "hangar-acheter-louer",
+  "titre": "Hangar : où acheter, où louer, soins et vivres",
+  "resume": "Le Hangar dit où acheter ou louer un vaisseau, une arme ou une armure et à quel prix, et ajoute les vues Soins et Vivres.",
+  "etapes": [
+    "Dans le Hangar, tape « herm » dans la liste Vaisseau.",
+    "Regarde un prix, puis compare-le avec celui de la boutique en jeu.",
+    "Ouvre les vues Soins et Vivres."
+  ],
+  "pr": 47,
+  "idee": null,
+  "entre_le": "2026-12-27",
+  "version_test": null,
+  "publie_dans": "0.12.0",
+  "confirme_le": null,
+  "corriger": null
+}
