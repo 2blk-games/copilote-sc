@@ -9,7 +9,7 @@
     "Dans l'espace, loin d'une planète, la tuile Altitude doit montrer un tiret et « aucun sol dessous ».",
     "Trace un trajet vers une station dans la Carte et saute : le trajet doit dire « En saut » au lieu de te demander encore de la viser."
   ],
-  "pr": null,
+  "pr": 62,
   "idee": "fausses-alertes-vol",
   "entre_le": "2026-12-27",
   "version_test": null,
