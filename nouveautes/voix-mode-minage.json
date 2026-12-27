@@ -8,7 +8,7 @@
     "Reviens au vol : tu dois entendre « Vol », ou « Navigation » si tu passes en navigation.",
     "Décoche l'annonce : elle doit se taire, et « Navigation » et « Combat » continuer."
   ],
-  "pr": null,
+  "pr": 73,
   "idee": null,
   "entre_le": "2026-12-27",
   "version_test": null,
