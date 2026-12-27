@@ -1,6 +1,6 @@
 <script lang="ts">
   // Le PC tel que le jeu le voit, et ce qui retient ses images par seconde.
-  import { Pastille } from '@copilote/ui';
+  import { ListeDeroulante, Pastille } from '@copilote/ui';
   import type { Constat, Limite } from '@copilote/graphismes';
   import { graphismes as g } from '../lib/graphismes.svelte';
   import { nav } from '../lib/navigation.svelte';
@@ -8,10 +8,11 @@
   const m = $derived(g.vue?.materiel ?? null);
   const d = $derived(g.diagnostic);
   const nombre = (x: number, n = 0) => x.toLocaleString('fr-FR', { maximumFractionDigits: n });
-  const go = (mo: number) => `${nombre(mo / 1024)} Go`;
+  const go = (mo: number) => mo < 1000 ? `${nombre(mo)} Mo` : `${nombre(mo / 1024)} Go`;
   /** Le nom utile, sans les marques déposées ni la fréquence. */
   const court = (nom: string) => nom.replace(/\((R|TM)\)/gi, '').replace(/ CPU.*| with .*| \d+-Core.*/i, '').replace(/\s+/g, ' ').trim();
   const LIMITES: Record<Limite, string> = { memoire: 'La mémoire vidéo', vsync: 'VSync', processeur: 'Le processeur', carte: 'La carte graphique', inconnu: '' };
+  const ECRANS = [{ id: 'null', nom: 'Je ne sais pas' }, { id: 'true', nom: 'Oui' }, { id: 'false', nom: 'Non' }];
   function corriger(c: Constat) { Object.assign(g.valeurs, c.correction!.valeurs); }
   const pret = (c: Constat) => Object.entries(c.correction!.valeurs).every(([id, v]) => g.valeurs[id] === v);
 </script>
@@ -37,9 +38,10 @@
   </div>
 </section>
 
-{#if d.constats.length}
+{#if m || d.constats.length || d.masques}
   <section class="c-plaque">
     <h2>À regarder</h2>
+    {#if !d.constats.length}<p class="doux">Rien à signaler.</p>{/if}
     <ul>
       {#each d.constats as c (c.id)}
         <li>
@@ -53,10 +55,16 @@
               {:else}<button type="button" onclick={() => corriger(c)}>{c.correction.nom}</button>{/if}
             {/if}
             {#if c.outil}<button type="button" class="lien" onclick={() => (nav.vues.graphismes = 'outils')}>Voir les étapes</button>{/if}
+            <button type="button" class="lien" aria-label={`Ne plus dire : ${c.titre}`} onclick={() => g.garder({ masques: [...g.choix.masques, c.id] })}>Ne plus le dire</button>
           </div>
         </li>
       {/each}
     </ul>
+    <div class="bas">
+      <span>Ton écran suit la cadence du jeu (G-SYNC, FreeSync) ?</span>
+      <div class="choix"><ListeDeroulante nom="Écran à cadence variable" choix={ECRANS} bind:value={() => String(g.choix.ecranVariable), (v) => g.garder({ ecranVariable: v === 'null' ? null : v === 'true' })} /></div>
+      {#if d.masques}<button type="button" class="lien" onclick={() => g.garder({ masques: [] })}>Revoir {d.masques > 1 ? `les ${d.masques} conseils masqués` : 'le conseil masqué'}</button>{/if}
+    </div>
   </section>
 {/if}
 
@@ -68,6 +76,9 @@
   dd { margin: 2px 0 0; color: var(--c-texte-fort); }
   .doux, dd.doux { color: var(--c-texte-doux); font-size: var(--t-petit); }
   .cadence { display: grid; gap: 4px; padding-left: var(--e-5); border-left: 1px solid var(--c-trait); }
+  .bas { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-3); padding-top: var(--e-3); color: var(--c-texte-doux); }
+  .bas .choix { flex: 0 0 190px; }
+  .bas .lien { margin-left: auto; }
   h2 { font-size: var(--t-fort); margin: 0; }
   ul { list-style: none; margin: 0; padding: 0; }
   li { display: flex; align-items: center; gap: var(--e-5); padding: var(--e-3) 0; border-bottom: 1px solid var(--c-trait); }

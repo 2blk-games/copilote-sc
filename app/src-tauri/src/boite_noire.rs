@@ -96,7 +96,7 @@ impl Point {
                 .map(|e| e.generateurs_boucliers && e.emetteurs_boucliers),
             mode: v.and_then(|v| v.mode_maitre),
             vitesse: vol.map(|v| v.vitesse_ms),
-            sol: vol.map(|v| v.altitude_radar_m).filter(|m| *m > 0),
+            sol: vol.and_then(|v| v.altitude_radar_m).filter(|m| *m > 0),
             g: vol.and_then(|v| v.g),
             boost: vol.map(|v| v.boost_engage),
             missile: alarmes.map(|a| allume(a.misl)),

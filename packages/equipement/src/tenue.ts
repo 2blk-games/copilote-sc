@@ -51,7 +51,15 @@ export interface BilanTenue {
 }
 
 /** La clé d'une tenue dans l'index des hologrammes : la même que `cle_tenue` dans app/src-tauri/src/hologrammes.rs. */
-export const cleTenue = (pieces: readonly PiecePortee[]) => pieces.map((p) => p.classe).join('+');
+export const cleTenue = (pieces: readonly Pick<PiecePortee, 'classe'>[]) => pieces.map((p) => p.classe).join('+');
+
+/** Ce que l'hologramme porte quand la tenue est inconnue, ou qu'il ne reste rien à montrer. */
+const COMBINAISON = { classe: 'rsi_odyssey_undersuit_01_01_01' };
+/** Les pièces que l'hologramme montre : le même choix que `pieces_montrees` dans app/src-tauri/src/hologrammes.rs. */
+export function piecesMontrees(tenue: readonly PiecePortee[] | null, visageDecouvert: boolean): Pick<PiecePortee, 'classe'>[] {
+  const l = (tenue ?? []).filter((p) => !(visageDecouvert && p.emplacement === 'casque'));
+  return l.length ? l : [COMBINAISON];
+}
 
 /** La fiche d'une classe portée : le paquet range une fiche par modèle, sans la couleur (`…_core_04_01_01` → `…_core_04`). */
 export function ficheDe(paquet: PaquetArmurerie, classe: string): PieceArmure | null {

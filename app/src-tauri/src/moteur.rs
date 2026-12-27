@@ -19,7 +19,7 @@ use tokio::sync::mpsc;
 use crate::boite_noire::{self, BoiteNoire, Perte};
 use crate::config::{dossier_donnees_defaut, Config};
 use crate::controle::{self, Preuves};
-use crate::etat::{EtatDirect, Fusion, PiecePortee};
+use crate::etat::{EtatDirect, Fusion};
 use crate::graphismes::{self, Releveur};
 use crate::secret;
 
@@ -30,6 +30,8 @@ const REVEIL: Duration = Duration::from_millis(250);
 
 /// Tours sans changement avant de générer le modèle d'une tenue : 3 s.
 const TOURS_TENUE_STABLE: u32 = 12;
+/// Puis on regarde toutes les 30 s si le joueur a réenregistré son personnage dans l'éditeur du jeu.
+const TOURS_PERSONNAGE: u32 = 120;
 
 /// La tenue de la partie simulée : une armure moyenne avec un casque léger.
 fn tenue_demo(fusion: &mut Fusion) {
@@ -450,7 +452,7 @@ pub async fn boucle(app: AppHandle, p: Arc<Partage>, mut rx: mpsc::UnboundedRece
         let mut dernier_emis: Option<EtatDirect> = None;
         let mut derniere_classe = String::new();
         // La tenue vue au dernier tour, depuis combien de tours, et si son modèle a été demandé.
-        let mut tenue_vue: (Option<Vec<PiecePortee>>, u32) = (None, 0);
+        let mut tenue_vue: (Vec<String>, Option<String>, u32) = Default::default();
         let mut tour: u64 = 0;
         let mut minuterie = tokio::time::interval(REVEIL);
         minuterie.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
@@ -672,21 +674,26 @@ pub async fn boucle(app: AppHandle, p: Arc<Partage>, mut rx: mpsc::UnboundedRece
             }
             derniere_classe = classe;
             // Tenue : le jeu annonce les pièces une par une, on attend qu'elle ne bouge plus.
-            if tenue_vue.0 == etat.tenue {
-                tenue_vue.1 = tenue_vue.1.saturating_add(1);
+            let (pieces, choix) = {
+                let c = p.config.lock().unwrap();
+                (
+                    crate::hologrammes::pieces_montrees(etat.tenue.as_deref(), c.visage_decouvert),
+                    c.personnage.clone(),
+                )
+            };
+            if tenue_vue.0 == pieces && tenue_vue.1 == choix {
+                tenue_vue.2 = tenue_vue.2.saturating_add(1);
             } else {
-                tenue_vue = (etat.tenue.clone(), 0);
+                tenue_vue = (pieces, choix, 0);
             }
-            if etat.mode == "live"
-                && !config.modeles_sur_demande
-                && tenue_vue.1 == TOURS_TENUE_STABLE
-            {
-                let outils = crate::hologrammes::Outils::depuis(&config, &p.dossier_donnees());
-                if let (Some(outils), Some(t)) = (outils, etat.tenue.as_ref()) {
-                    crate::hologrammes::assurer_tenue(
-                        outils,
-                        t.iter().map(|p| p.classe.clone()).collect(),
-                    );
+            // Tant que le jeu n'a rien dit de la tenue, on attend plus longtemps : elle arrive souvent juste après.
+            let stable = tenue_vue.2 == TOURS_TENUE_STABLE && etat.tenue.is_some()
+                || tenue_vue.2 > 0 && tenue_vue.2.is_multiple_of(TOURS_PERSONNAGE);
+            if etat.mode == "live" && !config.modeles_sur_demande && stable {
+                if let Some(outils) =
+                    crate::hologrammes::Outils::depuis(&config, &p.dossier_donnees())
+                {
+                    crate::hologrammes::assurer_tenue(outils, tenue_vue.0.clone());
                 }
             }
             if dernier_emis.as_ref() != Some(&etat) {

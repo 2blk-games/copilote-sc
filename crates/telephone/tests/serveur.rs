@@ -26,14 +26,20 @@ impl Moteur for Faux {
     }
 }
 
+/// Un serveur à la fois : ils prennent le premier port libre d'une même courte liste, donc celui d'un
+/// test éteint serait repris par son voisin, qui le ferait croire encore ouvert.
+static TOUR: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+
 struct Banc {
     serveur: Serveur,
     registre: Arc<Registre>,
     diffusion: Arc<Diffusion>,
     client: ureq::Agent,
+    _tour: tokio::sync::MutexGuard<'static, ()>,
 }
 
 async fn banc(nom: &str) -> Banc {
+    let tour = TOUR.lock().await;
     let d = std::env::temp_dir().join(format!("copilote-tel-{nom}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);
     let registre = Arc::new(Registre::ouvrir(d.join("telephone.json")));
@@ -63,6 +69,7 @@ async fn banc(nom: &str) -> Banc {
         registre,
         diffusion,
         client,
+        _tour: tour,
     }
 }
 
