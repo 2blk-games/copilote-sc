@@ -21,4 +21,5 @@ export { default as TuileQuantum } from './tuiles/TuileQuantum.svelte';
 export { default as TuileSolde } from './tuiles/TuileSolde.svelte';
 export { default as Hud } from './hud/Hud.svelte';
 export * from './format';
+export { fleches } from './fleches';
 export type * from './types';

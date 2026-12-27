@@ -1,7 +1,7 @@
 <script lang="ts">
   // « Routes » : les meilleurs trajets achat puis vente pour ton vaisseau, ta position et ta mise.
   // À gauche la liste, courte et comparable d'un coup d'œil ; à droite la fiche de la route choisie.
-  import { ListeDeroulante } from '@copilote/ui';
+  import { ListeDeroulante, fleches } from '@copilote/ui';
   import { pastOf, routeKey, type Route } from '@copilote/trading';
   import { analyserHistorique, enregistrerTrading, marche, reglagesTrading as r, trading } from '../lib/marche.svelte';
   import { ecarter, estPrise, prendreRoute, session, valeurSession } from '../lib/session-trading.svelte';
@@ -58,7 +58,7 @@
         </p>
         <div class="tri"><span class="c-legende">Classer par</span><ListeDeroulante nom="Classer par" choix={TRIS} value={r.sort ?? 'eph'} onchange={(id) => { r.sort = id; enregistrerTrading(); }} /></div>
       </div>
-      <ol class="c-defile">
+      <ol class="c-defile" {@attach fleches}>
         {#each lignes as { x, c, prise }, i (cle(x))}
           <li>
             <button type="button" class={['route', tonChance(x.conf), { choisie: courante === x, prise }]} aria-pressed={courante === x} onclick={() => (choisie = cle(x))}>

@@ -2,7 +2,7 @@
   import Apercu3D from './Apercu3D.svelte';
   // Chercher un plan : la liste à gauche, la fiche à droite (recette, contrats qui le donnent, qualité).
   import { untrack } from 'svelte';
-  import { Curseur, Icone, ListeDeroulante, Tuile } from '@copilote/ui';
+  import { Curseur, Icone, ListeDeroulante, Tuile, fleches } from '@copilote/ui';
   import { accesPlan, chercherPlans, effetsQualite, nomDe, possede, type Categorie } from '@copilote/missions';
   import { ACCES, bonusLisible, CATEGORIES, dureeLisible, genreDe, proprieteDe } from '../lib/plans';
   import { donnees, estVisee, filtres, joueur, marquerPossede, mesPlans, recuDuJeu, viser } from '../lib/plans.svelte';
@@ -41,7 +41,7 @@
       <button type="button" class={['petit', { actif: filtres.manquants }]} aria-pressed={filtres.manquants} onclick={() => (filtres.manquants = !filtres.manquants)}>Qui me manquent</button>
     </div>
     <p class="c-legende compte" role="status">{liste.length.toLocaleString('fr-FR')} plan{liste.length > 1 ? 's' : ''}</p>
-    <ul class="liste c-defile">
+    <ul class="liste c-defile" {@attach fleches}>
       {#each liste.slice(0, limite) as p (p.id)}
         {const acces = $derived(accesPlan(d.cat, p.id, mesPlans.rangs))}
         {const mien = $derived(possede(p, joueur()))}

@@ -5,7 +5,7 @@
   // Il se reverrouille après 60 s sans appui.
   // Le menu : les familles à gauche (avec leur picto et leur nombre d'actions), les actions à droite,
   // nommées en français d'après les textes du jeu, une recherche, et des favoris gardés sur ce PC.
-  import { Tuile, Alerte } from '@copilote/ui';
+  import { Tuile, Alerte, fleches } from '@copilote/ui';
   import { etat } from '../lib/etat.svelte';
   import { FAMILLES, filtrerActions, preparerActions, type ActionMenu } from '../lib/actions';
   import { commande, envoyer as envoyerAction, suivreActions } from '../lib/commande.svelte';
@@ -83,7 +83,7 @@
     </div>
 
     <div class="menu">
-      <nav aria-label="Familles d'actions">
+      <nav aria-label="Familles d'actions" {@attach fleches}>
         {#each familles as f (f.id)}
           <button type="button" class={{ famille: true, choisie: !recherche.trim() && f.id === famille }} aria-pressed={!recherche.trim() && f.id === famille}
             onclick={() => { familleChoisie = f.id; recherche = ''; }}>

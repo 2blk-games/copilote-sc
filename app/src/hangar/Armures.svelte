@@ -98,8 +98,8 @@
             <td class="nombre fort">{temp(e.temperature_max_c)}{#if !e.plage_unie}<span class="c-legende"> selon la pièce</span>{/if}</td>
             <td class="nombre">{pct(arret(e.protection ? paquet.protections[e.protection] : undefined))}</td>
             <td class="nombre">{rangement(e.rangement_uscu)}</td>
-            <td class="nombre">{#if cout.vendues}<span class="fort">{aUEC(cout.total)}</span>{#if cout.vendues < e.pieces.length}<span class="c-legende sous">{cout.vendues} pièce{cout.vendues > 1 ? 's' : ''} sur {e.pieces.length}</span>{/if}{:else}<span class="c-legende">{sansPrix() ? '…' : 'Aucun vendeur connu'}</span>{/if}</td>
-            <td><button class="petit" onclick={() => { ouvert = ouvert === e.id ? null : e.id; achete = null; }}>{ouvert === e.id ? 'Fermer' : 'Pièces et boutiques'}</button></td>
+            <td class="nombre">{#if cout.vendues}<span class="fort">{aUEC(cout.total)}</span>{#if cout.vendues < e.pieces.length}<span class="c-legende sous">{cout.vendues} pièce{cout.vendues > 1 ? 's' : ''} sur {e.pieces.length}</span>{/if}{:else if sansPrix()}<span class="c-absent">…</span>{:else}<span class="c-absent" title="Aucun vendeur connu de UEX" aria-label="Aucun vendeur connu">—</span>{/if}</td>
+            <td class="fixe"><button class="petit" onclick={() => { ouvert = ouvert === e.id ? null : e.id; achete = null; }}>{ouvert === e.id ? 'Fermer' : 'Pièces et boutiques'}</button></td>
           </tr>
           {#if ouvert === e.id}
             {#each e.pieces as p (p.id)}

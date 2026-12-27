@@ -4,7 +4,7 @@
   // où l'acheter ou le louer (prix UEX), où le ramasser (tables de butin) ou le miner (gisements).
   // Lecture seule : rien n'est envoyé au jeu, et seule la demande de prix à UEX sort du PC.
   import { onMount } from 'svelte';
-  import { Icone, Onglets, Tuile, formatJour } from '@copilote/ui';
+  import { Icone, Onglets, Tuile, formatJour, fleches } from '@copilote/ui';
   import { chercher, lireFiche, normaliser, ouTrouver, ventes, type Fiche, type GenreFiche, type Trouvaille } from '@copilote/encyclopedie';
   import { chargerEncyclopedie, lIndex, prix, suivrePrix, vue } from '../lib/encyclopedie.svelte';
   import { aUEC } from '../lib/ventes.svelte';
@@ -102,7 +102,7 @@
         {#if cherchee.trim() || vue.genre}
           <p class="c-legende compte" role="status">{liste.length >= 400 ? 'Plus de 400 fiches, précise ta recherche' : `${liste.length.toLocaleString('fr-FR')} fiche${liste.length > 1 ? 's' : ''}`}</p>
         {/if}
-        <ul class="liste c-defile">
+        <ul class="liste c-defile" {@attach fleches}>
           {#each liste.slice(0, limite) as f (f.id)}
             <li>
               <button type="button" class={{ ligne: true, choisie: f.id === fiche?.id }} aria-current={f.id === fiche?.id} onclick={() => ouvrir(f.id)}>
