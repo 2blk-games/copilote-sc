@@ -22,6 +22,24 @@ use parole::Parler;
 use protocole::{emettre, erreur, Ordre, Quoi};
 use sortie::Jouer;
 
+/// Nombre de lettres à changer pour passer de `a` à `b`.
+fn ecart(a: &str, b: &str) -> usize {
+    let b: Vec<char> = b.chars().collect();
+    let mut ligne: Vec<usize> = (0..=b.len()).collect();
+    for (i, x) in a.chars().enumerate() {
+        let mut diagonale = ligne[0];
+        ligne[0] = i + 1;
+        for (j, y) in b.iter().enumerate() {
+            let remplacer = diagonale + usize::from(x != *y);
+            diagonale = ligne[j + 1];
+            ligne[j + 1] = remplacer.min(diagonale + 1).min(ligne[j] + 1);
+        }
+    }
+    ligne[b.len()]
+}
+
+/// Chaque phrase doit revenir à une lettre près sur dix : « sors » et « sort », « carburant » et
+/// « carburants » se disent pareil, et l'app les comprend pareil.
 fn essai(voix: &Path, ecoute: &Path) -> Result<(), String> {
     let tts = parole::ouvrir(voix)?;
     let r = ecoute::ouvrir_modele(ecoute)?;
@@ -49,10 +67,11 @@ fn essai(voix: &Path, ecoute: &Path) -> Result<(), String> {
             b.elapsed().as_millis(),
             confiance.unwrap_or(0.0)
         );
-        justes += usize::from(lettres(p) == lettres(&lu));
+        let (dit, relu) = (lettres(p), lettres(&lu));
+        justes += usize::from(ecart(&dit, &relu) * 10 <= dit.chars().count());
     }
-    println!("{justes} sur {} relues mot pour mot", phrases.len());
-    if justes + 1 < phrases.len() {
+    println!("{justes} sur {} bien relues", phrases.len());
+    if justes < phrases.len() {
         return Err("Le moteur ne se comprend pas lui-même.".into());
     }
     Ok(())
@@ -152,4 +171,17 @@ fn main() {
     }
     // L'app est fermée. Sans attendre les calculs en cours : un installeur peut vouloir ce fichier.
     std::process::exit(0);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::ecart;
+
+    #[test]
+    fn compte_les_lettres_qui_changent() {
+        assert_eq!(ecart("sorsletrain", "sortletrain"), 1);
+        assert_eq!(ecart("carburant", "carburants"), 1);
+        assert_eq!(ecart("", "carte"), 5);
+        assert_eq!(ecart("affichelacarte", "affichelacarte"), 0);
+    }
 }
