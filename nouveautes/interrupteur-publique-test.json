@@ -8,7 +8,7 @@
     "Clique « Test » : elle doit revenir dans la dernière version de test, s'il y en a une plus récente que la publique.",
     "Vérifie que tes réglages n'ont pas bougé."
   ],
-  "pr": null,
+  "pr": 70,
   "idee": null,
   "entre_le": "2026-12-27",
   "version_test": null,
