@@ -2,7 +2,7 @@
 // Partagé par la tuile Journal du tableau de bord et par l'écran Journal. Les genres et leurs champs
 // viennent de crates/gamelog (énumération `Evenement`) et du moteur (solde, lieu, mission suivie, action).
 import { formatDuree, formatEcart, formatNombre } from '@copilote/ui';
-import { NOMS_GRAVITES, NOMS_PARTIES, type EvenementJournal } from '@copilote/domaine';
+import { NOMS_GRAVITES, NOMS_PARTIES, noterPose, NOTES_POSE, type EvenementJournal } from '@copilote/domaine';
 import { nomAction } from './actions';
 import { RACCOURCIS_JEU } from './raccourcis';
 import raccourcis from '../../../donnees/patchs/5.0.0/raccourcis.json';
@@ -29,6 +29,7 @@ const GENRES: Record<string, { nom: string; ton: TonJournal }> = {
   juridiction: { nom: 'Juridiction', ton: 'neutre' },
   armistice: { nom: 'Armistice', ton: 'ok' },
   espace_surveille: { nom: 'Espace surveillé', ton: 'neutre' },
+  pose: { nom: 'Posé', ton: 'ok' },
   vaisseau_quitte: { nom: 'Commandes quittées', ton: 'neutre' },
   blessure: { nom: 'Blessure', ton: 'attention' },
   soin_lit: { nom: 'Soin au lit médical', ton: 'ok' },
@@ -90,6 +91,12 @@ export function detailJournal(e: Pick<EvenementJournal, 'genre' | 'donnees'>, no
       // Le jeu a répondu « ok », mais l'état que l'action doit changer n'a pas bougé.
       const muette = statut === 'ok' && VISIBLES.has(String(d.action)) && !!d.change && typeof d.change === 'object' && !Object.keys(d.change).length;
       return morceaux(typeof d.action === 'string' && nomAction(d.action), statut !== 'ok' && lisible(statut), muette && 'aucun changement vu', d.depuis === 'telephone' && 'depuis le téléphone');
+    }
+    case 'pose': {
+      if (typeof d.descente_ms !== 'number') return '';
+      const nombre = (x: unknown) => (typeof x === 'number' ? x : 0);
+      const note = NOTES_POSE[noterPose({ descenteMs: d.descente_ms, deriveMs: nombre(d.derive_ms), rebonds: nombre(d.rebonds), coquePerdue: nombre(d.coque_perdue) })];
+      return morceaux(note.nom.toLowerCase(), `${d.descente_ms.toLocaleString('fr-FR')} m/s`, !!d.vaisseau && lisible(d.vaisseau), !!d.lieu && lisible(d.lieu));
     }
     case 'achat_boutique':
       return morceaux(typeof d.article === 'string' && `${typeof d.quantite === 'number' && d.quantite > 1 ? `${formatNombre(d.quantite)} × ` : ''}${nommer(d.article)}`, aUEC(d.prix));

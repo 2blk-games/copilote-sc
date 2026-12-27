@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import brut from '../../../donnees/patchs/5.0.0/graphismes.json';
-import { aRemesurer, changements, comparer, completer, conseil, diagnostiquer, faireEssai, limite, nomNiveau, objectifEnPlace, paliersVsync, palier, plafondConseille, regrouper, type Bilan, type Materiel, type Mesure, type Minute, type PaquetGraphismes } from '../src/index';
+import { aRemesurer, changements, comparer, completer, conseil, diagnostiquer, ecartsVoulus, faireEssai, limite, lireChoix, nomNiveau, objectifConseille, objectifEnPlace, outilsPour, paliersVsync, palier, plafondConseille, regrouper, type Bilan, type Materiel, type Mesure, type Minute, type PaquetGraphismes } from '../src/index';
 
 const paquet = brut as unknown as PaquetGraphismes;
 const objectif = (id: string) => paquet.objectifs.liste.find((o) => o.id === id)!;
@@ -29,6 +29,11 @@ describe('conseil', () => {
     expect(palier(paquet, null)).toBe(paquet.paliers.liste[0]);
     expect(conseil(paquet, objectif('beau'), 8000).SysSpec_PlanetVolumetricClouds).toBe(3);
     expect(conseil(paquet, objectif('fluide'), 6000).SysSpec_Fog).toBe(1);
+  });
+  it('part du plus léger pour une carte qui a peu de mémoire', () => {
+    expect(objectifConseille(paquet, 'inconnu', 6144)).toBe('fluide');
+    expect(objectifConseille(paquet, 'inconnu', 8188)).toBe('equilibre');
+    expect(objectifConseille(paquet, 'carte', 16000)).toBe('fluide');
   });
   it('reconnaît le profil en place', () => {
     const v = { ...completer(paquet, {}), ...conseil(paquet, objectif('equilibre'), 11943) };
@@ -76,6 +81,50 @@ describe('ce qui limite', () => {
   });
   it('ne conseille jamais plus que l\'écran', () => {
     expect(plafondConseille({ principalMs: 4, carteMs: 5 }, 60)).toBe(57);
+  });
+  it('sur un écran à cadence fixe, vise un diviseur de sa fréquence', () => {
+    expect(plafondConseille(bilan, 144, false)).toBe(72);
+    expect(plafondConseille(bilan, 60, false)).toBe(60);
+    // 50 images possibles à 60 Hz : le palier du dessous serait 30, mieux vaut ne rien limiter.
+    expect(plafondConseille({ principalMs: 20, carteMs: 12 }, 60, false)).toBeNull();
+    const v = completer(paquet, { VSync: 1, GameTelemetryDebugInfo: 1 });
+    const d = diagnostiquer(paquet, v, pc, [bilan], null, { ecranVariable: false, masques: ['dlss'], voulus: {} });
+    expect(d.constats.map((c) => c.id)).toEqual(['vsync']);
+    expect(d.constats[0].correction).toBeUndefined();
+    expect(d.constats[0].texte).toContain('72 images');
+    expect(d.masques).toBe(1);
+  });
+  it('voit un portable qui joue sur sa petite puce', () => {
+    const d = diagnostiquer(paquet, completer(paquet, { GameTelemetryDebugInfo: 1 }), { ...pc, carte: 'Intel(R) UHD Graphics', vramMo: 128, meilleureCarte: 'NVIDIA GeForce RTX 4060 Laptop GPU', dlssDisponible: false }, []);
+    // Pas de conseil sur les textures d'une puce qui n'est pas la bonne.
+    expect(d.constats.map((c) => c.id)).toEqual(['petite-puce']);
+  });
+});
+
+describe('aides selon la carte', () => {
+  const ids = (carte: string | null) => outilsPour(paquet, carte).map((o) => o.id);
+  it('ne montre que ce que la carte sait faire', () => {
+    expect(ids('NVIDIA GeForce RTX 5070')).toEqual(['cadence', 'dlss', 'smooth-motion']);
+    expect(ids('NVIDIA GeForce RTX 4060 Laptop GPU')).toContain('smooth-motion');
+    expect(ids('NVIDIA GeForce RTX 3060')).toEqual(['cadence', 'dlss']);
+    expect(ids('NVIDIA GeForce GTX 1660 SUPER')).toEqual(['cadence', 'agrandissement']);
+    expect(ids('AMD Radeon RX 9070 XT')).toEqual(['cadence-amd', 'agrandissement', 'fluid-motion']);
+    expect(ids('AMD Radeon RX 6700 XT')).toEqual(['cadence-amd', 'agrandissement', 'fluid-motion-6000']);
+    expect(ids('AMD Radeon(TM) 780M')).toContain('fluid-motion');
+    expect(ids('Radeon RX 580 Series')).toEqual(['cadence-amd', 'agrandissement']);
+    expect(ids('Intel(R) Arc(TM) B580 Graphics')).toEqual(['cadence-intel', 'agrandissement']);
+    expect(ids(null)).toEqual([]);
+  });
+});
+
+describe('choix gardés', () => {
+  it('relit ce qui est bon et oublie le reste', () => {
+    expect(lireChoix(null)).toEqual({ ecranVariable: null, masques: [], voulus: {} });
+    expect(lireChoix({ ecranVariable: false, masques: ['dlss', 3], voulus: { VSync: 0, x: 'y' } })).toEqual({ ecranVariable: false, masques: ['dlss'], voulus: { VSync: 0 } });
+  });
+  it('repère les réglages changés depuis, sans défendre « choisi par le jeu »', () => {
+    const enPlace = completer(paquet, { VSync: 1, SysSpec_Fog: 3, SysSpec_Shading: 2 });
+    expect(ecartsVoulus(paquet, { VSync: 0, SysSpec_Fog: 3, SysSpec_Shading: -1, Inconnu: 2 }, enPlace)).toEqual({ VSync: 0 });
   });
 });
 

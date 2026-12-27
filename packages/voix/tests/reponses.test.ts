@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { EtatDirect } from '@copilote/domaine';
-import { COMMANDES, duree, enLettres, heure, montant, pourCent, repondre, verifierDepart } from '../src/index';
+import { verifierDepart, type EtatDirect } from '@copilote/domaine';
+import { COMMANDES, duree, enLettres, heure, montant, pourCent, repondre } from '../src/index';
 
 const autour = { maintenant: new Date(2026, 11, 27, 18, 5).getTime(), minuteurs: [], phrases: 'courtes' as const };
 const etat = (p: object = {}) => ({ contexte: 'pilote', menuOuvert: false, contrats: [], ...p }) as unknown as EtatDirect;
@@ -32,6 +32,13 @@ describe('réponses', () => {
     const e = etat({ vaisseau: vaisseau({ energie: { ...vaisseau().energie, moteurs: false } }), vol: { hydrogene: 0.3, quantumCarburant: 1 } });
     expect(repondre('depart', e, autour)).toBe('À voir : moteurs éteints et hydrogène à trente pour cent. Tu peux dire : allume les moteurs.');
     expect(repondre('depart', etat({ vaisseau: vaisseau(), vol: { hydrogene: 1, quantumCarburant: 1 } }), autour)).toMatch(/^Tout est bon/);
+  });
+  it('hydrogène inconnu, moteurs coupés : le dit, sans parler de réservoir vide', () => {
+    const v = vaisseau({ energie: { ...vaisseau().energie, moteurs: false } });
+    const e = etat({ vaisseau: v, vol: { hydrogene: null, quantumCarburant: 1 } });
+    expect(repondre('carburant', e, autour)).toBe('Hydrogène inconnu tant que les moteurs sont coupés, quantique cent pour cent.');
+    expect(repondre('depart', e, autour)).toBe('À voir : moteurs éteints. Tu peux dire : allume les moteurs.');
+    expect(repondre('vaisseau', e, autour)).not.toMatch(/hydrogène/i);
   });
   it('sans donnée du jeu, un point de la liste reste inconnu', () => {
     expect(verifierDepart(etat({ vaisseau: { classe: 'X' } })).every((p) => p.bon === null)).toBe(true);

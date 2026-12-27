@@ -2,7 +2,6 @@
   // Trois points de départ, puis chaque réglage du jeu. Tout attend un clic sur « Enregistrer dans le jeu ».
   import { Alerte, ListeDeroulante, Pastille } from '@copilote/ui';
   import { changements, conseil, nomNiveau, objectifConseille, objectifEnPlace, type Reglage } from '@copilote/graphismes';
-  import { api } from '../lib/api';
   import { controle } from '../lib/controle.svelte';
   import { graphismes as g, paquet } from '../lib/graphismes.svelte';
 
@@ -11,7 +10,8 @@
   const nModifs = $derived(Object.keys(modifs).length);
   const enPlace = $derived(objectifEnPlace(paquet, g.enPlace, vram)?.id);
   const choisi = $derived(objectifEnPlace(paquet, g.valeurs, vram)?.id);
-  const conseille = $derived(objectifConseille(g.diagnostic.limite));
+  const conseille = $derived(objectifConseille(paquet, g.diagnostic.limite, vram));
+  const nChanges = $derived(Object.keys(g.changesDepuis).length);
   const version = $derived(controle.faits?.installe?.version ?? g.vue?.bilans[0]?.version ?? null);
   const GOUTS = ['VSync', 'MotionBlur', 'FilmGrain', 'ChromaticAberration', 'GameTelemetryDebugInfo'];
   const niveaux = paquet.reglages.filter((r) => r.type === 'niveau');
@@ -28,6 +28,16 @@
 {/if}
 {#if g.vue?.jeuOuvert}<Alerte>Star Citizen est ouvert. Prépare tes réglages ici, puis ferme-le pour les enregistrer.</Alerte>{/if}
 
+{#if nChanges}
+  <Alerte>
+    <div class="depuis">
+      <span>{nChanges > 1 ? `${nChanges} réglages que tu avais choisis ont changé` : `« ${paquet.reglages.find((r) => r.id in g.changesDepuis)?.nom} », que tu avais choisi, a changé`} depuis, dans le jeu ou par une mise à jour. Le Copilote n'y touche pas sans toi.</span>
+      <button type="button" onclick={() => Object.assign(g.valeurs, g.changesDepuis)}>Reprendre mes choix</button>
+      <button type="button" onclick={() => g.garder({ voulus: {} })}>Garder ceux du jeu</button>
+    </div>
+  </Alerte>
+{/if}
+
 <section>
   <h2>Un point de départ pour ton PC</h2>
   <div class="profils">
@@ -40,7 +50,7 @@
       </button>
     {/each}
   </div>
-  <p class="doux">{vram ? `Niveaux choisis par le Copilote d'après les ${Math.round(vram / 1024)} Go de ta carte.` : 'Lance le jeu une fois : le Copilote choisira les niveaux d\'après la mémoire de ta carte.'} C'est un avis, pas une valeur du jeu : la vue Mesures te dira ce qu'il donne chez toi. VSync et les affaires de goût ne changent pas.</p>
+  <p class="doux">{vram ? `Niveaux choisis par le Copilote d'après les ${vram < 1000 ? `${vram} Mo` : `${Math.round(vram / 1024)} Go`} de ta carte.` : 'Lance le jeu une fois : le Copilote choisira les niveaux d\'après la mémoire de ta carte.'} C'est un avis, pas une valeur du jeu : la vue Mesures te dira ce qu'il donne chez toi. VSync et les affaires de goût ne changent pas.</p>
 </section>
 
 <div class="colonnes">
@@ -72,12 +82,14 @@
      sans couvrir les réglages qu'on lit. -->
 <div class={['pied', { attente: nModifs > 0 }]}>
   <span>{nModifs ? `${nModifs} changement${nModifs > 1 ? 's' : ''} en attente` : 'Rien à enregistrer'}</span>
-  {#if g.vue?.peutRevenir}<button type="button" disabled={g.occupe || g.vue.jeuOuvert} onclick={() => g.ecrire(api.revenirGraphismes, "Tes réglages d'avant le Copilote sont remis.")}>Remettre mes réglages d'avant</button>{/if}
+  {#if g.vue?.peutRevenir}<button type="button" disabled={g.occupe || g.vue.jeuOuvert} onclick={() => g.revenir()}>Remettre mes réglages d'avant</button>{/if}
   <button type="button" disabled={!nModifs || g.occupe} onclick={() => (g.valeurs = { ...g.enPlace })}>Annuler</button>
-  <button type="button" class="principal" disabled={!nModifs || g.occupe || g.vue?.jeuOuvert} onclick={() => g.ecrire(() => api.enregistrerGraphismes(modifs), 'Réglages enregistrés dans le jeu. Ils comptent au prochain lancement.')}>Enregistrer dans le jeu</button>
+  <button type="button" class="principal" disabled={!nModifs || g.occupe || g.vue?.jeuOuvert} onclick={() => g.enregistrer(modifs)}>Enregistrer dans le jeu</button>
 </div>
 
 <style>
+  .depuis { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-3); }
+  .depuis span { flex: 1 1 320px; }
   h2 { font-size: var(--t-fort); margin: 0 0 var(--e-3); }
   .doux { color: var(--c-texte-doux); font-size: var(--t-petit); max-width: 110ch; margin: var(--e-3) 0 0; }
   small { display: block; color: var(--c-texte-discret); font-size: var(--t-legende); }
