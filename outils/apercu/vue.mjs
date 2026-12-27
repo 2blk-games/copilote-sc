@@ -22,7 +22,7 @@ const VUES_PLANS = { plans: 'Plans', wikelo: 'Wikelo', chasse: 'Ma chasse', rang
 const VUES_HANGAR = { equipement: 'Équipement', armes: 'Armes', quantique: 'Quantique', comparer: 'Comparer', marche: 'Acheter, louer', flotte: 'Ma flotte', 'armes-pied': 'Armes à pied', armures: 'Armures', soins: 'Soins', vivres: 'Vivres' };
 const VUES_TRADING = { routes: 'Routes', livraisons: 'Livraisons', loi: 'Loi', journal: 'Carnet de ventes', doc: 'Méthode' };
 const VUES_MINAGE = { casse: 'Casse de roche', pied: 'À pied et au ROC' };
-const VUES_PARAMETRES = { reglages: 'Réglages', visage: 'Webcam et tête', telephone: 'Téléphone', traduction: 'Traduction du jeu', controle: 'Après une mise à jour' };
+const VUES_PARAMETRES = { reglages: 'Réglages', voix: 'Voix', visage: 'Webcam et tête', telephone: 'Téléphone', traduction: 'Traduction du jeu', controle: 'Après une mise à jour' };
 const VUES_GRAPHISMES = { reglages: 'Réglages', mesures: 'Mesures', outils: 'Aller plus loin' };
 const VUES_SESSION = { bilan: 'Bilan', partage: 'Partage', minuteurs: 'Minuteurs', tournee: 'Tournée', affaires: 'Mes affaires', depart: 'Avant de partir', journal: 'Journal' };
 
@@ -52,6 +52,7 @@ const TOURNEE = [
   ['#/lancement', 'vide'], ...['a-faire', 'double', 'sans'].map((setup) => ['#/lancement', 'vide', { setup }]), ['#/lancement', 'vide', { outils: 'aucun' }], ['#/', 'vide', { outils: 'question' }],
   ...['eteint', 'code', 'secours', 'bloque', 'relie'].map((telephone) => ['#/parametres/telephone', 'vide', { telephone }]),
   ['#/session/journal', 'vide'], ['#/parametres/visage', 'vide'], ['#/parametres/visage', 'croisiere'], ['#/parametres/visage', 'vide', { clic: ['Corriger', 'Allumer la webcam'] }], ['#/parametres/traduction', 'vide'], ['#/parametres/traduction', 'croisiere'],
+  ...['coupee', 'annonces', 'telechargement', 'prete'].map((voix) => ['#/parametres/voix', 'croisiere', { voix, clic: voix === 'telechargement' ? ['css=.offre button'] : voix === 'prete' ? ['Tiens et parle', 'css=details:first-of-type summary'] : [] }]), ['#/parametres/voix', 'croisiere', { voix: 'prete', phrase: 'Coupe les moteurs.', clic: ['Tiens et parle'] }],
   ...['installe', 'casse', 'fini'].map((controle) => ['#/parametres/controle', 'vide', { controle }]),
   ...Object.keys(VUES_GRAPHISMES).flatMap((v) => [[`#/graphismes/${v}`, 'croisiere'], [`#/graphismes/${v}`, 'vide', { pc: 'inconnu' }]]), ['#/graphismes/outils', 'vide', { pc: 'reshade' }],
   ['#/commandes', 'croisiere', { clic: ['Gauche', 'css=[data-commande="gachette"] .titre'] }],
@@ -66,6 +67,7 @@ const { values: o } = parseArgs({ options: {
   scene: { type: 'string', default: 'croisiere' }, route: { type: 'string', default: '#/' }, taille: { type: 'string', default: '1600x900' },
   sortie: { type: 'string', default: 'apercu.png' }, tout: { type: 'string' }, filtre: { type: 'string' }, dist: { type: 'string', default: join(RACINE, 'app/dist') },
   clic: { type: 'string', multiple: true, default: [] }, texte: { type: 'string' }, attente: { type: 'string', default: '900' }, maj: { type: 'string' },
+  voix: { type: 'string', default: 'coupee' }, phrase: { type: 'string' },
   assistant: { type: 'boolean', default: false }, 'sans-modele': { type: 'boolean', default: false }, 'sans-commandes': { type: 'boolean', default: false }, 'touche-prise': { type: 'boolean', default: false }, aide: { type: 'boolean', default: false },
   foip: { type: 'string', default: 'active' }, tenue: { type: 'string' }, vaisseau: { type: 'string' }, ia: { type: 'string', default: 'sans' }, setup: { type: 'string', default: 'pret' }, outils: { type: 'string', default: 'tous' }, telephone: { type: 'string', default: 'eteint' }, controle: { type: 'string', default: 'rien' }, pc: { type: 'string', default: 'connu' }, session: { type: 'boolean', default: false }, trajet: { type: 'boolean', default: false }, flotte: { type: 'boolean', default: false }, 'sans-uex': { type: 'boolean', default: false }, hud: { type: 'string' }, fond: { type: 'string', default: 'sombre' }, 'modele-stick': { type: 'string' },
 } });
@@ -141,7 +143,7 @@ async function capturer({ route, scene, taille, sortie, ...plus }) {
     if (u.hostname === 'api.star-citizen.wiki') return r.fulfill({ json: { data: [], meta: { last_page: 1 } }, headers: entetes });
     return r.abort();
   });
-  await page.addInitScript(poserFauxTauri, { ...reponses(RACINE, scene, { maj: p.maj, assistant: p.assistant, sansModele: p['sans-modele'], tenue: !!o.tenue, vaisseau: !!o.vaisseau, sansCommandes: p['sans-commandes'], ia: p.ia, foip: p.foip, setup: p.setup, outils: p.outils, telephone: p.telephone, touchePrise: p['touche-prise'], controle: p.controle, pc: p.pc, session: p.session, trajet: p.trajet, hud: p.hud, modeleStick: !!o['modele-stick'] }), vaisseau: !!o.vaisseau, etiquette: module === 'hud' ? 'hud' : aPart ? `f-${module}` : 'principale' });
+  await page.addInitScript(poserFauxTauri, { ...reponses(RACINE, scene, { maj: p.maj, assistant: p.assistant, sansModele: p['sans-modele'], tenue: !!o.tenue, vaisseau: !!o.vaisseau, sansCommandes: p['sans-commandes'], ia: p.ia, foip: p.foip, setup: p.setup, outils: p.outils, telephone: p.telephone, touchePrise: p['touche-prise'], controle: p.controle, pc: p.pc, voix: p.voix, phrase: p.phrase, session: p.session, trajet: p.trajet, hud: p.hud, modeleStick: !!o['modele-stick'] }), vaisseau: !!o.vaisseau, etiquette: module === 'hud' ? 'hud' : aPart ? `f-${module}` : 'principale' });
   if (scene === 'minage') await page.addInitScript(() => localStorage.setItem('copilote.minage.v1', JSON.stringify({ masse: 6200, resistance: 24, instabilite: 0.3 })));
   if (module === 'plans' && sous && sous !== 'plans') await page.addInitScript((l) => localStorage.setItem('copilote.plans.v1', l), chasse());
   if (module === 'hangar' && sous === 'comparer') await page.addInitScript(() => localStorage.setItem('copilote.comparer.v1', JSON.stringify(['DRAK_Cutlass_Black', 'MISC_Freelancer', 'AEGS_Gladius'])));

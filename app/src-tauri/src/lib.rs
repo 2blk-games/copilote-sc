@@ -1,6 +1,7 @@
 //! Copilote SC : démarrage de l'app, fenêtres et commandes appelées par l'interface.
 
 mod attributs;
+mod boutons;
 mod commandes;
 mod config;
 mod controle;
@@ -511,7 +512,11 @@ fn commande_permise(fenetre: &str, commande: &str) -> bool {
                 && !commande.ends_with("_graphismes")
                 && !matches!(
                     commande,
-                    "regler_hud" | "regler_raccourcis" | "revenir_au_jeu"
+                    "regler_hud"
+                        | "regler_raccourcis"
+                        | "revenir_au_jeu"
+                        | "regler_boutons"
+                        | "poser_sur_le_jeu"
                 )
         }
     }
@@ -571,6 +576,8 @@ pub fn run() {
             hud::regler_hud,
             raccourcis::regler_raccourcis,
             raccourcis::revenir_au_jeu,
+            boutons::regler_boutons,
+            boutons::poser_sur_le_jeu,
             lancement::lancement_gremlin,
             lancement::lancement_ouvrir_gremlin,
             lancement::lancement_fermer_gremlin,
@@ -713,6 +720,8 @@ mod tests {
             "regler_hud",
             "regler_raccourcis",
             "revenir_au_jeu",
+            "regler_boutons",
+            "poser_sur_le_jeu",
             "lancement_masquer",
             "telephone_inviter",
             "voix_action",
@@ -728,6 +737,7 @@ mod tests {
         assert!(!commande_permise("f-ecran", "telephone_inviter"));
         assert!(!commande_permise("f-ecran", "voix_action"));
         assert!(!commande_permise("f-ecran", "regler_raccourcis"));
+        assert!(!commande_permise("f-ecran", "regler_boutons"));
         assert!(commande_permise("f-ecran", "fenetre_focusable"));
         assert!(commande_permise("f-panneau-actions", "declencher_action"));
     }

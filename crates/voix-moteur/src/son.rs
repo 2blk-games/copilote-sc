@@ -4,6 +4,14 @@ use crate::protocole::Bip;
 
 pub const CADENCE_ECOUTE: u32 = 16_000;
 
+fn pgcd(a: u32, b: u32) -> u32 {
+    if b == 0 {
+        a
+    } else {
+        pgcd(b, a % b)
+    }
+}
+
 /// Change la cadence par sinus cardinal fenêtré. En descendant, coupe aussi ce qui ne tient plus
 /// dans la nouvelle cadence, sinon les aigus se replient sur la voix.
 pub fn reechantillonner(x: &[f32], de: u32, vers: u32) -> Vec<f32> {
@@ -11,30 +19,44 @@ pub fn reechantillonner(x: &[f32], de: u32, vers: u32) -> Vec<f32> {
         return x.to_vec();
     }
     const LOBES: f64 = 12.0;
-    let rapport = vers as f64 / de as f64;
-    let coupe = rapport.min(1.0) * 0.95;
+    let coupe = (vers as f64 / de as f64).min(1.0) * 0.95;
     let demi = LOBES / coupe;
-    let n = (x.len() as f64 * rapport).round() as usize;
+    let g = pgcd(de, vers);
+    let (pas, phases) = ((de / g) as usize, (vers / g) as usize);
+    // Les mêmes décalages reviennent toutes les `phases` sorties : un filtre par décalage suffit.
+    let bord = demi.ceil() as isize;
+    let filtres: Vec<Vec<f32>> = (0..phases)
+        .map(|p| {
+            let ecart = (p * pas % phases) as f64 / phases as f64;
+            let poids: Vec<f64> = (-bord..=bord + 1)
+                .map(|k| {
+                    let d = k as f64 - ecart;
+                    if d.abs() >= demi {
+                        return 0.0;
+                    }
+                    let a = std::f64::consts::PI * d * coupe;
+                    let sinus = if a.abs() < 1e-9 { 1.0 } else { a.sin() / a };
+                    sinus * (0.5 + 0.5 * (std::f64::consts::PI * d / demi).cos())
+                })
+                .collect();
+            let somme: f64 = poids.iter().sum();
+            poids.iter().map(|v| (v / somme) as f32).collect()
+        })
+        .collect();
+    let n = (x.len() as u64 * vers as u64 / de as u64) as usize;
     (0..n)
         .map(|i| {
-            let centre = i as f64 / rapport;
-            let debut = (centre - demi).ceil().max(0.0) as usize;
-            let fin = ((centre + demi).floor() as usize).min(x.len() - 1);
-            let (mut somme, mut poids) = (0.0, 0.0);
-            for (j, v) in x.iter().enumerate().take(fin + 1).skip(debut) {
-                let d = j as f64 - centre;
-                let a = std::f64::consts::PI * d * coupe;
-                let sinus = if a.abs() < 1e-9 { 1.0 } else { a.sin() / a };
-                let fenetre = 0.5 + 0.5 * (std::f64::consts::PI * d / demi).cos();
-                let p = sinus * fenetre;
-                somme += p * *v as f64;
-                poids += p;
-            }
-            if poids.abs() < 1e-9 {
-                0.0
-            } else {
-                (somme / poids) as f32
-            }
+            let debut = (i * pas / phases) as isize - bord;
+            filtres[i % phases]
+                .iter()
+                .enumerate()
+                .map(|(k, p)| {
+                    usize::try_from(debut + k as isize)
+                        .ok()
+                        .and_then(|j| x.get(j))
+                        .map_or(0.0, |v| v * p)
+                })
+                .sum()
         })
         .collect()
 }
@@ -126,10 +148,13 @@ mod tests {
             .all(|(a, b)| (a - b).abs() < 0.02));
         // 12 kHz ne tient pas à 16 kHz : il doit disparaître, pas revenir en grave.
         assert!(niveau(&reechantillonner(&note(12_000.0, 48_000), 48_000, 16_000)) < 0.02);
-        assert_eq!(
-            reechantillonner(&note(440.0, 44_100), 44_100, 48_000).len(),
-            48_000
-        );
+        let monte = reechantillonner(&note(440.0, 44_100), 44_100, 48_000);
+        assert_eq!(monte.len(), 48_000);
+        let attendu = note(440.0, 48_000);
+        assert!(monte[1000..40_000]
+            .iter()
+            .zip(&attendu[1000..40_000])
+            .all(|(a, b)| (a - b).abs() < 0.02));
     }
 
     #[test]

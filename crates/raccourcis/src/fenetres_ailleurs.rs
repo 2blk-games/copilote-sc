@@ -9,6 +9,7 @@ pub fn celle_de_devant() -> Option<isize> {
 pub fn mettre_devant(_: isize) -> bool {
     false
 }
+pub fn poser(_: isize) {}
 pub fn rendre(_: isize, _: isize) -> bool {
     false
 }

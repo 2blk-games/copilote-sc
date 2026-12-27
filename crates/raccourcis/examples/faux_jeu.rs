@@ -2,7 +2,7 @@
 //! (`RIDEV_NOHOTKEYS`). Trois programmes : le jeu, le « joueur » qui presse les touches, et l'app.
 //!
 //! Windows n'y refuse jamais de passer une fenêtre devant : les deux secours de `mettre_devant`
-//! (rattachement, pose par-dessus) n'y sont donc pas éprouvés.
+//! (rattachement, pose par-dessus) n'y sont donc pas éprouvés. La pose sans clavier, elle, l'est.
 //!
 //!     cargo run -p raccourcis --example faux_jeu
 
@@ -23,6 +23,7 @@ mod essai {
     use std::ptr::{null, null_mut};
     use std::time::{Duration, Instant};
 
+    use raccourcis::manettes::{Bouton, Choix, Geste, Lecteur, Reglage};
     use raccourcis::{fenetres, Combinaison, Guet};
     use windows_sys::Win32::Foundation::HWND;
     use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
@@ -159,6 +160,17 @@ mod essai {
         let rendu = fenetres::rendre(jeu, moi);
         traiter(Duration::from_millis(300), || {});
         let retour = fenetres::celle_de_devant() == Some(jeu);
+
+        // Depuis un stick : l'app se pose sur le jeu, qui garde le clavier, puis repasse derrière.
+        let dessus =
+            || unsafe { GetWindowLongPtrW(moi as HWND, GWL_EXSTYLE) } & WS_EX_TOPMOST as isize != 0;
+        unsafe { ShowWindow(moi as HWND, SW_MINIMIZE) };
+        fenetres::rendre(jeu, moi);
+        fenetres::poser(moi);
+        traiter(Duration::from_millis(300), || {});
+        let posee = dessus() && unsafe { IsIconic(moi as HWND) } == 0;
+        let garde = fenetres::celle_de_devant() == Some(jeu);
+        let retiree = fenetres::rendre(jeu, moi) && !dessus();
         println!("{role}: jeu devant {devant_avant}/{encore}, remis par Windows {remis}, vus {vus}, SetForegroundWindow seul {simple}, mettre_devant {mis}/{devant}, rendre {rendu}/{retour}");
         unsafe {
             UnregisterHotKey(null_mut(), 1);
@@ -169,7 +181,30 @@ mod essai {
         assert!(devant_avant && encore, "le faux jeu n'était pas devant");
         assert!(mis && devant, "l'app n'est pas passée devant");
         assert!(rendu && retour, "le jeu n'est pas revenu devant");
+        assert!(
+            posee && retiree,
+            "l'app n'est pas posée ({posee}) ou pas retirée ({retiree})"
+        );
+        assert!(garde, "le jeu a perdu le clavier");
         (remis, vus)
+    }
+
+    /// La CI n'a pas de stick : on vérifie que Windows accepte l'abonnement, deux fois de suite.
+    fn sticks() {
+        let l = Lecteur::demarrer(|e| println!("stick : {e:?}")).unwrap();
+        for _ in 0..2 {
+            l.regler(Reglage {
+                choix: vec![Choix {
+                    id: "trading".into(),
+                    bouton: Bouton::lire("js2_button67").unwrap(),
+                    geste: Geste::Court,
+                }],
+                capture: false,
+            })
+            .unwrap();
+            l.regler(Reglage::default()).unwrap();
+        }
+        println!("abonnement aux sticks accepté");
     }
 
     pub fn main() {
@@ -178,6 +213,7 @@ mod essai {
             Some("jeu-qui-coupe") => jeu(true),
             Some("presser") => presser(),
             _ => {
+                sticks();
                 assert_eq!(partie("jeu"), (1, 1));
                 // Le défaut vu chez Nate le 24/12/2026 : Windows ne remet rien, l'état des touches si.
                 assert_eq!(partie("jeu-qui-coupe"), (0, 1));

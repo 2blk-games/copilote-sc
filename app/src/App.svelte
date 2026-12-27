@@ -35,6 +35,7 @@
   import { releverClimats } from './lib/tenue.svelte';
   import { partagerAvecTelephone } from './lib/telephone.svelte';
   import { appliquerHud } from './lib/hud-fenetre';
+  import { suivreBoutons } from './lib/boutons.svelte';
   import { suivreRaccourcis, type Recherche } from './lib/raccourcis.svelte';
   import { enregistrer as enregistrerReglages, reglages } from './lib/reglages.svelte';
   import VueHud from './vues/Hud.svelte';
@@ -95,6 +96,7 @@
         enregistrerReglages();
       });
       suivreRaccourcis(() => palette).catch((e) => console.error('raccourcis', e));
+      suivreBoutons(() => palette).catch((e) => console.error('boutons', e));
       const { config } = await api.lireConfig();
       if (config.masquerCaptures) await getCurrentWindow().setContentProtected(true);
       assistant = !config.assistantFait;

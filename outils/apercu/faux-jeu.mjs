@@ -33,6 +33,8 @@ function commandes(racine) {
       if (quoi) { poser(dev, vjoy, 'Modifier', 'button', n, n + 50); energie(n, quoi, 'increase'); energie(n, quoi, 'max'); energie(n + 50, quoi, 'decrease'); continue; }
       if (dev === 'bbbb' && n === 40) { lier({ carte: 'spaceship_power', id: 'v_engineering_assignment_reset' }, 'js2_button40'); continue; }
       if (n % 7 !== 0) lier(file[k++], `js${vjoy}_button${n}`);
+      // Laissés libres par le jeu : les pages du Copilote (app/src/lib/boutons.ts).
+      if (dev === 'bbbb' && n >= 9 && n <= 17) { poser(dev, vjoy, 'Modifier', 'button', n, n + 50); continue; }
       if (n % 3 === 0) { poser(dev, vjoy, 'Modifier', 'button', n, n + 50); lier(file[k++], `js${vjoy}_button${n + 50}`); }
     }
     for (const n of [1, 2, 3, 4, 5, 6]) poser(dev, vjoy, 'SCM Mode', 'axis', n, n);
@@ -126,6 +128,18 @@ function telephone(cas) {
   return { telephone_etat: vue, telephone_activer: vue, telephone_actions: vue, telephone_retirer: vue, telephone_carnet: null, telephone_inviter: { adresse: 'https://192.168.1.24:29420', directe: cas !== 'secours', qr: { taille, trace } }, telephone_pare_feu: cas === 'bloque' ? 'ferme' : 'ouvert', telephone_ouvrir_pare_feu: 'ouvert' };
 }
 
+/** La voix : `coupee` (rien d'installé), `annonces` (voix de Windows), `telechargement` ou `prete` (tout est là). `phrase` : ce que le moteur « entend ». */
+function voix(cas) {
+  const la = cas === 'prete';
+  return {
+    reglages: cas === 'coupee' ? null : { active: true, niveau: 'normal', moteur: cas === 'annonces' ? 'windows' : 'naturelle', choix: { argent: true }, commandes: { actives: la, phrases: la ? { train_sortir: ['pattes dehors'] } : {} } },
+    commandes: {
+      voix_etat: { moteur: true, telechargement: null, modeles: [{ id: 'voix', taille: 128_774_318, present: la }, { id: 'ecoute', taille: 488_140_948, present: la }] },
+      voix_telecharger: null, voix_annuler_telechargement: null, voix_supprimer: null, voix_arreter: null, voix_ordre: null, voix_action: 'ok', voix_noter: null, voix_touche: null,
+    },
+  };
+}
+
 /** Après une mise à jour du jeu : `rien` (même version), `installe` (pas encore joué), `casse` (deux pannes en jeu) ou `fini`. */
 function controle(cas, racine) {
   const actions = JSON.parse(lire(racine, 'donnees/patchs/5.0.0/actions-telemetrie.json')).actions.map((a) => a.id);
@@ -167,14 +181,17 @@ export function reponses(racine, scene, options = {}) {
   const journal = evenements(maintenant);
   const parGenre = Object.entries(Object.groupBy(journal, (e) => e.genre)).map(([g, l]) => [g, l.length]);
   const vide = scene === 'vide';
+  const parole = voix(options.voix ?? 'coupee');
   const { minutes, essais, ...pc } = graphismes(options.pc ?? 'connu', !vide);
   // Les actions de la démo, lues dans le Rust pour rester à jour avec elle.
   const actions = [...lire(racine, 'crates/telemetrie/src/demo.rs').matchAll(/^\s+\("(\w+)", "([^"]+)"\),$/gm)].map(([, nom, categorie]) => ({ nom, categorie, maintien: nom === 'v_invoke_ping' }));
   return {
     ia: options.ia ?? 'sans',
+    phrase: options.phrase ?? 'Sort le train.',
     stockage: {
       ...(options.session ? { 'copilote.session.v1': JSON.stringify(carnet(maintenant)) } : {}),
       ...(options.trajet ? { 'copilote.trajet.v1': JSON.stringify({ plan: trajet(), arriveLe: null, poseLe: maintenant }) } : {}),
+      ...(parole.reglages ? { 'copilote.voix.v1': JSON.stringify(parole.reglages) } : {}),
       'copilote.reglages.v1': JSON.stringify({
         ...(options.hud ? { hud: { actif: true, ancre: 'haut-droite', marge: 32, forme: options.hud } } : {}),
         ...(options.outils === 'question' ? {} : { outils: { sticks: !['aucun', 'webcam'].includes(options.outils), webcam: !['aucun', 'sticks'].includes(options.outils) } }),
@@ -193,13 +210,13 @@ export function reponses(racine, scene, options = {}) {
       derniers_evenements: vide ? [] : journal,
       stats_journal: vide ? { total: 0, parGenre: [], fichier: 'C:\\Users\\joueur\\AppData\\Local\\CopiloteSC\\journal.sqlite' } : { total: 18_432, parGenre, fichier: 'C:\\Users\\joueur\\AppData\\Local\\CopiloteSC\\journal.sqlite' },
       importer_historique: { fichiers: 12, evenements: 3480 },
-      lire_scan: null, regler_hud: null, regler_raccourcis: options.touchePrise ? [{ id: 'hud', raison: 'prise' }] : [], revenir_au_jeu: null, ...assistantIa(options.ia ?? 'sans'),
+      lire_scan: null, regler_hud: null, regler_raccourcis: options.touchePrise ? [{ id: 'hud', raison: 'prise' }] : [], revenir_au_jeu: null, regler_boutons: null, poser_sur_le_jeu: null, 'plugin:event|emit_to': null, ...assistantIa(options.ia ?? 'sans'),
       hologrammes_index: options.sansModele ? null : { version_jeu: '5.0.0', tenues: options.tenue ? [{ cle: CLE_TENUE, fichier: 'tenue-apercu.glb', rendu: 2 }] : [], vaisseaux: { rsi_hermes: { nom: 'RSI Hermes', fichier: 'rsi_hermes.glb', genre: 'vaisseau', rendu: 2 }, misc_prospector: { nom: 'MISC Prospector', fichier: 'misc_prospector.glb', genre: 'vaisseau' } } },
       generer_hologramme: null,
       modele_stick_present: !!options.modeleStick, telecharger_modele_stick: null,
       etat_commandes: options.sansCommandes ? { fichier: null, erreur: 'Dossier du jeu non choisi', profil: { peripheriques: [], liaisons: [] }, materiel: { sticksThrustmaster: null, gremlin: null }, actuel: null, profils: [], gremlin: null } : commandes(racine),
       ecrire_profil_commandes: 'D:\\Jeux\\StarCitizen\\LIVE\\user\\client\\0\\controls\\mappings\\layout_essai.xml',
-      ...lancement(options.setup ?? 'pret'), ...telephone(options.telephone ?? 'eteint'),
+      ...lancement(options.setup ?? 'pret'), ...telephone(options.telephone ?? 'eteint'), ...parole.commandes,
       actions_jeu: etat.actionsDisponibles ? actions : [],
       declencher_action: 'ok', copier_texte: null, noms_du_jeu: { Stanton_Nyx_JPStation: 'Porte de Nyx', Nyx_Stanton_JPStation: 'Porte de Stanton' },
       lire_graphismes: pc, enregistrer_graphismes: { ...pc, peutRevenir: true }, revenir_graphismes: { ...pc, peutRevenir: false }, mesures_graphismes: { minutes, essais }, // De quoi finir un essai lancé dans les premières secondes (--attente 135000).
@@ -217,7 +234,7 @@ export function reponses(racine, scene, options = {}) {
 }
 
 /** Tourne dans la page, avant l'app. Autonome : rien d'extérieur n'y est visible. */
-export function poserFauxTauri({ commandes, binaires, etiquette, stockage = {}, ia, vaisseau }) {
+export function poserFauxTauri({ commandes, binaires, etiquette, stockage = {}, ia, phrase, vaisseau }) {
   for (const [c, v] of Object.entries(stockage)) if (localStorage.getItem(c) === null) localStorage.setItem(c, v);
   const rappels = new Map(), ecoutes = new Map();
   let n = 0;
@@ -254,6 +271,18 @@ export function poserFauxTauri({ commandes, binaires, etiquette, stockage = {}, 
         envoyer('ia-etape', { genre: 'web', recherches: 1 });
         await new Promise((ok) => setTimeout(ok, ia === 'lent' ? 1e9 : 300));
         if (ia === 'erreur') throw 'La clé API a été refusée par Anthropic. Vérifie-la dans les réglages.';
+      }
+      if (commande === 'voix_telecharger') {
+        envoyer('voix-telechargement', { id: args.id, etape: 'telechargement', part: 0.42 });
+        return new Promise(() => {}); // reste à 42 %, le temps de la capture
+      }
+      if (commande === 'voix_ordre') {
+        const o = args.ordre, dit = (m, ms) => setTimeout(() => envoyer('voix', m), ms);
+        if (o.op === 'charger') dit({ ev: 'pret', quoi: o.quoi }, 30);
+        if (o.op === 'appareils') dit({ ev: 'appareils', micros: [{ id: 'm1', nom: 'Microphone (HD Pro Webcam C920)' }], sorties: [{ id: 's1', nom: 'Casque (USB Audio)' }], micro_windows: 'Microphone (HD Pro Webcam C920)', sortie_windows: 'Casque (USB Audio)' }, 20);
+        if (o.op === 'ecouter') { dit({ ev: 'micro', ouvert: true }, 20); dit({ ev: 'niveau', v: 0.09 }, 40); }
+        if (o.op === 'fin') { dit({ ev: 'micro', ouvert: false }, 10); dit({ ev: 'entendu', texte: phrase, confiance: 0.94 }, 40); }
+        return null;
       }
       if (commande === 'lancement_masquer') commandes.lancement_hidhide = commandes.lancement_masquer;
       if (commande === 'lancement_ouvrir_gremlin') commandes.lancement_gremlin.lance = true;

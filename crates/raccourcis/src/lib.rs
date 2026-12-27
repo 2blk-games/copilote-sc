@@ -8,6 +8,7 @@ pub mod fenetres;
 #[cfg(not(windows))]
 #[path = "fenetres_ailleurs.rs"]
 pub mod fenetres;
+pub mod manettes;
 
 /// Codes de Windows (« virtual keys ») des touches à tenir.
 const MAJ: u16 = 0x10;

@@ -20,7 +20,7 @@ Nate veut des raccourcis clavier pour poser l'interface sur le jeu ou ouvrir l'a
 - Tant que l'app est ouverte, ces touches ne servent plus aux autres programmes, même hors du jeu.
 - Le jeu reçoit aussi la touche : d'où le choix de touches libres.
 - En plein écran exclusif, le jeu se réduit quand l'app passe devant ; le retour le rétablit.
-- Un bouton de stick peut servir de raccourci si Joystick Gremlin y pose la même touche.
+- Un bouton de stick peut servir de raccourci si Joystick Gremlin y pose la même touche. Depuis l'ADR 0031, l'app lit aussi les boutons elle-même.
 
 ## Le jeu coupe les raccourcis de Windows (24 décembre 2026)
 

@@ -7,9 +7,9 @@ use windows_sys::Win32::Foundation::HWND;
 use windows_sys::Win32::System::Threading::{AttachThreadInput, GetCurrentThreadId};
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::GetAsyncKeyState;
 use windows_sys::Win32::UI::WindowsAndMessaging::{
-    GetForegroundWindow, GetWindowThreadProcessId, IsIconic, IsWindow, SetForegroundWindow,
-    SetWindowPos, ShowWindow, HWND_BOTTOM, HWND_NOTOPMOST, HWND_TOPMOST, SWP_NOACTIVATE,
-    SWP_NOMOVE, SWP_NOSIZE, SW_RESTORE,
+    GetForegroundWindow, GetWindowThreadProcessId, IsIconic, IsWindow, IsWindowVisible,
+    SetForegroundWindow, SetWindowPos, ShowWindow, HWND_BOTTOM, HWND_NOTOPMOST, HWND_TOPMOST,
+    SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SW_RESTORE, SW_SHOWNOACTIVATE,
 };
 
 const SANS_BOUGER: u32 = SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE;
@@ -43,6 +43,17 @@ pub fn mettre_devant(f: isize) -> bool {
         let place = if devant { HWND_NOTOPMOST } else { HWND_TOPMOST };
         SetWindowPos(h, place, 0, 0, 0, 0, SANS_BOUGER);
         devant
+    }
+}
+
+/// Pose `f` par-dessus tout sans lui donner le clavier : le jeu le garde, donc les sticks aussi.
+pub fn poser(f: isize) {
+    let h = f as HWND;
+    unsafe {
+        if IsIconic(h) != 0 || IsWindowVisible(h) == 0 {
+            ShowWindow(h, SW_SHOWNOACTIVATE);
+        }
+        SetWindowPos(h, HWND_TOPMOST, 0, 0, 0, 0, SANS_BOUGER);
     }
 }
 

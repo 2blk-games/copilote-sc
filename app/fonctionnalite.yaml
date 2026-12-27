@@ -428,3 +428,15 @@
     donnees: [patchs/5.0.0/commandes.json]
   tests: [app/tests/raccourcisJeu.test.ts, app/src-tauri/src/raccourcis.rs, crates/raccourcis/src/lib.rs, crates/raccourcis/examples/faux_jeu.rs]
   notes: "ADR 0026. Touches d'origine absentes des 745 commandes de la 5.0 (test) et des touches de Nate (relevé du 24/12/2026). Réglage vu en images. Premier essai en jeu le 24/12/2026 (0.11.9) : sans effet, le jeu coupe RegisterHotKey ; un guet de l'état des touches s'y ajoute, essayé sous Windows avec un faux jeu. À vérifier en jeu : passage devant et retour au jeu en Plein écran et en Fenêtré sans bordure, HUD affiché par la touche."
+- id: app.boutons_sticks
+  nom: Pages du Copilote, HUD et passage devant le jeu sur les boutons libres des sticks, réglables et coupables
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-27
+  verifie_par: [tests]
+  depend_de:
+    fichiers_jeu: [user/client/0/Profiles/default/actionmaps.xml]
+    donnees: [patchs/5.0.0/commandes.json]
+  tests: [app/tests/boutons.test.ts, app/src-tauri/src/boutons.rs, crates/raccourcis/src/manettes.rs, crates/raccourcis/examples/faux_jeu.rs]
+  notes: "ADR 0031. Vérifié le 27/12/2026 sur un vrai profil Joystick Gremlin R15 pour deux SOL-R 2 et son actionmaps.xml : les douze boutons d'origine sont émis et libres. Sur le même PC, Windows montre bien vJoy 1 (128 boutons) et vJoy 2 (127) à un programme ordinaire. Écrans et effets vus dans l'aperçu. À vérifier en jeu : lecture quand Star Citizen est devant, page posée sur le jeu en Plein écran, sticks toujours actifs, fermeture par le même bouton."

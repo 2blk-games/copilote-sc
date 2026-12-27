@@ -89,6 +89,15 @@ struct Micro {
     lus: usize,
 }
 
+/// Un pilote peut rendre des valeurs impossibles : la reconnaissance s'arrêterait net dessus.
+fn propre(v: f32) -> f32 {
+    if v.is_finite() {
+        v.clamp(-1.0, 1.0)
+    } else {
+        0.0
+    }
+}
+
 fn brancher<T>(
     d: &cpal::Device,
     c: cpal::StreamConfig,
@@ -99,15 +108,20 @@ where
     f32: FromSample<T>,
 {
     let voies = c.channels.max(1) as usize;
+    // Jamais plus que la durée permise en mémoire, même si le pilote du micro s'emballe.
+    let place = c.sample_rate as usize * (DUREE_MAX.as_secs() as usize + 1);
     let panne = Arc::clone(&p);
     d.build_input_stream(
         c,
         move |entree: &[T], _: &cpal::InputCallbackInfo| {
             let mut p = p.lock().unwrap();
+            let reste = place.saturating_sub(p.son.len());
             p.son.extend(
                 entree
                     .chunks(voies)
-                    .map(|t| t.iter().map(|v| f32::from_sample(*v)).sum::<f32>() / t.len() as f32),
+                    .take(reste)
+                    .map(|t| t.iter().map(|v| f32::from_sample(*v)).sum::<f32>() / t.len() as f32)
+                    .map(propre),
             );
         },
         move |_| panne.lock().unwrap().casse = true,
@@ -172,7 +186,7 @@ fn finir(m: Micro, r: Option<&OfflineRecognizer>) {
     let (texte, confiance) = transcrire(r, &x, cadence);
     emettre(&json!({
         "ev": "entendu", "texte": texte, "confiance": confiance,
-        "duree_ms": (duree * 1000.0) as u32, "calcul_ms": debut.elapsed().as_millis() as u64,
+        "duree_ms": (duree * 1000.0) as u32, "cadence": cadence, "calcul_ms": debut.elapsed().as_millis() as u64,
     }));
 }
 
@@ -236,7 +250,7 @@ pub fn boucle(rx: Receiver<Ecouter>) {
             if m.debut.is_none() {
                 m.debut = Some(Instant::now());
                 emettre(
-                    &json!({ "ev": "micro", "ouvert": true, "ms": m.demande.elapsed().as_millis() as u64 }),
+                    &json!({ "ev": "micro", "ouvert": true, "cadence": m.cadence, "ms": m.demande.elapsed().as_millis() as u64 }),
                 );
             }
             emettre(&json!({ "ev": "niveau", "v": force }));
@@ -249,5 +263,18 @@ pub fn boucle(rx: Receiver<Ecouter>) {
             emettre(&json!({ "ev": "trop_long" }));
             finir(micro.take().expect("micro ouvert"), modele.as_ref());
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::propre;
+
+    #[test]
+    fn les_valeurs_impossibles_deviennent_du_silence() {
+        assert_eq!(propre(f32::NAN), 0.0);
+        assert_eq!(propre(f32::INFINITY), 0.0);
+        assert_eq!(propre(-3.0), -1.0);
+        assert_eq!(propre(0.25), 0.25);
     }
 }

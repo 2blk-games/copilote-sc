@@ -4,6 +4,7 @@
 
 Validée pour le jeu : 5.0.0 par tests et en images. Pas encore essayée en jeu. Les durées et le carburant de la vue Quantique sont des estimations.
 
+- Pages sur les sticks : ouvre Trading, Minage, Hangar, Plans, Missions ou la Carte depuis un bouton libre de tes sticks, sans lâcher le vaisseau. La page se pose sur le jeu et le même bouton la referme ; la molette crantée fait défiler les pages, et son appui ouvre celle qui va avec ce que tu fais. Chaque bouton se change en le pressant dans Paramètres, ou tout se coupe d'un interrupteur. Ton profil Joystick Gremlin et tes commandes du jeu ne changent pas, et l'écran Commandes montre où sont ces raccourcis.
 - FOIP et suivi de la tête : le Copilote ne les rallume plus. « Préparer et lancer » les réactivait à chaque fois, même coupés exprès. Coupés, ils sont maintenant un choix normal, sans rien à régler. Deux interrupteurs séparés les activent ou les coupent en un clic, jeu fermé, dans Paramètres › Webcam et tête et dans Lancement.
 - Webcam et tête : les touches pour couper le suivi, recentrer et recalibrer s'affichent à leur place sur tes sticks. Une action sans bouton se pose avec « Mettre sur un stick ».
 - Nouvel écran Graphismes : l'app reconnaît ta carte graphique, ton processeur et ton écran, et dit ce qui retient tes images par seconde (VSync, processeur, carte graphique ou mémoire vidéo). Trois points de départ (Fluide, Équilibré, Beau) s'adaptent à ta carte, et chaque réglage du jeu s'ajuste un par un. Rien n'est écrit sans ton clic, jeu fermé, et tes réglages d'avant peuvent être remis.

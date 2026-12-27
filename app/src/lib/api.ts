@@ -273,6 +273,10 @@ export const api = {
   voixNoter: (donnees: Record<string, unknown>) => invoke<void>('voix_noter', { donnees }),
   /** Touche à tenir pour parler ; null = aucune. */
   voixTouche: (touche: string | null, autres: string[]) => invoke<void>('voix_touche', { touche, autres }),
+  /** Boutons de sticks lus pendant le jeu : remplace tout. `capture` : l'app attend celui que le joueur va presser. */
+  reglerBoutons: (boutons: { id: string; bouton: string; geste: 'court' | 'long' | 'tenu' }[], capture: boolean) => invoke<void>('regler_boutons', { boutons, capture }),
+  /** Pose le Copilote sur le jeu, qui garde le clavier. */
+  poserSurLeJeu: () => invoke<void>('poser_sur_le_jeu'),
   /** Rend le clavier à la fenêtre d'avant le raccourci (le jeu), sinon réduit l'app. */
   revenirAuJeu: () => invoke<void>('revenir_au_jeu'),
   etatCommandes: () => invoke<EtatCommandes>('etat_commandes'),
