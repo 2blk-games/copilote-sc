@@ -1,0 +1,1976 @@
+{
+ "version_jeu": "5.0.0",
+ "lu_le": "2026-12-27T12:54:37Z",
+ "source": "datacore-local",
+ "confiance": "haute",
+ "remarque": "signature = valeur d'une seule roche. Le radar additionne les roches d'un même groupe : deux roches de quantainium donnent deux fois la valeur. groupes = tirages du jeu pour la taille d'un groupe.",
+ "signatures": [
+  {
+   "gisement": "fpsmining_aphorite",
+   "materiau": "aphorite",
+   "mode": "main",
+   "signature": 3000.0,
+   "source": "libs/foundry/records/entities/mineable/mineablerock_fps_aphorite.json",
+   "groupes": [
+    {
+     "chance_pct": 100.0,
+     "tirages": [
+      {
+       "min": 10,
+       "max": 18,
+       "part_pct": 20.0
+      },
+      {
+       "min": 12,
+       "max": 20,
+       "part_pct": 30.0
+      },
+      {
+       "min": 13,
+       "max": 21,
+       "part_pct": 50.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/miningcluster_sml_med.json"
+    }
+   ],
+   "roches_max": 21
+  },
+  {
+   "gisement": "fpsmining_dolivine",
+   "materiau": "dolivine",
+   "mode": "main",
+   "signature": 3000.0,
+   "source": "libs/foundry/records/entities/mineable/mineablerock_fps_dolivine.json",
+   "groupes": [
+    {
+     "chance_pct": 100.0,
+     "tirages": [
+      {
+       "min": 10,
+       "max": 18,
+       "part_pct": 20.0
+      },
+      {
+       "min": 12,
+       "max": 20,
+       "part_pct": 30.0
+      },
+      {
+       "min": 13,
+       "max": 21,
+       "part_pct": 50.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/miningcluster_sml_med.json"
+    }
+   ],
+   "roches_max": 21
+  },
+  {
+   "gisement": "fpsmining_hadanite",
+   "materiau": "hadanite",
+   "mode": "main",
+   "signature": 3000.0,
+   "source": "libs/foundry/records/entities/mineable/mineablerock_fps_hadanite.json",
+   "groupes": [
+    {
+     "chance_pct": 100.0,
+     "tirages": [
+      {
+       "min": 10,
+       "max": 22,
+       "part_pct": 20.0
+      },
+      {
+       "min": 13,
+       "max": 24,
+       "part_pct": 30.0
+      },
+      {
+       "min": 15,
+       "max": 25,
+       "part_pct": 50.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/miningcluster_med_lrg.json"
+    }
+   ],
+   "roches_max": 25
+  },
+  {
+   "gisement": "fpsmining_janalite",
+   "materiau": "janalite",
+   "mode": "main",
+   "signature": 3000.0,
+   "source": "libs/foundry/records/entities/mineable/mineablerock_fps_janalite.json",
+   "groupes": [
+    {
+     "chance_pct": 100.0,
+     "tirages": [
+      {
+       "min": 10,
+       "max": 22,
+       "part_pct": 20.0
+      },
+      {
+       "min": 13,
+       "max": 24,
+       "part_pct": 30.0
+      },
+      {
+       "min": 15,
+       "max": 25,
+       "part_pct": 50.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/miningcluster_med_lrg.json"
+    }
+   ],
+   "roches_max": 25
+  },
+  {
+   "gisement": "groundvehiclemining_beradom",
+   "materiau": "beradom",
+   "mode": "roc",
+   "signature": 4000.0,
+   "source": "libs/foundry/records/entities/mineable/mineablerock_groundvehicle_beradom.json",
+   "groupes": [
+    {
+     "chance_pct": 100.0,
+     "tirages": [
+      {
+       "min": 10,
+       "max": 18,
+       "part_pct": 20.0
+      },
+      {
+       "min": 12,
+       "max": 20,
+       "part_pct": 30.0
+      },
+      {
+       "min": 13,
+       "max": 21,
+       "part_pct": 50.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/miningcluster_sml_med.json"
+    }
+   ],
+   "roches_max": 21
+  },
+  {
+   "gisement": "groundvehiclemining_feynmaline",
+   "materiau": "feynmaline",
+   "mode": "roc",
+   "signature": 4000.0,
+   "source": "libs/foundry/records/entities/mineable/mineablerock_groundvehicle_feynmaline.json",
+   "groupes": [
+    {
+     "chance_pct": 100.0,
+     "tirages": [
+      {
+       "min": 10,
+       "max": 22,
+       "part_pct": 20.0
+      },
+      {
+       "min": 13,
+       "max": 24,
+       "part_pct": 30.0
+      },
+      {
+       "min": 15,
+       "max": 25,
+       "part_pct": 50.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/miningcluster_med_lrg.json"
+    }
+   ],
+   "roches_max": 25
+  },
+  {
+   "gisement": "groundvehiclemining_glacosite",
+   "materiau": "glacosite",
+   "mode": "roc",
+   "signature": 4000.0,
+   "source": "libs/foundry/records/entities/mineable/mineablerock_groundvehicle_glacosite.json",
+   "groupes": [
+    {
+     "chance_pct": 100.0,
+     "tirages": [
+      {
+       "min": 10,
+       "max": 18,
+       "part_pct": 20.0
+      },
+      {
+       "min": 12,
+       "max": 20,
+       "part_pct": 30.0
+      },
+      {
+       "min": 13,
+       "max": 21,
+       "part_pct": 50.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/miningcluster_sml_med.json"
+    }
+   ],
+   "roches_max": 21
+  },
+  {
+   "gisement": "mining_asteroidlegendary_quantainium",
+   "materiau": "quantainium",
+   "mode": "vaisseau",
+   "signature": 3170.0,
+   "source": "libs/foundry/records/entities/mineable/mineablerock_asteroidlegendary_quantainium.json",
+   "groupes": [
+    {
+     "chance_pct": 25.0,
+     "tirages": [
+      {
+       "min": 2,
+       "max": 2,
+       "part_pct": 100.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/shipmineables/legendaryshipmineable_cluster.json"
+    }
+   ],
+   "roches_max": 2
+  },
+  {
+   "gisement": "mining_legendary_quantainium",
+   "materiau": "quantainium",
+   "mode": "vaisseau",
+   "signature": 3170.0,
+   "source": "libs/foundry/records/entities/mineable/mineablerock_surfacelegendary_quantainium.json",
+   "groupes": [
+    {
+     "chance_pct": 25.0,
+     "tirages": [
+      {
+       "min": 2,
+       "max": 2,
+       "part_pct": 100.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/shipmineables/legendaryshipmineable_cluster.json"
+    }
+   ],
+   "roches_max": 2
+  },
+  {
+   "gisement": "mining_asteroidlegendary_stileron",
+   "materiau": "stileron",
+   "mode": "vaisseau",
+   "signature": 3185.0,
+   "source": "libs/foundry/records/entities/mineable/mineablerock_asteroidlegendary_stileron.json",
+   "groupes": [
+    {
+     "chance_pct": 25.0,
+     "tirages": [
+      {
+       "min": 2,
+       "max": 2,
+       "part_pct": 100.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/shipmineables/legendaryshipmineable_cluster.json"
+    }
+   ],
+   "roches_max": 2
+  },
+  {
+   "gisement": "mining_legendary_stileron",
+   "materiau": "stileron",
+   "mode": "vaisseau",
+   "signature": 3185.0,
+   "source": "libs/foundry/records/entities/mineable/mineablerock_surfacelegendary_stileron.json",
+   "groupes": [
+    {
+     "chance_pct": 25.0,
+     "tirages": [
+      {
+       "min": 2,
+       "max": 2,
+       "part_pct": 100.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/shipmineables/legendaryshipmineable_cluster.json"
+    }
+   ],
+   "roches_max": 2
+  },
+  {
+   "gisement": "mining_asteroidlegendary_savrilium",
+   "materiau": "savrilium",
+   "mode": "vaisseau",
+   "signature": 3200.0,
+   "source": "libs/foundry/records/entities/mineable/mineablerock_asteroidlegendary_savrilium.json",
+   "groupes": [
+    {
+     "chance_pct": 25.0,
+     "tirages": [
+      {
+       "min": 2,
+       "max": 2,
+       "part_pct": 100.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/shipmineables/legendaryshipmineable_cluster.json"
+    }
+   ],
+   "roches_max": 2
+  },
+  {
+   "gisement": "mining_asteroidepic_ouratite",
+   "materiau": "ouratite",
+   "mode": "vaisseau",
+   "signature": 3370.0,
+   "source": "libs/foundry/records/entities/mineable/mineablerock_asteroidepic_ouratite.json",
+   "groupes": [
+    {
+     "chance_pct": 40.0,
+     "tirages": [
+      {
+       "min": 3,
+       "max": 3,
+       "part_pct": 25.0
+      },
+      {
+       "min": 2,
+       "max": 2,
+       "part_pct": 75.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/shipmineables/epicshipmineable_cluster.json"
+    }
+   ],
+   "roches_max": 3
+  },
+  {
+   "gisement": "mining_epic_ouratite",
+   "materiau": "ouratite",
+   "mode": "vaisseau",
+   "signature": 3370.0,
+   "source": "libs/foundry/records/entities/mineable/mineablerock_surfaceepic_ouratite.json",
+   "groupes": [
+    {
+     "chance_pct": 40.0,
+     "tirages": [
+      {
+       "min": 3,
+       "max": 3,
+       "part_pct": 25.0
+      },
+      {
+       "min": 2,
+       "max": 2,
+       "part_pct": 75.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/shipmineables/epicshipmineable_cluster.json"
+    }
+   ],
+   "roches_max": 3
+  },
+  {
+   "gisement": "mining_asteroidepic_riccite",
+   "materiau": "riccite",
+   "mode": "vaisseau",
+   "signature": 3385.0,
+   "source": "libs/foundry/records/entities/mineable/mineablerock_asteroidepic_riccite.json",
+   "groupes": [
+    {
+     "chance_pct": 40.0,
+     "tirages": [
+      {
+       "min": 3,
+       "max": 3,
+       "part_pct": 25.0
+      },
+      {
+       "min": 2,
+       "max": 2,
+       "part_pct": 75.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/shipmineables/epicshipmineable_cluster.json"
+    }
+   ],
+   "roches_max": 3
+  },
+  {
+   "gisement": "mining_epic_riccite",
+   "materiau": "riccite",
+   "mode": "vaisseau",
+   "signature": 3385.0,
+   "source": "libs/foundry/records/entities/mineable/mineablerock_surfaceepic_riccite.json",
+   "groupes": [
+    {
+     "chance_pct": 40.0,
+     "tirages": [
+      {
+       "min": 3,
+       "max": 3,
+       "part_pct": 25.0
+      },
+      {
+       "min": 2,
+       "max": 2,
+       "part_pct": 75.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/shipmineables/epicshipmineable_cluster.json"
+    }
+   ],
+   "roches_max": 3
+  },
+  {
+   "gisement": "mining_asteroidepic_lindinium",
+   "materiau": "lindinium",
+   "mode": "vaisseau",
+   "signature": 3400.0,
+   "source": "libs/foundry/records/entities/mineable/mineablerock_asteroidepic_lindinium.json",
+   "groupes": [
+    {
+     "chance_pct": 40.0,
+     "tirages": [
+      {
+       "min": 3,
+       "max": 3,
+       "part_pct": 25.0
+      },
+      {
+       "min": 2,
+       "max": 2,
+       "part_pct": 75.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/shipmineables/epicshipmineable_cluster.json"
+    }
+   ],
+   "roches_max": 3
+  },
+  {
+   "gisement": "mining_asteroidrare_beryl",
+   "materiau": "beryl",
+   "mode": "vaisseau",
+   "signature": 3540.0,
+   "source": "libs/foundry/records/entities/mineable/mineablerock_asteroidrare_beryl.json",
+   "groupes": [
+    {
+     "chance_pct": 100.0,
+     "tirages": [
+      {
+       "min": 4,
+       "max": 4,
+       "part_pct": 10.0
+      },
+      {
+       "min": 3,
+       "max": 3,
+       "part_pct": 30.0
+      },
+      {
+       "min": 2,
+       "max": 2,
+       "part_pct": 60.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/shipmineables/rareshipmineable_cluster.json"
+    },
+    {
+     "chance_pct": 5.0,
+     "tirages": [
+      {
+       "min": 2,
+       "max": 3,
+       "part_pct": 81.8
+      },
+      {
+       "min": 3,
+       "max": 4,
+       "part_pct": 18.2
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/mining_rare_cluster.json"
+    }
+   ],
+   "roches_max": 4
+  },
+  {
+   "gisement": "mining_rare_beryl",
+   "materiau": "beryl",
+   "mode": "vaisseau",
+   "signature": 3540.0,
+   "source": "libs/foundry/records/entities/mineable/mineablerock_surfacerare_beryl.json",
+   "groupes": [
+    {
+     "chance_pct": 100.0,
+     "tirages": [
+      {
+       "min": 4,
+       "max": 4,
+       "part_pct": 10.0
+      },
+      {
+       "min": 3,
+       "max": 3,
+       "part_pct": 30.0
+      },
+      {
+       "min": 2,
+       "max": 2,
+       "part_pct": 60.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/shipmineables/rareshipmineable_cluster.json"
+    }
+   ],
+   "roches_max": 4
+  },
+  {
+   "gisement": "mining_asteroidrare_taranite",
+   "materiau": "taranite",
+   "mode": "vaisseau",
+   "signature": 3555.0,
+   "source": "libs/foundry/records/entities/mineable/mineablerock_asteroidrare_taranite.json",
+   "groupes": [
+    {
+     "chance_pct": 100.0,
+     "tirages": [
+      {
+       "min": 4,
+       "max": 4,
+       "part_pct": 10.0
+      },
+      {
+       "min": 3,
+       "max": 3,
+       "part_pct": 30.0
+      },
+      {
+       "min": 2,
+       "max": 2,
+       "part_pct": 60.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/shipmineables/rareshipmineable_cluster.json"
+    }
+   ],
+   "roches_max": 4
+  },
+  {
+   "gisement": "mining_rare_taranite",
+   "materiau": "taranite",
+   "mode": "vaisseau",
+   "signature": 3555.0,
+   "source": "libs/foundry/records/entities/mineable/mineablerock_surfacerare_taranite.json",
+   "groupes": [
+    {
+     "chance_pct": 100.0,
+     "tirages": [
+      {
+       "min": 4,
+       "max": 4,
+       "part_pct": 10.0
+      },
+      {
+       "min": 3,
+       "max": 3,
+       "part_pct": 30.0
+      },
+      {
+       "min": 2,
+       "max": 2,
+       "part_pct": 60.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/shipmineables/rareshipmineable_cluster.json"
+    }
+   ],
+   "roches_max": 4
+  },
+  {
+   "gisement": "mining_asteroidrare_borase",
+   "materiau": "borase",
+   "mode": "vaisseau",
+   "signature": 3570.0,
+   "source": "libs/foundry/records/entities/mineable/mineablerock_asteroidrare_borase.json",
+   "groupes": [
+    {
+     "chance_pct": 100.0,
+     "tirages": [
+      {
+       "min": 4,
+       "max": 4,
+       "part_pct": 10.0
+      },
+      {
+       "min": 3,
+       "max": 3,
+       "part_pct": 30.0
+      },
+      {
+       "min": 2,
+       "max": 2,
+       "part_pct": 60.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/shipmineables/rareshipmineable_cluster.json"
+    }
+   ],
+   "roches_max": 4
+  },
+  {
+   "gisement": "mining_rare_borase",
+   "materiau": "borase",
+   "mode": "vaisseau",
+   "signature": 3570.0,
+   "source": "libs/foundry/records/entities/mineable/mineablerock_surfacerare_borase.json",
+   "groupes": [
+    {
+     "chance_pct": 100.0,
+     "tirages": [
+      {
+       "min": 4,
+       "max": 4,
+       "part_pct": 10.0
+      },
+      {
+       "min": 3,
+       "max": 3,
+       "part_pct": 30.0
+      },
+      {
+       "min": 2,
+       "max": 2,
+       "part_pct": 60.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/shipmineables/rareshipmineable_cluster.json"
+    }
+   ],
+   "roches_max": 4
+  },
+  {
+   "gisement": "mining_asteroidrare_gold",
+   "materiau": "gold",
+   "mode": "vaisseau",
+   "signature": 3585.0,
+   "source": "libs/foundry/records/entities/mineable/mineablerock_asteroidrare_gold.json",
+   "groupes": [
+    {
+     "chance_pct": 100.0,
+     "tirages": [
+      {
+       "min": 4,
+       "max": 4,
+       "part_pct": 10.0
+      },
+      {
+       "min": 3,
+       "max": 3,
+       "part_pct": 30.0
+      },
+      {
+       "min": 2,
+       "max": 2,
+       "part_pct": 60.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/shipmineables/rareshipmineable_cluster.json"
+    }
+   ],
+   "roches_max": 4
+  },
+  {
+   "gisement": "mining_rare_gold",
+   "materiau": "gold",
+   "mode": "vaisseau",
+   "signature": 3585.0,
+   "source": "libs/foundry/records/entities/mineable/mineablerock_surfacerare_gold.json",
+   "groupes": [
+    {
+     "chance_pct": 100.0,
+     "tirages": [
+      {
+       "min": 4,
+       "max": 4,
+       "part_pct": 10.0
+      },
+      {
+       "min": 3,
+       "max": 3,
+       "part_pct": 30.0
+      },
+      {
+       "min": 2,
+       "max": 2,
+       "part_pct": 60.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/shipmineables/rareshipmineable_cluster.json"
+    }
+   ],
+   "roches_max": 4
+  },
+  {
+   "gisement": "mining_asteroidrare_bexalite",
+   "materiau": "bexalite",
+   "mode": "vaisseau",
+   "signature": 3600.0,
+   "source": "libs/foundry/records/entities/mineable/mineablerock_asteroidrare_bexalite.json",
+   "groupes": [
+    {
+     "chance_pct": 100.0,
+     "tirages": [
+      {
+       "min": 4,
+       "max": 4,
+       "part_pct": 10.0
+      },
+      {
+       "min": 3,
+       "max": 3,
+       "part_pct": 30.0
+      },
+      {
+       "min": 2,
+       "max": 2,
+       "part_pct": 60.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/shipmineables/rareshipmineable_cluster.json"
+    }
+   ],
+   "roches_max": 4
+  },
+  {
+   "gisement": "mining_rare_bexalite",
+   "materiau": "bexalite",
+   "mode": "vaisseau",
+   "signature": 3600.0,
+   "source": "libs/foundry/records/entities/mineable/mineablerock_surfacerare_bexalite.json",
+   "groupes": [
+    {
+     "chance_pct": 100.0,
+     "tirages": [
+      {
+       "min": 4,
+       "max": 4,
+       "part_pct": 10.0
+      },
+      {
+       "min": 3,
+       "max": 3,
+       "part_pct": 30.0
+      },
+      {
+       "min": 2,
+       "max": 2,
+       "part_pct": 60.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/shipmineables/rareshipmineable_cluster.json"
+    }
+   ],
+   "roches_max": 4
+  },
+  {
+   "gisement": "mining_asteroiduncommon_laranite",
+   "materiau": "laranite",
+   "mode": "vaisseau",
+   "signature": 3825.0,
+   "source": "libs/foundry/records/entities/mineable/mineablerock_asteroiduncommon_laranite.json",
+   "groupes": [
+    {
+     "chance_pct": 100.0,
+     "tirages": [
+      {
+       "min": 5,
+       "max": 5,
+       "part_pct": 10.0
+      },
+      {
+       "min": 4,
+       "max": 4,
+       "part_pct": 30.0
+      },
+      {
+       "min": 3,
+       "max": 3,
+       "part_pct": 60.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/shipmineables/uncommonshipmineable_cluster.json"
+    }
+   ],
+   "roches_max": 5
+  },
+  {
+   "gisement": "mining_uncommon_laranite",
+   "materiau": "laranite",
+   "mode": "vaisseau",
+   "signature": 3825.0,
+   "source": "libs/foundry/records/entities/mineable/mineablerock_surfaceuncommon_laranite.json",
+   "groupes": [
+    {
+     "chance_pct": 100.0,
+     "tirages": [
+      {
+       "min": 5,
+       "max": 5,
+       "part_pct": 10.0
+      },
+      {
+       "min": 4,
+       "max": 4,
+       "part_pct": 30.0
+      },
+      {
+       "min": 3,
+       "max": 3,
+       "part_pct": 60.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/shipmineables/uncommonshipmineable_cluster.json"
+    }
+   ],
+   "roches_max": 5
+  },
+  {
+   "gisement": "mining_asteroiduncommon_aslarite",
+   "materiau": "aslarite",
+   "mode": "vaisseau",
+   "signature": 3840.0,
+   "source": "libs/foundry/records/entities/mineable/mineablerock_asteroiduncommon_aslarite.json",
+   "groupes": [
+    {
+     "chance_pct": 100.0,
+     "tirages": [
+      {
+       "min": 5,
+       "max": 5,
+       "part_pct": 10.0
+      },
+      {
+       "min": 4,
+       "max": 4,
+       "part_pct": 30.0
+      },
+      {
+       "min": 3,
+       "max": 3,
+       "part_pct": 60.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/shipmineables/uncommonshipmineable_cluster.json"
+    }
+   ],
+   "roches_max": 5
+  },
+  {
+   "gisement": "mining_uncommon_aslarite",
+   "materiau": "aslarite",
+   "mode": "vaisseau",
+   "signature": 3840.0,
+   "source": "libs/foundry/records/entities/mineable/mineablerock_surfaceuncommon_aslarite.json",
+   "groupes": [
+    {
+     "chance_pct": 100.0,
+     "tirages": [
+      {
+       "min": 5,
+       "max": 5,
+       "part_pct": 10.0
+      },
+      {
+       "min": 4,
+       "max": 4,
+       "part_pct": 30.0
+      },
+      {
+       "min": 3,
+       "max": 3,
+       "part_pct": 60.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/shipmineables/uncommonshipmineable_cluster.json"
+    }
+   ],
+   "roches_max": 5
+  },
+  {
+   "gisement": "mining_asteroiduncommon_titanium",
+   "materiau": "titanium",
+   "mode": "vaisseau",
+   "signature": 3855.0,
+   "source": "libs/foundry/records/entities/mineable/mineablerock_asteroiduncommon_titanium.json",
+   "groupes": [
+    {
+     "chance_pct": 100.0,
+     "tirages": [
+      {
+       "min": 5,
+       "max": 5,
+       "part_pct": 10.0
+      },
+      {
+       "min": 4,
+       "max": 4,
+       "part_pct": 30.0
+      },
+      {
+       "min": 3,
+       "max": 3,
+       "part_pct": 60.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/shipmineables/uncommonshipmineable_cluster.json"
+    }
+   ],
+   "roches_max": 5
+  },
+  {
+   "gisement": "mining_uncommon_titanium",
+   "materiau": "titanium",
+   "mode": "vaisseau",
+   "signature": 3855.0,
+   "source": "libs/foundry/records/entities/mineable/mineablerock_surfaceuncommon_titanium.json",
+   "groupes": [
+    {
+     "chance_pct": 100.0,
+     "tirages": [
+      {
+       "min": 5,
+       "max": 5,
+       "part_pct": 10.0
+      },
+      {
+       "min": 4,
+       "max": 4,
+       "part_pct": 30.0
+      },
+      {
+       "min": 3,
+       "max": 3,
+       "part_pct": 60.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/shipmineables/uncommonshipmineable_cluster.json"
+    }
+   ],
+   "roches_max": 5
+  },
+  {
+   "gisement": "mining_asteroiduncommon_tungsten",
+   "materiau": "tungsten",
+   "mode": "vaisseau",
+   "signature": 3870.0,
+   "source": "libs/foundry/records/entities/mineable/mineablerock_asteroiduncommon_tungsten.json",
+   "groupes": [
+    {
+     "chance_pct": 100.0,
+     "tirages": [
+      {
+       "min": 5,
+       "max": 5,
+       "part_pct": 10.0
+      },
+      {
+       "min": 4,
+       "max": 4,
+       "part_pct": 30.0
+      },
+      {
+       "min": 3,
+       "max": 3,
+       "part_pct": 60.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/shipmineables/uncommonshipmineable_cluster.json"
+    }
+   ],
+   "roches_max": 5
+  },
+  {
+   "gisement": "mining_uncommon_tungsten",
+   "materiau": "tungsten",
+   "mode": "vaisseau",
+   "signature": 3870.0,
+   "source": "libs/foundry/records/entities/mineable/mineablerock_surfaceuncommon_tungsten.json",
+   "groupes": [
+    {
+     "chance_pct": 100.0,
+     "tirages": [
+      {
+       "min": 5,
+       "max": 5,
+       "part_pct": 10.0
+      },
+      {
+       "min": 4,
+       "max": 4,
+       "part_pct": 30.0
+      },
+      {
+       "min": 3,
+       "max": 3,
+       "part_pct": 60.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/shipmineables/uncommonshipmineable_cluster.json"
+    }
+   ],
+   "roches_max": 5
+  },
+  {
+   "gisement": "mining_asteroiduncommon_agricium",
+   "materiau": "agricium",
+   "mode": "vaisseau",
+   "signature": 3885.0,
+   "source": "libs/foundry/records/entities/mineable/mineablerock_asteroiduncommon_agricium.json",
+   "groupes": [
+    {
+     "chance_pct": 100.0,
+     "tirages": [
+      {
+       "min": 5,
+       "max": 5,
+       "part_pct": 10.0
+      },
+      {
+       "min": 4,
+       "max": 4,
+       "part_pct": 30.0
+      },
+      {
+       "min": 3,
+       "max": 3,
+       "part_pct": 60.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/shipmineables/uncommonshipmineable_cluster.json"
+    }
+   ],
+   "roches_max": 5
+  },
+  {
+   "gisement": "mining_uncommon_agricium",
+   "materiau": "agricium",
+   "mode": "vaisseau",
+   "signature": 3885.0,
+   "source": "libs/foundry/records/entities/mineable/mineablerock_surfaceuncommon_agricium.json",
+   "groupes": [
+    {
+     "chance_pct": 100.0,
+     "tirages": [
+      {
+       "min": 5,
+       "max": 5,
+       "part_pct": 10.0
+      },
+      {
+       "min": 4,
+       "max": 4,
+       "part_pct": 30.0
+      },
+      {
+       "min": 3,
+       "max": 3,
+       "part_pct": 60.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/shipmineables/uncommonshipmineable_cluster.json"
+    }
+   ],
+   "roches_max": 5
+  },
+  {
+   "gisement": "mining_asteroiduncommon_torite",
+   "materiau": "torite",
+   "mode": "vaisseau",
+   "signature": 3900.0,
+   "source": "libs/foundry/records/entities/mineable/mineablerock_asteroiduncommon_torite.json",
+   "groupes": [
+    {
+     "chance_pct": 100.0,
+     "tirages": [
+      {
+       "min": 5,
+       "max": 5,
+       "part_pct": 10.0
+      },
+      {
+       "min": 4,
+       "max": 4,
+       "part_pct": 30.0
+      },
+      {
+       "min": 3,
+       "max": 3,
+       "part_pct": 60.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/shipmineables/uncommonshipmineable_cluster.json"
+    }
+   ],
+   "roches_max": 5
+  },
+  {
+   "gisement": "mining_asteroidcommon_hephaestanite",
+   "materiau": "hephaestanite",
+   "mode": "vaisseau",
+   "signature": 4180.0,
+   "source": "libs/foundry/records/entities/mineable/mineablerock_asteroidcommon_hephaestanite.json",
+   "groupes": [
+    {
+     "chance_pct": 100.0,
+     "tirages": [
+      {
+       "min": 6,
+       "max": 6,
+       "part_pct": 10.0
+      },
+      {
+       "min": 5,
+       "max": 5,
+       "part_pct": 30.0
+      },
+      {
+       "min": 4,
+       "max": 4,
+       "part_pct": 60.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/shipmineables/commonshipmineable_cluster.json"
+    }
+   ],
+   "roches_max": 6
+  },
+  {
+   "gisement": "mining_common_hephaestanite",
+   "materiau": "hephaestanite",
+   "mode": "vaisseau",
+   "signature": 4180.0,
+   "source": "libs/foundry/records/entities/mineable/mineablerock_surfacecommon_hephaestanite.json",
+   "groupes": [
+    {
+     "chance_pct": 100.0,
+     "tirages": [
+      {
+       "min": 6,
+       "max": 6,
+       "part_pct": 10.0
+      },
+      {
+       "min": 5,
+       "max": 5,
+       "part_pct": 30.0
+      },
+      {
+       "min": 4,
+       "max": 4,
+       "part_pct": 60.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/shipmineables/commonshipmineable_cluster.json"
+    }
+   ],
+   "roches_max": 6
+  },
+  {
+   "gisement": "mining_asteroidcommon_tin",
+   "materiau": "tin",
+   "mode": "vaisseau",
+   "signature": 4195.0,
+   "source": "libs/foundry/records/entities/mineable/mineablerock_asteroidcommon_tin.json",
+   "groupes": [
+    {
+     "chance_pct": 100.0,
+     "tirages": [
+      {
+       "min": 6,
+       "max": 6,
+       "part_pct": 10.0
+      },
+      {
+       "min": 5,
+       "max": 5,
+       "part_pct": 30.0
+      },
+      {
+       "min": 4,
+       "max": 4,
+       "part_pct": 60.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/shipmineables/commonshipmineable_cluster.json"
+    }
+   ],
+   "roches_max": 6
+  },
+  {
+   "gisement": "mining_common_tin",
+   "materiau": "tin",
+   "mode": "vaisseau",
+   "signature": 4195.0,
+   "source": "libs/foundry/records/entities/mineable/mineablerock_surfacecommon_tin.json",
+   "groupes": [
+    {
+     "chance_pct": 100.0,
+     "tirages": [
+      {
+       "min": 6,
+       "max": 6,
+       "part_pct": 10.0
+      },
+      {
+       "min": 5,
+       "max": 5,
+       "part_pct": 30.0
+      },
+      {
+       "min": 4,
+       "max": 4,
+       "part_pct": 60.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/shipmineables/commonshipmineable_cluster.json"
+    }
+   ],
+   "roches_max": 6
+  },
+  {
+   "gisement": "mining_asteroidcommon_quartz",
+   "materiau": "quartz",
+   "mode": "vaisseau",
+   "signature": 4210.0,
+   "source": "libs/foundry/records/entities/mineable/mineablerock_asteroidcommon_quartz.json",
+   "groupes": [
+    {
+     "chance_pct": 100.0,
+     "tirages": [
+      {
+       "min": 6,
+       "max": 6,
+       "part_pct": 10.0
+      },
+      {
+       "min": 5,
+       "max": 5,
+       "part_pct": 30.0
+      },
+      {
+       "min": 4,
+       "max": 4,
+       "part_pct": 60.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/shipmineables/commonshipmineable_cluster.json"
+    }
+   ],
+   "roches_max": 6
+  },
+  {
+   "gisement": "mining_common_quartz",
+   "materiau": "quartz",
+   "mode": "vaisseau",
+   "signature": 4210.0,
+   "source": "libs/foundry/records/entities/mineable/mineablerock_surfacecommon_quartz.json",
+   "groupes": [
+    {
+     "chance_pct": 100.0,
+     "tirages": [
+      {
+       "min": 6,
+       "max": 6,
+       "part_pct": 10.0
+      },
+      {
+       "min": 5,
+       "max": 5,
+       "part_pct": 30.0
+      },
+      {
+       "min": 4,
+       "max": 4,
+       "part_pct": 60.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/shipmineables/commonshipmineable_cluster.json"
+    }
+   ],
+   "roches_max": 6
+  },
+  {
+   "gisement": "mining_asteroidcommon_corundum",
+   "materiau": "corundum",
+   "mode": "vaisseau",
+   "signature": 4225.0,
+   "source": "libs/foundry/records/entities/mineable/mineablerock_asteroidcommon_corundum.json",
+   "groupes": [
+    {
+     "chance_pct": 100.0,
+     "tirages": [
+      {
+       "min": 6,
+       "max": 6,
+       "part_pct": 10.0
+      },
+      {
+       "min": 5,
+       "max": 5,
+       "part_pct": 30.0
+      },
+      {
+       "min": 4,
+       "max": 4,
+       "part_pct": 60.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/shipmineables/commonshipmineable_cluster.json"
+    }
+   ],
+   "roches_max": 6
+  },
+  {
+   "gisement": "mining_common_corundum",
+   "materiau": "corundum",
+   "mode": "vaisseau",
+   "signature": 4225.0,
+   "source": "libs/foundry/records/entities/mineable/mineablerock_surfacecommon_corundum.json",
+   "groupes": [
+    {
+     "chance_pct": 100.0,
+     "tirages": [
+      {
+       "min": 6,
+       "max": 6,
+       "part_pct": 10.0
+      },
+      {
+       "min": 5,
+       "max": 5,
+       "part_pct": 30.0
+      },
+      {
+       "min": 4,
+       "max": 4,
+       "part_pct": 60.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/shipmineables/commonshipmineable_cluster.json"
+    }
+   ],
+   "roches_max": 6
+  },
+  {
+   "gisement": "mining_asteroidcommon_copper",
+   "materiau": "copper",
+   "mode": "vaisseau",
+   "signature": 4240.0,
+   "source": "libs/foundry/records/entities/mineable/mineablerock_asteroidcommon_copper.json",
+   "groupes": [
+    {
+     "chance_pct": 100.0,
+     "tirages": [
+      {
+       "min": 6,
+       "max": 6,
+       "part_pct": 10.0
+      },
+      {
+       "min": 5,
+       "max": 5,
+       "part_pct": 30.0
+      },
+      {
+       "min": 4,
+       "max": 4,
+       "part_pct": 60.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/shipmineables/commonshipmineable_cluster.json"
+    }
+   ],
+   "roches_max": 6
+  },
+  {
+   "gisement": "mining_common_copper",
+   "materiau": "copper",
+   "mode": "vaisseau",
+   "signature": 4240.0,
+   "source": "libs/foundry/records/entities/mineable/mineablerock_surfacecommon_copper.json",
+   "groupes": [
+    {
+     "chance_pct": 100.0,
+     "tirages": [
+      {
+       "min": 6,
+       "max": 6,
+       "part_pct": 10.0
+      },
+      {
+       "min": 5,
+       "max": 5,
+       "part_pct": 30.0
+      },
+      {
+       "min": 4,
+       "max": 4,
+       "part_pct": 60.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/shipmineables/commonshipmineable_cluster.json"
+    }
+   ],
+   "roches_max": 6
+  },
+  {
+   "gisement": "mining_asteroidcommon_silicon",
+   "materiau": "silicon",
+   "mode": "vaisseau",
+   "signature": 4255.0,
+   "source": "libs/foundry/records/entities/mineable/mineablerock_asteroidcommon_silicon.json",
+   "groupes": [
+    {
+     "chance_pct": 100.0,
+     "tirages": [
+      {
+       "min": 6,
+       "max": 6,
+       "part_pct": 10.0
+      },
+      {
+       "min": 5,
+       "max": 5,
+       "part_pct": 30.0
+      },
+      {
+       "min": 4,
+       "max": 4,
+       "part_pct": 60.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/shipmineables/commonshipmineable_cluster.json"
+    }
+   ],
+   "roches_max": 6
+  },
+  {
+   "gisement": "mining_common_silicon",
+   "materiau": "silicon",
+   "mode": "vaisseau",
+   "signature": 4255.0,
+   "source": "libs/foundry/records/entities/mineable/mineablerock_surfacecommon_silicon.json",
+   "groupes": [
+    {
+     "chance_pct": 100.0,
+     "tirages": [
+      {
+       "min": 6,
+       "max": 6,
+       "part_pct": 10.0
+      },
+      {
+       "min": 5,
+       "max": 5,
+       "part_pct": 30.0
+      },
+      {
+       "min": 4,
+       "max": 4,
+       "part_pct": 60.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/shipmineables/commonshipmineable_cluster.json"
+    }
+   ],
+   "roches_max": 6
+  },
+  {
+   "gisement": "mining_asteroidcommon_iron",
+   "materiau": "iron",
+   "mode": "vaisseau",
+   "signature": 4270.0,
+   "source": "libs/foundry/records/entities/mineable/mineablerock_asteroidcommon_iron.json",
+   "groupes": [
+    {
+     "chance_pct": 100.0,
+     "tirages": [
+      {
+       "min": 6,
+       "max": 6,
+       "part_pct": 10.0
+      },
+      {
+       "min": 5,
+       "max": 5,
+       "part_pct": 30.0
+      },
+      {
+       "min": 4,
+       "max": 4,
+       "part_pct": 60.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/shipmineables/commonshipmineable_cluster.json"
+    }
+   ],
+   "roches_max": 6
+  },
+  {
+   "gisement": "mining_common_iron",
+   "materiau": "iron",
+   "mode": "vaisseau",
+   "signature": 4270.0,
+   "source": "libs/foundry/records/entities/mineable/mineablerock_surfacecommon_iron.json",
+   "groupes": [
+    {
+     "chance_pct": 100.0,
+     "tirages": [
+      {
+       "min": 6,
+       "max": 6,
+       "part_pct": 10.0
+      },
+      {
+       "min": 5,
+       "max": 5,
+       "part_pct": 30.0
+      },
+      {
+       "min": 4,
+       "max": 4,
+       "part_pct": 60.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/shipmineables/commonshipmineable_cluster.json"
+    }
+   ],
+   "roches_max": 6
+  },
+  {
+   "gisement": "mining_asteroidcommon_aluminum",
+   "materiau": "aluminum",
+   "mode": "vaisseau",
+   "signature": 4285.0,
+   "source": "libs/foundry/records/entities/mineable/mineablerock_asteroidcommon_aluminum.json",
+   "groupes": [
+    {
+     "chance_pct": 100.0,
+     "tirages": [
+      {
+       "min": 6,
+       "max": 6,
+       "part_pct": 10.0
+      },
+      {
+       "min": 5,
+       "max": 5,
+       "part_pct": 30.0
+      },
+      {
+       "min": 4,
+       "max": 4,
+       "part_pct": 60.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/shipmineables/commonshipmineable_cluster.json"
+    }
+   ],
+   "roches_max": 6
+  },
+  {
+   "gisement": "mining_common_aluminum",
+   "materiau": "aluminum",
+   "mode": "vaisseau",
+   "signature": 4285.0,
+   "source": "libs/foundry/records/entities/mineable/mineablerock_surfacecommon_aluminum.json",
+   "groupes": [
+    {
+     "chance_pct": 100.0,
+     "tirages": [
+      {
+       "min": 6,
+       "max": 6,
+       "part_pct": 10.0
+      },
+      {
+       "min": 5,
+       "max": 5,
+       "part_pct": 30.0
+      },
+      {
+       "min": 4,
+       "max": 4,
+       "part_pct": 60.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/shipmineables/commonshipmineable_cluster.json"
+    }
+   ],
+   "roches_max": 6
+  },
+  {
+   "gisement": "mining_asteroidcommon_ice",
+   "materiau": "ice",
+   "mode": "vaisseau",
+   "signature": 4300.0,
+   "source": "libs/foundry/records/entities/mineable/mineablerock_asteroidcommon_ice.json",
+   "groupes": [
+    {
+     "chance_pct": 100.0,
+     "tirages": [
+      {
+       "min": 6,
+       "max": 6,
+       "part_pct": 10.0
+      },
+      {
+       "min": 5,
+       "max": 5,
+       "part_pct": 30.0
+      },
+      {
+       "min": 4,
+       "max": 4,
+       "part_pct": 60.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/shipmineables/commonshipmineable_cluster.json"
+    }
+   ],
+   "roches_max": 6
+  },
+  {
+   "gisement": "mining_common_ice",
+   "materiau": "ice",
+   "mode": "vaisseau",
+   "signature": 4300.0,
+   "source": "libs/foundry/records/entities/mineable/mineablerock_surfacecommon_ice.json",
+   "groupes": [
+    {
+     "chance_pct": 100.0,
+     "tirages": [
+      {
+       "min": 6,
+       "max": 6,
+       "part_pct": 10.0
+      },
+      {
+       "min": 5,
+       "max": 5,
+       "part_pct": 30.0
+      },
+      {
+       "min": 4,
+       "max": 4,
+       "part_pct": 60.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/shipmineables/commonshipmineable_cluster.json"
+    }
+   ],
+   "roches_max": 6
+  }
+ ],
+ "autres": [
+  {
+   "groupe": "Salvage_FreshDerelicts",
+   "signature": 1700.0,
+   "exemples": [
+    "salvage_avengertitan"
+   ],
+   "grappes": []
+  },
+  {
+   "groupe": "Salvage_FreshDerelicts",
+   "signature": 1850.0,
+   "exemples": [
+    "salvage_ares_inferno"
+   ],
+   "grappes": []
+  },
+  {
+   "groupe": "Salvage_FreshDerelicts",
+   "signature": 2000.0,
+   "exemples": [
+    "salvage_scrappiece_reclaimermultigeo",
+    "salvagescrap_reclaimermultigeo",
+    "salvage_redeemer"
+   ],
+   "grappes": [
+    {
+     "chance_pct": 100.0,
+     "tirages": [
+      {
+       "min": 3,
+       "max": 15,
+       "part_pct": 33.3
+      },
+      {
+       "min": 3,
+       "max": 8,
+       "part_pct": 33.3
+      },
+      {
+       "min": 3,
+       "max": 5,
+       "part_pct": 33.3
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/salvagescrap.json"
+    },
+    {
+     "chance_pct": 100.0,
+     "tirages": [
+      {
+       "min": 10,
+       "max": 15,
+       "part_pct": 6.2
+      },
+      {
+       "min": 7,
+       "max": 10,
+       "part_pct": 31.2
+      },
+      {
+       "min": 5,
+       "max": 7,
+       "part_pct": 62.5
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/salvagescrap_pyro.json"
+    }
+   ]
+  },
+  {
+   "groupe": "Salvage_BrokenShips_Poor",
+   "signature": 2000.0,
+   "exemples": [
+    "salvageablerepairable_shipdebris_s_avenger_wingtip",
+    "salvageablerepairable_shipdebris_s_vanguard_thruster_a",
+    "salvageablerepairable_shipdebris_s_vanguard_tail",
+    "salvageablerepairable_shipdebris_s_vanguard_floor_b"
+   ],
+   "grappes": [
+    {
+     "chance_pct": 0.5,
+     "tirages": [
+      {
+       "min": 2,
+       "max": 2,
+       "part_pct": 100.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/salvage_cluster_poor_common.json"
+    },
+    {
+     "chance_pct": 0.5,
+     "tirages": [
+      {
+       "min": 3,
+       "max": 3,
+       "part_pct": 100.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/salvage_cluster_poor_uncommon.json"
+    },
+    {
+     "chance_pct": 0.4,
+     "tirages": [
+      {
+       "min": 3,
+       "max": 3,
+       "part_pct": 100.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/salvage_cluster_poor_rare.json"
+    }
+   ]
+  },
+  {
+   "groupe": "Salvage_BrokenShips_Normal",
+   "signature": 2000.0,
+   "exemples": [
+    "salvageablerepairable_shipdebris_m_vangaurd_nose",
+    "salvageablerepairable_shipdebris_m_avenger_nose",
+    "salvageablerepairable_shipdebris_m_avenger_wing_a",
+    "salvageablerepairable_shipdebris_m_jav_exhaust_b"
+   ],
+   "grappes": [
+    {
+     "chance_pct": 0.2,
+     "tirages": [
+      {
+       "min": 2,
+       "max": 2,
+       "part_pct": 100.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/salvage_cluster_normal_common.json"
+    },
+    {
+     "chance_pct": 0.15,
+     "tirages": [
+      {
+       "min": 2,
+       "max": 2,
+       "part_pct": 100.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/salvage_cluster_normal_uncommon.json"
+    },
+    {
+     "chance_pct": 0.1,
+     "tirages": [
+      {
+       "min": 2,
+       "max": 2,
+       "part_pct": 100.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/salvage_cluster_normal_rare.json"
+    }
+   ]
+  },
+  {
+   "groupe": "Salvage_BrokenShips_Elite",
+   "signature": 2000.0,
+   "exemples": [
+    "salvageablerepairable_shipdebris_xl_jav_exhaust_b",
+    "salvageablerepairable_shipdebris_xl_jav_exhaust_a",
+    "salvageablerepairable_shipdebris_xl_jav_panel_a",
+    "salvageablerepairable_shipdebris_xl_jav_panel_b"
+   ],
+   "grappes": [
+    {
+     "chance_pct": 0.8,
+     "tirages": [
+      {
+       "min": 3,
+       "max": 3,
+       "part_pct": 100.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/salvage_cluster_elite_common.json"
+    },
+    {
+     "chance_pct": 0.75,
+     "tirages": [
+      {
+       "min": 3,
+       "max": 3,
+       "part_pct": 100.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/salvage_cluster_elite_uncommon.json"
+    },
+    {
+     "chance_pct": 0.7,
+     "tirages": [
+      {
+       "min": 2,
+       "max": 2,
+       "part_pct": 100.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/salvage_cluster_elite_rare.json"
+    }
+   ]
+  },
+  {
+   "groupe": "Havestables",
+   "signature": 2000.0,
+   "exemples": [
+    "plant_decari",
+    "plant_fotia",
+    "plant_wuotan",
+    "plant_pingala"
+   ],
+   "grappes": [
+    {
+     "chance_pct": 100.0,
+     "tirages": [
+      {
+       "min": 5,
+       "max": 10,
+       "part_pct": 100.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/harvestables_cluster_large.json"
+    }
+   ]
+  },
+  {
+   "groupe": "Harvestables",
+   "signature": 2000.0,
+   "exemples": [
+    "plant_prota",
+    "plant_pitambu",
+    "plant_goldenmedmon",
+    "plant_revenant"
+   ],
+   "grappes": [
+    {
+     "chance_pct": 100.0,
+     "tirages": [
+      {
+       "min": 2,
+       "max": 3,
+       "part_pct": 100.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/harvestables_cluster_low.json"
+    },
+    {
+     "chance_pct": 100.0,
+     "tirages": [
+      {
+       "min": 3,
+       "max": 5,
+       "part_pct": 100.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/harvestables_cluster_medium.json"
+    },
+    {
+     "chance_pct": 100.0,
+     "tirages": [
+      {
+       "min": 5,
+       "max": 10,
+       "part_pct": 100.0
+      }
+     ],
+     "source": "libs/foundry/records/harvestable/clusteringpresets/harvestables_cluster_large.json"
+    }
+   ]
+  },
+  {
+   "groupe": "Salvage_FreshDerelicts",
+   "signature": 2400.0,
+   "exemples": [
+    "salvage_c2"
+   ],
+   "grappes": []
+  },
+  {
+   "groupe": "Salvage_FreshDerelicts",
+   "signature": 3000.0,
+   "exemples": [
+    "salvage_890"
+   ],
+   "grappes": []
+  }
+ ]
+}

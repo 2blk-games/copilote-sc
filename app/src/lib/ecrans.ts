@@ -16,6 +16,7 @@ import PanneauVol from '../panneaux/PanneauVol.svelte';
 import PanneauPied from '../panneaux/PanneauPied.svelte';
 import PanneauActions from '../panneaux/PanneauActions.svelte';
 import PanneauMinage from '../panneaux/PanneauMinage.svelte';
+import PanneauRadar from '../panneaux/PanneauRadar.svelte';
 import PanneauCommerce from '../panneaux/PanneauCommerce.svelte';
 import PanneauHologramme from '../panneaux/PanneauHologramme.svelte';
 import PanneauCarte from '../panneaux/PanneauCarte.svelte';
@@ -53,6 +54,7 @@ export const PANNEAUX: Record<string, Panneau> = {
   pied: { id: 'pied', nom: 'Vitaux', composant: PanneauPied },
   actions: { id: 'actions', nom: 'Actions', composant: PanneauActions },
   minage: { id: 'minage', nom: 'Casse de roche', composant: PanneauMinage },
+  radar: { id: 'radar', nom: 'Radar de minage', composant: PanneauRadar },
   hologramme: { id: 'hologramme', nom: 'Hologramme', composant: PanneauHologramme },
   carte: { id: 'carte', nom: 'Carte', composant: PanneauCarte },
   commerce: { id: 'commerce', nom: 'Cargaison', composant: PanneauCommerce },
@@ -85,7 +87,7 @@ export const ECRANS: Ecran[] = [
     bas: ['energie', 'commandes', 'journal', 'mission'], basColonnes: '500fr 392fr 324fr 328fr',
   },
   { id: 'pied', nom: 'À pied', centre: 'pied', bas: ['mission', 'lieu', 'solde'] },
-  { id: 'minage', nom: 'Minage', bas: ['minage'], gauche: ['coque'], droite: ['lieu'] },
+  { id: 'minage', nom: 'Minage', bas: ['minage'], gauche: ['coque'], droite: ['radar', 'lieu'] },
   { id: 'trading', nom: 'Trading', centre: 'journal', gauche: ['commerce', 'lieu', 'quantum'], droite: ['solde', 'gains', 'mission'], hautColonnes: true },
   { id: 'carte', nom: 'Carte', bas: ['carte'] },
   { id: 'actions', nom: 'Actions', bas: ['actions'] },
