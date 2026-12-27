@@ -24,7 +24,7 @@ pub struct ProfilGremlin {
     pub chemin: PathBuf,
     /// Dernière modification, en ms depuis 1970.
     pub modifie_ms: u64,
-    /// Noms des sticks lus par ce profil.
+    /// Noms des sticks auxquels ce profil donne au moins une action.
     pub sticks: Vec<String>,
     pub modes: Vec<String>,
 }
@@ -46,7 +46,10 @@ pub struct EtatGremlin {
 pub struct EtatJeu {
     pub lance: bool,
     pub lanceur: Option<PathBuf>,
+    /// Le programme tourne, peut-être sans fenêtre (près de l'horloge).
     pub lanceur_ouvert: bool,
+    /// Il a une fenêtre, même réduite.
+    pub lanceur_visible: bool,
 }
 
 /// Une manette telle que Windows la donne à un programme ordinaire.
@@ -79,25 +82,34 @@ fn sortie(prog: &str, args: &[&str]) -> Option<String> {
     Some(String::from_utf8_lossy(&c.output().ok()?.stdout).into_owned())
 }
 
-/// Noms des programmes ouverts, tirés de `tasklist /FO CSV /NH`.
-fn noms_programmes(csv: &str) -> Vec<String> {
+/// Noms et numéros des programmes ouverts, tirés de `tasklist /FO CSV /NH`.
+fn lire_programmes(csv: &str) -> Vec<(String, u32)> {
     csv.lines()
-        .filter_map(|l| l.strip_prefix('"')?.split('"').next())
-        .map(str::to_lowercase)
+        .filter_map(|l| {
+            let mut champs = l.strip_prefix('"')?.split("\",\"");
+            Some((champs.next()?.to_string(), champs.next()?.parse().ok()?))
+        })
         .collect()
 }
 
-struct Programmes(Vec<String>);
+struct Programmes(Vec<(String, u32)>);
 impl Programmes {
     fn lire() -> Self {
         Self(
             sortie("tasklist", &["/FO", "CSV", "/NH"])
-                .map(|s| noms_programmes(&s))
+                .map(|s| lire_programmes(&s))
                 .unwrap_or_default(),
         )
     }
     fn ouvert(&self, exe: &str) -> bool {
-        self.0.iter().any(|n| n.eq_ignore_ascii_case(exe))
+        !self.numeros(exe).is_empty()
+    }
+    fn numeros(&self, exe: &str) -> Vec<u32> {
+        self.0
+            .iter()
+            .filter(|(n, _)| n.eq_ignore_ascii_case(exe))
+            .map(|(_, numero)| *numero)
+            .collect()
     }
 }
 
@@ -171,6 +183,38 @@ fn trouver_exe(regle: Option<&Path>, profil: Option<&Path>, ouvert: bool) -> Opt
         })
 }
 
+/// Les sticks dont le profil se sert vraiment. La liste `<devices>` ne suffit pas : Joystick Gremlin y
+/// garde tous les appareils déjà rencontrés et ne l'épure jamais (gremlin/profile.py, DeviceDatabase).
+/// Profil de Nate, 23/12/2026 : 7 appareils listés (ses 2 sticks, 2 anciens, 3 vJoy), 2 utilisés.
+fn sticks_utilises(racine: roxmltree::Node) -> Vec<String> {
+    let texte = |n: roxmltree::Node, balise: &str| -> String {
+        n.children()
+            .find(|e| e.has_tag_name(balise))
+            .and_then(|e| e.text())
+            .map(|t| t.trim().to_string())
+            .unwrap_or_default()
+    };
+    let dans = |bloc: &'static str, balise: &'static str| {
+        racine
+            .children()
+            .filter(move |n| n.has_tag_name(bloc))
+            .flat_map(|n| n.children())
+            .filter(move |n| n.has_tag_name(balise))
+    };
+    let utilises: Vec<String> = dans("inputs", "input")
+        .filter(|i| {
+            i.children().any(|c| c.has_tag_name("action-configuration"))
+                && matches!(texte(*i, "input-type").as_str(), "axis" | "button" | "hat")
+        })
+        .map(|i| texte(i, "device-id").to_lowercase())
+        .collect();
+    dans("devices", "device")
+        .filter(|d| utilises.contains(&texte(*d, "device-id").to_lowercase()))
+        .map(|d| texte(d, "device-name"))
+        .filter(|n| !n.is_empty() && !n.to_lowercase().contains("vjoy"))
+        .collect()
+}
+
 fn lire_profil(chemin: &Path) -> Option<ProfilGremlin> {
     let f = commandes::lire_texte(chemin)?;
     let doc = roxmltree::Document::parse(&f.xml).ok()?;
@@ -178,15 +222,6 @@ fn lire_profil(chemin: &Path) -> Option<ProfilGremlin> {
     if !racine.has_tag_name("profile") {
         return None;
     }
-    let textes = |balise: &str| -> Vec<String> {
-        racine
-            .descendants()
-            .filter(|n| n.has_tag_name(balise))
-            .filter_map(|n| n.text())
-            .map(|t| t.trim().to_string())
-            .filter(|t| !t.is_empty())
-            .collect()
-    };
     let modes = racine
         .children()
         .find(|n| n.has_tag_name("modes"))
@@ -206,7 +241,7 @@ fn lire_profil(chemin: &Path) -> Option<ProfilGremlin> {
             .ok()
             .and_then(|d| d.duration_since(std::time::UNIX_EPOCH).ok())
             .map_or(0, |d| d.as_millis() as u64),
-        sticks: textes("device-name"),
+        sticks: sticks_utilises(racine),
         modes,
     })
 }
@@ -348,6 +383,7 @@ fn etat_jeu(p: &Partage) -> EtatJeu {
     EtatJeu {
         lance: programmes.ouvert(JEU),
         lanceur_ouvert: programmes.ouvert(LANCEUR),
+        lanceur_visible: fenetres::trouver(&programmes.numeros(LANCEUR)).is_some(),
         lanceur: trouver_lanceur(regle.as_deref(), dossier.as_deref()),
     }
 }
@@ -442,6 +478,79 @@ mod winmm {
     const _: () = assert!(std::mem::size_of::<Capacites>() == 728);
 }
 
+/// La fenêtre principale d'un programme : la trouver, la remettre devant.
+#[cfg(windows)]
+mod fenetres {
+    use std::ffi::c_void;
+
+    type Fenetre = *mut c_void;
+    #[link(name = "user32")]
+    extern "system" {
+        fn EnumWindows(rappel: extern "system" fn(Fenetre, isize) -> i32, donnees: isize) -> i32;
+        fn GetWindowThreadProcessId(f: Fenetre, programme: *mut u32) -> u32;
+        fn IsWindowVisible(f: Fenetre) -> i32;
+        fn IsIconic(f: Fenetre) -> i32;
+        fn GetWindow(f: Fenetre, lien: u32) -> Fenetre;
+        fn GetWindowTextLengthW(f: Fenetre) -> i32;
+        fn ShowWindow(f: Fenetre, ordre: i32) -> i32;
+        fn SetForegroundWindow(f: Fenetre) -> i32;
+    }
+    const PROPRIETAIRE: u32 = 4;
+    const RESTAURER: i32 = 9;
+
+    struct Recherche<'a> {
+        programmes: &'a [u32],
+        trouvee: Option<isize>,
+    }
+
+    extern "system" fn examiner(f: Fenetre, donnees: isize) -> i32 {
+        // `donnees` pointe la `Recherche` de `trouver`, vivante pendant tout l'appel d'EnumWindows.
+        unsafe {
+            let r = &mut *(donnees as *mut Recherche);
+            let mut programme = 0;
+            GetWindowThreadProcessId(f, &mut programme);
+            let principale = r.programmes.contains(&programme)
+                && IsWindowVisible(f) != 0
+                && GetWindow(f, PROPRIETAIRE).is_null()
+                && GetWindowTextLengthW(f) > 0;
+            if principale {
+                r.trouvee = Some(f as isize);
+            }
+            i32::from(!principale)
+        }
+    }
+
+    /// Une fenêtre réduite compte ; une fenêtre cachée (programme près de l'horloge), non.
+    pub fn trouver(programmes: &[u32]) -> Option<isize> {
+        if programmes.is_empty() {
+            return None;
+        }
+        let mut r = Recherche {
+            programmes,
+            trouvee: None,
+        };
+        unsafe { EnumWindows(examiner, &mut r as *mut Recherche as isize) };
+        r.trouvee
+    }
+
+    pub fn devant(f: isize) {
+        let f = f as Fenetre;
+        unsafe {
+            if IsIconic(f) != 0 {
+                ShowWindow(f, RESTAURER);
+            }
+            SetForegroundWindow(f);
+        }
+    }
+}
+#[cfg(not(windows))]
+mod fenetres {
+    pub fn trouver(_: &[u32]) -> Option<isize> {
+        None
+    }
+    pub fn devant(_: isize) {}
+}
+
 async fn a_part<T: Send + 'static>(
     f: impl FnOnce() -> Result<T, String> + Send + 'static,
 ) -> Result<T, String> {
@@ -526,13 +635,19 @@ pub async fn lancement_jeu(p: Etat<'_>) -> Result<EtatJeu, String> {
     a_part(move || Ok(etat_jeu(&p))).await
 }
 
-/// Ouvre le lanceur RSI. Le bouton « Launch Game » reste au joueur.
+/// Ouvre le lanceur RSI, ou le remet devant. Le bouton « Launch Game » reste au joueur.
+/// Fermer sa fenêtre peut le laisser tourner sans rien montrer : le relancer lui fait rouvrir sa fenêtre,
+/// comme un double-clic sur son raccourci.
 #[tauri::command]
 pub async fn lancement_ouvrir_lanceur(p: Etat<'_>) -> Result<(), String> {
     let p = std::sync::Arc::clone(&p);
     a_part(move || {
         let e = etat_jeu(&p);
-        if e.lance || e.lanceur_ouvert {
+        if e.lance {
+            return Ok(());
+        }
+        if let Some(f) = fenetres::trouver(&Programmes::lire().numeros(LANCEUR)) {
+            fenetres::devant(f);
             return Ok(());
         }
         demarrer(&e.lanceur.ok_or("Lanceur RSI introuvable")?, &[])
@@ -544,7 +659,7 @@ pub async fn lancement_ouvrir_lanceur(p: Etat<'_>) -> Result<(), String> {
 mod tests {
     use super::*;
 
-    const PROFIL: &str = r#"<profile version="14"><inputs/><modes><mode>SCM Mode</mode><mode parent="SCM Mode">Modifier</mode></modes><devices><device><device-id>a</device-id><device-name>Sol-R [L] Flightstick</device-name></device></devices></profile>"#;
+    const PROFIL: &str = r#"<profile version="14"><inputs><input><device-id>A</device-id><input-type>button</input-type><mode>SCM Mode</mode><input-id>1</input-id><action-configuration/></input><input><device-id>c</device-id><input-type>button</input-type><input-id>1</input-id></input><input><device-id>k</device-id><input-type>key</input-type><action-configuration/></input></inputs><modes><mode>SCM Mode</mode><mode parent="SCM Mode">Modifier</mode></modes><devices><device><device-id>a</device-id><device-name>Sol-R [L] Flightstick</device-name></device><device><device-id>b</device-id><device-name>Ancien stick</device-name></device><device><device-id>c</device-id><device-name>Sans action</device-name></device><device><device-id>k</device-id><device-name>Keyboard</device-name></device></devices></profile>"#;
 
     fn dossier(nom: &str) -> PathBuf {
         let d =
@@ -556,11 +671,12 @@ mod tests {
 
     #[test]
     fn lit_les_programmes_ouverts() {
-        let p = Programmes(noms_programmes(
+        let p = Programmes(lire_programmes(
             "\"System\",\"4\",\"Services\",\"0\",\"8 K\"\r\n\"Joystick_Gremlin.exe\",\"12\",\"Console\",\"1\",\"90 K\"\r\n",
         ));
         assert!(p.ouvert(GREMLIN));
         assert!(!p.ouvert(JEU));
+        assert_eq!(p.numeros(GREMLIN), [12]);
     }
 
     #[test]

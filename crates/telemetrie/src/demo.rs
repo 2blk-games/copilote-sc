@@ -8,12 +8,12 @@
 use sc_telemetry_proto::v1::{
     vehicle_annunciator::AnnunciatorState as V, ActorContract, ActorCrewRole, ActorEnvironment,
     ActorFrame, ActorLocation, ActorLocomotionState, ActorOperatorMode, ActorState, ActorVitals,
-    Availability, ContractDetails, ContractObjective, Countermeasures, FrameHeader, GameFrame,
-    GameState, Gauge, LocationName, QuantumTravelState, TelemetryStreamResponse,
+    Availability, ContractDetails, ContractObjective, Countermeasures, FrameHeader, GameDebugInfo,
+    GameFrame, GameState, Gauge, LocationName, QuantumTravelState, TelemetryStreamResponse,
     VehicleAnnunciator, VehicleComponentDeploymentState, VehicleDoorState, VehicleFlight,
     VehicleFlightInstruments, VehicleFlightSettings, VehicleFlightState, VehicleFrame,
     VehicleMasterMode, VehicleMasterModeState, VehiclePowerState, VehicleQuantumTravel,
-    VehicleShields, VehicleState, VehicleThrusterBoost, WeaponState, WeaponsFrame,
+    VehicleShields, VehicleState, VehicleThrusterBoost, VideoMemory, WeaponState, WeaponsFrame,
 };
 
 use crate::ActionJeu;
@@ -173,13 +173,18 @@ pub fn trame(t: f64, sequence: u64) -> TelemetryStreamResponse {
                 annunciators: Some(VehicleAnnunciator {
                     pwr: ann(false),
                     wpn: ann(false),
-                    thr: ann(false),
+                    // Touché au moteur en fin de combat, réparé avant l'arrivée.
+                    thr: if (79.0..90.0).contains(&t) {
+                        V::MinorOn as i32
+                    } else {
+                        ann(false)
+                    },
                     shld: if combat {
                         V::MinorOn as i32
                     } else {
                         ann(false)
                     },
-                    cool: ann(false),
+                    cool: ann((80.0..88.0).contains(&t)),
                     qdrv: ann(false),
                     radr: ann(false),
                     prox: ann(t < 33.0),
@@ -336,51 +341,63 @@ pub fn trame(t: f64, sequence: u64) -> TelemetryStreamResponse {
         game: Some(GameFrame {
             state: GameState::InGame as i32,
             menu_open: false,
+            debug: Some(performances(t)),
             ..Default::default()
         }),
     }
 }
 
+/// Un PC simulé, tenu par son processeur : les mesures ondulent autour de 70 images par seconde.
+fn performances(t: f64) -> GameDebugInfo {
+    let image_ms = 14.2 + 1.6 * (t / 9.0).sin() as f32;
+    GameDebugInfo {
+        fps: 1000.0 / image_ms,
+        frame_time_ms: image_ms,
+        main_thread_ms: image_ms - 0.6,
+        render_thread_ms: 8.1,
+        gpu_ms: Some(9.3),
+        vram: Some(VideoMemory {
+            used_mb: 7600,
+            budget_mb: 11_100,
+        }),
+        ..Default::default()
+    }
+}
+
 /// Quelques actions, comme le jeu en propose, pour essayer les boutons en démo : celles des
-/// commandes rapides de l'écran Vol (donnees/patchs/5.0.0/raccourcis.json) en font partie.
+/// commandes rapides de l'écran Vol en font partie. Seulement des actions que le jeu accepte
+/// vraiment (donnees/patchs/5.0.0/actions-telemetrie.json, vérifié par app/tests/raccourcis.test.ts).
 pub fn actions() -> Vec<ActionJeu> {
     [
         ("v_lights", "Vaisseau"),
         ("v_toggle_landing_system", "Vaisseau"),
-        ("v_toggle_quantum_mode", "Vaisseau"),
+        ("v_set_quantum_mode", "Vaisseau"),
         ("v_master_mode_cycle", "Vaisseau"),
-        ("v_ifcs_toggle_cruise_control", "Vol"),
+        ("v_ifcs_speed_limiter_toggle", "Vol"),
         ("v_ifcs_vector_decoupling_toggle", "Vol"),
         ("v_vtol_toggle", "Vol"),
         ("v_flightready", "Vaisseau"),
+        ("v_toggle_all_doors", "Portes"),
         ("v_toggle_all_doorlocks", "Portes"),
-        ("v_weapon_countermeasure_decoy_launch", "Défense"),
-        ("v_weapon_countermeasure_noise_launch", "Défense"),
+        ("v_lock_all_doors", "Portes"),
+        ("v_unlock_all_doors", "Portes"),
         ("v_power_toggle", "Énergie"),
         ("v_power_toggle_thrusters", "Énergie"),
         ("v_power_toggle_shields", "Énergie"),
         ("v_power_toggle_weapons", "Énergie"),
-        ("v_engineering_assignment_engine_increase", "Énergie"),
-        ("v_engineering_assignment_engine_decrease", "Énergie"),
-        ("v_engineering_assignment_engine_max", "Énergie"),
-        ("v_engineering_assignment_shields_increase", "Énergie"),
-        ("v_engineering_assignment_shields_decrease", "Énergie"),
-        ("v_engineering_assignment_shields_max", "Énergie"),
-        ("v_engineering_assignment_weapons_increase", "Énergie"),
-        ("v_engineering_assignment_weapons_decrease", "Énergie"),
-        ("v_engineering_assignment_weapons_max", "Énergie"),
-        ("v_toggle_mining_mode", "Vaisseau"),
+        ("v_set_mining_mode", "Vaisseau"),
         ("v_open_all_doors", "Portes"),
         ("v_close_all_doors", "Portes"),
         ("v_invoke_ping", "Scan"),
+        ("v_starmap", "Vaisseau"),
         ("mobiglas", "Personnage"),
-        ("toggle_helmet", "Personnage"),
+        ("toggleEquipHelmet", "Personnage"),
     ]
     .into_iter()
     .map(|(n, c)| ActionJeu {
         nom: n.into(),
         categorie: c.into(),
-        maintien: n == "v_invoke_ping" || n.ends_with("_max"),
+        maintien: n == "v_invoke_ping",
     })
     .collect()
 }

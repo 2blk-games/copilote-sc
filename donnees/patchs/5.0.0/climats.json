@@ -1,0 +1,135 @@
+{
+ "meta": {
+  "version_jeu": "5.0.0",
+  "lu_le": "2026-12-24",
+  "confiance": "faible",
+  "source": "DataCore du jeu (Data.p4k), extrait par StarBreaker ; script atelier/climats/extraire_climats.py",
+  "notes": [
+   "reference_c : température unique de la fiche d'atmosphère de l'astre. Ni nuit, ni altitude, ni vent : la température lue sur place s'en écarte de plusieurs dizaines de degrés. À présenter comme une estimation.",
+   "corps_nu : plage que supporte un corps sans protection."
+  ]
+ },
+ "corps_nu": {
+  "temperature_min_c": 4.0,
+  "temperature_max_c": 35.0,
+  "source": "libs/foundry/records/actorenvironmentcomponent/actorenvironment.json"
+ },
+ "astres": {
+  "Nyx1": {
+   "reference_c": -7.15,
+   "source": "libs/foundry/records/roomsystem/atmospherestatetemplates/system/nyx/nyx1.json"
+  },
+  "Nyx2": {
+   "reference_c": 15.0,
+   "source": "libs/foundry/records/roomsystem/atmospherestatetemplates/system/nyx/nyx2.json"
+  },
+  "Nyx3": {
+   "reference_c": 15.0,
+   "source": "libs/foundry/records/roomsystem/atmospherestatetemplates/system/nyx/nyx3.json"
+  },
+  "Pyro1": {
+   "reference_c": 225.85,
+   "source": "libs/foundry/records/roomsystem/atmospherestatetemplates/system/pyro/pyro1.json"
+  },
+  "Pyro2": {
+   "reference_c": 94.35,
+   "source": "libs/foundry/records/roomsystem/atmospherestatetemplates/system/pyro/pyro2.json"
+  },
+  "Pyro3": {
+   "reference_c": 12.0,
+   "source": "libs/foundry/records/roomsystem/atmospherestatetemplates/system/pyro/pyro3.json"
+  },
+  "Pyro4": {
+   "reference_c": 51.85,
+   "source": "libs/foundry/records/roomsystem/atmospherestatetemplates/system/pyro/pyro4.json"
+  },
+  "Pyro5a": {
+   "reference_c": -3.15,
+   "source": "libs/foundry/records/roomsystem/atmospherestatetemplates/system/pyro/pyro5a.json"
+  },
+  "Pyro5b": {
+   "reference_c": -86.0,
+   "source": "libs/foundry/records/roomsystem/atmospherestatetemplates/system/pyro/pyro5b.json"
+  },
+  "Pyro5c": {
+   "reference_c": -71.0,
+   "source": "libs/foundry/records/roomsystem/atmospherestatetemplates/system/pyro/pyro5c.json"
+  },
+  "Pyro5d": {
+   "reference_c": 14.0,
+   "source": "libs/foundry/records/roomsystem/atmospherestatetemplates/system/pyro/pyro5d.json"
+  },
+  "Pyro5e": {
+   "reference_c": 6.0,
+   "source": "libs/foundry/records/roomsystem/atmospherestatetemplates/system/pyro/pyro5e.json"
+  },
+  "Pyro5f": {
+   "reference_c": 28.0,
+   "source": "libs/foundry/records/roomsystem/atmospherestatetemplates/system/pyro/pyro5f.json"
+  },
+  "Pyro6": {
+   "reference_c": -133.15,
+   "source": "libs/foundry/records/roomsystem/atmospherestatetemplates/system/pyro/pyro6.json"
+  },
+  "Stanton1": {
+   "reference_c": 50.0,
+   "source": "libs/foundry/records/roomsystem/atmospherestatetemplates/system/stanton/stanton1.json"
+  },
+  "Stanton1a": {
+   "reference_c": 225.0,
+   "source": "libs/foundry/records/roomsystem/atmospherestatetemplates/system/stanton/stanton1a.json"
+  },
+  "Stanton1b": {
+   "reference_c": 249.85,
+   "source": "libs/foundry/records/roomsystem/atmospherestatetemplates/system/stanton/stanton1b.json"
+  },
+  "Stanton1c": {
+   "reference_c": 40.0,
+   "source": "libs/foundry/records/roomsystem/atmospherestatetemplates/system/stanton/stanton1c.json"
+  },
+  "Stanton1d": {
+   "reference_c": 10.0,
+   "source": "libs/foundry/records/roomsystem/atmospherestatetemplates/system/stanton/stanton1d.json"
+  },
+  "Stanton2a": {
+   "reference_c": 24.85,
+   "source": "libs/foundry/records/roomsystem/atmospherestatetemplates/system/stanton/stanton2a.json"
+  },
+  "Stanton2b": {
+   "reference_c": 159.85,
+   "source": "libs/foundry/records/roomsystem/atmospherestatetemplates/system/stanton/stanton2b.json"
+  },
+  "Stanton2c": {
+   "reference_c": -23.15,
+   "source": "libs/foundry/records/roomsystem/atmospherestatetemplates/system/stanton/stanton2c.json"
+  },
+  "Stanton3": {
+   "reference_c": 29.85,
+   "source": "libs/foundry/records/roomsystem/atmospherestatetemplates/system/stanton/stanton3.json"
+  },
+  "Stanton3a": {
+   "reference_c": -5.0,
+   "source": "libs/foundry/records/roomsystem/atmospherestatetemplates/system/stanton/stanton3a.json"
+  },
+  "Stanton3b": {
+   "reference_c": -3.15,
+   "source": "libs/foundry/records/roomsystem/atmospherestatetemplates/system/stanton/stanton3b.json"
+  },
+  "Stanton4": {
+   "reference_c": -7.15,
+   "source": "libs/foundry/records/roomsystem/atmospherestatetemplates/system/stanton/stanton4.json"
+  },
+  "Stanton4a": {
+   "reference_c": -50.0,
+   "source": "libs/foundry/records/roomsystem/atmospherestatetemplates/system/stanton/stanton4a.json"
+  },
+  "Stanton4b": {
+   "reference_c": -24.3,
+   "source": "libs/foundry/records/roomsystem/atmospherestatetemplates/system/stanton/stanton4b.json"
+  },
+  "Stanton4c": {
+   "reference_c": -73.15,
+   "source": "libs/foundry/records/roomsystem/atmospherestatetemplates/system/stanton/stanton4c.json"
+  }
+ }
+}

@@ -1,11 +1,17 @@
 // Les scènes de l'aperçu : un état en direct plausible par situation de jeu.
 // Forme : packages/domaine/src/etat.ts. Les valeurs sont inventées, elles servent seulement à remplir les écrans.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 const MIN = 60_000;
 
 const NOMINAL = { pwr: 'normal', wpn: 'normal', thr: 'normal', shld: 'normal', cool: 'normal', qdrv: 'normal', radr: 'normal', prox: 'normal', hit: 'normal', misl: 'normal' };
 const ENERGIE = { centrales: true, moteurs: true, armes: true, refroidissement: true, supportVie: true, gravite: true, capteurs: true, generateursBoucliers: true, emetteursBoucliers: true };
 
 const pied = (p = {}) => ({ sante: 1, oxygene: 0.96, faim: 0.74, soif: 0.58, temperatureC: 37, poulsBpm: 74, intoxication: 0, graviteG: 1, exterieurC: 31, radiation: 0.1, respirable: true, ...p });
+/** Une armure moyenne avec un casque léger : les classes que le Game.log annonce, du casque à la combinaison. */
+const TENUE = [['casque', 'outlaw_legacy_armor_light_helmet_01_04_04'], ['torse', 'cds_combat_medium_core_04_01_01'], ['bras', 'cds_combat_medium_arms_04_01_01'],
+  ['jambes', 'cds_combat_medium_legs_04_01_01'], ['sac', 'cds_combat_medium_backpack_02_01_01'], ['combinaison', 'rsi_odyssey_undersuit_01_01_01']].map(([emplacement, classe]) => ({ emplacement, classe }));
+export const CLE_TENUE = TENUE.map((p) => p.classe).join('+');
 const vol = (v = {}) => ({
   vitesseMs: 236, altitudeM: null, altitudeRadarM: 0, vitesseVerticaleMs: 0, cap: 128, g: 1.1, gMax: 1.8, hydrogene: 0.81, quantumCarburant: 0.68,
   boostReserves: 1, boostEngage: false, boostCritique: false, atterri: false, train: 'rentre', decouple: false, croisiere: false, ...v,
@@ -22,8 +28,8 @@ const armes = (a = {}) => ({
 
 /** Un contrat qui rapporte des plans, choisi dans le paquet missions.json par faux-jeu.mjs. */
 const contrats = (contratId) => [
-  { missionId: 'm1', contratId, titre: 'Cease and Desist (Bill Gallaway)', donneur: 'Foxwell Enforcement', objectif: 'Neutraliser les 6 cibles près de Magda' },
-  { missionId: 'm2', contratId: null, titre: 'Livraison : composants médicaux', donneur: 'Covalex Shipping', objectif: 'Livrer 4 caisses à Area18' },
+  { missionId: 'm1', contratId, titre: 'Cease and Desist (Bill Gallaway)', donneur: 'Foxwell Enforcement', objectif: 'Neutraliser les 6 cibles près de Magda', objectifs: [{ id: 'a', texte: 'Neutraliser les 6 cibles près de Magda', fait: false }], reperes: [], achats: [] },
+  { missionId: 'm2', contratId: null, titre: 'Livraison : composants médicaux', donneur: 'Covalex Shipping', objectif: 'Livrer 4 caisses à Area18', objectifs: [{ id: 'b', texte: 'Livrer 4 caisses à Area18', fait: false }], reperes: [], achats: [] },
 ];
 
 const base = (maintenant, contratId) => ({
@@ -34,13 +40,13 @@ const base = (maintenant, contratId) => ({
   mission: { titre: 'Livraison : composants médicaux', donneur: 'Covalex Shipping', objectif: 'Livrer 4 caisses à Area18', faits: 1, total: 3, finLe: maintenant + 42 * MIN },
   contrats: contrats(contratId),
   quantum: { etat: 'pret', destination: null, etaS: null, distanceM: null, armement: 1, calibrage: null },
-  vaisseau: vaisseau(), pied: pied(), vol: vol(), alarmes: { ...NOMINAL }, armes: null,
+  vaisseau: vaisseau(), pied: pied(), tenue: TENUE, blessures: [], vol: vol(), alarmes: { ...NOMINAL }, armes: null,
   actionsDisponibles: true, commerce: null,
 });
 
 export const SCENES = {
   vide: () => ({
-    mode: 'live', contexte: null, operateur: null, menuOuvert: false, pied: null, vol: null, alarmes: null, armes: null, actionsDisponibles: false, commerce: null,
+    mode: 'live', contexte: null, operateur: null, menuOuvert: false, pied: null, tenue: null, blessures: [], vol: null, alarmes: null, armes: null, actionsDisponibles: false, commerce: null,
     connexions: { telemetrie: 'connexion', gamelog: 'introuvable' }, versionJeu: null, lieu: null, solde: null, mission: null, contrats: [], quantum: null, vaisseau: null,
   }),
   croisiere: (m, c) => ({ ...base(m, c), vol: vol({ vitesseMs: 912, croisiere: true, altitudeM: 18_400, altitudeRadarM: 17_900, vitesseVerticaleMs: 42 }) }),
@@ -51,6 +57,11 @@ export const SCENES = {
     alarmes: { ...NOMINAL, shld: 'mineur', hit: 'mineur', misl: 'mineur' }, armes: armes(),
   }),
   missile: (m, c) => ({ ...SCENES.combat(m, c), alarmes: { ...NOMINAL, shld: 'mineur', hit: 'majeur', misl: 'majeur' } }),
+  // Moteurs touchés, refroidissement en alerte grave.
+  pannes: (m, c) => ({
+    ...SCENES.combat(m, c), vaisseau: vaisseau({ coque: 0.38, boucliers: { niveau: 0.47, faces: [0.18, 0.82, 0.41, 0.9] }, modeMaitre: 'scm' }),
+    alarmes: { ...NOMINAL, thr: 'mineur', cool: 'majeur', wpn: 'majeur', hit: 'mineur' },
+  }),
   quantum: (m, c) => ({
     ...base(m, c), lieu: { chemin: ['Stanton'], juridiction: null, armistice: false, crimeStat: 0, source: 'telemetrie' },
     quantum: { etat: 'voyage', destination: 'ArcCorp', etaS: 94, distanceM: 24_600_000_000, armement: 1, calibrage: 1 }, vol: vol({ vitesseMs: 0, quantumCarburant: 0.52 }),
@@ -64,9 +75,34 @@ export const SCENES = {
     ...base(m, c), contexte: 'pied', operateur: null, vaisseau: null, vol: null, alarmes: null, quantum: null, pied: pied({ sante: 0.86, faim: 0.44, soif: 0.21, poulsBpm: 92 }),
     lieu: { chemin: ['Stanton', 'ArcCorp', 'Area18'], juridiction: 'ArcCorp', armistice: true, crimeStat: 0, source: 'telemetrie' },
   }),
+  blesse: (m, c) => ({
+    ...SCENES.pied(m, c), pied: pied({ sante: 0.46, faim: 0.64, soif: 0.51, poulsBpm: 118 }),
+    blessures: [{ partie: 'bras_gauche', gravite: 1, vueLe: m - 3 * MIN }, { partie: 'torse', gravite: 2, vueLe: m - 2 * MIN }, { partie: 'jambe_droite', gravite: 3, vueLe: m - MIN }],
+  }),
+  // Dehors, sur microTech : le casque lâche avant le reste.
+  froid: (m, c) => ({
+    ...SCENES.pied(m, c), pied: pied({ sante: 0.94, poulsBpm: 104, exterieurC: -44, temperatureC: 36, respirable: true }),
+    lieu: { chemin: ['Stanton', 'microTech'], juridiction: 'microTech', armistice: false, crimeStat: 0, source: 'telemetrie' },
+  }),
+  fournaise: (m, c) => ({
+    ...SCENES.froid(m, c), pied: pied({ sante: 0.71, poulsBpm: 131, exterieurC: 164, temperatureC: 38.6, radiation: 210, respirable: false }),
+    lieu: { chemin: ['Stanton', 'Hurston', 'Aberdeen'], juridiction: null, armistice: false, crimeStat: 0, source: 'telemetrie' },
+  }),
+  // En saut vers une lune trop chaude pour la tenue portée.
+  hostile: (m, c) => ({ ...SCENES.quantum(m, c), quantum: { etat: 'voyage', destination: 'Daymar', etaS: 94, distanceM: 24_600_000_000, armement: 1, calibrage: 1 } }),
   minage: (m, c) => ({
     ...base(m, c), operateur: 'minage', vaisseau: vaisseau({ nom: 'MISC Prospector', classe: 'MISC_Prospector', constructeur: 'Musashi Industrial and Starflight Concern', boucliers: { niveau: 1, faces: [1] } }),
     lieu: { chemin: ['Stanton', 'Hurston', 'Aberdeen'], juridiction: 'Hurston Dynamics', armistice: false, crimeStat: 0, source: 'telemetrie' }, vol: vol({ vitesseMs: 3, altitudeM: 240, altitudeRadarM: 34 }),
+  }),
+  // « Très affamé » de Wikelo, tel que le jeu l'annonce : à la première étape, un objet déjà acheté.
+  wikelo: (m, c) => ({
+    ...SCENES.pied(m, c), lieu: { chemin: ['Stanton', 'microTech', 'Port Tressler'], juridiction: 'microTech', armistice: true, crimeStat: 0, source: 'telemetrie' },
+    mission: { titre: 'Très faim', donneur: 'Wikelo', objectif: 'Livrer 0/1 Smoothie aux fruits rouges à Wikelo', faits: 0, total: 2, finLe: null },
+    contrats: [{
+      missionId: 'w1', contratId: '2597ef18-f1d5-4d97-bba4-8b6f900ded50', titre: 'Très faim', donneur: 'Wikelo', objectif: 'Livrer 0/1 Smoothie aux fruits rouges à Wikelo',
+      objectifs: [{ id: 'dropoff_x_0', texte: 'Livrer 0/1 Smoothie aux fruits rouges à Wikelo', fait: false }, { id: 'dropoff_x_1', texte: 'Livrer 0/1 Glace légère d’Ermer Family Farms à Wikelo', fait: false }],
+      reperes: [], achats: [{ objet: '7441f131-fa39-452c-89a7-ef23b41fee52', quantite: 1 }],
+    }, ...contrats(c)],
   }),
   cargaison: (m, c) => ({ ...base(m, c), commerce: { scuABord: 96, dernier: 'achat', dernierLe: m - 4 * MIN } }),
   menu: (m, c) => ({ ...base(m, c), menuOuvert: true }),
@@ -89,7 +125,7 @@ export function evenements(maintenant) {
     [5, 'gamelog', 'plan_recu', { nom: 'LifeGuard Refill' }],
     [7, 'gamelog', 'quantum_arrivee', { vaisseau: 'RSI_Hermes' }],
     [9, 'gamelog', 'quantum_route', { vaisseau: 'RSI_Hermes', depart: 'ArcCorp', destination_id: '991533450110' }],
-    solde(13.9, -86_400), [14, 'gamelog', 'achat_marchandise', { boutique: 'TDD_Area18', total: 86_400, guid: 'g', quantite_scu: 96 }], [14.5, 'gamelog', 'lieu_inventaire', { code: 'Stanton3_Area18' }],
+    solde(13.9, -86_400), [14, 'gamelog', 'achat_marchandise', { boutique: 'TDD_Area18', total: 86_400, guid: 'g', quantite_scu: 96, caisses: [[32, 3]] }], [14.5, 'gamelog', 'lieu_inventaire', { code: 'Stanton3_Area18' }],
     [18, 'gamelog', 'contrat_accepte', { mission_id: 'm', titre: 'Cease and Desist (Bill Gallaway)' }],
     [22, 'telemetrie', 'mission_suivie', { titre: 'Livraison : composants médicaux' }],
     solde(26, 101_088), [26.1, 'gamelog', 'vente_marchandise', { boutique: 'TDD_Lorville', montant: 101_088, guid: 'g', quantite_scu: 96 }], [27, 'gamelog', 'lieu_inventaire', { code: 'Stanton1_Lorville' }],
@@ -97,7 +133,7 @@ export function evenements(maintenant) {
     [36, 'gamelog', 'vaisseau_quitte', { vaisseau: 'MISC_Prospector' }], [36.1, 'telemetrie', 'lieu', { chemin: ['Stanton', 'ArcCorp', 'Area18'] }],
     [40, 'gamelog', 'lieu_inventaire', { code: 'TheCollectorAsteroid_Stanton4' }],
     [44, 'gamelog', 'contrat_accepte', { mission_id: 'm0', titre: 'Livraison : composants médicaux' }],
-    solde(44.4, -86_400), [44.5, 'gamelog', 'achat_marchandise', { boutique: 'TDD_Area18', total: 86_400, guid: 'g', quantite_scu: 96 }], [45, 'gamelog', 'lieu_inventaire', { code: 'Stanton3_Area18' }],
+    solde(44.4, -86_400), [44.5, 'gamelog', 'achat_marchandise', { boutique: 'TDD_Area18', total: 86_400, guid: 'g', quantite_scu: 96, caisses: [[32, 3]] }], [45, 'gamelog', 'lieu_inventaire', { code: 'Stanton3_Area18' }],
     [47, 'gamelog', 'entree_univers', {}],
     [48, 'gamelog', 'version_jeu', { version: '5.0.0' }],
   ];
@@ -110,6 +146,12 @@ export function evenements(maintenant) {
     return { id: 1000 - i, ts_ms: Math.round(maintenant - min * MIN), source, genre, version_jeu: '5.0.0', donnees: d };
   });
 }
+
+/** Un trajet en cours vers Levski, par la station de portail, avec les noms d'une traduction du jeu. */
+export const trajet = () => ({ de: '', vers: '', index: 0, dedans: false, etapes: [
+  { nom: 'Porte de Nyx', titre: 'Nyx Gateway', systeme: 'stanton', km: 41_000_000, noms: ['porte de nyx', 'nyx gateway'], autour: [], puis: 'Nyx' },
+  { nom: 'Levski', titre: 'Levski', systeme: 'nyx', km: 22_000_000, noms: ['levski'], autour: ['delamar'], puis: null },
+] });
 
 /** Le carnet de l'écran Session (stockage local) : minuteurs en cours et finis, tournée, équipage, affaires. */
 export function carnet(maintenant) {
@@ -130,5 +172,29 @@ export function carnet(maintenant) {
     depots: [['Armure lourde complète', '1', 'Lorville'], ['Or raffiné', '12 SCU', 'ARC-L1'], ['Fusil P4-AR et chargeurs', '6', 'Lorville'], ['Stylos médicaux', '20', 'Area18'], ['Prospector (outils de minage)', '', 'Area18']]
       .map(([quoi, quantite, lieu], i) => ({ id: `d${i}`, quoi, quantite, lieu, noteLe: maintenant - (i + 1) * 9 * 60 * MIN })),
     notes: 'Reprendre la chasse aux plans à Magda. Vendre le quartz avant de partir.', objectif: { nom: 'Prospector', montant: 2_061_000 },
+  };
+}
+
+/** Les repères de l'écran Entraide : le joueur est posé sur Daymar, dans son repère tournant. */
+export function entraide(maintenant, racine) {
+  const paquet = (f) => JSON.parse(readFileSync(join(racine, 'donnees/patchs/5.0.0', f), 'utf8'));
+  const astre = paquet('carte.json').astres.find((a) => a.id === 'stanton-daymar'), r = paquet('rotations.json').astres.find((a) => a.id === 'stanton-daymar');
+  const ici = paquet('carte.json').lieux.find((l) => l.repere === 'stanton-daymar' && l.genre === 'avant_poste').pos_km.map((x) => x * 1000);
+  const autour = (dx, dy) => { const p = [ici[0] + dx, ici[1] + dy, ici[2]], k = Math.hypot(...ici) / Math.hypot(...p); return p.map((x) => x * k); };
+  const releve = (local, le) => {
+    const a = (((le - Date.UTC(2020, 0, 1)) / (r.periode_h * 3_600_000)) % 1) * 2 * Math.PI + (r.phase_deg * Math.PI) / 180;
+    return { le, p: [local[0] * Math.cos(a) - local[1] * Math.sin(a) + astre.pos_km[0] * 1000, local[0] * Math.sin(a) + local[1] * Math.cos(a) + astre.pos_km[1] * 1000, local[2] + astre.pos_km[2] * 1000] };
+  };
+  const repere = (id, type, pos, plus = {}) => ({ id, type, detail: null, nom: '', note: '', de: '', ancre: { systeme: 'stanton', corps: 'stanton-daymar', pos }, approximatif: false, creeLe: maintenant - 50 * MIN, finLe: null, recu: false, ...plus });
+  return {
+    suivre: true, guide: 'grotte', pseudo: '', systeme: null, mortVue: 0,
+    avant: releve(autour(-2600, 900), maintenant - 100_000), dernier: releve(autour(-1400, 700), maintenant - 25_000),
+    reperes: [
+      repere('grotte', 'minerai', autour(9000, 4000), { nom: 'Grotte aux gemmes', note: 'Entrée côté nord, ROC laissé devant' }),
+      repere('aide', 'secours', autour(30_000, -52_000), { detail: 'soins', note: 'Jambe cassée, pirates partis', de: 'Équipier 1', creeLe: maintenant - 12 * MIN, finLe: maintenant + 48 * MIN, recu: true }),
+      repere('danger', 'danger', autour(400_000, 0), { detail: 'interdiction', creeLe: maintenant - 20 * MIN, finLe: maintenant + 40 * MIN, recu: true }),
+      repere('mort', 'mort', autour(-20_000, 14_000), { note: 'Position copiée 4 min avant', creeLe: maintenant - 90 * MIN }),
+      repere('cutlass', 'vaisseau', autour(120_000, 60_000), { nom: 'Cutlass posé', creeLe: maintenant - 300 * MIN }),
+    ],
   };
 }

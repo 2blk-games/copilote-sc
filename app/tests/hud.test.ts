@@ -19,6 +19,12 @@ describe('HUD', () => {
     expect(lignesHud([long, court], null, 400_000)).toEqual([{ cle: 'Minuteur', valeur: '1 h 23', texte: 'Quantainium' }]);
     expect(lignesHud([court], null, 400_000)).toEqual([]);
   });
+  it('montre l’étape à viser du trajet, à la place du prochain arrêt', () => {
+    const etape = { nom: 'Porte de Nyx', titre: 'Nyx Gateway', systeme: 'stanton' as const, km: 1, noms: [], autour: [], puis: 'Nyx' };
+    expect(lignesHud([], 'Port Tressler', 0, { etape, phase: 'viser' })).toEqual([{ cle: 'À viser', texte: 'Porte de Nyx' }]);
+    expect(lignesHud([], null, 0, { etape, phase: 'portail' })).toEqual([{ cle: 'Portail', texte: 'à traverser vers Nyx' }]);
+    expect(lignesHud([], 'Port Tressler', 0, { etape, phase: 'regle' })).toEqual([{ cle: 'Arrêt', texte: 'Port Tressler' }]);
+  });
   it('montre une alerte quand elle se déclenche, puis rend la place', () => {
     const suivre = suiviAlertes([{ id: 'coque', phrase: 'Coque critique', condition: (e: { coque: number }) => e.coque < 0.25 }]);
     expect(suivre({ coque: 0.9 }, true, 0)).toBeNull();

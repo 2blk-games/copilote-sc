@@ -8,12 +8,13 @@
   import { ecouter } from '../lib/pont';
   import { etat, horloge, remplacer } from '../lib/etat.svelte';
   import { commande } from '../lib/commande.svelte';
-  import { liaison, relier } from './liaison.svelte';
+  import { carnet, liaison, relier } from './liaison.svelte';
   import { ouvrirPage, pageDe, pages, PAGES, suivrePages } from './pages.svelte';
   import { auRepos, direRefus, garderAllume, veille } from './veille.svelte';
   import CaseVerrou from './CaseVerrou.svelte';
   import MenuPages from './MenuPages.svelte';
   import Repos from './Repos.svelte';
+  import Trajet from './Trajet.svelte';
   import Attente from './vues/Attente.svelte';
   import Cargaison from './vues/Cargaison.svelte';
   import Combat from './vues/Combat.svelte';
@@ -72,7 +73,7 @@
     if (peutPleinEcran && !document.fullscreenElement) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
   }
 
-  const phrase = $derived(phraseEtat(etat));
+  const phrase = $derived(phraseEtat(etat, carnet.tenue?.alerte ?? null));
   const perdu = $derived(liaison.phase !== 'relie');
   const lieu = $derived(etat.lieu?.chemin.at(-1) ?? null);
   const heure = $derived(new Date(horloge.maintenant).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }));
@@ -120,7 +121,7 @@
     <main class={{ perime: perdu }} inert={perdu}>
       {#if pages.menu}<MenuPages />
       {:else if attente}<Attente />
-      {:else if pages.page === 'vol'}<Vol />
+      {:else if pages.page === 'vol'}<div class="avec-trajet"><Trajet /><Vol /></div>
       {:else if pages.page === 'combat'}<Combat />
       {:else if pages.page === 'minage'}<Minage />
       {:else if pages.page === 'cargaison'}<Cargaison />
@@ -143,7 +144,7 @@
       {/each}
       <CaseVerrou />
     </nav>
-    {#if commande.rappel}<p class="rappel" role="alert">Garde le doigt 1 seconde sur « Verrou » pour autoriser les boutons.</p>
+    {#if commande.rappel}<p class="rappel" role="alert">Garde le doigt 1 seconde sur « Verrouillé » pour autoriser les boutons.</p>
     {:else if veille.direRefus && veille.refus && !veille.tenu}<p class="rappel discret">{veille.refus}</p>
     {:else if pages.raison}<p class="rappel info" role="status">{pages.raison}</p>{/if}
   </div>
@@ -153,7 +154,20 @@
   .panneau { position: fixed; inset: 0; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); gap: 8px;
     padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); }
   main { min-width: 0; min-height: 0; }
+  /* Avec un trajet en cours, une ligne au-dessus de la page Vol ; sans, la page garde tout. */
+  .avec-trajet { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+  .avec-trajet > :global(.t-vue) { flex: 1; height: auto; }
+  @media (orientation: landscape) and (max-height: 420px) {
+    .avec-trajet > :global(.trajet + .t-vue .marche) { gap: 0.15rem; padding-block: 0.35rem; }
+    .avec-trajet > :global(.trajet + .t-vue .marche .t-geant) { margin-top: 0; font-size: 2.6rem; }
+    .avec-trajet > :global(.trajet + .t-vue .marche .reserves) { gap: 0.25rem; }
+    .avec-trajet > :global(.trajet + .t-vue .marche .reserve) { row-gap: 0.1rem; }
+  }
   main.perime { opacity: 0.4; filter: grayscale(1); }
+  /* La page change parfois seule, selon la situation : un fondu court montre que ça vient de changer. */
+  main > :global(*) { animation: t-entree 0.2s ease-out; }
+  @keyframes -global-t-entree { from { opacity: 0; transform: translateY(4px); } }
+  @media (prefers-reduced-motion: reduce) { main > :global(*) { animation: none; } }
 
   header { display: flex; align-items: center; gap: 0.6rem; min-width: 0; height: 2.3rem; padding: 0 0.8rem; border-radius: var(--r-moyen); font-size: var(--t-legende); white-space: nowrap; background: var(--c-voile); --ton: var(--c-texte-doux); }
   header.ok { --ton: var(--c-ok); }
@@ -172,11 +186,14 @@
   em.recherche { color: var(--c-danger-texte); font-weight: 600; }
   time { flex: none; font-variant-numeric: tabular-nums; font-weight: 600; }
   .eteint { flex: none; display: flex; align-items: center; gap: 0.4rem; min-height: 0; height: 1.9rem; padding: 0 0.7rem; background: var(--c-attention); color: var(--c-sur-attention); box-shadow: none; font-weight: 600; }
-  .plein { flex: none; min-width: 40px; display: grid; place-items: center; width: 2.6rem; min-height: 0; height: 100%; padding: 0; background: none; box-shadow: none; color: inherit; }
+  .plein { flex: none; min-width: 48px; display: grid; place-items: center; width: 3.2rem; margin-inline: -0.3rem; min-height: 0; height: 100%; padding: 0; background: none; box-shadow: none; color: inherit; }
 
   nav { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
   nav > :global(button) { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 3.6rem; padding: 0 2px; font-size: 0.92rem; font-weight: 550; line-height: 1.1; color: var(--c-texte-doux); }
-  nav > button.actif { background: var(--c-accent-fond); box-shadow: inset 0 0 0 1.5px var(--c-accent); color: var(--c-accent-texte); }
+  /* La page ouverte : une teinte et un voyant glacier, comme l'écran actif dans le menu de l'app. */
+  nav > :global(button) { position: relative; }
+  nav > button.actif { background: var(--c-accent-fond); box-shadow: inset 0 0 0 1px rgba(127, 208, 255, 0.3); color: var(--c-accent-texte); }
+  nav > button.actif::before { content: ''; position: absolute; left: 22%; right: 22%; top: 0; height: 3px; border-radius: 0 0 2px 2px; background: var(--c-accent); box-shadow: 0 0 10px var(--c-accent); }
 
   /* Le point du premier onglet : plein quand la page suit la situation, creux quand elle est figée. */
   nav .direct { position: relative; }
@@ -213,6 +230,7 @@
     header { grid-column: 1 / -1; }
     nav { grid-row: 2; grid-column: 1; grid-auto-flow: row; grid-auto-rows: minmax(0, 1fr); grid-auto-columns: auto; }
     nav > :global(button) { min-height: 0; }
+    nav > button.actif::before { left: 0; right: auto; top: 22%; bottom: 22%; width: 3px; height: auto; border-radius: 0 2px 2px 0; }
     main { grid-row: 2; grid-column: 2; }
     .rappel { bottom: max(12px, env(safe-area-inset-bottom)); left: calc(50% + 2.7rem); }
   }

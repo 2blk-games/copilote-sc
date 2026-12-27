@@ -1,13 +1,15 @@
 // Prix et boutiques : les fichiers du jeu n'en contiennent pas, on les demande à UEX (uexcorp.space),
 // une base tenue par les joueurs. Lecture seule, sans compte ni jeton : rien du joueur n'est envoyé.
-// Les relevés sont gardés un jour sur le PC (IndexedDB) pour ne pas redemander à chaque ouverture.
+// Les relevés sont gardés sur le PC (IndexedDB) et redemandés au bout d'une heure.
 import type { Releve } from '@copilote/encyclopedie';
 
 const API = 'https://api.uexcorp.uk/2.0';
 const BASE = 'copilote-uex';
-const CLE = 'prix-v1';
+const CLE = 'prix-v2';
+/** L'ancienne forme, sans le genre du relevé : effacée à la première écriture. */
+const ANCIENNE_CLE = 'prix-v1';
 /** Au-delà, on redemande. */
-export const DUREE_MS = 24 * 3600 * 1000;
+export const DUREE_MS = 3600 * 1000;
 
 type Ligne = Record<string, unknown>;
 const texte = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : null);
@@ -53,7 +55,7 @@ export function versReleves(r: Reponses): Releve[] {
       const terminal = texte(l.terminal_name);
       const prix = nombre(champ === 'prix_achat' ? l.price_buy : l.price_rent);
       if (!nom || !terminal || !prix) continue;
-      sortie.push({ uuid: uuidVehicule.get(l.id_vehicle) ?? null, nom, terminal, lieu: lieu(l), [champ]: prix, lu_le: date(l.date_modified ?? l.date_added), source: 'UEX' });
+      sortie.push({ uuid: uuidVehicule.get(l.id_vehicle) ?? null, nom, terminal, lieu: lieu(l), [champ]: prix, lu_le: date(l.date_modified ?? l.date_added), source: 'UEX', vehicule: true });
     }
   return sortie;
 }
@@ -98,7 +100,9 @@ async function lireCache(): Promise<Prix | null> {
 async function ecrireCache(p: Prix) {
   try {
     const base = await ouvrir();
-    base.transaction('cache', 'readwrite').objectStore('cache').put(p, CLE);
+    const rayon = base.transaction('cache', 'readwrite').objectStore('cache');
+    rayon.delete(ANCIENNE_CLE);
+    rayon.put(p, CLE);
   } catch {
     /* sans cache, on redemandera la prochaine fois */
   }

@@ -1,6 +1,7 @@
 // Le menu des actions : noms français tirés du paquet du patch, familles, recherche.
 import { describe, expect, it } from 'vitest';
-import { FAMILLES, filtrerActions, preparerActions } from '../src/lib/actions';
+import { FAMILLES, filtrerActions, grouperActions, preparerActions } from '../src/lib/actions';
+import paquetActions from '../../donnees/patchs/5.0.0/actions-telemetrie.json';
 
 const jeu = [
   { nom: 'v_lights', categorie: 'lights_controller', maintien: false },
@@ -52,5 +53,50 @@ describe('filtrerActions', () => {
     expect(filtrerActions(menu, 'PHARES').map((a) => a.nom)).toEqual(['v_lights']);
     expect(filtrerActions(menu, 'lumieres').length).toBe(3);
     expect(filtrerActions(menu, '').length).toBe(menu.length);
+  });
+});
+
+// Le regroupement des variantes d'une même fonction, sur la vraie liste que le jeu 5.0 ouvre aux applis.
+describe('grouperActions', () => {
+  const vraies = (paquetActions as { actions: { id: string; carte: string; maintien: boolean }[] }).actions.map((a) => ({ nom: a.id, categorie: a.carte, maintien: a.maintien }));
+  const menu = preparerActions(vraies);
+  const parFamille = FAMILLES.map((f) => ({ f, actions: menu.filter((a) => a.famille === f.id) })).filter((x) => x.actions.length);
+  const groupeDe = (famille: string, id: string) => {
+    for (const x of grouperActions(menu.filter((a) => a.famille === famille))) if ('variantes' in x && x.variantes.some((v) => v.action.nom === id)) return x;
+    return null;
+  };
+
+  it('ne perd et ne double aucune action', () => {
+    for (const { actions } of parFamille) {
+      const vues = grouperActions(actions).flatMap((x) => ('variantes' in x ? x.variantes.map((v) => v.action.nom) : [x.nom]));
+      expect([...vues].sort()).toEqual(actions.map((a) => a.nom).sort());
+    }
+  });
+  it('ne fait pas de groupe d’une seule action, ni de variante sans mot', () => {
+    for (const { actions } of parFamille) for (const x of grouperActions(actions)) if ('variantes' in x) {
+      expect(x.variantes.length).toBeGreaterThan(1);
+      for (const v of x.variantes) expect(v.mot.length).toBeGreaterThan(0);
+    }
+  });
+  it('réunit activer, désactiver et ON/OFF sous le nom de la fonction', () => {
+    const g = groupeDe('vol', 'v_ifcs_stability_toggle')!;
+    expect(g.base).toBe('S.C.V.I. : stabilité');
+    expect(g.variantes.map((v) => v.mot).sort()).toEqual(['Activer', 'Désactiver', 'ON/OFF']);
+    expect(g.variantes.map((v) => v.action.nom).sort()).toEqual(['v_ifcs_stability_off', 'v_ifcs_stability_on', 'v_ifcs_stability_toggle']);
+  });
+  it('garde les mots du jeu, abréviation finale comprise', () => {
+    expect(groupeDe('vol', 'v_master_mode_set_scm')!.variantes.map((v) => v.mot)).toContain('Activer le M.C.S.');
+    expect(groupeDe('vol', 'v_ifcs_toggle_gforce_safety')!.base).toBe('Sécurité anti-G');
+  });
+  it('laisse seule une action qui ne partage sa fonction avec aucune autre', () => {
+    const vol = grouperActions(menu.filter((a) => a.famille === 'vol'));
+    expect(vol.some((x) => !('variantes' in x) && x.nom === 'v_self_destruct')).toBe(true);
+    expect(groupeDe('vol', 'v_ifcs_vector_decoupling_toggle')).toBeNull();
+  });
+  it('rend chaque touche distincte de ses voisines', () => {
+    for (const { actions } of parFamille) for (const x of grouperActions(actions)) if ('variantes' in x) {
+      const mots = x.variantes.map((v) => `${v.mot}/${v.action.detail ?? ''}`);
+      expect(new Set(mots).size).toBe(mots.length);
+    }
   });
 });

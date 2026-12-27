@@ -9,3 +9,14 @@
     donnees: [patchs/5.0.0/carte.json]
   tests: [packages/carte/tests/carte.test.ts]
   notes: "Positions et services lus dans les fichiers du jeu 5.0. Distances en ligne droite à l'échelle du système : la rotation des planètes n'est pas connue."
+- id: carte.guidage
+  nom: Suivi d'un trajet étape par étape (lieu à viser, route réglée, saut, portail, arrivée) et noms de la traduction installée
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-23
+  verifie_par: [tests]
+  depend_de:
+    donnees: [patchs/5.0.0/carte.json]
+  tests: [packages/carte/tests/guidage.test.ts]
+  notes: "ADR 0022. Noms de lieux recoupés le 23/12 avec la traduction Circuspes d'un jeu 5.0 installé et un vrai chemin de télémétrie (« Station MIC-L1 Shallow Frontier »). Pas encore suivi en jeu."

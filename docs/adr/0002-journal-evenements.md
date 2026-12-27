@@ -16,5 +16,6 @@ Quand télémétrie et Game.log décrivent le même fait, la télémétrie fait 
 
 - Un nouveau tracker se construit sans toucher aux connecteurs, et peut être recalculé sur tout l'historique.
 - Import des anciens journaux (`logbackups`) = rejouer leurs lignes dans le journal.
+- Une règle qui apprend à lire de nouvelles lignes augmente `gamelog::VERSION_REGLES` : au démarrage, l'app relit alors les parties jouées depuis le début du journal. Un événement déjà connu est complété sur place, jamais doublé (24 décembre 2026).
 - L'export pour Claude (JSON et Markdown) est une vue de plus.
 - Le format des événements est un contrat : il est versionné et documenté dans `packages/domaine`.

@@ -10,11 +10,13 @@
 
 mod catalogue;
 mod installation;
+mod noms;
 mod user_cfg;
 mod verification;
 
 pub use catalogue::{catalogue, Qualite, Traduction};
 pub use installation::{Etat, Gestionnaire, Installee};
+pub use noms::textes_installes;
 pub use verification::{verifier, Fichier};
 
 use std::io;

@@ -1,6 +1,6 @@
 # 0009 · Hologramme généré par l'app à la montée à bord
 
-Statut : acceptée (22 décembre 2026, choix de Nate sur une carte de décision)
+Statut : acceptée (22 décembre 2026, choix de Nate sur une carte de décision). Les options d'export et la préparation du modèle ont changé avec l'[ADR 0029](0029-vaisseaux-en-vraies-couleurs.md).
 
 ## Contexte
 

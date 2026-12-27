@@ -1,6 +1,7 @@
-// Préférences d'affichage propres à ce PC (panneaux masqués, onglet automatique, voix),
+// Préférences d'affichage propres à ce PC (panneaux masqués, onglet automatique, HUD),
 // gardées dans le stockage local de la vue web. Les réglages du moteur sont dans config.json.
 
+import { DEFAUT_BOUTONS, type ReglageBoutons } from './boutons';
 import type { Outils } from './outils';
 
 const CLE = 'copilote.reglages.v1';
@@ -9,17 +10,21 @@ export interface Reglages {
   ongletAuto: boolean;
   /** Panneaux masqués, par écran. */
   masques: Record<string, string[]>;
-  voix: boolean;
-  /** Alertes vocales coupées une à une. */
-  voixCoupees: string[];
-  volume: number;
+  /** Anciens réglages des alertes vocales (avant la 0.11.13), repris une fois par voix-reglages.svelte.ts. */
+  voix?: boolean;
+  voixCoupees?: string[];
+  volume?: number;
   /** HUD posé sur le jeu : affiché ou non, coin de l'écran, écart au bord (px), forme. */
-  hud: { actif: boolean; ancre: string; marge: number; forme: 'complet' | 'bande' };
+  hud: { actif: boolean; ancre: string; marge: number; forme: 'complet' | 'bande'; /** Dernier appui sur le raccourci : le HUD confirme un instant qu'il est là. */ confirmeLe?: number };
+  /** Raccourcis en jeu changés par le joueur (voir raccourcis.ts) : touche par raccourci, vide = coupé. Absent = touche d'origine. */
+  raccourcis: Record<string, string>;
+  /** Boutons de sticks qui ouvrent les pages du Copilote (voir boutons.ts). */
+  boutons: ReglageBoutons;
   /** Ce que le joueur utilise (joysticks, webcam) : le reste de l'app s'y adapte. */
   outils: Outils;
 }
 
-const DEFAUT: Reglages = { ongletAuto: true, masques: {}, voix: false, voixCoupees: [], volume: 1, hud: { actif: false, ancre: 'haut-droite', marge: 32, forme: 'complet' }, outils: { sticks: null, webcam: null } };
+const DEFAUT: Reglages = { ongletAuto: true, masques: {}, hud: { actif: false, ancre: 'haut-droite', marge: 32, forme: 'complet' }, raccourcis: {}, boutons: DEFAUT_BOUTONS, outils: { sticks: null, webcam: null } };
 
 function lire(): Reglages {
   try {

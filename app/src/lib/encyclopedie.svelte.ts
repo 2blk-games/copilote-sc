@@ -65,10 +65,11 @@ function ranger(i: Index, p: Prix) {
 }
 
 let enCours: Promise<void> | null = null;
-/** Range les prix dans l'index : ceux gardés sur le PC d'abord, puis une demande à UEX s'ils ont plus d'un jour (ou si `forcer`). */
+/** Range les prix dans l'index : ceux gardés sur le PC d'abord, puis une demande à UEX s'ils ont plus d'une heure (ou si `forcer`). */
 export function chargerPrix(forcer = false): Promise<void> {
   enCours ??= (async () => {
     const i = await chargerEncyclopedie();
+    if (!forcer && prix.etat === 'pret' && Date.now() - (prix.demande_le ?? 0) < DUREE_MS) return;
     const gardes = await prixGardes();
     if (gardes && prix.etat !== 'pret') ranger(i, gardes);
     if (!forcer && gardes && Date.now() - gardes.demande_le < DUREE_MS) return;
@@ -83,6 +84,14 @@ export function chargerPrix(forcer = false): Promise<void> {
     }
   })().finally(() => (enCours = null));
   return enCours;
+}
+
+/** Tient les prix à jour tant qu'un écran qui les montre est ouvert ; rend de quoi arrêter. */
+export function suivrePrix(): () => void {
+  const relire = () => void chargerPrix().catch((e) => { prix.etat = 'erreur'; prix.message = `Prix illisibles : ${e instanceof Error ? e.message : e}.`; });
+  relire();
+  const t = setInterval(relire, 5 * 60 * 1000); // ne redemande à UEX que si l'heure est passée
+  return () => clearInterval(t);
 }
 
 /** Ouvre une fiche dans l'écran Encyclopédie, d'où qu'on soit dans l'app. */

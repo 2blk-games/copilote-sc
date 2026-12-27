@@ -39,6 +39,23 @@ export function trajet(atlas: Atlas, de: Objet, vers: Objet): Trajet | null {
   return mieux;
 }
 
+/**
+ * Ce qu'il reste d'un trajet depuis la position annoncée. En plein espace le jeu ne nomme que le système :
+ * on garde alors le trajet prévu à partir de ce système, au lieu de le faire partir de l'étoile.
+ */
+export function trajetRestant(atlas: Atlas, de: Objet, vers: Objet, ici: Objet | null): Trajet | null {
+  if (!ici) return trajet(atlas, de, vers);
+  if (ici.genre === 'etoile') {
+    const t = trajet(atlas, de, vers);
+    const i = t?.etapes.findIndex((e) => e.type === 'vol' && e.systeme === ici.systeme) ?? -1;
+    if (t && i >= 0) {
+      const etapes = t.etapes.slice(i);
+      return { etapes, km: etapes.reduce((n, e) => n + (e.type === 'vol' ? e.km : 0), 0), sauts: etapes.filter((e) => e.type === 'saut').length };
+    }
+  }
+  return trajet(atlas, ici, vers);
+}
+
 /** Trie du plus proche au plus lointain, trajets par les portails compris. */
 export const parDistance = (atlas: Atlas, de: Objet, objets: Objet[]) =>
   objets.map((o) => ({ o, km: o === de ? 0 : trajet(atlas, de, o)?.km ?? Infinity })).sort((a, b) => a.km - b.km);

@@ -58,7 +58,7 @@
   /** Une vraie question (plusieurs mots) : c'est là que l'IA peut aider. */
   const pourIa = $derived(question.split(/\s+/).length >= 2 && question.length >= 8);
 
-  async function ouvrir() {
+  export async function ouvrir() {
     ouvert = true;
     queueMicrotask(() => champ?.select());
     void chargerIa();
@@ -71,7 +71,8 @@
       echec = 'Les données du patch n\'ont pas pu être chargées.';
     }
   }
-  const fermer = () => (ouvert = false);
+  export function fermer() { ouvert = false; }
+  export const estOuverte = () => ouvert;
   /** Ouvre la palette, ou la ferme si elle est ouverte (Ctrl+K, bouton du menu). */
   export function basculer() { if (ouvert) fermer(); else void ouvrir(); }
 
@@ -254,6 +255,15 @@
             <div class="exemples">
               {#each EXEMPLES as e (e)}<button type="button" onclick={() => { texte = e; champ?.focus(); }}>{e}</button>{/each}
             </div>
+            <p class="c-mot">Au clavier et à la souris</p>
+            <dl class="touches">
+              <div><dt><kbd>Ctrl</kbd><kbd>K</kbd></dt><dd>ouvrir cette recherche</dd></div>
+              <div><dt><kbd>←</kbd><kbd>→</kbd></dt><dd>onglet voisin</dd></div>
+              <div><dt><kbd>Alt</kbd><kbd>←</kbd></dt><dd>écran d'avant</dd></div>
+              <div><dt><kbd>↑</kbd><kbd>↓</kbd></dt><dd>ligne voisine d'une liste</dd></div>
+              <div><dt><kbd>Alt</kbd><kbd>→</kbd></dt><dd>écran suivant</dd></div>
+              <div><dt><kbd>Souris</kbd></dt><dd>ses boutons de côté : écran d'avant, écran suivant</dd></div>
+            </dl>
             <p class="doux">La recherche et ces réponses sont calculées sur ton PC à partir des données du jeu {pret.contexte.versionJeu} : elles ne coûtent rien et marchent sans Internet.
               {#if ia.vue?.cle}L'IA ne répond que si tu cliques sur « Demander à l'IA » : partent alors ta question, les fiches du jeu qu'elle consulte{ia.vue.reglages.web ? ' et les pages des sites autorisés' : ''}, jamais ta position, ton vaisseau, ton solde, ton pseudo, tes touches, tes rangs ni Game.log.{:else if ia.vue}Pour les questions plus libres, ajoute ta clé API Claude dans <button type="button" class="lien" onclick={() => aller({ module: 'parametres' })}>Paramètres</button>.{/if}</p>
           </div>
@@ -416,6 +426,11 @@
   .vide { color: var(--c-texte-doux); margin: var(--e-4) 0; text-align: center; }
   .accueil p { margin: 0 0 var(--e-3); }
   .exemples { display: flex; flex-wrap: wrap; gap: var(--e-2); margin-bottom: var(--e-4); }
+  .touches { display: grid; grid-template-columns: 1fr 1fr; gap: 6px var(--e-5); margin: 0 0 var(--e-4); font-size: var(--t-petit); color: var(--c-texte-doux); }
+  .touches div { display: flex; align-items: center; gap: var(--e-3); }
+  .touches dt { flex: none; display: flex; gap: 4px; min-width: 76px; }
+  .touches dd { margin: 0; }
+  kbd { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 6px; border-radius: var(--r-petit); background: var(--c-creux); box-shadow: inset 0 0 0 1px var(--c-trait-fort), inset 0 -2px 0 rgba(140, 185, 255, 0.14); font: inherit; font-size: var(--t-mini); font-weight: 600; color: var(--c-texte-fort); }
 
   section { border-radius: var(--r-grand); padding: var(--e-4); background: var(--plaque); box-shadow: var(--ombre-plaque); }
   section header { display: flex; align-items: baseline; gap: var(--e-3); justify-content: space-between; }

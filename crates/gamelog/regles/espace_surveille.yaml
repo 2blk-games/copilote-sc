@@ -3,5 +3,7 @@ nom: "Entrée ou sortie d'espace surveillé"
 cree_pour: 5.0.0
 vu_en: [5.0.0]
 verifie_pour: 5.0.0
-verifie_le: 2026-12-21
+verifie_le: 2026-12-23
 exemple: "<2026-12-20T20:55:18.156Z> [Notice] <SHUDEvent_OnNotification> Added notification \"Exited Monitored Space: \" [33] to queue. New queue size: 1, MissionId: [00000000-0000-0000-0000-000000000000], ObjectiveId: [] [Team_CoreGameplayFeatures][Missions][Comms]"
+autres_exemples: # jeu en français (Circuspes), ou autre émetteur
+  - "<2026-12-23T21:20:01.000Z> [Notice] <SHUDEvent_OnNotification> Added notification \"Vous Entrez dans un Espace SurveillÉ: \" [0] to queue. New queue size: 1, MissionId: [00000000-0000-0000-0000-000000000000], ObjectiveId: [] [Team_CoreGameplayFeatures][Missions][Comms]"

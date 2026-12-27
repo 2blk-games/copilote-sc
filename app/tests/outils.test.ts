@@ -28,11 +28,14 @@ describe('ce que le joueur utilise', () => {
 });
 
 describe('lien avec le jeu', () => {
-  const info = { valide: true, gameLog: true, version: '5.0.0', sauvegardes: 0, motDePasseTrouve: false, telemetrieUserCfg: false };
+  const info = { valide: true, gameLog: true, version: '5.0.0', sauvegardes: 0, motDePasseTrouve: false, telemetrieUserCfg: false, actionsAutorisees: true };
   it('demande le dossier, puis propose d\'activer la télémétrie', () => {
     expect(constatLien(null, true).statut).toBe('attention');
     expect(constatLien(info, true).statut).toBe('a_faire');
     expect(constatLien({ ...info, motDePasseTrouve: true }, true).statut).toBe('pret');
+    const muet = constatLien({ ...info, motDePasseTrouve: true, actionsAutorisees: false }, true);
+    expect(muet.statut).toBe('attention');
+    expect(muet.detail).toContain('Game Telemetry Actions');
   });
   it('respecte le choix de couper la télémétrie', () => {
     expect(constatLien(info, false).statut).toBe('pret');

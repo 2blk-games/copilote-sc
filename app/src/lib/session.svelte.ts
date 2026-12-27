@@ -3,8 +3,7 @@
 // (rien ne part sur le réseau). Les fenêtres détachées lisent le même carnet.
 import { aAnnoncer, phraseFin, type Contrat, type Depot, type Membre, type Minuteur } from '@copilote/session';
 import { horloge } from './etat.svelte';
-import { reglages } from './reglages.svelte';
-import { dire } from './voix.svelte';
+import { annoncer } from './voix.svelte';
 
 const CLE = 'copilote.session.v1';
 
@@ -90,7 +89,7 @@ export function ecouterMinuteurs() {
         // Un minuteur fini pendant que l'app était fermée s'affiche, mais ne parle pas des heures après.
         const recent = horloge.maintenant - m.fin < 60_000;
         annonces.liste = [...annonces.liste, { id: m.id, phrase }];
-        if (recent && reglages.voix && !reglages.voixCoupees.includes('minuteur')) dire(phrase);
+        if (recent) annoncer('minuteur', phrase);
       }
       enregistrerCarnet();
     });

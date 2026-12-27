@@ -2,14 +2,17 @@
 
 const ESPACE_FINE = '\u202f';
 
-/** 1284500 → « 1 284 500 » (espaces fines insécables). */
+const MOINS = '\u2212';
+
+/** Entier lisible : 186400 → « 186 400 », -43200 → « −43 200 » (espaces fines, vrai signe moins). */
 export function formatNombre(n: number): string {
-  const signe = n < 0 ? '-' : '';
+  // Le vrai signe moins (U+2212) : de la largeur du « + », à la hauteur des chiffres.
+  const signe = n < 0 ? MOINS : '';
   const chiffres = Math.abs(Math.round(n)).toString();
   return signe + chiffres.replace(/\B(?=(\d{3})+(?!\d))/g, ESPACE_FINE);
 }
 
-/** Écart signé : 186400 → « +186 400 », -500 → « -500 », 0 → « 0 ». */
+/** Écart signé : 186400 → « +186 400 », -500 → « −500 », 0 → « 0 ». */
 export function formatEcart(n: number): string {
   return (n > 0 ? '+' : '') + formatNombre(n);
 }

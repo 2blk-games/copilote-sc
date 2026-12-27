@@ -9,7 +9,7 @@ class Deroule {
   /** Étapes en train de se vérifier ou de se régler. */
   encours = $state<string[]>([]);
   tourne = $state(false);
-  bilan = $state.raw<{ arret: string | null; reste: number } | null>(null);
+  bilan = $state.raw<{ arret: string | null } | null>(null);
 
   #poser(id: string, c: Constat | null) {
     if (c) this.constats = { ...this.constats, [id]: c };
@@ -34,7 +34,7 @@ class Deroule {
     try {
       const etapes = etapesUtiles().filter((e) => e.id !== 'jeu' || lancement.reglages.lanceur);
       const arret = await derouler(etapes, { auto, suivre: (id, c) => this.#poser(id, c) });
-      this.bilan = { arret: arret?.nom ?? null, reste: etapes.filter((e) => !['pret', 'absent'].includes(this.constats[e.id]?.statut)).length };
+      this.bilan = { arret: arret?.nom ?? null };
     } finally { this.tourne = false; }
   }
 

@@ -1,0 +1,7 @@
+id: objectif_etat
+nom: "État d'un objectif (message du serveur, sans langue)"
+cree_pour: 5.0.0
+vu_en: [5.0.0]
+verifie_pour: 5.0.0
+verifie_le: 2026-12-23
+exemple: "<2026-12-23T22:10:25.819Z> [Notice] <ObjectiveUpserted> Received ObjectiveUpserted push message for: mission_id 00000000-0000-4000-8000-0000000000c1 - objective_id dropoff_00000000-0000-4000-8000-0000000000d1_1 - state MISSION_OBJECTIVE_STATE_COMPLETED - created 0 - flags=ShowInLog| [Team_GameServices][Missions]"

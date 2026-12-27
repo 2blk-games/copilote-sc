@@ -174,8 +174,9 @@ export function loadMin(t: UexTerminal, plan: BoxPlan, selling: boolean): number
 }
 
 /** Budget effectif : le plus petit du budget et du solde quand les deux sont connus. */
-export function effBudget(s: Pick<Settings, 'budget' | 'wallet'>): number {
-  const wallet = s.wallet ?? 0;
+export function effBudget(s: Pick<Settings, 'budget' | 'wallet' | 'reserve'>): number {
+  // La réserve se retire du solde connu ; il reste au moins 1 aUEC, sinon le solde passerait pour inconnu.
+  const wallet = (s.wallet ?? 0) > 0 && (s.reserve ?? 0) > 0 ? Math.max(1, (s.wallet as number) - (s.reserve as number)) : (s.wallet ?? 0);
   return wallet > 0 ? (s.budget > 0 ? Math.min(s.budget, wallet) : wallet) : s.budget;
 }
 
@@ -242,6 +243,17 @@ export function sellHistFor(hist: HistStore, t: number, c: number, nowMs: number
   return h && h.v && nowMs - h.at < HMAX ? h.v : null;
 }
 
+/**
+ * Durée de vie d'un relevé, en heures : le poids du dernier relevé vaut exp(-âge / durée de vie).
+ * La v1 donnait 6 h à tous. Avec `stockModel` 2, un stock que l'historique montre souvent insuffisant
+ * (`rate` = part des relevés qui suffisaient) perd sa valeur bien plus vite : 6 h × rate², entre 45 min et 6 h.
+ * Vu en jeu le 24 déc. 2026 : 1 005 SCU relevés deux heures plus tôt, 160 sur place, alors que 6 relevés sur 10
+ * étaient déjà sous le besoin. Choix de l'app, pas une règle du jeu.
+ */
+export function readingLife(rate: number, s: Pick<Settings, 'stockModel'>): number {
+  return s.stockModel === 2 ? Math.max(0.75, Math.min(6, 6 * rate * rate)) : 6;
+}
+
 /* ---------- Routes ---------- */
 
 /**
@@ -254,9 +266,11 @@ export function computeRoutes(data: MarketData, s: Settings, nowSec: number, ctx
   const hist = ctx.hist ?? {}, nowMs = ctx.nowMs ?? nowSec * 1000, table = ctx.distances ?? DIST;
   const posT = s.pos ? terms.get(Number(s.pos)) : null;
   const byC = new Map<number, { buy: UexPrice[]; sell: UexPrice[] }>();
+  const noC = new Set(s.avoidC ?? []), noT = new Set(s.avoidT ?? []);
   for (const p of prices) {
     const t = terms.get(p.id_terminal), c = comms.get(p.id_commodity);
     if (!c || c.is_illegal || c.is_temporary || !allowed(t, s)) continue;
+    if (noC.has(p.id_commodity) || noT.has(p.id_terminal)) continue; // écarté par le joueur
     let e = byC.get(p.id_commodity);
     if (!e) { e = { buy: [], sell: [] }; byC.set(p.id_commodity, e); }
     if (p.price_buy > 0) e.buy.push(p);
@@ -292,7 +306,7 @@ export function computeRoutes(data: MarketData, s: Settings, nowSec: number, ctx
           sN = ds.length;
           if (sN) {
             sK = ds.filter((x) => x >= need).length;
-            const rate = (sK + 1) / (sN + 2), w = demKnown ? Math.exp(-hv / 6) : 0;
+            const rate = (sK + 1) / (sN + 2), w = demKnown ? Math.exp(-hv / readingLife(rate, s)) : 0;
             pSell = demKnown && (demNow as number) >= need ? w + (1 - w) * rate : (1 - w) * rate;
             cs = pSell;
           }
@@ -306,7 +320,7 @@ export function computeRoutes(data: MarketData, s: Settings, nowSec: number, ctx
             lo = hs.slice(0, Math.max(1, Math.ceil(hs.length / 2))),
             fill = lo.reduce((a, x) => a + x, 0) / lo.length; // prudent : moyenne de la moitié basse des relevés
           const ok = lastStock >= need;
-          const w = Math.exp(-hb / 6) * (ok ? 0.5 + 0.5 * Math.min(1, lastStock / (3 * need)) : 1);
+          const w = Math.exp(-hb / readingLife(rate, s)) * (ok ? 0.5 + 0.5 * Math.min(1, lastStock / (3 * need)) : 1);
           pFull = ok ? w + (1 - w) * rate : (1 - w) * rate;
           qE = w * Math.min(need, lastStock) + (1 - w) * fill;
           conf = pFull * cs;

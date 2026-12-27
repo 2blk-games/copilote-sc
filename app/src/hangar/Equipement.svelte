@@ -9,6 +9,9 @@
   import { etat } from '../lib/etat.svelte';
   import { enregistrerFlotte, maFlotte, nouvelleCle, regard, regarder } from '../lib/hangar.svelte';
   import ChoixVaisseau from './ChoixVaisseau.svelte';
+  import Prix from '../composants/Prix.svelte';
+  import Achat from '../composants/Achat.svelte';
+  import { aUEC, ventesDe } from '../lib/ventes.svelte';
 
   let { ars }: { ars: Arsenal } = $props();
 
@@ -19,6 +22,11 @@
   const b = $derived(v ? bilan(ars, v, choix) : null);
   const origine = $derived(v ? bilan(ars, v) : null);
   const ports = $derived(v ? nomsEmplacements(v) : []);
+  const achats = $derived(v ? ventesDe({ classe: v.id }) : []);
+  const locations = $derived(v ? ventesDe({ classe: v.id }, 'location') : []);
+  /** L'emplacement dont on regarde les boutiques de l'arme. */
+  let achete = $state<number | null>(null);
+  $effect(() => { void v?.id; achete = null; });
   const modifie = $derived(Object.keys(choix).length > 0);
 
   // Sans choix, on ouvre sur le vaisseau dans lequel on est assis.
@@ -84,7 +92,8 @@
 </div>
 
 {#if !v || !b || !origine}
-  <div class="c-plaque vide">
+  <div class="c-ecran-vide">
+    <h2>Aucun vaisseau choisi</h2>
     <p>Cherche un vaisseau pour voir ses armes, ses boucliers et ses dégâts par seconde, puis essaie d'autres armes à la place.</p>
     <p class="c-legende">Quand tu es assis dans un vaisseau, l'écran s'ouvre sur lui.</p>
   </div>
@@ -127,10 +136,19 @@
     </Tuile>
   </div>
 
+  <div class="achats">
+    <Tuile etiquette="Où l'acheter" icone="solde" note={achats.length ? `à partir de ${aUEC(achats[0].prix)}` : null}>
+      <Achat ventes={achats} court={4} vide="Aucun vendeur en jeu connu de UEX." />
+    </Tuile>
+    <Tuile etiquette="Où le louer" icone="horloge" note={locations.length ? `à partir de ${aUEC(locations[0].prix)} par jour` : null}>
+      <Achat ventes={locations} quoi="location" court={4} vide="Aucun loueur en jeu connu de UEX." />
+    </Tuile>
+  </div>
+
   <Tuile etiquette="Armes, emplacement par emplacement" icone="armes" note={`${v.armes.length} emplacement${v.armes.length > 1 ? 's' : ''}`} nue>
     {#if v.armes.length}
       <table class="c-tableau">
-        <thead><tr><th>Poste</th><th>Emplacement</th><th>Accepte</th><th>Arme posée</th><th class="nombre">Dég./s</th><th class="nombre">Par tir</th><th class="nombre">Portée</th><th class="nombre">Vitesse</th><th></th></tr></thead>
+        <thead><tr><th>Poste</th><th>Emplacement</th><th>Accepte</th><th>Arme posée</th><th class="nombre">Dég./s</th><th class="nombre">Par tir</th><th class="nombre">Portée</th><th class="nombre">Vitesse</th><th class="nombre">Prix de l'arme</th><th></th></tr></thead>
         <tbody>
           {#each v.armes as e, rang (rang)}
             {const a = $derived(armePosee(ars, v, rang, choix))}
@@ -149,8 +167,10 @@
               <td class="nombre">{a ? n(alpha(a)) : '—'}</td>
               <td class="nombre">{a && portee(a) ? `${n(portee(a))} m` : '—'}</td>
               <td class="nombre">{a?.vitesse_m_s ? `${n(a.vitesse_m_s)} m/s` : '—'}</td>
+              <td class="nombre">{#if a}<Prix article={{ classe: a.id }} ouvert={achete === rang} onclick={() => (achete = achete === rang ? null : rang)} />{:else}—{/if}</td>
               <td><button type="button" class="petit" onclick={() => partout(rang)} title="Pose cette arme sur tous les emplacements {pilote ? 'du pilote' : 'de tourelle'} qui l'acceptent">Partout</button></td>
             </tr>
+            {#if achete === rang && a}<tr class="detail"><td colspan="10"><Achat ventes={ventesDe({ classe: a.id })} /></td></tr>{/if}
           {/each}
         </tbody>
       </table>
@@ -171,19 +191,20 @@
     </Tuile>
     <Tuile etiquette="Comment lire ces chiffres" icone="copilote">
       <p class="c-legende">Ce sont les valeurs de base des fiches du jeu {ars.paquet.version_jeu} : dégâts d'un tir multipliés par la cadence, en tenant la détente. La surchauffe, la réserve d'énergie du vaisseau, les réglages de puissance et la résistance de la cible ne sont pas comptés : sers-t'en pour comparer deux armes, pas pour prédire un combat.</p>
-      <p class="c-legende">Les tailles acceptées viennent de la monture d'origine. Les prix et les boutiques sont dans l'Encyclopédie. L'app ne change rien dans le jeu : c'est à toi de monter les armes.{b.nonComptees ? ` ${b.nonComptees} arme${b.nonComptees > 1 ? 's' : ''} sans dégâts par seconde connus (salve) ne ${b.nonComptees > 1 ? 'sont' : 'est'} pas dans le total.` : ''}</p>
+      <p class="c-legende">Les tailles acceptées viennent de la monture d'origine. Les prix et les boutiques sont des relevés de joueurs sur UEX. L'app ne change rien dans le jeu : c'est à toi de monter les armes.{b.nonComptees ? ` ${b.nonComptees} arme${b.nonComptees > 1 ? 's' : ''} sans dégâts par seconde connus (salve) ne ${b.nonComptees > 1 ? 'sont' : 'est'} pas dans le total.` : ''}</p>
     </Tuile>
   </div>
 {/if}
 
 <style>
   .haut { display: grid; grid-template-columns: minmax(280px, 520px) auto; gap: var(--e-3); align-items: center; justify-content: start; margin-bottom: var(--e-3); }
-  .vide { padding: var(--e-5); max-width: 640px; }
   .titre { display: flex; justify-content: space-between; align-items: end; gap: var(--e-4); margin-bottom: var(--e-3); flex-wrap: wrap; }
   h2 { margin: 0; font-size: var(--t-titre); color: var(--c-texte-fort); }
   h2 .c-legende { margin-left: 8px; }
   .outils { display: flex; gap: var(--e-2); }
   .chiffres { display: grid; grid-template-columns: 1.3fr 1fr 1.2fr 1.3fr 1fr; gap: var(--e-3); margin-bottom: var(--e-3); }
+  .achats { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e-3); margin-bottom: var(--e-3); align-items: start; }
+  tr.detail > td { background: var(--c-voile); }
   .genres { display: grid; grid-template-columns: 1fr auto auto; gap: 6px var(--e-3); align-items: center; }
   .genres b { font-variant-numeric: tabular-nums; text-align: right; }
   table { width: 100%; }
@@ -199,5 +220,5 @@
   dd { margin: 0; color: var(--c-texte-fort); }
   p { margin: 0 0 var(--e-2); }
   p:last-child { margin-bottom: 0; }
-  @container (max-width: 1000px) { .chiffres { grid-template-columns: repeat(3, 1fr); } .bas { grid-template-columns: 1fr; } }
+  @container (max-width: 1000px) { .chiffres { grid-template-columns: repeat(3, 1fr); } .bas, .achats { grid-template-columns: 1fr; } }
 </style>

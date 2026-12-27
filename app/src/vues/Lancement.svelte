@@ -2,7 +2,7 @@
   // Écran Lancement : un bouton prépare tout dans l'ordre. Même gabarit que les autres écrans : la situation
   // en haut, les étapes à gauche, l'étape choisie à droite avec ses gestes.
   import { onMount } from 'svelte';
-  import { Icone, Pastille, type Ton } from '@copilote/ui';
+  import { Icone, Pastille, type Ton, fleches } from '@copilote/ui';
   import { deroule } from '../lancement/deroule.svelte';
   import { lancement } from '../lancement/etat.svelte';
   import { etapes } from '../lancement/etapes';
@@ -22,8 +22,10 @@
     const enCours = lisibles.find((x) => x.tourne);
     if (enCours) return `${enCours.e.nom}…`;
     if (deroule.bilan?.arret) return `Arrêté à l'étape ${deroule.bilan.arret} : règle-la à droite, puis relance.`;
-    if (deroule.bilan?.reste) return `Préparé. ${deroule.bilan.reste} étape${deroule.bilan.reste > 1 ? 's' : ''} à voir.`;
-    if (deroule.bilan) return 'Tout est prêt. Bon vol.';
+    if (deroule.bilan) {
+      const reste = restantes.filter((x) => x.e.id !== 'jeu' || lancement.reglages.lanceur);
+      return reste.length ? `Préparé. Reste à voir : ${reste.map((x) => x.e.nom).join(', ')}.` : 'Tout est prêt. Bon vol.';
+    }
     if (!comptees.length) return 'Lecture de ton installation…';
     if (!restantes.length) return 'Tout est prêt.';
     return `Reste à voir : ${restantes.map((x) => x.e.nom).join(', ')}.`;
@@ -33,7 +35,7 @@
   // Un arrêt montre l'étape en cause ; à la fin, l'essai des sticks s'affiche pour confirmer.
   $effect(() => {
     const b = deroule.bilan;
-    if (b) ouverte = b.arret ? (etapes().find((e) => e.nom === b.arret)?.id ?? null) : deroule.constats.essai?.statut === 'pret' ? 'essai' : null;
+    if (b) ouverte = b.arret ? (etapes().find((e) => e.nom === b.arret)?.id ?? null) : deroule.constats.essai && deroule.constats.essai.statut !== 'absent' ? 'essai' : null;
   });
 </script>
 
@@ -63,7 +65,7 @@
   </section>
 
   <div class="deux">
-    <ol aria-label="Étapes du lancement">
+    <ol class="c-defile" {@attach fleches} aria-label="Étapes du lancement">
       {#each lisibles as { e, c, tourne }, i (e.id)}
         {const choisie = $derived(courante?.e.id === e.id)}
         <li>
@@ -98,7 +100,7 @@
             {#if c?.detail}<p>{c.detail}</p>{/if}
             {#if c?.statut === 'a_faire' && e.preparer || c?.corrections?.length}
               <div class="gestes">
-                {#if c?.statut === 'a_faire' && e.preparer}<button type="button" class="principal" disabled={deroule.tourne} onclick={() => deroule.une(e)}>Régler cette étape</button>{/if}
+                {#if c?.statut === 'a_faire' && e.preparer}<button type="button" class="second" disabled={deroule.tourne} onclick={() => deroule.une(e)}>Régler cette étape</button>{/if}
                 {#each c?.corrections ?? [] as k (k.nom)}<button type="button" class={{ danger: k.danger }} disabled={deroule.tourne} onclick={() => deroule.geste(e.id, k.faire)}>{k.nom}</button>{/each}
               </div>
             {/if}

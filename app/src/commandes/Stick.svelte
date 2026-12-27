@@ -3,8 +3,9 @@
   // l'action posée dessus dans la situation et la couche affichées. Un fil relie chaque étiquette à sa
   // commande et la suit quand on tourne le stick. Les commandes sans action restent hors de la liste
   // tant qu'on ne demande pas à les voir : l'écran ne montre que ce qui sert.
-  import { NOMS_FACONS, contexteDe, nomAction, type Affectation, type Controle, type Cote, type Partie } from '@copilote/commandes';
+  import { NOMS_FACONS, contexteDe, nomAction, type Affectation, type Controle, type Cote, type Emission, type Partie } from '@copilote/commandes';
   import { ecran, SOLR2 } from './etat.svelte';
+  import { duCopilote } from './copilote';
   import { modele } from './modele.svelte';
   import { colonneDe } from './modele3d';
   import { echelleActuelle } from '../lib/echelle';
@@ -26,6 +27,7 @@
     return g;
   }
 
+  const nomCopilote = (e: Emission[]) => { const b = duCopilote(e); return b.length ? `Copilote : ${b.map((x) => x.nom).join(', ')}` : null; };
   interface Ligne { p: Partie; visibles: Affectation[]; fonction: string | null; pose: boolean }
   function lignes(c: Controle): Ligne[] {
     // En train de poser une action, toutes les places libres se montrent : c'est là qu'on la pose.
@@ -35,7 +37,7 @@
       const cible = f?.modes[0];
       return {
         p, visibles: ecran.affectations(cote, c, p).filter((a) => ecran.dansContexte(a)),
-        fonction: cible ? `Couche ${ecran.montage.modes.find((m) => m.id === cible.cible)?.nom ?? cible.cible ?? ''}${cible.temporaire ? ' (tenir)' : ''}` : f?.souris ? 'Souris : vue libre' : null,
+        fonction: cible ? `Couche ${ecran.montage.modes.find((m) => m.id === cible.cible)?.nom ?? cible.cible ?? ''}${cible.temporaire ? ' (tenir)' : ''}` : f?.souris ? 'Souris : vue libre' : nomCopilote(ecran.emissions(cote, c, p)),
         pose: ecran.emissions(cote, c, p).some((e) => !e.macro),
       };
     }).filter((l) => tout || l.visibles.length || l.fonction);
@@ -43,7 +45,7 @@
   const nom = (a: Affectation) => (a.action ? nomAction(a.action) : a.liaison.action);
   const marque = (a: Affectation) => (a.appui === 'long' ? 'long' : a.facon === 'double' ? '2×' : a.facon === 'maintien' ? 'maintien' : null);
   const cle = (a: Affectation) => `${a.liaison.carte}/${a.liaison.action}`;
-  const libres = $derived(SOLR2.filter((c) => !ecran.parties(cote, c).some((p) => ecran.fonction(cote, c, p) || ecran.affectations(cote, c, p).some((a) => ecran.dansContexte(a)))).length);
+  const libres = $derived(SOLR2.filter((c) => !ecran.parties(cote, c).some((p) => ecran.fonction(cote, c, p) || duCopilote(ecran.emissions(cote, c, p)).length || ecran.affectations(cote, c, p).some((a) => ecran.dansContexte(a)))).length);
 
   // Les fils : de chaque étiquette au point de sa commande sur le modèle, redonné à chaque image rendue.
   let bloc = $state<HTMLElement>();
@@ -101,7 +103,7 @@
                 onclick={() => (ecran.pose && l.pose ? ecran.poser(cote, c, l.p) : (ecran.selection = { cote, controle: c.id }))}>
                 <span class="glyphe">{seul(c) ? c.nom.replace('Bouton ', '') : l.p.glyphe}</span>
                 <span class="nom">
-                  {#if a}{nom(a)}{:else if l.fonction}<em>{l.fonction}</em>{:else if ecran.pose && l.pose}Poser ici{:else}libre{/if}
+                  {#if a}{nom(a)}{:else if l.fonction}<em class={{ copilote: l.fonction.startsWith('Copilote') }}>{l.fonction}</em>{:else if ecran.pose && l.pose}Poser ici{:else}libre{/if}
                 </span>
                 {#if l.visibles.some((x) => ecran.changees.has(cle(x)))}<span class="modifie">modifié</span>{/if}
                 {#if a && marque(a)}<span class="marque">{marque(a)}</span>{/if}
@@ -172,6 +174,7 @@
   /* Le nom d'une action tient sur deux lignes au plus : on le lit en entier sans survoler. */
   .nom { flex: 1; min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
   .nom em { font-style: normal; color: var(--c-attention-texte); }
+  .nom em.copilote { color: var(--c-accent); }
   .libre .nom { color: var(--c-texte-discret); }
   .libre .glyphe { color: var(--c-texte-discret); }
   .marque, .plus, .situation, .modifie { flex: none; font-size: 0.6875rem; color: var(--c-texte-doux); white-space: nowrap; }
@@ -181,6 +184,7 @@
   .carte .ligne.touche { background: var(--c-ok-fond); }
   .carte .ligne.touche .nom { color: var(--c-ok-texte); }
   .carte .ligne.cible { background: var(--c-accent-fond); }
-  .carte .ligne.cible:hover { background: var(--c-accent); color: var(--c-sur-accent); }
-  .carte .ligne.cible:hover .glyphe, .carte .ligne.cible:hover .nom { color: var(--c-sur-accent); }
+  /* La ligne où poser la commande s'éclaire sans passer à l'aplat, réservé au bouton principal. */
+  .carte .ligne.cible:hover { background: rgba(127, 208, 255, 0.26); box-shadow: inset 0 0 0 1px var(--c-accent); }
+  .carte .ligne.cible:hover .glyphe, .carte .ligne.cible:hover .nom { color: var(--c-texte-fort); }
 </style>

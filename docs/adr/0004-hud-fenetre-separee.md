@@ -29,4 +29,5 @@ Nate veut un HUD sur le jeu « ultra optimisé ». Le jeu doit garder ses images
 - Droits : la fenêtre `hud` n'a que l'écoute d'événements (`core:event:allow-listen` et `allow-unlisten`, `app/src-tauri/capabilities/hud.json`) et une seule commande de l'app, `etat_courant` (`commande_permise` dans `lib.rs`). Elle ne peut ni régler le HUD, ni déclencher une action, ni lire la configuration, ni parler à l'assistant IA. `regler_hud` est réservée à la fenêtre principale.
 - Si la fenêtre ne peut pas s'ouvrir, le réglage repasse à « non affiché » : au lancement sans message, dans Paramètres avec l'erreur.
 - Tournée : la carte du patch n'est chargée dans le HUD que s'il y a des contrats de transport, pour annoncer le même arrêt que l'écran Session.
-- Pas encore fait : raccourci clavier pour afficher et masquer (il faut un greffon de raccourcis globaux), mesure du coût en processeur et en images par seconde, plan B en rendu natif.
+- Raccourci clavier pour afficher et masquer : fait le 24 décembre 2026 (ADR 0026). Après un appui, le HUD dit pendant quatre secondes qu'il est là, même hors partie.
+- Pas encore fait : mesure du coût en processeur et en images par seconde, plan B en rendu natif.

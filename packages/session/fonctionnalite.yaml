@@ -3,13 +3,13 @@
   cycle: experimental
   cree_pour: 5.0.0
   verifie_pour: 5.0.0
-  verifie_le: 2026-12-23
+  verifie_le: 2026-12-24
   verifie_par: [tests]
   depend_de:
-    telemetrie: [actor.state.uec_balance, actor.state.location]
+    telemetrie: [actor.state.uec_balance, actor.state.location, vehicle.state.quantum_travel]
     gamelog: [entree_univers, contrat_accepte, mission_terminee, achat_boutique, achat_marchandise, vente_marchandise, plan_recu, quantum_arrivee]
   tests: [packages/session/tests/session.test.ts]
-  notes: "Vérifié par tests et en image avec un journal simulé ; pas encore vu sur une vraie partie. Le motif d'un mouvement est une déduction (événement du Game.log à moins de 20 s). Les règles d'achat et de vente de marchandise datent de la 4.10.3 : tant qu'elles ne sont pas revues, ces mouvements sortent en « recette » ou « dépense »."
+  notes: "Vérifié par tests, dont un sur la partie réelle du 23 décembre 2026 (achats, mission, sauts) ; écran pas encore revu en jeu. Le nombre de sauts est le plus grand des deux sources, car le jeu n'écrit pas toujours l'arrivée. Le motif d'un mouvement est une déduction (événement du Game.log à moins de 20 s). Les règles d'achat et de vente de marchandise datent de la 4.10.3 : tant qu'elles ne sont pas revues, ces mouvements sortent en « recette » ou « dépense »."
 - id: session.partage
   nom: Partage des gains entre équipiers (frais remboursés d'abord, parts, caisse)
   cycle: experimental

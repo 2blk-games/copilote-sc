@@ -1,0 +1,35 @@
+- id: entraide.position
+  nom: Position exacte lue de /showlocation et rangée dans le repère tournant de l'astre
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-27
+  verifie_par: [tests]
+  depend_de:
+    donnees: [patchs/5.0.0/rotations.json, patchs/5.0.0/carte.json]
+    sources: [communaute-verse]
+  tests: [packages/entraide/tests/entraide.test.ts, app/tests/entraide.test.ts]
+  notes: "Rotations relevées par la communauté, recoupées par calcul avec d'autres mesures publiées (détail dans rotations.json). À vérifier en jeu : le texte copié par /showlocation, puis un repère retrouvé au même endroit une heure plus tard, sur une lune et sur une planète, dont une fois dans Pyro."
+- id: entraide.retour
+  nom: Retour guidé à un repère (distance, cap, virage) et dernière mort
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-27
+  verifie_par: [tests]
+  depend_de:
+    telemetrie: [actor.state.location, vehicle.state.quantum_travel]
+    gamelog: [mort]
+    donnees: [patchs/5.0.0/rotations.json, patchs/5.0.0/carte.json]
+  tests: [packages/entraide/tests/entraide.test.ts, app/tests/entraide.test.ts]
+  notes: "À vérifier en jeu : le sens du virage annoncé, le moment où le journal annonce la mort et le lieu alors retenu."
+- id: entraide.partage
+  nom: Appels à l'aide et dangers partagés par un code texte, sans serveur
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-27
+  verifie_par: [tests]
+  depend_de: {}
+  tests: [packages/entraide/tests/entraide.test.ts]
+  notes: "Un code ne contient que ce que le joueur a copié avec /showlocation ou écrit : jamais de télémétrie (licence du SDK, section 5). À vérifier entre deux joueurs, par Discord."

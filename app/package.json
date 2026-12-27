@@ -1,6 +1,6 @@
 {
   "name": "app",
-  "version": "0.11.3",
+  "version": "0.12.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -15,7 +15,9 @@
     "@copilote/carte": "*",
     "@copilote/commandes": "*",
     "@copilote/domaine": "*",
+    "@copilote/graphismes": "*",
     "@copilote/encyclopedie": "*",
+    "@copilote/entraide": "*",
     "@copilote/minage": "*",
     "@copilote/missions": "*",
     "@copilote/equipement": "*",
@@ -23,6 +25,7 @@
     "@copilote/suivi-visage": "*",
     "@copilote/trading": "*",
     "@copilote/ui": "*",
+    "@copilote/voix": "*",
     "@fontsource-variable/archivo": "^5.3.1",
     "@tauri-apps/api": "^2.13.0",
     "@tauri-apps/plugin-dialog": "^2.4.0",

@@ -1,6 +1,7 @@
 <script lang="ts">
   // Choix unique dans une rangée. Deux formes :
-  // - `segments` (défaut) : des cases accolées, la case active en glacier plein (modes, filtres) ;
+  // - `segments` (défaut) : des cases accolées ; la case active s'éclaire (teinte, texte clair, seuil
+  //   lumineux), l'aplat glacier restant réservé au bouton principal de l'écran ;
   // - `onglets` : la barre du haut d'un écran, capitales et trait lumineux sous l'onglet actif.
   let { choix, actif, onchoisir, nom, forme = 'segments' }: {
     choix: { id: string; nom: string }[];
@@ -9,9 +10,26 @@
     nom: string;
     forme?: 'segments' | 'onglets';
   } = $props();
+
+  // Au clavier : les flèches passent au choix voisin, Début et Fin vont aux bouts. Le choix suit le
+  // curseur, comme sur une rangée d'onglets ordinaire, et on ne sort pas de la rangée par les côtés.
+  function touche(e: KeyboardEvent) {
+    const pas = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!pas && e.key !== 'Home' && e.key !== 'End') return;
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    const boutons = [...(e.currentTarget as HTMLElement).querySelectorAll<HTMLButtonElement>('button:not(:disabled)')];
+    const ici = boutons.indexOf(document.activeElement as HTMLButtonElement);
+    if (ici < 0) return;
+    const vers = e.key === 'Home' ? 0 : e.key === 'End' ? boutons.length - 1 : ici + pas;
+    if (vers < 0 || vers >= boutons.length || vers === ici) return;
+    e.preventDefault();
+    boutons[vers].focus();
+    boutons[vers].click();
+  }
 </script>
 
-<div class={['rangee', forme]} role="group" aria-label={nom}>
+<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+<div class={['rangee', forme]} role="group" aria-label={nom} onkeydown={touche}>
   {#each choix as c (c.id)}
     <button type="button" class={{ actif: c.id === actif }} aria-pressed={c.id === actif} onclick={() => onchoisir(c.id)}>{c.nom}</button>
   {/each}
@@ -38,7 +56,7 @@
   .segments button:last-child { border-radius: 0 var(--r-moyen) var(--r-moyen) 0; }
   .segments button:only-child { border-radius: var(--r-moyen); }
   .segments button:hover:not(.actif) { background: var(--c-voile); color: var(--c-texte-fort); }
-  .segments button.actif { background: var(--c-accent); box-shadow: none; color: var(--c-sur-accent); font-weight: 600; }
+  .segments button.actif { position: relative; z-index: 1; background: linear-gradient(180deg, rgba(127, 208, 255, 0.07), rgba(127, 208, 255, 0.2)); box-shadow: inset 0 0 0 1px rgba(127, 208, 255, 0.5), inset 0 -2px 0 var(--c-accent); color: var(--c-texte-fort); font-weight: 600; }
 
   .onglets { flex-wrap: nowrap; align-self: stretch; }
   .onglets button {

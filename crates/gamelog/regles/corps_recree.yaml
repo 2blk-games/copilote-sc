@@ -1,0 +1,7 @@
+id: corps_recree
+nom: "Le personnage du joueur est recréé, sa tenue va être réannoncée"
+cree_pour: 5.0.0
+vu_en: [5.0.0]
+verifie_pour: 5.0.0
+verifie_le: 2026-12-24
+exemple: "<2026-12-23T21:29:14.775Z> [Notice] <AttachmentReceived> Player[Joueur] Attachment[body_01_noMagicPocket_1000000000001, body_01_noMagicPocket, 1000000000001] Status[persistent] Port[Body_ItemPort] Elapsed[368.403168] [Team_CoreGameplayFeatures][Inventory]"

@@ -1,6 +1,10 @@
 # Rust
 /target/
 **/target/
+/target-voix/
+/voix-modeles/
+/modeles.txt
+app/src-tauri/binaries/
 # Node
 node_modules/
 dist/

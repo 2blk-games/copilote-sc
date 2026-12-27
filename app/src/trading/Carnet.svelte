@@ -3,7 +3,27 @@
   // et ce que le calcul annonçait. Au-dessus, le bilan et ce qu'il apprend (soute mal remplie, prix trop optimistes…).
   import { Tuile, formatNombre } from '@copilote/ui';
   import { trading } from '../lib/marche.svelte';
+  import { session, tracesEnTexte } from '../lib/session-trading.svelte';
   import { court, ecartCourt, pc } from './format';
+
+  // Prévu et obtenu : les routes prises dans « Ma session », avec ce que l'écran annonçait à ce moment-là.
+  const traces = $derived(session.traces.slice(-60).reverse().map((t) => ({ t, o: t.outcome })));
+  const q = $derived(session.bilan);
+  const lecons = $derived.by(() => {
+    const d: string[] = [];
+    if (!q.n) return d;
+    for (const t of q.stock) if (t.n) d.push(`Stock annoncé entre ${pc(t.from)} et ${pc(t.to)} (${pc(t.announced)} en moyenne) : la quantité visée a été chargée ${t.full} fois sur ${t.n}.`);
+    if (q.loadVsExpected != null) d.push(`Tu as chargé ${pc(q.loadVsExpected)} de ce que l'app attendait, et ${pc(q.loadVsAim ?? 0)} de ce qu'elle visait.`);
+    if (q.profit != null) d.push(`Profit réel : ${pc(q.profit)} du profit attendu.`);
+    if (q.paid != null && Math.abs(q.paid - 1) > 0.01) d.push(`Prix payé : ${pc(q.paid)} du prix d'achat affiché.`);
+    if (q.got != null) d.push(`Prix touché à la vente : ${pc(q.got)} du prix compté prudemment.`);
+    if (q.minutes != null) d.push(`Durée réelle : ${pc(q.minutes)} de la durée annoncée.`);
+    return d;
+  });
+  let copie = $state(false);
+  async function copier() {
+    try { await navigator.clipboard.writeText(tracesEnTexte()); copie = true; setTimeout(() => (copie = false), 2500); } catch { /* presse-papiers refusé */ }
+  }
 
   const b = $derived(trading.bilan);
   const ventes = $derived(trading.ventes.slice(-200).reverse());
@@ -28,7 +48,7 @@
     if (b.pRatio != null && b.nP >= 2 && b.pRatio >= 0.85) d.push(`Les profits annoncés se vérifient : tu as touché ${pc(b.pRatio)} du prévu sur ${b.nP} trajets.`);
     if (b.dRatio != null && b.nD >= 2) d.push(`Tes trajets durent ${pc(b.dRatio)} de la durée annoncée sur ${b.nD} mesures${Math.abs(b.dRatio - 1) > 0.15 ? ' : le calcul se recale à chaque vente' : ''}.`);
     if (b.priceGap != null && Math.abs(b.priceGap) > 0.03) d.push(`Tu paies en moyenne ${b.priceGap > 0 ? '+' : ''}${pc(b.priceGap)} par rapport au prix d'achat relevé par UEX.`);
-    if (b.loadedShare != null && b.loadedShare < 0.5 && b.n >= 3) d.push(`Tu ne voyages chargé que ${pc(b.loadedShare)} du temps de séance. L'onglet Enchaînements évite les retours à vide.`);
+    if (b.loadedShare != null && b.loadedShare < 0.5 && b.n >= 3) d.push(`Tu ne voyages chargé que ${pc(b.loadedShare)} du temps de séance. Prends une route dans « Ma session » : la suite proposée évite les retours à vide.`);
     if (b.roi != null && b.roi < 0.08 && b.n >= 2) d.push(`Le rendement sur la mise est faible (${pc(b.roi)}) : beaucoup d'argent immobilisé pour peu de gain. Classe les routes par profit par heure et regarde la mise.`);
     if (b.loss > 0) d.push(`${b.loss} trajet${s(b.loss)} vendu${s(b.loss)} à perte.`);
     if (b.refusals > 0) d.push(`${b.refusals} transaction${s(b.refusals)} refusée${s(b.refusals)} par le jeu.`);
@@ -38,7 +58,37 @@
   const cal = $derived(trading.calibrage);
 </script>
 
+{#snippet prevuObtenu()}
+  <Tuile etiquette="Prévu et obtenu" icone="copilote" note={`${session.traces.length} route${s(session.traces.length)} prise${s(session.traces.length)}, ${q.n} finie${s(q.n)}`} nue>
+    {#snippet outils()}<button type="button" class="petit" onclick={copier} title="Copie toutes les estimations et leurs résultats, pour les faire analyser">{copie ? 'Copié' : 'Copier les données'}</button>{/snippet}
+    {#if lecons.length}<ul class="constats lecons">{#each lecons as l (l)}<li>{l}</li>{/each}</ul>{/if}
+    <table class="c-tableau">
+      <thead><tr><th>Prise le</th><th>Route</th><th class="nombre">Stock annoncé</th><th class="nombre">Visé</th><th class="nombre">Attendu</th><th class="nombre">Chargé</th><th class="nombre">Profit attendu</th><th class="nombre">Profit réel</th><th class="nombre">Durée prévue</th><th class="nombre">Durée réelle</th></tr></thead>
+      <tbody>
+        {#each traces as { t, o } (t.at + '|' + t.cid)}
+          <tr>
+            <td class="quand">{quand(t.at)}</td>
+            <td><b>{t.name}</b><span class="c-legende trajet">{t.from} <span class="fleche">→</span> {t.to}{t.auto ? ' · lancée par ton achat' : ''}{t.dropped ? ' · lâchée' : ''}{o?.elsewhere ? ' · vendue ailleurs' : ''}</span></td>
+            <td class="nombre">{pc(t.forecast.pFull ?? t.forecast.conf)}<small>relevé de {Math.round(t.forecast.hb)} h : {formatNombre(t.forecast.stockSeen)}</small></td>
+            <td class="nombre">{formatNombre(Math.round(t.forecast.qty))}</td>
+            <td class="nombre">{formatNombre(Math.round(t.forecast.qE))}</td>
+            <td class="nombre {o && o.bought > 0 ? (o.bought >= t.forecast.qty * 0.95 ? 'c-ton-ok' : o.bought >= t.forecast.qE * 0.8 ? '' : 'c-ton-attention') : ''}">{o ? (o.bought > 0 ? formatNombre(Math.round(o.bought)) : '—') : 'en cours'}</td>
+            <td class="nombre">{court(t.forecast.exp)}</td>
+            <td class="nombre {o?.profit == null ? '' : o.profit >= 0 ? 'c-ton-ok' : 'c-ton-danger'}">{#if o?.profit != null}{ecartCourt(o.profit)} <small>{ecart(o.profit, t.forecast.exp)}</small>{:else}—{/if}</td>
+            <td class="nombre">{Math.round(t.forecast.core)} min</td>
+            <td class="nombre">{#if o?.minutes != null}{Math.round(o.minutes)} min <small>{ecart(o.minutes, t.forecast.core)}</small>{:else}—{/if}</td>
+          </tr>
+        {/each}
+      </tbody>
+    </table>
+  </Tuile>
+  <p class="c-legende pied">
+    Chaque route prise dans « Ma session » garde ce que l'écran annonçait à ce moment-là : stock, quantités, prix, profit, durée. À la vente, l'app note ce qui s'est vraiment passé. Tout reste sur ce PC.
+  </p>
+{/snippet}
+
 <div class="carnet">
+  {#if session.traces.length}{@render prevuObtenu()}{/if}
   {#if !trading.ventes.length}
     <p class="c-vide etat">
       Aucune vente de marchandise dans le journal pour l'instant. Fais un trajet : l'achat puis la vente apparaîtront ici tout seuls, avec le profit réel.
@@ -116,5 +166,7 @@
   .fleche { color: var(--c-accent); margin: 0 4px; }
   .quand { white-space: nowrap; color: var(--c-texte-doux); font-variant-numeric: tabular-nums; }
   small { margin-left: 4px; font-size: var(--t-mini); color: var(--c-texte-doux); }
+  .lecons { margin: 0; padding: var(--e-4) var(--e-5) var(--e-3) calc(var(--e-5) + 18px); }
+  td small { display: inline; }
   .pied { margin: 0; max-width: 110ch; line-height: 1.45; }
 </style>

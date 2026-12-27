@@ -256,3 +256,20 @@ describe('mes affaires', () => {
     expect(avancementObjectif(100, 10, -5).heures).toBeNull();
   });
 });
+
+describe('la soirée du 23 décembre 2026', () => {
+  it('retrouve les achats, la mission et les deux sauts, dont un que le jeu n\'a pas écrit', () => {
+    const evs = [
+      ev(0, 'entree_univers', {}), ev(1, 'solde', { aUEC: 1_053_565, ecart: null }),
+      ev(27, 'saut_quantique', { duree_s: 29 }),
+      ev(29, 'contrat_accepte', { mission_id: 'm', titre: 'Très Faim' }),
+      ev(32, 'achat_boutique', { article: 'Drink_bottle_smoothie_01_a', prix: 7, quantite: 1 }), ev(32, 'solde', { aUEC: 1_053_558, ecart: -7 }, 1),
+      ev(39, 'quantum_arrivee', { vaisseau: 'DRAK_Clipper' }), ev(39, 'saut_quantique', { duree_s: 40 }, 1),
+      ev(42, 'mission_terminee', { mission_id: 'm', issue: 'Complete' }),
+    ];
+    const b = bilan(decouperSessions(evs)[0], Date.UTC(2026, 11, 20, 19, 43));
+    expect([b.sauts, b.soldeDebut, b.soldeFin, b.net]).toEqual([2, 1_053_565, 1_053_558, -7]);
+    expect(b.mouvements[0]).toMatchObject({ motif: 'boutique', detail: 'Drink_bottle_smoothie_01_a' });
+    expect(b.missions.titres).toEqual(['Très Faim']);
+  });
+});

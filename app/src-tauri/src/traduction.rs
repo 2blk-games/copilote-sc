@@ -1,6 +1,7 @@
 //! Commandes de l'écran Traduction. Toute écriture dans le dossier du jeu part d'un clic du joueur,
 //! jeu fermé, et ne dépend jamais de la télémétrie (ADR 0007).
 
+use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -125,4 +126,20 @@ pub(crate) fn jeu_ouvert() -> Result<bool, String> {
 #[cfg(not(windows))]
 pub(crate) fn jeu_ouvert() -> Result<bool, String> {
     Ok(false)
+}
+
+/// Les noms que la traduction installée donne à ces textes du jeu. Lecture seule ; vide sans dossier
+/// du jeu ou sans traduction.
+#[tauri::command]
+pub async fn noms_du_jeu(
+    p: Appli<'_>,
+    cles: Vec<String>,
+) -> Result<HashMap<String, String>, String> {
+    let Some(jeu) = p.config.lock().unwrap().dossier_jeu.clone() else {
+        return Ok(HashMap::new());
+    };
+    tauri::async_runtime::spawn_blocking(move || ::traduction::textes_installes(&jeu, &cles))
+        .await
+        .map_err(|e| e.to_string())?
+        .map_err(|e| e.to_string())
 }

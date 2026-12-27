@@ -138,6 +138,17 @@ export interface Settings {
   /** Champs d'apprentissage de kpos (informatifs). */
   kposSum?: number;
   kposN?: number;
+  /**
+   * 2 : un relevé récent pèse moins quand l'historique montre un stock (ou un acheteur) instable.
+   * Absent : la règle de la v1, où tout relevé perd sa valeur au même rythme.
+   */
+  stockModel?: number;
+  /** Somme à ne jamais engager, en aUEC : retirée du solde connu avant de calculer la mise. */
+  reserve?: number;
+  /** Marchandises que le joueur ne veut plus se voir proposer (identifiants UEX). */
+  avoidC?: number[];
+  /** Terminaux que le joueur ne veut plus se voir proposer (identifiants UEX). */
+  avoidT?: number[];
 }
 
 /** Distance entre deux terminaux. */

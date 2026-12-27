@@ -1,6 +1,7 @@
 // Les commandes du moteur Rust (app/src-tauri/src/lib.rs), typées.
+import type { Bilan, Essai, Gardee, Materiel, Mesure, Minute } from '@copilote/graphismes';
 import { invoke } from './pont';
-import type { ActionJeu, EvenementJournal } from '@copilote/domaine';
+import type { ActionJeu, EvenementJournal, PartieCorps } from '@copilote/domaine';
 
 export interface Config {
   dossierJeu: string | null;
@@ -33,6 +34,27 @@ export interface InfoDossierJeu {
   sauvegardes: number;
   motDePasseTrouve: boolean;
   telemetrieUserCfg: boolean;
+  /** Option du jeu « Game Telemetry Actions » : les applications peuvent envoyer des actions. */
+  actionsAutorisees: boolean;
+}
+
+/** Contrôle après une mise à jour du jeu (app/src-tauri/src/controle.rs) : des faits, sans conclusion. */
+export interface FaitsControle {
+  installe: { version: string; patch: string | null; construit: string | null } | null;
+  installationEnCours: boolean;
+  /** Dernière version jouée autre que celle installée. */
+  precedente: string | null;
+  /** Premier lancement dans la version installée (ms). */
+  joueLe: number | null;
+  /** Ce que la télémétrie a donné au moins une fois dans cette version. */
+  preuves: { connectee: boolean; enJeuLe: number | null; solde: boolean; lieu: boolean; vaisseau: boolean; vol: boolean; pied: boolean; actions: string[] | null };
+  /** Événements depuis ce premier lancement, et genres rencontrés avant. */
+  vus: [string, number][];
+  avant: string[];
+  /** Fichiers du jeu qui ne sont plus ceux dont viennent les fiches ; null : pas comparés. */
+  fiches: { differents: string[] } | null;
+  /** La comparaison peut se faire sur ce PC (StarBreaker présent). */
+  comparable: boolean;
 }
 
 export interface Traduction {
@@ -89,15 +111,18 @@ export interface EtatGremlin {
 }
 export interface AppareilHid { cle: string; nom: string; vjoy: boolean; cache: boolean; visible: boolean | null }
 export interface EtatHidHide { installe: boolean; actif: boolean; inverse: boolean; applis: string[]; appareils: AppareilHid[]; erreur: string | null }
-export interface EtatJeu { lance: boolean; lanceur: string | null; lanceurOuvert: boolean }
+export interface EtatJeu { lance: boolean; lanceur: string | null; lanceurOuvert: boolean; lanceurVisible: boolean }
 export interface Manette { index: number; vjoy: boolean; axes: number[]; boutons: number; chapeau: number }
 
 export interface FichierTexte { nom: string; chemin: string; xml: string }
 
 export interface IndexHologrammes {
   version_jeu: string;
-  /** `en_cours` : génération lancée par l'app ; `echec` : son message si elle a raté. */
-  vaisseaux: Record<string, { nom: string; fichier?: string; genre: string; en_cours?: boolean; echec?: string }>;
+  /** `en_cours` : génération lancée par l'app ; `echec` : son message si elle a raté ;
+   *  `rendu` : 2 pour un modèle en vraies couleurs, absent pour un ancien modèle nu. */
+  vaisseaux: Record<string, { nom: string; fichier?: string; genre: string; en_cours?: boolean; echec?: string; rendu?: number }>;
+  /** Les dernières tenues portées, la plus récente d'abord (`cleTenue` de @copilote/equipement). */
+  tenues?: { cle: string; fichier?: string; en_cours?: boolean; echec?: string; rendu?: number }[];
 }
 
 /** Réglages de l'assistant IA (app/src-tauri/src/ia_app.rs). La clé API n'en fait pas partie : elle reste dans le coffre de Windows. */
@@ -139,6 +164,20 @@ export interface VueVisage {
   peutRevenir: boolean;
 }
 
+/** Matériel, réglages graphiques et bilans du jeu (app/src-tauri/src/graphismes.rs). */
+export interface VueGraphismes {
+  /** Présents dans le fichier du jeu ; un absent vaut la valeur d'origine du jeu. */
+  valeurs: Record<string, number>;
+  /** Empreinte de ces réglages, la même que sur les minutes mesurées avec eux. */
+  profil: string;
+  jeuOuvert: boolean;
+  peutRevenir: boolean;
+  materiel: Materiel | null;
+  bilans: Bilan[];
+  reshade: { version: string | null; fichiers: string[] } | null;
+}
+export interface MesuresGraphismes { minutes: Gardee<Minute>[]; essais: Gardee<Essai>[] }
+
 /** Panneau sur un téléphone (app/src-tauri/src/telephone_app.rs). */
 export interface VueTelephone {
   actif: boolean;
@@ -167,10 +206,24 @@ export const api = {
   /** Windows demande l'accord du joueur. */
   telephoneOuvrirPareFeu: () => invoke<PareFeu>('telephone_ouvrir_pare_feu'),
   telephoneCarnet: (carnet: unknown) => invoke<void>('telephone_carnet', { carnet }),
+  lireControle: () => invoke<FaitsControle>('lire_controle'),
+  /** Deux secondes de lecture du Data.p4k ; le résultat est gardé pour cette version du jeu. */
+  comparerFiches: () => invoke<{ differents: string[] }>('comparer_fiches'),
   lireVisage: () => invoke<VueVisage>('lire_visage'),
   /** Jeu fermé seulement. N'écrit que les réglages donnés. */
   enregistrerVisage: (valeurs: Record<string, number>) => invoke<VueVisage>('enregistrer_visage', { valeurs }),
   revenirVisage: () => invoke<VueVisage>('revenir_visage'),
+  lireGraphismes: () => invoke<VueGraphismes>('lire_graphismes'),
+  /** Jeu fermé seulement. N'écrit que les réglages donnés. */
+  enregistrerGraphismes: (valeurs: Record<string, number>) => invoke<VueGraphismes>('enregistrer_graphismes', { valeurs }),
+  revenirGraphismes: () => invoke<VueGraphismes>('revenir_graphismes'),
+  mesuresGraphismes: () => invoke<MesuresGraphismes>('mesures_graphismes'),
+  /** Une mesure par seconde, sur les cinq dernières minutes au plus. */
+  directGraphismes: (depuisMs: number) => invoke<[number, Mesure][]>('direct_graphismes', { depuisMs }),
+  garderEssaiGraphismes: (tsMs: number, versionJeu: string | null, essai: Essai) => invoke<void>('garder_essai_graphismes', { tsMs, versionJeu, essai }),
+  effacerMesuresGraphismes: () => invoke<void>('effacer_mesures_graphismes'),
+  /** Écrit le préréglage ReShade dans le dossier du Copilote et le montre dans l'explorateur. */
+  preparerPresetGraphismes: () => invoke<string>('preparer_preset_graphismes'),
   iaEtat: () => invoke<VueIa>('ia_etat'),
   /** Chaîne vide = effacer la clé. */
   iaEnregistrerCle: (cle: string) => invoke<VueIa>('ia_enregistrer_cle', { cle }),
@@ -179,6 +232,7 @@ export const api = {
   iaDemander: (question: QuestionIa) => invoke<ReponseIa>('ia_demander', { question }),
   iaResultatOutil: (id: number, resultat: string | null, erreur: string | null) => invoke<void>('ia_resultat_outil', { id, resultat, erreur }),
   iaAnnuler: () => invoke<void>('ia_annuler'),
+  blessureSoignee: (partie: PartieCorps) => invoke<void>('blessure_soignee', { partie }),
   lireConfig: () => invoke<VueConfig>('lire_config'),
   enregistrerConfig: (config: Config) => invoke<void>('enregistrer_config', { config }),
   detecterJeu: () => invoke<string[]>('detecter_jeu'),
@@ -206,6 +260,26 @@ export const api = {
   /** HUD sur le jeu : fenêtre transparente toujours devant, posée dans un coin de l'écran principal. */
   reglerHud: (affiche: boolean, ancre: string, marge: number, largeur: number, hauteur: number) =>
     invoke<void>('regler_hud', { affiche, ancre, marge, largeur, hauteur }),
+  /** Raccourcis clavier qui marchent pendant le jeu : remplace tout, rend ceux que Windows a refusés. */
+  reglerRaccourcis: (raccourcis: { id: string; touche: string }[]) =>
+    invoke<{ id: string; raison: 'prise' | 'refusee' }[]>('regler_raccourcis', { raccourcis }),
+  /** La voix (app/src-tauri/src/voix_app.rs, ADR 0032). */
+  voixEtat: () => invoke<VueVoix>('voix_etat'),
+  voixTelecharger: (id: string) => invoke<void>('voix_telecharger', { id }),
+  voixAnnulerTelechargement: () => invoke<void>('voix_annuler_telechargement'),
+  voixSupprimer: (id: string) => invoke<void>('voix_supprimer', { id }),
+  voixOrdre: (ordre: Record<string, unknown>) => invoke<void>('voix_ordre', { ordre }),
+  /** Envoie l'action demandée à voix haute. Le moteur Rust n'en accepte qu'une par phrase entendue. */
+  voixAction: (nom: string) => invoke<StatutAction>('voix_action', { nom }),
+  voixNoter: (donnees: Record<string, unknown>) => invoke<void>('voix_noter', { donnees }),
+  /** Touche à tenir pour parler ; null = aucune. */
+  voixTouche: (touche: string | null, autres: string[]) => invoke<void>('voix_touche', { touche, autres }),
+  /** Boutons de sticks lus pendant le jeu : remplace tout. `capture` : l'app attend celui que le joueur va presser. */
+  reglerBoutons: (boutons: { id: string; bouton: string; geste: 'court' | 'long' | 'tenu' }[], capture: boolean) => invoke<void>('regler_boutons', { boutons, capture }),
+  /** Pose le Copilote sur le jeu, qui garde le clavier. */
+  poserSurLeJeu: () => invoke<void>('poser_sur_le_jeu'),
+  /** Rend le clavier à la fenêtre d'avant le raccourci (le jeu), sinon réduit l'app. */
+  revenirAuJeu: () => invoke<void>('revenir_au_jeu'),
   etatCommandes: () => invoke<EtatCommandes>('etat_commandes'),
   /** Écrit `layout_<nom>.xml` à côté des exports du jeu ; rend son chemin. N'écrase rien. */
   ecrireProfilCommandes: (nom: string, contenu: string) => invoke<string>('ecrire_profil_commandes', { nom, contenu }),
@@ -224,11 +298,26 @@ export const api = {
   /** Une action par appui du joueur, jamais automatiquement (licence du SDK). */
   declencherAction: (nom: string, maintienMs?: number) =>
     invoke<StatutAction>('declencher_action', { nom, maintienMs: maintienMs ?? null }),
+  /** Les noms que la traduction installée donne à ces clés ; vide sans traduction. */
+  nomsDuJeu: (cles: string[]) => invoke<Record<string, string>>('noms_du_jeu', { cles }),
+  /** Dans le presse-papiers du PC, même quand la fenêtre n'a pas le focus. */
+  copierTexte: (texte: string) => invoke<void>('copier_texte', { texte }),
+  /** La position que /showlocation a copiée ; null pour tout autre contenu, qui ne sort pas du moteur (ADR 0034). */
+  lirePosition: () => invoke<{ p: [number, number, number]; le: number } | null>('lire_position'),
+  /** Chaque position copiée part vers « position-lue » ; coupé, le presse-papiers n'est plus regardé. */
+  suivrePosition: (actif: boolean) => invoke<void>('suivre_position', { actif }),
   lireTraductions: () => invoke<VueTraduction>('lire_traductions'),
   installerTraduction: (id: string) => invoke<VueTraduction>('installer_traduction', { id }),
   activerTraduction: (actif: boolean) => invoke<VueTraduction>('activer_traduction', { actif }),
   desinstallerTraduction: () => invoke<VueTraduction>('desinstaller_traduction'),
 };
+
+export interface VueVoix {
+  /** Le moteur de voix est installé avec cette version de l'app. */
+  moteur: boolean;
+  modeles: { id: string; taille: number; present: boolean }[];
+  telechargement: string | null;
+}
 
 export type StatutAction = 'ok' | 'inconnue' | 'carte_inactive' | 'trop_rapide' | 'echec' | 'maintien_interdit' | 'bloquee';
 

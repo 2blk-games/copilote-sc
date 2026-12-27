@@ -3,17 +3,22 @@
   // bulle de son bouclier. Autour : son nom et ses états, une étiquette par face de bouclier, le bandeau
   // du saut quantique ou du missile, et en bas le conseil du copilote.
   // Les modèles sont générés sur le PC depuis le jeu (atelier/hologrammes) : l'app ne lit que ce dossier local.
-  import { onDestroy } from 'svelte';
+  import { untrack } from 'svelte';
   import { Icone, formatDistance, formatDuree, type NomIcone } from '@copilote/ui';
   import { boucliersCoupes, conseilCopilote, faceFaible, tonNiveau, FACES } from '@copilote/domaine';
   import { etat } from '../lib/etat.svelte';
+  import { alerteTenue, chargerTenue } from '../lib/tenue.svelte';
   import { api, type IndexHologrammes } from '../lib/api';
-  import { Hologramme, trouverVaisseau } from '../lib/hologramme';
+  import { emprunter, trouverVaisseau, RENDU, type Ancre, type Hologramme } from '../lib/hologramme';
+  import { placer } from '../lib/etiquettes';
+  import { pannes, type Gravite, type Systeme } from '../lib/zonesModele';
 
-  let toile = $state<HTMLCanvasElement | null>(null);
+  let toile = $state<HTMLElement | null>(null);
   let index = $state<IndexHologrammes | null>(null);
   let message = $state('');
   let ancres = $state<{ x: number; y: number }[]>([]);
+  let ancresPannes = $state.raw<Map<string, Ancre>>(new Map());
+  let emprise = $state.raw({ x: 0, y: 0, l: 0, h: 0 });
   let taille = $state({ l: 0, h: 0 });
   let pret = $state(false);
   let rendu: Hologramme | null = null;
@@ -36,48 +41,73 @@
   const donnees = $derived(entree && index ? index.vaisseaux[entree.classe] : null);
   const sansModele = $derived(!entree?.fichier);
 
-  // Tant que le modèle manque, l'app le génère peut-être en fond (ADR 0009) : on relit l'index toutes les 3 s.
+  // Tant que le modèle manque, ou qu'il date d'avant les vraies couleurs, l'app le génère peut-être en fond
+  // (ADR 0009 et 0029) : on relit l'index toutes les 3 s. L'ancien modèle reste affiché en attendant.
+  const aJour = $derived(!!entree?.fichier && ((donnees?.rendu ?? 1) >= RENDU || !!donnees?.echec));
   $effect(() => {
-    if (!nom || entree?.fichier) return;
+    if (!nom || aJour) return;
     const minuteur = setInterval(lireIndex, 3000);
     return () => clearInterval(minuteur);
   });
 
+  // Les systèmes en alerte. La télémétrie juge un système entier : toutes ses pièces s'allument ensemble.
+  const enPanne = $derived(pannes(etat.alarmes, v?.energie ?? null));
+  const clePannes = $derived(enPanne.map((p) => `${p.systeme}${p.gravite}`).join());
+
   $effect(() => {
     if (!toile) return;
+    let pret3d: ReturnType<typeof emprunter>;
     try {
-      rendu = new Hologramme(toile);
+      pret3d = emprunter('vaisseau', toile);
     } catch (e) {
       message = `Affichage 3D indisponible : ${e}`;
       return;
     }
     const cadre = toile;
+    rendu = pret3d.rendu;
     rendu.surCadrage = () => {
       ancres = rendu?.ancres() ?? [];
+      ancresPannes = rendu?.ancresZones(enPanne.map((p) => p.systeme)) ?? new Map();
+      if (rendu) emprise = rendu.emprise();
       taille = { l: cadre.clientWidth, h: cadre.clientHeight };
     };
-    return () => { rendu?.detruire(); rendu = null; charge = null; pret = false; };
+    return () => { pret3d.rendre(); rendu = null; charge = null; pret = false; };
   });
 
   $effect(() => {
     const fichier = entree?.fichier;
-    if (!rendu || !fichier || fichier === charge) return;
-    charge = fichier;
-    pret = false;
-    message = 'Chargement du modèle…';
-    api.hologramme(fichier)
-      .then((o) => rendu?.charger(o, { aretes: 38, cadrage: 'pose' }))
-      .then(() => { message = ''; pret = true; rendu?.bouclier(boucliersCoupes(etat.vaisseau) ? null : etat.vaisseau?.boucliers?.faces ?? null); })
-      .catch((e) => (message = `Modèle illisible : ${e}`));
+    // La même classe a un nouveau fichier quand son rendu change : la clé porte les deux.
+    const cle = `${fichier}#${donnees?.rendu ?? 1}`;
+    const r = rendu;
+    if (!r || !fichier || cle === charge) return;
+    charge = cle;
+    // Un modèle déjà affiché reste en place pendant que le suivant s'ouvre.
+    const attente = setTimeout(() => { if (!pret) message = 'Chargement du modèle…'; }, 150);
+    r.charger(cle, () => api.hologramme(fichier), { aretes: 38, cadrage: 'pose' })
+      .then((fait) => {
+        if (!fait || rendu !== r) return;
+        message = '';
+        pret = true;
+        r.bouclier(boucliersCoupes(etat.vaisseau) ? null : etat.vaisseau?.boucliers?.faces ?? null);
+      })
+      .catch((e) => { if (rendu === r) message = `Modèle illisible : ${e}`; })
+      .finally(() => clearTimeout(attente));
   });
 
   $effect(() => rendu?.etat(v?.coque ?? null));
   // Boucliers éteints : pas de bulle autour du vaisseau.
   $effect(() => { const f = boucliersCoupes(v) ? null : v?.boucliers?.faces ?? null; if (pret) rendu?.bouclier(f); });
-  onDestroy(() => rendu?.detruire());
+
+  $effect(() => {
+    void clePannes;
+    if (!pret) return;
+    untrack(() => rendu?.zones(new Map(enPanne.filter((p) => p.gravite > 0).map((p) => [p.systeme as Systeme, p.gravite as Gravite]))));
+  });
 
   // Étiquettes des faces : posées vers l'extérieur de la bulle, reliées à leur face par un trait.
   const LARGEUR = 112;
+  /** Rapproché, le modèle sort du cadre : ce qu'on ne voit pas n'a pas d'étiquette. */
+  const dedans = (a: Ancre) => a.x >= 0 && a.y >= 0 && a.x <= taille.l && a.y <= taille.h;
   const borne = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
   const etiquettes = $derived.by(() => {
     const f = v?.boucliers?.faces ?? [];
@@ -89,7 +119,7 @@
     }
     return f.slice(0, 4).map((part, i) => {
       const a = ancres[i];
-      if (!a) return null;
+      if (!a || !dedans(a)) return null;
       const droite = a.x >= cx, haut = a.y < cy;
       const x = borne(a.x + (droite ? 40 : -40 - LARGEUR), 8, taille.l - LARGEUR - 8);
       const y = borne(a.y + (haut ? -64 : 30), 4, taille.h - 48);
@@ -100,10 +130,23 @@
     }).filter((e) => e != null);
   });
 
+  const missile = $derived(etat.alarmes?.misl === 'majeur');
+  const TAILLE_PANNE = { l: 152, h: 42 };
+  const etiquettesPannes = $derived.by(() => {
+    if (!pret || !taille.l) return [];
+    const points = enPanne.flatMap((p) => { const a = ancresPannes.get(p.systeme); return a && dedans(a) ? [{ cle: p.systeme, ...a }] : []; });
+    const faces = etiquettes.map((e) => ({ x: e.x, y: e.y, l: LARGEUR, h: 46 }));
+    // Le bandeau du haut (saut, missile) garde sa place.
+    const prises = missile || q?.etat === 'voyage' || q?.etat === 'alignement' ? [...faces, { x: taille.l / 2 - 280, y: 0, l: 560, h: 60 }] : faces;
+    return placer(points, taille, TAILLE_PANNE, { occupees: prises, traits: etiquettes, modele: emprise, partout: true })
+      .map((e) => ({ ...e, panne: enPanne.find((p) => p.systeme === e.cle)! }));
+  });
+  const tonPanne = (g: number) => (g === 3 ? 'danger' : g ? 'attention' : 'neutre');
+
   const MODES = { nav: 'NAV', scm: 'SCM', furtif: 'Furtif' } as const;
   const TRAIN = { rentre: 'Train rentré', sortie: 'Train en sortie', sorti: 'Train sorti', rentree: 'Train en rentrée' } as const;
-  const conseil = $derived(conseilCopilote(etat));
-  const missile = $derived(etat.alarmes?.misl === 'majeur');
+  chargerTenue();
+  const conseil = $derived(conseilCopilote(etat, alerteTenue()));
   const faible = $derived(faceFaible(v?.boucliers ?? null));
   const coupes = $derived(boucliersCoupes(v));
   const tonFace = (part: number) => (coupes ? 'neutre' : tonNiveau(part));
@@ -136,7 +179,23 @@
   </header>
 
   <div class="espace">
-    <canvas bind:this={toile} class={{ cache: sansModele || !v }}></canvas>
+    <div bind:this={toile} class={{ toile: true, cache: sansModele || !v || !pret }} title="Glisse pour tourner, molette pour rapprocher, double clic pour revenir"></div>
+    {#if etiquettesPannes.length}
+      <svg class="rappels" viewBox="0 0 {taille.l} {taille.h}" aria-hidden="true">
+        {#each etiquettesPannes as e (e.cle)}
+          <line class={tonPanne(e.panne.gravite)} x1={e.ax} y1={e.ay} x2={e.bout} y2={e.y + e.h / 2} />
+          <circle class={tonPanne(e.panne.gravite)} cx={e.ax} cy={e.ay} r="3" />
+        {/each}
+      </svg>
+      <div role="status">
+        {#each etiquettesPannes as e (e.cle)}
+          <div class={['face', 'panne', tonPanne(e.panne.gravite), { gauche: e.gauche }]} style:left="{e.x}px" style:top="{e.y}px">
+            <b>{e.panne.nom}</b>
+            <span>{e.panne.mot}</span>
+          </div>
+        {/each}
+      </div>
+    {/if}
     {#if etiquettes.length}
       <svg class="rappels" viewBox="0 0 {taille.l} {taille.h}" aria-hidden="true">
         {#each etiquettes as e (e.nom)}
@@ -216,8 +275,9 @@
   .etats { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; min-width: 0; }
 
   .espace { position: relative; flex: 1; min-height: 0; }
-  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-  canvas.cache { visibility: hidden; }
+  .toile { position: absolute; inset: 0; cursor: grab; }
+  .toile:active { cursor: grabbing; }
+  .toile.cache { visibility: hidden; }
   .rappels { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   .rappels line { stroke: rgba(127, 208, 255, 0.4); stroke-width: 1; }
   .rappels circle { fill: var(--c-accent); }
@@ -234,6 +294,14 @@
   .face.attention .c-n3 { color: var(--c-attention); }
   .face.danger { border-color: var(--c-danger); }
   .face.danger .c-n3 { color: var(--c-danger); }
+
+  /* Un système en panne : même étiquette que les faces du bouclier, son nom d'abord. */
+  .panne { width: 152px; min-height: 42px; gap: 0; justify-content: center; background: rgba(6, 10, 21, 0.78); }
+  .panne.gauche { background: rgba(6, 10, 21, 0.78); }
+  .panne b { font-size: var(--t-petit); font-weight: 600; line-height: 1.15; color: var(--c-texte-fort); }
+  .panne span { font-size: var(--t-mini); color: var(--c-texte-doux); }
+  .panne.attention span { color: var(--c-attention); }
+  .panne.danger span { color: var(--c-danger); }
 
   .bandeau { position: absolute; left: 50%; top: 6px; transform: translateX(-50%); width: min(560px, 92%); min-height: 52px; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0 12px; padding: 8px 16px; border-radius: var(--r-grand); border: 1px solid rgba(127, 208, 255, 0.5); background: rgba(10, 24, 44, 0.9); color: var(--c-accent); }
   .bandeau > div:first-of-type { display: flex; flex-direction: column; min-width: 0; }

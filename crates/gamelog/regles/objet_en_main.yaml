@@ -1,0 +1,7 @@
+id: objet_en_main
+nom: "Un objet est pris en main ou accroché à la ceinture (casque retiré)"
+cree_pour: 5.0.0
+vu_en: [5.0.0]
+verifie_pour: 5.0.0
+verifie_le: 2026-12-24
+exemple: "<2026-12-20T13:28:25.244Z> [Notice] <AttachmentReceived> Player[Joueur] Attachment[outlaw_legacy_armor_light_helmet_01_04_04_1000000000003, outlaw_legacy_armor_light_helmet_01_04_04, 1000000000003] Status[persistent] Port[weapon_attach_hand_left] Elapsed[525.594788] [Team_CoreGameplayFeatures][Inventory]"

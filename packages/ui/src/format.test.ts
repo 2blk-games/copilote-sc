@@ -7,7 +7,7 @@ describe('formatNombre', () => {
   it('groupe par milliers avec une espace fine', () => {
     expect(formatNombre(1284500)).toBe(`1${f}284${f}500`);
     expect(formatNombre(999)).toBe('999');
-    expect(formatNombre(-43200)).toBe(`-43${f}200`);
+    expect(formatNombre(-43200)).toBe(`−43${f}200`);
   });
   it('arrondit', () => expect(formatNombre(1999.6)).toBe(`2${f}000`));
 });
@@ -15,7 +15,7 @@ describe('formatNombre', () => {
 describe('formatEcart', () => {
   it('met le signe plus seulement au-dessus de zéro', () => {
     expect(formatEcart(186400)).toBe(`+186${f}400`);
-    expect(formatEcart(-500)).toBe('-500');
+    expect(formatEcart(-500)).toBe('−500');
     expect(formatEcart(0)).toBe('0');
   });
 });

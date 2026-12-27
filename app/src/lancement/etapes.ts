@@ -7,8 +7,8 @@ import { api } from '../lib/api';
 import { aller } from '../lib/navigation.svelte';
 import { utilise } from '../lib/outils';
 import { reglages } from '../lib/reglages.svelte';
-import { verifierVisage, type EtapeVisage } from '../lib/visage';
-import { constatCommandes, constatEssai, constatGremlin, constatHidHide, constatJeu, constatLien, constatSticks } from './constats';
+import { verifierVisage } from '../lib/visage';
+import { constatCommandes, constatEssai, constatGremlin, constatHidHide, constatJeu, constatLien, constatSticks, sticksManquants } from './constats';
 import { lancement as l } from './etat.svelte';
 import PanneauEssai from './PanneauEssai.svelte';
 import PanneauGremlin from './PanneauGremlin.svelte';
@@ -27,11 +27,19 @@ const sticks: Etape = {
   pourquoi: 'Tes sticks doivent être branchés avant le reste : Joystick Gremlin et le jeu les cherchent en démarrant.',
   async verifier() {
     const [h, g] = await Promise.all([l.lireHidHide(), l.lireGremlin()]);
-    const attendus = new Set(l.profil?.sticks ?? []).size;
-    const utilise = !!g.exe && attendus > 0;
-    if (h.installe && !h.erreur) return constatSticks(h.appareils.filter((a) => !a.vjoy).length, utilise ? attendus : 0);
-    await commandes();
-    return constatSticks(ecran.brut?.materiel.sticksThrustmaster ?? null, utilise ? attendus : 0);
+    const attendus = g.exe ? [...new Set(l.profil?.sticks ?? [])].filter((n) => !l.reglages.ignores.includes(n)) : [];
+    let branches: string[] | null;
+    if (h.installe && !h.erreur) branches = h.appareils.filter((a) => !a.vjoy).map((a) => a.nom);
+    else {
+      // Sans HidHide, l'app sait combien de sticks sont branchés, pas leurs noms.
+      await commandes();
+      const n = ecran.brut?.materiel.sticksThrustmaster ?? null;
+      branches = n === null ? null : Array<string>(n).fill('');
+    }
+    const c = constatSticks(branches, attendus);
+    const manquants = branches?.some(Boolean) ? sticksManquants(branches, attendus) : [];
+    if (c.statut !== 'attention' || !manquants.length || manquants.length === attendus.length) return c;
+    return { ...c, corrections: [{ nom: manquants.length > 1 ? 'Je ne m\'en sers pas' : `Je ne me sers pas de « ${manquants[0]} »`, faire: () => { l.reglages.ignores.push(...manquants); l.garderReglages(); } }] };
   },
 };
 
@@ -62,7 +70,8 @@ const essai: Etape = {
   pourquoi: 'Le Copilote n\'est pas autorisé dans HidHide : il voit les mêmes manettes que Star Citizen.',
   async verifier() {
     await commandes();
-    return constatEssai(await l.lireManettes(true), vjoysDuJeu(), l.bouges);
+    const g = await l.lireGremlin();
+    return constatEssai(await l.lireManettes(true), vjoysDuJeu(), l.bouges, !!g.exe && !g.lance);
   },
 };
 
@@ -77,17 +86,18 @@ const actions: Etape = {
   },
 };
 
-let vueVisage: EtapeVisage | null = null;
+// Sans `preparer` : « Préparer et lancer » ne touche jamais à la FOIP ni au suivi. Les allumer est un geste à part.
 const visage: Etape = {
-  id: 'visage', nom: 'Webcam et suivi de la tête', ordre: 60, outil: 'webcam', bloquante: false, surClicSeulement: true,
-  pourquoi: 'Le jeu lit ses réglages FOIP en démarrant : ils doivent être bons avant.',
+  id: 'visage', nom: 'Webcam et suivi de la tête', ordre: 60, outil: 'webcam', bloquante: false,
+  pourquoi: 'Le jeu lit ces réglages en démarrant : c\'est ici, avant de jouer, qu\'on allume ou coupe la FOIP. Le Copilote ne le fait jamais de lui-même.',
   async verifier() {
-    const v = (vueVisage = await verifierVisage());
+    const v = await verifierVisage();
     const detail = v.points.length > 1 ? `${v.points.join('. ')}.` : undefined;
-    const statut = v.etat === 'ok' ? 'pret' : v.etat === 'a_regler' && v.corriger ? 'a_faire' : 'attention';
-    return { statut, resume: v.resume, detail, corrections: [{ nom: 'Régler la webcam', faire: () => aller('visage') }] };
+    return {
+      statut: v.etat === 'ok' ? 'pret' : 'attention', resume: v.resume, detail,
+      corrections: [...(v.interrupteurs ?? []).map((i) => ({ nom: i.geste, faire: i.faire })), { nom: 'Régler la webcam', faire: () => aller('visage') }],
+    };
   },
-  preparer: async () => { await vueVisage?.corriger?.(); },
 };
 
 const lien: Etape = {
@@ -102,12 +112,13 @@ const lien: Etape = {
 };
 
 const jeu: Etape = {
-  id: 'jeu', nom: 'Star Citizen', ordre: 100, bloquante: false, delaiMs: 20_000,
+  id: 'jeu', nom: 'Star Citizen', ordre: 100, bloquante: false, memePrete: true, delaiMs: 20_000,
   pourquoi: 'Ouvre le lanceur RSI. Le bouton « Launch Game » reste à toi.',
   async verifier() {
     const j = await l.lireJeu();
     if (!j.lance) l.jeuARelancer = false;
     const c = constatJeu(j, l.jeuARelancer);
+    if (j.lanceurVisible && !j.lance) return { ...c, corrections: [{ nom: 'Remettre le lanceur devant', faire: () => api.lancementOuvrirLanceur() }] };
     return c.statut === 'probleme' ? { ...c, corrections: [{ nom: 'Choisir RSI Launcher.exe', faire: () => choisirExe('Lanceur RSI', 'lanceurRsi') }] } : c;
   },
   preparer: () => api.lancementOuvrirLanceur(),

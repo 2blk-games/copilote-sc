@@ -1,5 +1,6 @@
 // HUD posé sur le jeu : quoi afficher. Fonctions pures ; le réglage de la fenêtre est dans hud-fenetre.ts.
 import type { EtatDirect } from '@copilote/domaine';
+import type { Guidage } from '@copilote/carte';
 import { etatMinuteur, trierMinuteurs, type Minuteur } from '@copilote/session';
 
 export interface LigneHud { cle: string; texte: string; valeur?: string }
@@ -12,13 +13,23 @@ const chrono = (s: number) => {
   return h > 0 ? `${h} h ${String(m).padStart(2, '0')}` : m > 0 ? `${m} min` : `${s} s`;
 };
 
-/** Les lignes en plus du HUD : le minuteur le plus proche de sa fin, puis le prochain arrêt de la tournée. */
-export function lignesHud(minuteurs: Minuteur[], prochainArret: string | null, maintenant: number): LigneHud[] {
+/** Les lignes en plus du HUD : le minuteur le plus proche de sa fin, puis l'étape à viser du trajet en cours, sinon le prochain arrêt de la tournée. */
+export function lignesHud(minuteurs: Minuteur[], prochainArret: string | null, maintenant: number, trajet: Pick<Guidage, 'etape' | 'phase'> | null = null): LigneHud[] {
   const lignes: LigneHud[] = [];
   const m = trierMinuteurs(minuteurs, maintenant).find((x) => x.fin > maintenant);
   if (m) lignes.push({ cle: 'Minuteur', valeur: chrono(etatMinuteur(m, maintenant).restantS), texte: m.nom || m.lieu });
-  if (prochainArret) lignes.push({ cle: 'Arrêt', texte: prochainArret });
+  // Route réglée ou en saut : le HUD montre déjà le voyage, l'étape n'apprend plus rien.
+  if (trajet?.phase === 'viser') lignes.push({ cle: 'À viser', texte: trajet.etape.nom });
+  else if (trajet?.phase === 'portail') lignes.push({ cle: 'Portail', texte: `à traverser vers ${trajet.etape.puis}` });
+  else if (prochainArret) lignes.push({ cle: 'Arrêt', texte: prochainArret });
   return lignes;
+}
+
+/** Après un appui sur le raccourci, le HUD dit qu'il est là, même s'il n'a rien d'autre à montrer. */
+export const DUREE_CONFIRMATION_HUD_MS = 4000;
+export function confirmationHud(appuyeLe: number | undefined, touche: string, maintenant: number): LigneHud | null {
+  if (!appuyeLe || maintenant - appuyeLe >= DUREE_CONFIRMATION_HUD_MS) return null;
+  return { cle: 'HUD', texte: touche ? `affiché, ${touche} pour le masquer` : 'affiché' };
 }
 
 /** Durée d'affichage d'une alerte sur le HUD, à partir du moment où elle se déclenche. */

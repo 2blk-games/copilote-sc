@@ -80,6 +80,67 @@ export function preparerActions(actions: ActionJeu[]): ActionMenu[] {
   });
 }
 
+/** Une même fonction du jeu et ses variantes (activer, désactiver, ON/OFF…), à montrer ensemble. */
+export interface GroupeActions {
+  /** Ce que les libellés ont en commun, écrit une seule fois : « S.C.V.I. : stabilité ». */
+  base: string;
+  /** Chaque action avec le reste de son libellé : « Activer », « Désactiver », « ON/OFF ». */
+  variantes: { action: ActionMenu; mot: string }[];
+}
+
+const majuscule = (s: string) => s.charAt(0).toLocaleUpperCase('fr') + s.slice(1);
+/**
+ * Les façons de couper un libellé du jeu en « fonction » + « variante ». On ne devine rien : les deux
+ * morceaux sont les mots du jeu, coupés là où il met lui-même un « : », une parenthèse, un ON/OFF ou
+ * un numéro final.
+ */
+function coupes(libelle: string): { base: string; mot: string }[] {
+  const r: { base: string; mot: string }[] = [];
+  const deuxPoints = libelle.lastIndexOf(' : ');
+  if (deuxPoints > 0) r.push({ base: libelle.slice(0, deuxPoints), mot: libelle.slice(deuxPoints + 3) });
+  const m = /^(.*\S)\s*\(([^()]+)\)\.?$/.exec(libelle) ?? /^(.*\S)\s+(ON\/OFF|ON|OFF)$/.exec(libelle) ?? /^(.*\D)\s+(\d+)$/.exec(libelle);
+  if (m) r.push({ base: m[1], mot: m[2] });
+  // « Sécurité anti-G ON/OFF (alterner/maintenir) » : le ON/OFF fait partie de la variante.
+  const fin = /^(.*\S)\s+((?:ON\/OFF|ON|OFF)\s*\(.*\))$/.exec(libelle);
+  if (fin) r.push({ base: fin[1], mot: fin[2] });
+  return r.map((c) => ({ base: c.base.replace(/\s*:$/, '').trim(), mot: majuscule(c.mot.trim()) })).filter((c) => c.base.length > 1 && c.mot);
+}
+
+/**
+ * Réunit les actions d'une même fonction : trois touches « … : activer », « … : désactiver » et
+ * « … (ON/OFF) » deviennent un bloc au nom écrit une fois, avec trois petites touches. Une action
+ * seule reste telle quelle. L'ordre du jeu est gardé : un groupe prend la place de sa première action.
+ */
+export function grouperActions(actions: ActionMenu[]): (ActionMenu | GroupeActions)[] {
+  const candidates = actions.map((a) => coupes(a.libelle));
+  const partage = new Map<string, number>();
+  for (const c of candidates) for (const base of new Set(c.map((x) => x.base))) partage.set(base, (partage.get(base) ?? 0) + 1);
+  // La coupe retenue : la base la plus longue (la plus précise) que d'autres actions peuvent partager.
+  // Si personne d'autre ne la retient finalement, on l'écarte et on essaie la suivante.
+  const ecartees = new Set<string>();
+  let choix: ({ base: string; mot: string } | undefined)[] = [];
+  for (let tour = 0; tour < 4; tour++) {
+    choix = candidates.map((c, i) => c.filter((x) => (partage.get(x.base) ?? 0) > 1 && !ecartees.has(`${i}/${x.base}`)).sort((x, y) => y.base.length - x.base.length)[0]);
+    const tailles = new Map<string, number>();
+    for (const c of choix) if (c) tailles.set(c.base, (tailles.get(c.base) ?? 0) + 1);
+    const seules = choix.flatMap((c, i) => (c && tailles.get(c.base) === 1 ? [`${i}/${c.base}`] : []));
+    if (!seules.length) break;
+    for (const s of seules) ecartees.add(s);
+  }
+  const tailles = new Map<string, number>();
+  for (const c of choix) if (c) tailles.set(c.base, (tailles.get(c.base) ?? 0) + 1);
+  const groupes = new Map<string, GroupeActions>();
+  const sortie: (ActionMenu | GroupeActions)[] = [];
+  actions.forEach((action, i) => {
+    const c = choix[i];
+    if (!c || (tailles.get(c.base) ?? 0) < 2) return void sortie.push(action);
+    let g = groupes.get(c.base);
+    if (!g) { g = { base: c.base, variantes: [] }; groupes.set(c.base, g); sortie.push(g); }
+    g.variantes.push({ action, mot: c.mot });
+  });
+  return sortie;
+}
+
 const sansAccent = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 /** Filtre par mots, sans tenir compte des accents ni de la casse. */

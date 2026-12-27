@@ -84,7 +84,7 @@
   <div class="tableau">
   <Tuile etiquette="Infractions" icone="journal" note={`${infractions.length}`} nue>
     {#snippet outils()}<input type="search" bind:value={texte} placeholder="Chercher une infraction" aria-label="Chercher une infraction" />{/snippet}
-    <div class="defile">
+    <div class="defile c-defile-bas">
       <table class="c-tableau">
         <thead><tr><th>Infraction</th><th>Gravité</th><th class="nombre">Mérites de prison</th><th>Ce que dit le jeu</th></tr></thead>
         <tbody>

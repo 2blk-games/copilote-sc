@@ -1,0 +1,36 @@
+- id: graphismes.reglages
+  nom: Réglages graphiques conseillés selon le PC, appliqués sur un clic avec retour
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-26
+  verifie_par: [tests]
+  depend_de:
+    donnees: [patchs/5.0.0/graphismes.json]
+    fichiers_locaux: [attributes.xml, Game.log]
+  tests: [packages/graphismes/tests/graphismes.test.ts, crates/gamelog/tests/graphismes.rs, app/src-tauri/src/graphismes.rs]
+  notes: "Lecture essayée sur un vrai extrait de Game.log 5.0.205.51942, écriture sur un profil de test. À vérifier en jeu : le menu Graphismes montre bien les niveaux écrits, et couper VSync lève les paliers à 72 et 48 images par seconde (déduits des bilans du jeu)."
+- id: graphismes.mesures
+  nom: Performances en jeu mesurées, essais avant et après, par version et par lieu
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-26
+  verifie_par: [tests]
+  depend_de:
+    telemetrie: [game.debug]
+    donnees: [patchs/5.0.0/graphismes.json]
+  tests: [packages/graphismes/tests/graphismes.test.ts, crates/telemetrie/src/mesure.rs, crates/journal/src/lib.rs]
+  notes: "Pas encore reçu d'une vraie partie : seules la partie simulée et les tests l'ont essayé."
+- id: graphismes.reshade
+  nom: ReShade guidé (détection, étapes, préréglage à importer, retrait)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-26
+  verifie_par: [tests]
+  depend_de:
+    donnees: [patchs/5.0.0/graphismes.json]
+    fichiers_locaux: [Bin64]
+  tests: [app/src-tauri/src/graphismes.rs]
+  notes: "ReShade n'est ni livré ni installé par l'app. Le préréglage n'a pas été essayé en jeu ; aucun essai de ReShade en 5.0 n'est confirmé par la communauté."

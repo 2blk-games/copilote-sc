@@ -244,7 +244,7 @@ pub(crate) fn trouver(id: &str) -> Result<&'static Traduction, Erreur> {
 }
 
 /// `None` seulement si le fichier n'existe pas ; toute autre erreur remonte.
-fn lire_si_present(chemin: &Path) -> Result<Option<Vec<u8>>, Erreur> {
+pub(crate) fn lire_si_present(chemin: &Path) -> Result<Option<Vec<u8>>, Erreur> {
     match fs::read(chemin) {
         Ok(o) => Ok(Some(o)),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),

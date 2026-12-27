@@ -1,9 +1,9 @@
 <script lang="ts">
   // Aux commandes : la coque et ses boucliers, la vitesse (ou le saut en cours),
-  // les réserves, et huit touches toujours à la même place.
+  // les réserves, et les touches toujours à la même place.
   import { formatChrono, formatDistance, formatNombre } from '@copilote/ui';
-  import { bascules } from '../../lib/bascules';
-  import { commande, RACCOURCIS, suivreActions } from '../../lib/commande.svelte';
+  import { basculesTelephone } from '../bascules';
+  import { commande, proposee, RACCOURCIS, suivreActions } from '../../lib/commande.svelte';
   import { etat } from '../../lib/etat.svelte';
   import { liaison } from '../liaison.svelte';
   import Coque from '../Coque.svelte';
@@ -71,11 +71,13 @@
     {#if !liaison.actions || !etat.actionsDisponibles}
       <p class="avis">{liaison.actions ? 'Le jeu n\'accepte pas d\'actions pour l\'instant : active « Game Telemetry Actions » dans ses options.' : 'Les actions depuis le téléphone sont coupées sur le PC.'}</p>
     {/if}
-    {#each bascules(etat) as b (b.id)}
+    {#each basculesTelephone(etat) as b (b.id)}
       <Touche nom={b.nom} icone={b.icone} action={b.action} allume={b.allume} alerte={b.alerte} mot={b.allume == null ? null : b.mot} />
     {/each}
-    <Touche nom="Leurre" icone="leurre" action={RACCOURCIS.defense.leurre} mot={leurres('leurre')} alerte={etat.alarmes?.misl === 'majeur' && commande.deverrouille} />
-    <Touche nom="Brouillage" icone="brouilleur" action={RACCOURCIS.defense.brouillage} mot={leurres('brouillage')} />
+    <Touche nom="NAV / SCM" icone="vitesse" action={RACCOURCIS.commandes.mode} mot={v?.modeMaitre ? MODES[v.modeMaitre] : null} suivi={!!v?.modeMaitre} />
+    <!-- Ni proposé par le jeu, ni compté : la touche n'apprendrait rien, sa place va aux autres. -->
+    {#if proposee(RACCOURCIS.defense.leurre) || leurres('leurre')}<Touche nom="Leurre" icone="leurre" action={RACCOURCIS.defense.leurre} mot={leurres('leurre')} alerte={etat.alarmes?.misl === 'majeur' && commande.deverrouille} />{/if}
+    {#if proposee(RACCOURCIS.defense.brouillage) || leurres('brouillage')}<Touche nom="Brouillage" icone="brouilleur" action={RACCOURCIS.defense.brouillage} mot={leurres('brouillage')} />{/if}
   </section>
 </div>
 
@@ -97,6 +99,7 @@
   .reserve.bas b { color: var(--c-danger); }
   .reserve .c-barre { grid-column: 1 / -1; }
 
+  @media (orientation: landscape) and (max-height: 345px) { .marche { gap: 0.2rem; padding-block: 0.4rem; } .marche .t-geant { font-size: 3.2rem; } .reserves { gap: 0.4rem; } .destination { font-size: 1.4rem; } }
   @media (orientation: landscape) {
     .vol { grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 0.9fr) minmax(0, 1.6fr); }
     .touches { grid-column: auto; grid-auto-rows: minmax(0, 1fr); gap: 6px; }

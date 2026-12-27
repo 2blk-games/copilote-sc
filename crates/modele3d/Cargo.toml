@@ -1,0 +1,11 @@
+[package]
+name = "modele3d"
+description = "Allège un modèle .glb tiré du jeu : pièces réunies par matière, prêt à dessiner"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
+serde_json.workspace = true

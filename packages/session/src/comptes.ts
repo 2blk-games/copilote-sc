@@ -111,7 +111,7 @@ export function enPartie(contexte: string | null, telemetrie: string, dernier: n
 
 /** Les événements dont dépendent les chiffres du bilan. */
 const GENRES_BILAN = new Set([
-  'entree_univers', 'solde', 'lieu', 'contrat_accepte', 'mission_terminee', 'plan_recu', 'quantum_arrivee',
+  'entree_univers', 'solde', 'lieu', 'contrat_accepte', 'mission_terminee', 'plan_recu', 'quantum_arrivee', 'saut_quantique',
   'vente_marchandise', 'achat_marchandise', 'achat_boutique',
 ]);
 
@@ -238,7 +238,9 @@ export function bilan(session: SessionJeu, maintenant: number): Bilan {
     contratsAcceptes: evs.filter((e) => e.genre === 'contrat_accepte').length,
     plans: evs.filter((e) => e.genre === 'plan_recu').map((e) => texte(e.donnees.nom) ?? '').filter(Boolean),
     lieux: [...new Set(lieux)],
-    sauts: evs.filter((e) => e.genre === 'quantum_arrivee').length,
+    // Le jeu n'écrit pas toujours l'arrivée d'un saut, et la télémétrie peut être coupée : la source qui
+    // en a vu le plus est la plus complète.
+    sauts: Math.max(...['quantum_arrivee', 'saut_quantique'].map((g) => evs.filter((e) => e.genre === g).length)),
     tronquee: !!session.tronquee,
   };
 }

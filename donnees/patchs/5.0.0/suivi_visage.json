@@ -16,10 +16,8 @@
   "ips": 30
  },
  "conseil_webcam": {
-  "EnableFacewareSystemLive": 1,
   "HeadtrackingSource": 2,
-  "FoIPCameraRotation": 0,
-  "HeadtrackingToggle": 1
+  "FoIPCameraRotation": 0
  },
  "actions": [
   "headtrack_enabled",

@@ -38,6 +38,18 @@ export interface ContratEnCours {
   titre: string | null;
   donneur: string | null;
   objectif: string | null;
+  /** Tous les objectifs annoncés par le jeu, dans l'ordre. */
+  objectifs: ObjectifContrat[];
+  /** Où le jeu a posé des repères : mètres, dans le système pour une station, dans l'astre pour un lieu au sol. */
+  reperes: { objectifId: string; position: [number, number, number] }[];
+  /** Articles achetés en boutique depuis que le contrat est suivi (identifiant du jeu). */
+  achats: { objet: string; quantite: number }[];
+}
+
+export interface ObjectifContrat {
+  id: string | null;
+  texte: string;
+  fait: boolean;
 }
 
 export interface Quantum {
@@ -63,6 +75,25 @@ export interface Pied {
   exterieurC: number;
   radiation: number;
   respirable: boolean;
+}
+
+export type Emplacement = 'casque' | 'torse' | 'bras' | 'jambes' | 'sac' | 'combinaison';
+
+/** Une pièce portée : où elle est, et sa classe dans le jeu, couleur comprise (`cds_combat_medium_core_04_01_01`). */
+export interface PiecePortee {
+  emplacement: Emplacement;
+  classe: string;
+}
+
+export type PartieCorps = 'tete' | 'torse' | 'bras_gauche' | 'bras_droit' | 'jambe_gauche' | 'jambe_droite';
+
+/** Une blessure annoncée par le jeu et pas encore soignée (Game.log). */
+export interface Blessure {
+  partie: PartieCorps;
+  /** 1 légère, 2 modérée, 3 grave. */
+  gravite: 1 | 2 | 3;
+  /** ms depuis l'époque Unix. */
+  vueLe: number;
 }
 
 export interface Vol {
@@ -142,6 +173,10 @@ export interface EtatDirect {
   quantum: Quantum | null;
   vaisseau: Vaisseau | null;
   pied: Pied | null;
+  /** Les pièces d'armure portées, du casque aux jambes (Game.log) ; null tant que le jeu n'a pas annoncé le personnage. */
+  tenue: PiecePortee[] | null;
+  /** Les blessures en cours ; la télémétrie ne les donne pas, seulement la santé globale. */
+  blessures: Blessure[];
   vol: Vol | null;
   alarmes: Alarmes | null;
   armes: Armes | null;
@@ -172,6 +207,8 @@ export const ETAT_VIDE: EtatDirect = {
   operateur: null,
   menuOuvert: false,
   pied: null,
+  tenue: null,
+  blessures: [],
   vol: null,
   alarmes: null,
   armes: null,

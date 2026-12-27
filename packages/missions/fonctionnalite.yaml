@@ -10,3 +10,15 @@
     gamelog: [contrat_identifie, contrat_accepte, plan_recu, mission_terminee]
   tests: [packages/missions/tests/missions.test.ts, app/src-tauri/src/etat.rs]
   notes: "Deux contrats réussis par Nate le 20/12 donnent bien le plan reçu dans son Game.log. Le rang de réputation n'est donné ni par la télémétrie ni par le Game.log : le joueur le règle. Le montant en aUEC est calculé par le serveur, absent des fichiers."
+- id: missions.deroule
+  nom: Déroulé des missions (étapes d'avance, objets demandés, lieux, état de chaque demande)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-23
+  verifie_par: [tests]
+  depend_de:
+    donnees: [patchs/5.0.0/deroules.json]
+    gamelog: [contrat_identifie, contrat_accepte, objectif_nouveau, objectif_termine, objectif_etat, achat_boutique, mission_terminee]
+  tests: [packages/missions/tests/deroule.test.ts, app/src-tauri/src/etat.rs]
+  notes: "La mission « Très faim » de Wikelo, terminée par Nate le 23/12, demandait bien les deux objets du paquet (Game.log). Les autres déroulés n'ont pas été comparés au jeu."

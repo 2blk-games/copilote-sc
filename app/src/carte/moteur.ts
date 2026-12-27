@@ -21,6 +21,8 @@ type Cible = { o: Objet; boite: Boite } | { o: Objet; x: number; y: number; r: n
 interface Vol { t0: number; duree: number; de: Vec3; vers: Vec3; d0: number; d1: number; haut: number; l0: number; l1: number; i0: number; i1: number }
 export interface Marges { g: number; d: number; h: number; b: number }
 export interface Ceinture { nom: string; systeme: IdSysteme; rayon_km: number }
+/** Un repère du joueur (ADR 0034). `local` : sa place par rapport à l'astre, dans son repère tournant, comme les lieux du paquet. */
+export interface RepereCarte { systeme: IdSysteme; astre: Objet | null; local: Vec3; nom: string; ton: 'repere' | 'danger' | 'secours' }
 export interface OptionsMoteur {
   fond: HTMLCanvasElement;
   globes: HTMLCanvasElement;
@@ -97,6 +99,8 @@ export class Moteur {
   ici: Objet | null = null;
   /** Lieux mis en avant par une recherche. */
   mis = new Set<string>();
+  /** Les repères du joueur, dessinés par-dessus les lieux. */
+  reperes: RepereCarte[] = [];
   /** Genres masqués. */
   masques = new Set<Genre>(['antenne', 'base_asteroide', 'amas', 'lagrange', 'securite', 'bunker']);
   route: (Trajet & { p: number; t0?: number; ids: Set<string> }) | null = null;
@@ -640,6 +644,7 @@ export class Moteur {
         });
     }
     this.lieux(objs);
+    this.dessinerReperes();
     this.marqueurs();
     this.poserEtiquettes();
     g.globalAlpha = G.globalAlpha = 1;
@@ -657,6 +662,33 @@ export class Moteur {
       if (v && v.fo > 0 && v.z < q.z && Math.hypot(v.x - q.x, v.y - q.y) < v.px * 0.985) return true;
     }
     return false;
+  }
+  private dessinerReperes() {
+    const G = this.g2;
+    for (const r of this.reperes) {
+      if (r.systeme !== this.systeme) continue;
+      const pos = r.astre ? add(r.astre.pos, r.local) : r.local, q = this.proj(pos);
+      if (!q || q.x < -20 || q.y < -20 || q.x > this.w + 20 || q.y > this.h + 20) continue;
+      if (r.astre) {
+        // De loin, l'astre porte déjà l'œil ; de l'autre côté du globe, le repère ne se voit pas.
+        const v = this.vus.get(r.astre);
+        if (!v || v.px < 22) continue;
+        const camera = sub(add(this.cible, mul(this.D, this.dist)), r.astre.pos);
+        if (dot(camera, r.local) < r.astre.rayon_km! * norme(r.local) * 0.995) continue;
+      }
+      const c = { repere: LIC, danger: '255,107,107', secours: '255,195,90' }[r.ton];
+      G.beginPath();
+      G.moveTo(q.x, q.y);
+      G.lineTo(q.x - 7, q.y - 13);
+      G.arc(q.x, q.y - 16, 8, Math.PI * 0.85, Math.PI * 2.15);
+      G.closePath();
+      G.fillStyle = `rgb(${c})`;
+      G.fill();
+      G.strokeStyle = 'rgba(6,10,21,.9)';
+      G.lineWidth = 1.5;
+      G.stroke();
+      this.etiq.push({ x: q.x, y: q.y - 14, t: r.nom, r: 10, taille: 15, rang: 45, c: `rgb(${c})`, dx: 14, dy: 0 });
+    }
   }
   private lieux(objs: Objet[]) {
     const G = this.g2,
