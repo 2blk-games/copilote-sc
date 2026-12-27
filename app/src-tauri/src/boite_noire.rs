@@ -1,5 +1,5 @@
 //! La boîte noire : les deux dernières minutes de vol gardées en mémoire, et la dernière minute écrite
-//! sur le PC quand un vaisseau est perdu ou que le joueur meurt (ADR 0041).
+//! sur le PC quand un vaisseau est perdu ou que le joueur meurt (ADR 0045).
 //!
 //! Coût : un relevé de quelques octets par réveil du moteur (quatre par seconde), rien sur le disque
 //! tant qu'il n'y a pas de perte. Les relevés viennent de la télémétrie : ils ne quittent pas le PC

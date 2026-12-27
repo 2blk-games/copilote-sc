@@ -23,7 +23,7 @@ export interface Config {
   sticksCaches?: string[] | null;
   /** Ne plus fabriquer les modèles 3D tout seul (vaisseau, armure). */
   modelesSurDemande?: boolean;
-  /** Ne plus garder la dernière minute avant une perte (ADR 0041). */
+  /** Ne plus garder la dernière minute avant une perte (ADR 0045). */
   sansBoiteNoire?: boolean;
 }
 

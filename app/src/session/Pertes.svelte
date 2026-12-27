@@ -1,5 +1,5 @@
 <script lang="ts">
-  // « Pertes » : la dernière minute avant un vaisseau perdu ou une mort, à rejouer (ADR 0041). À gauche les
+  // « Pertes » : la dernière minute avant un vaisseau perdu ou une mort, à rejouer (ADR 0045). À gauche les
   // minutes gardées, à droite la bande : toutes les mesures sur la même minute, une tête de lecture, et ce
   // qui s'est passé, lu dans les relevés.
   import { onDestroy, onMount } from 'svelte';

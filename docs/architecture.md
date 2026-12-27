@@ -353,7 +353,7 @@ Un écran pour ce qui entoure la partie, quel que soit le métier : `packages/se
 - **Mes affaires** : le dernier lieu où le joueur a quitté les commandes de chaque vaisseau (`vaisseau_quitte` rapproché du dernier événement `lieu`), sans prétendre savoir où le vaisseau est aujourd'hui ; les dépôts notés par le joueur, rangés par lieu ; des notes libres. Le jeu ne donne ni l'inventaire ni la flotte.
 - **Objectif** d'épargne dans le bilan : montant saisi, reste à gagner et temps au rythme de la session.
 - **Historique** (27 décembre 2026) : les parties du journal sur des semaines ou des mois (`packages/session/src/historique.ts`, `app/src/session/Historique.svelte`). Deux entrées dans l'univers à moins de 15 minutes sont une même partie. Heures, gains, gain par heure, morts et vaisseaux perdus, vaisseaux pilotés, ce qui rapporte, records. Une partie sans solde a des gains inconnus : elle ne compte ni dans le total ni dans la moyenne. Le temps aux commandes est mesuré par la télémétrie (événements `pilotage`, une tranche de dix minutes au plus) ; pour les parties plus anciennes il est déduit des sauts du Game.log et dit « au moins ». Lecture par `historique_evenements`, seulement quand la vue est ouverte.
-- **Pertes** (27 décembre 2026, ADR 0041) : la minute qui précède un vaisseau perdu ou une mort, à rejouer. `app/src-tauri/src/boite_noire.rs` garde en mémoire deux minutes de relevés, quatre par seconde, et n'écrit que sur une perte ou à la demande du joueur (table `mesures`, genre `perte`). `packages/pertes` (pur) dit ce qui s'est passé ; `app/src/session/Pertes.svelte` rejoue.
+- **Pertes** (27 décembre 2026, ADR 0045) : la minute qui précède un vaisseau perdu ou une mort, à rejouer. `app/src-tauri/src/boite_noire.rs` garde en mémoire deux minutes de relevés, quatre par seconde, et n'écrit que sur une perte ou à la demande du joueur (table `mesures`, genre `perte`). `packages/pertes` (pur) dit ce qui s'est passé ; `app/src/session/Pertes.svelte` rejoue.
 - **Avant de partir** : une liste à cocher que le joueur écrit.
 - **Entraide** (27 décembre 2026, ADR 0034) : repères exacts, retour guidé, dernière mort, appels à l'aide et dangers partagés par un code. `packages/entraide` (pur) lit `/showlocation`, défait la rotation des astres (`donnees/patchs/<version>/rotations.json`), calcule distance, cap et virage, et code ou lit un repère. `app/src-tauri/src/position.rs` lit le presse-papiers et n'en laisse sortir que ce format. `app/src/lib/entraide.svelte.ts` tient l'état (`copilote.reperes.v1`), `lib/monde.ts` dit un endroit en toutes lettres. Les repères se voient sur la Carte ; le repère suivi et un danger sur la route s'affichent sur le HUD et se disent à la voix. Aucun serveur, et aucune donnée de télémétrie dans un code.
 
@@ -425,7 +425,7 @@ copilote-sc/
 │  ├─ carte/                 ← atlas, recherche de lieux, trajet par les portails
 │  ├─ missions/
 │  ├─ entraide/              ← position exacte, retour guidé, codes à partager (ADR 0034)
-│  ├─ pertes/                ← relecture de la dernière minute avant une perte (ADR 0041)
+│  ├─ pertes/                ← relecture de la dernière minute avant une perte (ADR 0045)
 │  ├─ voix/                  ← annonces, commandes vocales, reconnaissance d'une phrase
 │  ├─ bindings/              ← modèle des actions, conflits, diff
 │  └─ ui/                    ← design tokens et composants Svelte partagés (second écran, HUD), seule exception « avec interface »

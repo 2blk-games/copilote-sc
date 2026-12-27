@@ -1,4 +1,4 @@
-# 0041 · La dernière minute avant une perte
+# 0045 · La dernière minute avant une perte
 
 Statut : acceptée (27 décembre 2026). Idée « derniere-minute » du tableau de bord, acceptée par Nate le 27 décembre 2026.
 

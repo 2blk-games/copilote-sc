@@ -1,4 +1,4 @@
-// Les dernières minutes gardées par le moteur (ADR 0041) : la liste, celle qui vient d'arriver, celle à ouvrir.
+// Les dernières minutes gardées par le moteur (ADR 0045) : la liste, celle qui vient d'arriver, celle à ouvrir.
 import type { Resume } from '@copilote/pertes';
 import type { Gardee } from '@copilote/graphismes';
 import { api } from './api';
