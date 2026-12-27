@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Reprendre un fichier de réglages (ADR 0040) : montrer chaque changement avant d'y toucher.
+  // Reprendre un fichier de réglages (ADR 0043) : montrer chaque changement avant d'y toucher.
   // Sert dans Paramètres › Sauvegarde et au premier démarrage.
   import { relaunch } from '@tauri-apps/plugin-process';
   import { formatJour } from '@copilote/ui';

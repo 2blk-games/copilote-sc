@@ -1,4 +1,4 @@
-// Le texte du rapport de souci (ADR 0039). Sans effet : tout se teste. Ce qui désigne quelqu'un est retiré
+// Le texte du rapport de souci (ADR 0042). Sans effet : tout se teste. Ce qui désigne quelqu'un est retiré
 // ensuite par le moteur (app/src-tauri/src/souci.rs), avant tout affichage.
 import type { Materiel } from '@copilote/graphismes';
 import type { Fait, Sorte } from './boite-noire';

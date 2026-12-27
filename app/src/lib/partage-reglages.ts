@@ -1,4 +1,4 @@
-// Les réglages du Copilote dans un fichier (ADR 0040). Sans effet : tout se teste.
+// Les réglages du Copilote dans un fichier (ADR 0043). Sans effet : tout se teste.
 // Une liste blanche : seul ce qui est décrit dans CHAMPS sort du PC ou y entre. Un réglage ajouté demain
 // reste dehors tant qu'on ne l'a pas décrit ici, et une valeur qui ne passe pas `valide` est laissée de côté.
 import type { ReglagesVoix } from '@copilote/voix';

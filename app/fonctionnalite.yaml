@@ -432,7 +432,7 @@
   verifie_par: [tests]
   depend_de: {}
   tests: [app/tests/souci.test.ts, app/tests/raccourcisJeu.test.ts, app/src-tauri/src/souci.rs]
-  notes: "ADR 0039. Vérifié par tests et en images. Forme du pseudo relevée dans un vrai Game.log 5.0 : à relire si CIG change ses lignes de connexion. À vérifier sous Windows : touche en jeu, fenêtre d'enregistrement, rapport sans pseudo."
+  notes: "ADR 0042. Vérifié par tests et en images. Forme du pseudo relevée dans un vrai Game.log 5.0 : à relire si CIG change ses lignes de connexion. À vérifier sous Windows : touche en jeu, fenêtre d'enregistrement, rapport sans pseudo."
 - id: app.reglages_transportables
   nom: Exporter et importer les réglages du Copilote dans un fichier
   cycle: experimental
@@ -442,7 +442,7 @@
   verifie_par: [tests]
   depend_de: {}
   tests: [app/tests/partageReglages.test.ts, app/src-tauri/src/reglages_fichier.rs]
-  notes: "ADR 0040. Indépendant du jeu. Vérifié par tests et en images. À vérifier sous Windows : fenêtres de fichier et relance."
+  notes: "ADR 0043. Indépendant du jeu. Vérifié par tests et en images. À vérifier sous Windows : fenêtres de fichier et relance."
 - id: telephone.panneau
   nom: Panneau tactile sur un téléphone du réseau local (pages qui suivent la situation, actions, mission, minuteurs), écran tenu allumé
   cycle: experimental

@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Paramètres › Sauvegarde (ADR 0040) : emporter ses réglages dans un fichier, ou reprendre ceux d'un autre.
+  // Paramètres › Sauvegarde (ADR 0043) : emporter ses réglages dans un fichier, ou reprendre ceux d'un autre.
   import { relaunch } from '@tauri-apps/plugin-process';
   import ImportReglages from '../composants/ImportReglages.svelte';
   import { exporterReglages, reglagesDAvant, revenirAvant } from '../lib/partage.svelte';

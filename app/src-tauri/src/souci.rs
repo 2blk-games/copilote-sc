@@ -1,4 +1,4 @@
-//! « Signaler un souci » (ADR 0039) : ce que le moteur sait de lui-même, et le nettoyage du rapport.
+//! « Signaler un souci » (ADR 0042) : ce que le moteur sait de lui-même, et le nettoyage du rapport.
 //!
 //! Le rapport se prépare sur ce PC et n'en part que par un geste du joueur. Il ne contient aucun relevé
 //! du jeu (licence du SDK CIG, section 5). Avant d'être montré, copié ou enregistré, son texte passe par

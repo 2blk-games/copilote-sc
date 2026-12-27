@@ -1,4 +1,4 @@
-//! Le fichier de réglages du Copilote (ADR 0040) : l'enregistrer et l'ouvrir, là où le joueur le dit.
+//! Le fichier de réglages du Copilote (ADR 0043) : l'enregistrer et l'ouvrir, là où le joueur le dit.
 //! Ce qu'il contient, et ce qui en est repris, se décide dans `app/src/lib/partage-reglages.ts`.
 
 use tauri::{AppHandle, Manager};

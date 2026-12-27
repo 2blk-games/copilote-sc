@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Paramètres › Un souci (ADR 0039) : raconter, voir exactement ce que le rapport contient, puis l'enregistrer.
+  // Paramètres › Un souci (ADR 0042) : raconter, voir exactement ce que le rapport contient, puis l'enregistrer.
   // Rien ne part d'ici : un fichier, le presse-papiers, ou la page de GitHub ouverte dans le navigateur.
   import { onMount } from 'svelte';
   import { openUrl } from '@tauri-apps/plugin-opener';

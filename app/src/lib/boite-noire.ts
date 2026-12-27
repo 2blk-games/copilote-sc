@@ -1,4 +1,4 @@
-// La boîte noire (ADR 0039) : les dernières minutes de l'app elle-même, gardées en mémoire pour un rapport
+// La boîte noire (ADR 0042) : les dernières minutes de l'app elle-même, gardées en mémoire pour un rapport
 // de souci. Elle retient les écrans ouverts, les erreurs et l'état des liens, jamais un relevé du jeu :
 // un objet passé à la console n'est pas recopié, seulement les textes.
 export type Sorte = 'ecran' | 'lien' | 'reglage' | 'souci' | 'avis' | 'erreur';

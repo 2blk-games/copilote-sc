@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Après la touche « Noter un souci », ou à l'ouverture qui suit une panne (ADR 0039).
+  // Après la touche « Noter un souci », ou à l'ouverture qui suit une panne (ADR 0042).
   import { aller } from '../lib/navigation.svelte';
   import { fermerBulle, soucis } from '../lib/souci.svelte';
   import { majTrouvee, version } from '../lib/version.svelte';

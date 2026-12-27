@@ -1,4 +1,4 @@
-# 0039 · Signaler un souci : un rapport préparé sur le PC, relu, puis donné par le joueur
+# 0042 · Signaler un souci : un rapport préparé sur le PC, relu, puis donné par le joueur
 
 Statut : acceptée (27 décembre 2026). Idée proposée sur le tableau de bord et acceptée par Nate, conception laissée à Claude.
 

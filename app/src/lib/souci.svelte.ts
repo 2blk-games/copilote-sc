@@ -1,4 +1,4 @@
-// « Signaler un souci » (ADR 0039), côté effet : retenir le moment, puis réunir de quoi le raconter.
+// « Signaler un souci » (ADR 0042), côté effet : retenir le moment, puis réunir de quoi le raconter.
 import { ETATS_LIENS } from './liens';
 import { api } from './api';
 import { boite, noter } from './boite-noire';
