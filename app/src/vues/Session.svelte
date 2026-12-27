@@ -2,6 +2,7 @@
   // Écran Session : ce que la partie a rapporté, comment le partager, les comptes à rebours,
   // la tournée de livraison, où sont tes affaires, les repères à partager et la liste d'avant départ. Le bilan vient du journal ; le reste
   // est saisi par le joueur et reste sur ce PC.
+  import BugsConnus from '../composants/BugsConnus.svelte';
   import { onMount } from 'svelte';
   import { Onglets } from '@copilote/ui';
   import { decouperSessions, dernierEvenement, enPartie, fusionner, lectureComplete, type Ev, type SessionJeu } from '@copilote/session';
@@ -76,6 +77,7 @@
     <h1>Session</h1>
     <Onglets nom="Vues" choix={onglets} actif={vue} onchoisir={(id: string) => (nav.vues.session = id)} />
   </header>
+  <BugsConnus ecran="session" />
   <div class="corps">
     {#if vue === 'bilan'}<Bilan {sessions} {erreur} />
     {:else if vue === 'partage'}<Partage {sessions} />

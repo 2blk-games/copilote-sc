@@ -1,6 +1,7 @@
 <script lang="ts">
   // Minage : le calculateur de casse (vaisseau), le nombre du radar traduit en minerai et, pour le minage
   // à la main et au ROC, quoi ramasser, sur quel astre et où le vendre.
+  import BugsConnus from '../composants/BugsConnus.svelte';
   import { Onglets, formatJour } from '@copilote/ui';
   import { paquet } from '../lib/minage.svelte';
   import { nav, vueDe } from '../lib/navigation.svelte';
@@ -18,6 +19,7 @@
     <Onglets nom="Vues" choix={onglets} actif={vue} onchoisir={(id: string) => (nav.vues.minage = id)} />
     <span class="c-legende">{vue === 'radar' ? 'Quel minerai, combien de roches' : vue === 'casse' ? `Fichiers du jeu ${paquet.version_jeu}, lus le ${formatJour(paquet.lu_le)}` : 'Gisements des fichiers du jeu, prix relevés par UEX'}</span>
   </header>
+  <BugsConnus ecran="minage" />
   <div class="corps">
     {#if vue === 'casse'}<Minage />{:else if vue === 'radar'}<Signature />{:else}<AuSol />{/if}
   </div>

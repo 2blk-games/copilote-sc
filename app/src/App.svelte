@@ -31,6 +31,8 @@
   import BulleControle from './composants/BulleControle.svelte';
   import AnnoncesMinuteurs from './composants/AnnoncesMinuteurs.svelte';
   import { ecouterMinuteurs } from './lib/session.svelte';
+  import { suivreBugs } from './lib/bugs.svelte';
+  import BulleBug from './composants/BulleBug.svelte';
   import { suivreHangars } from './lib/hangars.svelte';
   import { tenirGuidage } from './lib/guidage.svelte';
   import { tenirEntraide } from './lib/entraide.svelte';
@@ -89,6 +91,7 @@
       demarrerVoix().then(demarrerCommandes).catch((e) => console.error('voix', e));
       ecouterMinuteurs();
       suivreHangars();
+      suivreBugs();
       tenirGuidage();
       tenirEntraide();
       releverClimats();
@@ -165,6 +168,7 @@
   </div>
   <MiseAJour />
   <BulleControle />
+  <BulleBug />
   <AnnoncesMinuteurs />
   <Palette bind:this={palette} onaller={(id) => aller(id)} />
 {/if}

@@ -1,6 +1,7 @@
 <script lang="ts">
   // Écran Lancement : un bouton prépare tout dans l'ordre. Même gabarit que les autres écrans : la situation
   // en haut, les étapes à gauche, l'étape choisie à droite avec ses gestes.
+  import BugsConnus from '../composants/BugsConnus.svelte';
   import { onMount } from 'svelte';
   import { Icone, Pastille, type Ton, fleches } from '@copilote/ui';
   import { deroule } from '../lancement/deroule.svelte';
@@ -44,6 +45,7 @@
     <h1>Lancement</h1>
     <span class="c-legende">Le Copilote prépare ton PC. Le bouton « Launch Game » reste à toi.</span>
   </header>
+  <BugsConnus ecran="lancement" />
 
   <section class="situation c-plaque" aria-label="Où en est la préparation">
     <div class="compte">

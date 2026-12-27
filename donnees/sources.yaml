@@ -51,6 +51,16 @@
   fiabilite: moyenne
   verifie_le: 2026-12-27
 
+- id: cig-bugs-connus
+  nom: Bugs connus de Star Citizen Alpha 5.0 (page d'aide de CIG)
+  url: https://support.robertsspaceindustries.com/hc/en-us/articles/360056254754-Star-Citizen-Alpha-5-0-Known-Issues
+  type: page-officielle
+  couvre: [bugs_connus]
+  remarque: résumés avec nos mots, jamais recopiés. Relue chaque vendredi par la veille, et après chaque correctif. L'app relit bugs-connus.json sur la branche main du dépôt public, une fois par jour, si le joueur le veut bien.
+  version_jeu: 5.0.0
+  fiabilite: haute
+  verifie_le: 2026-12-27
+
 - id: communaute-hangars
   nom: Cycle des hangars exécutifs de Pyro (Arkanis Overlay, Citizen Starter Guide, exec.xyxyll.com)
   url: https://github.com/ArkanisCorporation/ArkanisOverlay

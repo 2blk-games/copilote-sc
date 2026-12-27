@@ -19,9 +19,10 @@
   import Telephone from './Telephone.svelte';
   import Controle from './Controle.svelte';
   import Voix from './Voix.svelte';
+  import BugsDuJeu from './BugsDuJeu.svelte';
 
   let { assistant = false, ontermine }: { assistant?: boolean; ontermine: () => void } = $props();
-  const VUES = [{ id: 'reglages', nom: 'Réglages' }, { id: 'voix', nom: 'Voix' }, { id: 'visage', nom: 'Webcam et tête' }, { id: 'telephone', nom: 'Téléphone' }, { id: 'traduction', nom: 'Traduction du jeu' }, { id: 'controle', nom: 'Après une mise à jour' }];
+  const VUES = [{ id: 'reglages', nom: 'Réglages' }, { id: 'voix', nom: 'Voix' }, { id: 'visage', nom: 'Webcam et tête' }, { id: 'telephone', nom: 'Téléphone' }, { id: 'traduction', nom: 'Traduction du jeu' }, { id: 'controle', nom: 'Après une mise à jour' }, { id: 'bugs', nom: 'Bugs du jeu' }];
   const vues = $derived(VUES.filter((v) => disponible(v.id)));
   const vue = $derived(assistant ? 'reglages' : (vues.find((v) => v.id === nav.vues.parametres)?.id ?? 'reglages'));
 
@@ -118,6 +119,8 @@
   <Voix />
 {:else if vue === 'controle'}
   <Controle />
+{:else if vue === 'bugs'}
+  <BugsDuJeu />
 {:else}
 {#if assistant}
   <p class="intro">Trois réglages et c'est prêt. Rien ne quitte ton PC : l'app lit les fichiers du jeu et la télémétrie locale, et garde tout dans une base sur ton disque.</p>

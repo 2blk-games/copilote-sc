@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import brut from '../../../donnees/patchs/5.0.0/carte.json';
-import { astresAvec, Atlas, BESOINS, chercherNom, lieuDansTexte, lieuxPour, norme, parDistance, SORTIR_VEHICULE, sortirVaisseau, trajet, trouverDestination, trouverLieu, trouverNom, type PaquetCarte } from '../src';
+import { astresAvec, Atlas, BESOINS, chercherNom, detourEtoile, lieuDansTexte, lieuxPour, norme, parDistance, SORTIR_VEHICULE, sortirVaisseau, trajet, traverseEtoile, trouverDestination, trouverLieu, trouverNom, type PaquetCarte } from '../src';
 
 const atlas = new Atlas(brut as unknown as PaquetCarte);
 const o = (id: string) => atlas.objets.get(id)!;
@@ -85,5 +85,23 @@ describe('trajet', () => {
     const l = parDistance(atlas, o('stanton-lorville'), lieuxPour(atlas, BESOINS[0]));
     expect(l[0]).toMatchObject({ km: 0, o: { id: 'stanton-lorville' } });
     expect(l.every((x, i) => !i || x.km >= l[i - 1].km)).toBe(true);
+  });
+});
+
+describe('route qui passe par l\'étoile', () => {
+  it('la repère dans les deux sens, et pas une route voisine', () => {
+    const [a, b] = [o('stanton-arccorp'), o('stanton-cru-l5-beautiful-glen-station')];
+    expect(traverseEtoile(atlas, a, b)).toBe(true);
+    expect(traverseEtoile(atlas, b, a)).toBe(true);
+    expect(traverseEtoile(atlas, a, o('stanton-lorville'))).toBe(false);
+    expect(traverseEtoile(atlas, a, o('pyro-checkmate'))).toBe(false);
+  });
+  it('propose une étape qui passe au large', () => {
+    const [a, b] = [o('stanton-arccorp'), o('stanton-cru-l5-beautiful-glen-station')];
+    const d = detourEtoile(atlas, a, b)!;
+    expect(traverseEtoile(atlas, a, d.par)).toBe(false);
+    expect(traverseEtoile(atlas, d.par, b)).toBe(false);
+    expect(d.enPlusKm).toBeGreaterThan(0);
+    expect(detourEtoile(atlas, a, o('stanton-lorville'))).toBeNull();
   });
 });
