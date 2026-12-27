@@ -16,7 +16,21 @@ export function reprendreAnciens(r: { voix?: boolean; voixCoupees?: string[]; vo
 }
 
 /** Ce que le moteur rend quand le bouton est relâché. */
-export interface Entendu { texte: string; confiance?: number | null; raison?: 'court' | 'muet' | 'pas_pret' }
+export interface Entendu { texte: string; confiance?: number | null; raison?: 'court' | 'muet' | 'faible' | 'pas_ouvert' | 'panne' | 'pas_pret'; cause?: string }
+
+/** Ce qui se dit en deux mots, la cause et quoi faire à l'écran, et la page de Windows qui aide. */
+export interface PanneMicro { dire: string; aide: string; page?: 'acces' | 'son' }
+const AUTRE_PANNE: PanneMicro = { dire: 'Le micro s\'est arrêté.', aide: 'Windows a coupé ce micro, même après un second essai. Débranche-le et rebranche-le, ou choisis-en un autre ci-dessous.', page: 'son' };
+const PANNES_MICRO: Record<string, PanneMicro> = {
+  refuse: { dire: 'Windows me refuse le micro.', aide: 'Dans la page Microphone de Windows, active « Accès au microphone » et « Autoriser les applications de bureau à accéder à votre microphone ».', page: 'acces' },
+  debranche: { dire: 'Je ne trouve plus le micro.', aide: 'Ce micro a disparu de Windows. Rebranche-le ou choisis-en un autre ci-dessous.', page: 'son' },
+  occupe: { dire: 'Le micro est déjà pris.', aide: 'Un autre programme garde ce micro pour lui seul. Ferme-le, puis réessaie.', page: 'son' },
+  sans_son: { dire: 'Le micro n\'envoie rien.', aide: 'Windows ouvre ce micro, mais aucun son n\'en arrive. Débranche-le et rebranche-le, ou choisis-en un autre ci-dessous.', page: 'son' },
+  format: { dire: 'Je ne sais pas lire ce micro.', aide: 'Son format n\'est pas pris en charge. Dans ses propriétés Windows, choisis 48 000 Hz, ou prends un autre micro.', page: 'son' },
+  muet: { dire: 'Le micro ne capte rien.', aide: 'Le micro est ouvert, mais il n\'envoie que du silence. Il est sans doute coupé : regarde son bouton muet, son volume dans Windows, puis l\'autorisation du micro.', page: 'son' },
+  faible: { dire: 'Je t\'entends à peine.', aide: 'Le micro marche, mais le son est presque nul. Monte son volume dans Windows ou rapproche-toi.', page: 'son' },
+};
+export const panneMicro = (cause?: string | null): PanneMicro => PANNES_MICRO[cause ?? ''] ?? AUTRE_PANNE;
 
 /** Sous cette confiance du modèle, le texte est trop douteux. Choix de l'app. */
 const CONFIANCE = { souple: 0, normale: 0.35, stricte: 0.6 } as const;
@@ -28,7 +42,9 @@ export type Compris =
 
 export function comprendre(x: Entendu, mots: Vocabulaire, r: ReglagesVoix['commandes']): Compris {
   if (x.raison === 'court') return { sorte: 'rien' };
-  if (x.raison === 'muet') return { sorte: 'refus', dire: 'Le micro ne capte rien.', lecture: null };
+  if (x.raison === 'panne') return { sorte: 'refus', dire: panneMicro(x.cause).dire, lecture: null };
+  if (x.raison === 'muet' || x.raison === 'faible') return { sorte: 'refus', dire: panneMicro(x.raison).dire, lecture: null };
+  if (x.raison === 'pas_ouvert') return { sorte: 'refus', dire: 'Le micro s\'ouvrait encore. Attends le petit son.', lecture: null };
   if (x.raison === 'pas_pret') return { sorte: 'refus', dire: 'Je ne suis pas encore prêt.', lecture: null };
   const lecture = reconnaitre(x.texte, mots, r.certitude);
   if (lecture.raison === 'vide') return { sorte: 'refus', dire: 'Je n\'ai rien entendu.', lecture };
@@ -89,6 +105,6 @@ export function reponse(c: CommandeVocale, suite: Suite, mode: ReglagesVoix['com
 
 /** Les phrases qui reviennent toujours : fabriquées d'avance, elles partent sans attente. */
 export const PHRASES_FIXES = [
-  'Le micro ne capte rien.', 'Je ne suis pas encore prêt.', 'Je n\'ai rien entendu.', 'Cette commande est coupée.', 'Je ne suis pas sûr, redis-le.', 'Pas compris.',
+  'Le micro ne capte rien.', 'Je t\'entends à peine.', 'Le micro s\'ouvrait encore. Attends le petit son.', 'Je ne suis pas encore prêt.', 'Je n\'ai rien entendu.', 'Cette commande est coupée.', 'Je ne suis pas sûr, redis-le.', 'Pas compris.',
   'Je ne vois pas le jeu.', 'Pas possible ici.', 'Le jeu n\'a pas voulu.', 'Pas de réaction du vaisseau.', 'C\'est déjà fait.', 'Reçu.',
 ];

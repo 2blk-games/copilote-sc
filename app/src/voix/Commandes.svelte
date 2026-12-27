@@ -3,11 +3,13 @@
   import { onDestroy } from 'svelte';
   import { Alerte, ListeDeroulante, Onglets, Tuile } from '@copilote/ui';
   import BoutonStick from '../composants/BoutonStick.svelte';
+  import { openUrl } from '@tauri-apps/plugin-opener';
   import { api } from '../lib/api';
   import { reglages } from '../lib/reglages.svelte';
   import { lireAppui, nomRaccourci } from '../lib/raccourcis';
   import { appliquerRaccourcis, raccourcisVoulus, suspendreRaccourcis } from '../lib/raccourcis.svelte';
   import { commencer, ecoute, finir, reglerTouche } from '../lib/voix-commandes.svelte';
+  import { panneMicro } from '../lib/voix-execution';
   import { moteur } from '../lib/voix.svelte';
   import { enregistrerVoix, voix } from '../lib/voix-reglages.svelte';
   import Telechargement from './Telechargement.svelte';
@@ -16,6 +18,8 @@
   const installee = $derived(!!moteur.vue?.modeles.find((m) => m.id === 'ecoute')?.present);
   const dernier = $derived(ecoute.derniers[0]);
   const force = $derived(Math.min(100, Math.round(Math.sqrt(moteur.niveau) * 180)));
+  const panne = $derived(moteur.panneMicro && panneMicro(moteur.panneMicro.cause));
+  const PAGES = { acces: { url: 'ms-settings:privacy-microphone', nom: 'Ouvrir l\'autorisation du micro' }, son: { url: 'ms-settings:sound', nom: 'Ouvrir les réglages de son' } };
   const occupe = $derived(ecoute.phase !== 'repos');
 
   const CERTITUDES = [{ id: 'souple', nom: 'Souple' }, { id: 'normale', nom: 'Normale' }, { id: 'stricte', nom: 'Stricte' }];
@@ -88,10 +92,17 @@
         {:else}<p class="doux">Par exemple : « Sors le train », « Liste de départ » ou « Combien de carburant ? »</p>{/if}
       </div>
     </div>
+    {#if panne}
+      <Alerte ton="attention">
+        <p>{panne.aide}</p>
+        {#if moteur.panneMicro?.detail}<p class="doux">Windows dit : {moteur.panneMicro.detail}</p>{/if}
+        {#if panne.page}<button type="button" class="second page" onclick={() => openUrl(PAGES[panne.page!].url)}>{PAGES[panne.page].nom}</button>{/if}
+      </Alerte>
+    {/if}
     {#if moteur.erreur}<Alerte ton="attention">{moteur.erreur}</Alerte>{/if}
     <div class="ligne">
       <span class="nom">Micro</span>
-      <ListeDeroulante nom="Micro" value={c.micro ?? ''} choix={[{ id: '', nom: 'Celui de Windows', detail: moteur.microWindows ?? undefined }, ...moteur.micros]} onchange={(id) => { c.micro = id || null; enregistrerVoix(); }} />
+      <ListeDeroulante nom="Micro" value={c.micro ?? ''} choix={[{ id: '', nom: 'Celui de Windows', detail: moteur.microWindows ?? undefined }, ...moteur.micros]} onchange={(id) => { c.micro = id || null; moteur.panneMicro = null; enregistrerVoix(); }} />
     </div>
     <div class="ligne">
       <span class="nom">Certitude</span>
@@ -116,6 +127,7 @@
   /* L'explication d'un réglage se lit sous lui, alignée sur ses boutons. */
   .ligne > .doux:not(.valeur) { flex: 1 0 100%; padding-left: calc(11em + var(--e-4)); }
   p { margin: 0; }
+  .page { margin-top: var(--e-2); }
   .grille { display: grid; grid-template-columns: 11em auto; justify-content: start; align-items: center; gap: 0 var(--e-4); min-height: var(--cible); }
   .reglage { display: flex; align-items: center; gap: var(--e-2); }
   .touche { min-width: 17em; }

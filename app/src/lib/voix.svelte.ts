@@ -28,6 +28,8 @@ export const moteur = $state({
   niveau: 0,
   parle: false,
   erreur: '',
+  /** Pourquoi le micro n'a rien donné la dernière fois ; vide dès qu'une phrase passe. */
+  panneMicro: null as { cause: string; detail: string } | null,
 });
 
 /** L'écran de réglage est affiché : le moteur se prépare même sans partie. */
@@ -162,9 +164,15 @@ let trop: () => void = () => {};
 /** Ce que devient une phrase entendue (voix-commandes.svelte.ts). */
 export function surEntendu(f: (x: Entendu) => void, tropLong: () => void) { recu = f; trop = tropLong; }
 
-interface Message { ev: string; quoi?: 'voix' | 'ecoute' | 'micro' | 'sortie'; message?: string; ouvert?: boolean; v?: number; id?: number; micros?: Appareil[]; sorties?: Appareil[]; micro_windows?: string | null; sortie_windows?: string | null; texte?: string; confiance?: number | null; raison?: Entendu['raison'] }
+interface Message { ev: string; quoi?: 'voix' | 'ecoute' | 'micro' | 'sortie'; message?: string; ouvert?: boolean; v?: number; id?: number; micros?: Appareil[]; sorties?: Appareil[]; micro_windows?: string | null; sortie_windows?: string | null; texte?: string; confiance?: number | null; raison?: Entendu['raison']; cause?: string; accrocs?: number }
 
 let pannes: number[] = [];
+
+/** Gardée à l'écran, et au journal avec les mots de Windows : sans eux, la cause se devine. */
+function enPanne(cause: string, detail: string) {
+  moteur.panneMicro = { cause, detail };
+  void api.voixNoter({ panne_micro: cause, detail }).catch(() => {});
+}
 
 function surMessage(m: Message) {
   if (m.ev === 'niveau') moteur.niveau = m.v ?? 0;
@@ -180,13 +188,20 @@ function surMessage(m: Message) {
     for (const a of fraiches) dire(a.phrase);
   } else if (m.ev === 'parle') moteur.parle = true;
   else if (m.ev === 'dit') moteur.parle = false;
-  else if (m.ev === 'entendu') recu({ texte: m.texte ?? '', confiance: m.confiance, raison: m.raison });
+  else if (m.ev === 'entendu') {
+    if (m.raison === 'muet' || m.raison === 'faible') enPanne(m.raison, '');
+    else if (m.texte) moteur.panneMicro = null;
+    recu({ texte: m.texte ?? '', confiance: m.confiance, raison: m.raison });
+  }
   else if (m.ev === 'trop_long') trop();
   else if (m.ev === 'appareils') Object.assign(moteur, { micros: m.micros ?? [], sorties: m.sorties ?? [], microWindows: m.micro_windows ?? null, sortieWindows: m.sortie_windows ?? null });
-  else if (m.ev === 'erreur') {
+  else if (m.ev === 'erreur' && m.quoi === 'micro') {
+    moteur.micro = false;
+    enPanne(m.cause ?? 'autre', m.message ?? '');
+    recu({ texte: '', raison: 'panne', cause: m.cause });
+  } else if (m.ev === 'erreur') {
     moteur.erreur = m.message ?? 'Le moteur de voix a rencontré une erreur.';
     if (m.quoi === 'voix' || m.quoi === 'ecoute') moteur.charge[m.quoi] = false;
-    if (m.quoi === 'micro') { moteur.micro = false; recu({ texte: '', raison: 'muet' }); }
   } else if (m.ev === 'arret') {
     eteindre();
     // Tombé tout seul : on le relance, sauf s'il tombe sans arrêt.

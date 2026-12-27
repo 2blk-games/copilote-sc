@@ -29,6 +29,10 @@ describe('du texte à la commande', () => {
     expect(comprendre({ texte: 'Coupe les moteurs.', confiance: 0.95 }, mots, regles)).toMatchObject({ sorte: 'refus', dire: 'Cette commande est coupée.' });
     expect(comprendre({ texte: '', raison: 'court' }, mots, regles)).toEqual({ sorte: 'rien' });
     expect(comprendre({ texte: '', raison: 'muet' }, mots, regles)).toMatchObject({ sorte: 'refus' });
+    expect(comprendre({ texte: '', raison: 'panne', cause: 'refuse' }, mots, regles)).toMatchObject({ dire: 'Windows me refuse le micro.' });
+    expect(comprendre({ texte: '', raison: 'panne', cause: 'inconnue' }, mots, regles)).toMatchObject({ dire: 'Le micro s\'est arrêté.' });
+    expect(comprendre({ texte: '', raison: 'faible' }, mots, regles)).toMatchObject({ dire: 'Je t\'entends à peine.' });
+    expect(comprendre({ texte: '', raison: 'pas_ouvert' }, mots, regles)).toMatchObject({ sorte: 'refus' });
   });
   it('un texte dont le modèle doute ne lance rien', () => {
     expect(comprendre({ texte: 'Sort le train.', confiance: 0.2 }, mots, regles).sorte).toBe('refus');

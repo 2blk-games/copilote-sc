@@ -6,6 +6,7 @@
 
 mod appareils;
 mod ecoute;
+mod panne;
 mod parole;
 mod protocole;
 mod son;
