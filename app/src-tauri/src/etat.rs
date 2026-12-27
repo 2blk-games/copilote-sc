@@ -33,6 +33,8 @@ pub struct EtatDirect {
     pub pied: Option<Pied>,
     /// Les pièces d'armure portées (Game.log) ; `None` tant que le jeu n'a pas annoncé le personnage.
     pub tenue: Option<Vec<PiecePortee>>,
+    /// Les blessures que le jeu a signalées et qui ne sont pas encore soignées (Game.log).
+    pub blessures: Vec<Blessure>,
     pub vol: Option<Vol>,
     pub alarmes: Option<Alarmes>,
     /// Armes, groupe actif et leurres (télémétrie, quand le joueur a les commandes de tir).
@@ -52,6 +54,18 @@ pub struct Commerce {
     pub dernier: &'static str,
     /// Heure de la dernière transaction (ms depuis l'époque Unix, heure du Game.log).
     pub dernier_le: i64,
+}
+
+/// Une partie du corps blessée.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Blessure {
+    /// `tete`, `torse`, `bras_gauche`, `bras_droit`, `jambe_gauche` ou `jambe_droite`.
+    pub partie: &'static str,
+    /// 1 légère, 2 modérée, 3 grave.
+    pub gravite: u8,
+    /// Heure du signalement (ms depuis l'époque Unix, heure du Game.log).
+    pub vue_le: i64,
 }
 
 /// Une pièce portée : où elle est, et sa classe dans le jeu (couleur comprise).
@@ -215,6 +229,7 @@ struct VueLog {
     commerce: Option<Commerce>,
     /// Emplacement -> (classe, identifiant de l'objet).
     tenue: Option<HashMap<&'static str, (String, String)>>,
+    blessures: Vec<Blessure>,
 }
 
 #[derive(Debug)]
@@ -306,6 +321,18 @@ impl Fusion {
         let (signe, genre, scu) = match &l.evenement {
             Evenement::AchatMarchandise { quantite_scu, .. } => (1.0, "achat", *quantite_scu),
             Evenement::VenteMarchandise { quantite_scu, .. } => (-1.0, "vente", *quantite_scu),
+            Evenement::Blessure { partie, gravite } => {
+                let b = &mut self.log.blessures;
+                b.retain(|b| b.partie != *partie);
+                if *gravite > 0 {
+                    b.push(Blessure {
+                        partie,
+                        gravite: *gravite,
+                        vue_le: l.ts_ms,
+                    });
+                }
+                return;
+            }
             _ => return self.appliquer_log(&l.evenement),
         };
         let avant = self.log.commerce.as_ref().map_or(0.0, |c| c.scu_a_bord);
@@ -316,6 +343,11 @@ impl Fusion {
         });
     }
 
+    /// Retire une blessure : le jeu n'écrit pas toujours qu'elle est guérie.
+    pub fn soigner(&mut self, partie: &str) {
+        self.log.blessures.retain(|b| b.partie != partie);
+    }
+
     pub fn appliquer_log(&mut self, e: &Evenement) {
         let v = &mut self.log;
         match e {
@@ -324,7 +356,11 @@ impl Fusion {
             Evenement::EntreeUnivers => {
                 // Nouvelle session : le gain de session repart de zéro.
                 self.solde_debut = None;
-                *v = VueLog::default();
+                // Une blessure, elle, suit le personnage d'une connexion à l'autre.
+                *v = VueLog {
+                    blessures: std::mem::take(&mut v.blessures),
+                    ..Default::default()
+                };
             }
             Evenement::Lieu { code } => v.code_lieu = Some(code.clone()),
             Evenement::Juridiction { nom } => v.juridiction = Some(nom.clone()),
@@ -410,6 +446,8 @@ impl Fusion {
                     v.mission = None;
                 }
             }
+            Evenement::SoinLit { parties } => v.blessures.retain(|b| !parties.contains(&b.partie)),
+            Evenement::Mort => v.blessures.clear(),
             Evenement::CorpsRecree => v.tenue = Some(HashMap::new()),
             Evenement::ArmurePortee {
                 emplacement,
@@ -532,6 +570,7 @@ impl Fusion {
                     })
                     .collect()
             }),
+            blessures: l.blessures.clone(),
             vol: t.and_then(|t| t.vol.clone()),
             alarmes: t.and_then(|t| t.alarmes.clone()),
             armes: t.and_then(|t| t.armes.clone()),
@@ -686,6 +725,36 @@ mod tests {
                 quantite: 1
             }]
         );
+    }
+
+    #[test]
+    fn les_blessures_durent_jusqu_au_soin_ou_a_la_mort() {
+        let mut f = Fusion::default();
+        let mut lire = |evenement: Evenement| {
+            f.appliquer_ligne(&LigneLue {
+                ts_ms: 5,
+                regle: "essai",
+                evenement,
+            });
+            f.etat()
+                .blessures
+                .iter()
+                .map(|b| (b.partie, b.gravite))
+                .collect::<Vec<_>>()
+        };
+        let blesse = |partie, gravite| Evenement::Blessure { partie, gravite };
+        lire(blesse("bras_gauche", 1));
+        assert_eq!(lire(blesse("bras_gauche", 3)), [("bras_gauche", 3)]);
+        lire(blesse("torse", 2));
+        // Se reconnecter ne guérit pas.
+        assert_eq!(lire(Evenement::EntreeUnivers).len(), 2);
+        let soin = Evenement::SoinLit {
+            parties: vec!["bras_gauche"],
+        };
+        assert_eq!(lire(soin), [("torse", 2)]);
+        assert_eq!(lire(blesse("torse", 0)), []);
+        lire(blesse("tete", 1));
+        assert_eq!(lire(Evenement::Mort), []);
     }
 
     #[test]

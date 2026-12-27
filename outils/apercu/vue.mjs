@@ -29,8 +29,8 @@ const VUES_SESSION = { bilan: 'Bilan', partage: 'Partage', minuteurs: 'Minuteurs
 // Ce que `--tout` parcourt : chaque écran, dans les scènes où il a quelque chose à montrer.
 const TOURNEE = [
   ...['vide', 'croisiere', 'combat', 'gamelog'].map((s) => ['#/tableau/general', s]),
-  ...['vide', 'croisiere', 'combat', 'missile', 'quantum', 'pose', 'demo'].map((s) => ['#/tableau/vol', s]),
-  ...['vide', 'pied', 'froid', 'fournaise', 'combat'].map((s) => ['#/tableau/pied', s]),
+  ...['vide', 'croisiere', 'combat', 'missile', 'pannes', 'quantum', 'pose', 'demo'].map((s) => ['#/tableau/vol', s]),
+  ...['vide', 'pied', 'blesse', 'froid', 'fournaise', 'combat'].map((s) => ['#/tableau/pied', s]),
   ...['vide', 'minage'].map((s) => ['#/tableau/minage', s]),
   ...['vide', 'cargaison'].map((s) => ['#/tableau/trading', s]),
   ['#/tableau/vol', 'hostile'], ['#/tableau/carte', 'quantum'], ['#/tableau/general', 'croisiere', { trajet: true }], ['#/carte', 'croisiere', { texte: 'levski', clic: ['css=.resultats li button', 'Tracer le trajet'] }], ['#/tableau/actions', 'vide'], ['#/tableau/actions', 'croisiere'],
@@ -65,7 +65,7 @@ const PANNEAUX = ['situation', 'lieu', 'mission', 'gains', 'minuteurs', 'tournee
 const { values: o } = parseArgs({ options: {
   scene: { type: 'string', default: 'croisiere' }, route: { type: 'string', default: '#/' }, taille: { type: 'string', default: '1600x900' },
   sortie: { type: 'string', default: 'apercu.png' }, tout: { type: 'string' }, filtre: { type: 'string' }, dist: { type: 'string', default: join(RACINE, 'app/dist') },
-  clic: { type: 'string', multiple: true, default: [] }, texte: { type: 'string' }, attente: { type: 'string', default: '900' }, maj: { type: 'string' },
+  clic: { type: 'string', multiple: true, default: [] }, texte: { type: 'string' }, souris: { type: 'string' }, attente: { type: 'string', default: '900' }, maj: { type: 'string' },
   assistant: { type: 'boolean', default: false }, 'sans-modele': { type: 'boolean', default: false }, 'sans-commandes': { type: 'boolean', default: false }, 'touche-prise': { type: 'boolean', default: false }, aide: { type: 'boolean', default: false },
   foip: { type: 'string', default: 'active' }, tenue: { type: 'string' }, vaisseau: { type: 'string' }, ia: { type: 'string', default: 'sans' }, setup: { type: 'string', default: 'pret' }, outils: { type: 'string', default: 'tous' }, telephone: { type: 'string', default: 'eteint' }, controle: { type: 'string', default: 'rien' }, pc: { type: 'string', default: 'connu' }, session: { type: 'boolean', default: false }, trajet: { type: 'boolean', default: false }, flotte: { type: 'boolean', default: false }, 'sans-uex': { type: 'boolean', default: false }, hud: { type: 'string' }, fond: { type: 'string', default: 'sombre' }, 'modele-stick': { type: 'string' },
 } });
@@ -160,6 +160,15 @@ async function capturer({ route, scene, taille, sortie, ...plus }) {
   if (texte) { await page.locator(module === 'hangar' ? 'main input[type=search]' : 'main input[type=search], .palette input, main input[type=text]')
     .last().fill(texte, { timeout: 4000 }).catch(() => erreurs.push('aucun champ de recherche ici')); await page.waitForTimeout(300); }
   for (const c of clics) await clic(c.startsWith('css=') ? page.locator(c.slice(4)) : page.getByRole('button', { name: c }));
+  // La souris sur le modèle 3D : glisser de tant de pixels, puis tant de crans de molette.
+  if (p.souris) {
+    const [dx, dy, crans] = p.souris.split(',').map(Number);
+    const b = await page.locator('.toile').first().boundingBox();
+    const [x, y] = [b.x + b.width / 2, b.y + b.height / 2];
+    await page.waitForTimeout(Number(p.attente) / 2);
+    await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + dx, y + dy, { steps: 4 }); await page.mouse.up();
+    if (crans) { await page.mouse.move(x + dx * 0.2, y - b.height / 4); await page.mouse.wheel(0, -100 * crans); };
+  }
   await page.waitForTimeout(Number(o.attente) + (o.maj ? 4200 : 0) + (module === 'trading' ? 1500 : 0) + (/ency|palette/.test(module) ? 500 : 0));
   await page.screenshot({ path: sortie });
   const inconnues = await page.evaluate(() => window.__apercuInconnues);

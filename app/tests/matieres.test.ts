@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
-import { colorer, genreDe, imagesDe } from '../src/lib/matieres';
+import { colorer, genreDe, imagesDe, zonesEteintes } from '../src/lib/matieres';
 
-const lisere = () => ({ uLisere: { value: new THREE.Color() }, uForce: { value: 1 } });
+const lisere = () => ({ uLisere: { value: new THREE.Color() }, uForce: { value: 1 }, uZones: { value: zonesEteintes() } });
 const piece = (nom: string, matiere: THREE.MeshStandardMaterial) => {
   const m = new THREE.Mesh(new THREE.BoxGeometry(), matiere);
   m.name = nom;

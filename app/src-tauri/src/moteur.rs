@@ -49,6 +49,8 @@ fn tenue_demo(fusion: &mut Fusion) {
 pub enum Commande {
     /// La config a changé : on relance les connecteurs.
     Reconfigurer,
+    /// Le joueur dit que cette partie du corps est soignée.
+    Soignee(String),
 }
 
 pub struct Partage {
@@ -377,7 +379,10 @@ pub async fn boucle(app: AppHandle, p: Arc<Partage>, mut rx: mpsc::UnboundedRece
 
         loop {
             tokio::select! {
-                Some(Commande::Reconfigurer) = rx.recv() => break,
+                Some(c) = rx.recv() => match c {
+                    Commande::Reconfigurer => break,
+                    Commande::Soignee(partie) => fusion.soigner(&partie),
+                },
                 _ = minuterie.tick() => {}
             }
             tour += 1;
@@ -428,6 +433,26 @@ pub async fn boucle(app: AppHandle, p: Arc<Partage>, mut rx: mpsc::UnboundedRece
                         regle: "demo",
                         evenement,
                     });
+                }
+                // Une blessure pendant le combat, soignée au tour suivant de la démo.
+                let passe = |s: f64| {
+                    let tour = |x: f64| ((x - s) / telemetrie::demo::DUREE_S).floor();
+                    tour(t) > tour(t_demo)
+                };
+                let blessures = [
+                    (82.0, "bras_gauche", 1),
+                    (83.0, "torse", 2),
+                    (25.0, "bras_gauche", 0),
+                    (28.0, "torse", 0),
+                ];
+                for (s, partie, gravite) in blessures {
+                    if t > s && passe(s) {
+                        fusion.appliquer_ligne(&gamelog::LigneLue {
+                            ts_ms: maintenant_ms(),
+                            regle: "demo",
+                            evenement: gamelog::Evenement::Blessure { partie, gravite },
+                        });
+                    }
                 }
                 t_demo = t;
                 let trame = telemetrie::demo::trame(t, tour);

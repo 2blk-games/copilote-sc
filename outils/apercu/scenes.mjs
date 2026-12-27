@@ -38,13 +38,13 @@ const base = (maintenant, contratId) => ({
   mission: { titre: 'Livraison : composants médicaux', donneur: 'Covalex Shipping', objectif: 'Livrer 4 caisses à Area18', faits: 1, total: 3, finLe: maintenant + 42 * MIN },
   contrats: contrats(contratId),
   quantum: { etat: 'pret', destination: null, etaS: null, distanceM: null, armement: 1, calibrage: null },
-  vaisseau: vaisseau(), pied: pied(), tenue: TENUE, vol: vol(), alarmes: { ...NOMINAL }, armes: null,
+  vaisseau: vaisseau(), pied: pied(), tenue: TENUE, blessures: [], vol: vol(), alarmes: { ...NOMINAL }, armes: null,
   actionsDisponibles: true, commerce: null,
 });
 
 export const SCENES = {
   vide: () => ({
-    mode: 'live', contexte: null, operateur: null, menuOuvert: false, pied: null, tenue: null, vol: null, alarmes: null, armes: null, actionsDisponibles: false, commerce: null,
+    mode: 'live', contexte: null, operateur: null, menuOuvert: false, pied: null, tenue: null, blessures: [], vol: null, alarmes: null, armes: null, actionsDisponibles: false, commerce: null,
     connexions: { telemetrie: 'connexion', gamelog: 'introuvable' }, versionJeu: null, lieu: null, solde: null, mission: null, contrats: [], quantum: null, vaisseau: null,
   }),
   croisiere: (m, c) => ({ ...base(m, c), vol: vol({ vitesseMs: 912, croisiere: true, altitudeM: 18_400, altitudeRadarM: 17_900, vitesseVerticaleMs: 42 }) }),
@@ -55,6 +55,11 @@ export const SCENES = {
     alarmes: { ...NOMINAL, shld: 'mineur', hit: 'mineur', misl: 'mineur' }, armes: armes(),
   }),
   missile: (m, c) => ({ ...SCENES.combat(m, c), alarmes: { ...NOMINAL, shld: 'mineur', hit: 'majeur', misl: 'majeur' } }),
+  // Moteurs touchés, refroidissement en alerte grave.
+  pannes: (m, c) => ({
+    ...SCENES.combat(m, c), vaisseau: vaisseau({ coque: 0.38, boucliers: { niveau: 0.47, faces: [0.18, 0.82, 0.41, 0.9] }, modeMaitre: 'scm' }),
+    alarmes: { ...NOMINAL, thr: 'mineur', cool: 'majeur', wpn: 'majeur', hit: 'mineur' },
+  }),
   quantum: (m, c) => ({
     ...base(m, c), lieu: { chemin: ['Stanton'], juridiction: null, armistice: false, crimeStat: 0, source: 'telemetrie' },
     quantum: { etat: 'voyage', destination: 'ArcCorp', etaS: 94, distanceM: 24_600_000_000, armement: 1, calibrage: 1 }, vol: vol({ vitesseMs: 0, quantumCarburant: 0.52 }),
@@ -67,6 +72,10 @@ export const SCENES = {
   pied: (m, c) => ({
     ...base(m, c), contexte: 'pied', operateur: null, vaisseau: null, vol: null, alarmes: null, quantum: null, pied: pied({ sante: 0.86, faim: 0.44, soif: 0.21, poulsBpm: 92 }),
     lieu: { chemin: ['Stanton', 'ArcCorp', 'Area18'], juridiction: 'ArcCorp', armistice: true, crimeStat: 0, source: 'telemetrie' },
+  }),
+  blesse: (m, c) => ({
+    ...SCENES.pied(m, c), pied: pied({ sante: 0.46, faim: 0.64, soif: 0.51, poulsBpm: 118 }),
+    blessures: [{ partie: 'bras_gauche', gravite: 1, vueLe: m - 3 * MIN }, { partie: 'torse', gravite: 2, vueLe: m - 2 * MIN }, { partie: 'jambe_droite', gravite: 3, vueLe: m - MIN }],
   }),
   // Dehors, sur microTech : le casque lâche avant le reste.
   froid: (m, c) => ({

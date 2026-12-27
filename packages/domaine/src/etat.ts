@@ -85,6 +85,17 @@ export interface PiecePortee {
   classe: string;
 }
 
+export type PartieCorps = 'tete' | 'torse' | 'bras_gauche' | 'bras_droit' | 'jambe_gauche' | 'jambe_droite';
+
+/** Une blessure annoncée par le jeu et pas encore soignée (Game.log). */
+export interface Blessure {
+  partie: PartieCorps;
+  /** 1 légère, 2 modérée, 3 grave. */
+  gravite: 1 | 2 | 3;
+  /** ms depuis l'époque Unix. */
+  vueLe: number;
+}
+
 export interface Vol {
   vitesseMs: number;
   altitudeM: number | null;
@@ -164,6 +175,8 @@ export interface EtatDirect {
   pied: Pied | null;
   /** Les pièces d'armure portées, du casque aux jambes (Game.log) ; null tant que le jeu n'a pas annoncé le personnage. */
   tenue: PiecePortee[] | null;
+  /** Les blessures en cours ; la télémétrie ne les donne pas, seulement la santé globale. */
+  blessures: Blessure[];
   vol: Vol | null;
   alarmes: Alarmes | null;
   armes: Armes | null;
@@ -195,6 +208,7 @@ export const ETAT_VIDE: EtatDirect = {
   menuOuvert: false,
   pied: null,
   tenue: null,
+  blessures: [],
   vol: null,
   alarmes: null,
   armes: null,

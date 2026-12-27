@@ -34,4 +34,9 @@ describe('journal en français', () => {
     expect(detailJournal({ genre: 'saut_quantique', donnees: { vaisseau: 'DRAK_Clipper', depart: 'New Babbage', destination: 'MIC-L1', duree_s: 29, part_du_plein: 0.04 } })).toBe('New Babbage vers MIC-L1, 29 s, 4 % du plein');
     expect(detailJournal({ genre: 'saut_quantique', donnees: { depart: null, destination: null, duree_s: 29, part_du_plein: null } })).toBe('29 s');
   });
+  it('dit la partie blessée et sa gravité', () => {
+    expect(detailJournal({ genre: 'blessure', donnees: { partie: 'bras_gauche', gravite: 2 } })).toBe('Bras gauche, modérée');
+    expect(detailJournal({ genre: 'blessure', donnees: { partie: 'torse', gravite: 0 } })).toBe('Torse, guérie');
+    expect(detailJournal({ genre: 'soin_lit', donnees: { parties: ['tete', 'torse'] } })).toBe('Tête, Torse');
+  });
 });

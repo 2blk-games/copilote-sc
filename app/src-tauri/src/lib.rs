@@ -39,6 +39,11 @@ fn etat_courant(p: Etat) -> EtatDirect {
     p.etat.lock().unwrap().clone()
 }
 
+#[tauri::command]
+fn blessure_soignee(p: Etat, partie: String) {
+    let _ = p.commandes.send(Commande::Soignee(partie));
+}
+
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 struct VueConfig {
@@ -519,6 +524,7 @@ pub fn run() {
     let commandes: Box<dyn Fn(tauri::ipc::Invoke) -> bool + Send + Sync> =
         Box::new(tauri::generate_handler![
             etat_courant,
+            blessure_soignee,
             lire_config,
             enregistrer_config,
             detecter_jeu,

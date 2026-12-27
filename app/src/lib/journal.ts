@@ -2,7 +2,7 @@
 // Partagé par la tuile Journal du tableau de bord et par l'écran Journal. Les genres et leurs champs
 // viennent de crates/gamelog (énumération `Evenement`) et du moteur (solde, lieu, mission suivie, action).
 import { formatDuree, formatEcart, formatNombre } from '@copilote/ui';
-import type { EvenementJournal } from '@copilote/domaine';
+import { NOMS_GRAVITES, NOMS_PARTIES, type EvenementJournal } from '@copilote/domaine';
 import { nomAction } from './actions';
 import { RACCOURCIS_JEU } from './raccourcis';
 import raccourcis from '../../../donnees/patchs/5.0.0/raccourcis.json';
@@ -30,6 +30,9 @@ const GENRES: Record<string, { nom: string; ton: TonJournal }> = {
   armistice: { nom: 'Armistice', ton: 'ok' },
   espace_surveille: { nom: 'Espace surveillé', ton: 'neutre' },
   vaisseau_quitte: { nom: 'Commandes quittées', ton: 'neutre' },
+  blessure: { nom: 'Blessure', ton: 'attention' },
+  soin_lit: { nom: 'Soin au lit médical', ton: 'ok' },
+  mort: { nom: 'Mort', ton: 'danger' },
   plan_recu: { nom: 'Plan reçu', ton: 'ok' },
   entree_univers: { nom: "Entrée dans l'univers", ton: 'accent' },
   action_envoyee: { nom: 'Action envoyée', ton: 'neutre' },
@@ -90,6 +93,10 @@ export function detailJournal(e: Pick<EvenementJournal, 'genre' | 'donnees'>, no
     }
     case 'achat_boutique':
       return morceaux(typeof d.article === 'string' && `${typeof d.quantite === 'number' && d.quantite > 1 ? `${formatNombre(d.quantite)} × ` : ''}${nommer(d.article)}`, aUEC(d.prix));
+    case 'blessure':
+      return morceaux((NOMS_PARTIES as Record<string, string>)[String(d.partie)], d.gravite === 0 ? 'guérie' : (NOMS_GRAVITES as Record<number, string>)[Number(d.gravite)]);
+    case 'soin_lit':
+      return morceaux(...(Array.isArray(d.parties) ? d.parties : []).map((p) => (NOMS_PARTIES as Record<string, string>)[String(p)]));
     case 'saut_quantique':
       return morceaux([d.depart, d.destination].filter(Boolean).map(lisible).join(' vers '), typeof d.duree_s === 'number' && formatDuree(d.duree_s), typeof d.part_du_plein === 'number' && `${Math.round(d.part_du_plein * 100)} % du plein`);
     case 'quantum_route':

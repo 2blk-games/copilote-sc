@@ -1,7 +1,7 @@
 // Les commandes du moteur Rust (app/src-tauri/src/lib.rs), typées.
 import type { Bilan, Essai, Gardee, Materiel, Mesure, Minute } from '@copilote/graphismes';
 import { invoke } from './pont';
-import type { ActionJeu, EvenementJournal } from '@copilote/domaine';
+import type { ActionJeu, EvenementJournal, PartieCorps } from '@copilote/domaine';
 
 export interface Config {
   dossierJeu: string | null;
@@ -232,6 +232,7 @@ export const api = {
   iaDemander: (question: QuestionIa) => invoke<ReponseIa>('ia_demander', { question }),
   iaResultatOutil: (id: number, resultat: string | null, erreur: string | null) => invoke<void>('ia_resultat_outil', { id, resultat, erreur }),
   iaAnnuler: () => invoke<void>('ia_annuler'),
+  blessureSoignee: (partie: PartieCorps) => invoke<void>('blessure_soignee', { partie }),
   lireConfig: () => invoke<VueConfig>('lire_config'),
   enregistrerConfig: (config: Config) => invoke<void>('enregistrer_config', { config }),
   detecterJeu: () => invoke<string[]>('detecter_jeu'),

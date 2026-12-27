@@ -1,0 +1,12 @@
+id: blessure
+nom: "Une partie du corps est blessée"
+cree_pour: 5.0.0
+vu_en: []
+verifie_pour: 5.0.0
+verifie_le: 2026-12-27
+a_confirmer: "ligne composée avec les textes du jeu 5.0 (hud_actorStatus_injuryWarning_*, anglais, français officiel et Circuspes) ; aucune blessure dans les 13 journaux relus du 20 au 24 décembre 2026"
+exemple: "<2026-12-20T10:20:00.000Z> [Notice] <SHUDEvent_OnNotification> Added notification \"Minor Injury Detected - Left arm - Tier 3 Treatment Required \" [4] to queue. New queue size: 1, MissionId: [00000000-0000-0000-0000-000000000000], ObjectiveId: [] [Team_CoreGameplayFeatures][Missions][Comms]"
+autres_exemples:
+  - "<2026-12-20T10:20:00.000Z> [Notice] <SHUDEvent_OnNotification> Added notification \"Severe Injury Detected - Torso - Tier 1 Treatment Required \" [4] to queue. New queue size: 1, MissionId: [00000000-0000-0000-0000-000000000000], ObjectiveId: [] [Team_CoreGameplayFeatures][Missions][Comms]"
+  - "<2026-12-20T10:20:00.000Z> [Notice] <SHUDEvent_OnNotification> Added notification \"Blessure Modérée Détectée - Jambe droite - Traitement de classe 2 requis \" [4] to queue. New queue size: 1, MissionId: [00000000-0000-0000-0000-000000000000], ObjectiveId: [] [Team_CoreGameplayFeatures][Missions][Comms]"
+  - "<2026-12-20T10:20:00.000Z> [Notice] <SHUDEvent_OnNotification> Added notification \"Blessure légère détectée - Tête \" [4] to queue. New queue size: 1, MissionId: [00000000-0000-0000-0000-000000000000], ObjectiveId: [] [Team_CoreGameplayFeatures][Missions][Comms]"
