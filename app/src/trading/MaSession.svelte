@@ -130,7 +130,8 @@
                   <span class="c-legende">{resume(o.plan)}</span>
                 </span>
               </button>
-              <button type="button" class="principal prendre" onclick={() => { choisirProfil(o.profile); prendreRoute(r); }}>Prendre</button>
+              <!-- Un seul bouton plein : le départ du goût du risque choisi. Les deux autres restent à portée, en second. -->
+              <button type="button" class={['prendre', o.profile === session.profil ? 'principal' : 'second']} onclick={() => { choisirProfil(o.profile); prendreRoute(r); }}>Prendre</button>
             </li>
           {/each}
         </ul>

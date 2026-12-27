@@ -184,6 +184,7 @@
   .carte .ligne.touche { background: var(--c-ok-fond); }
   .carte .ligne.touche .nom { color: var(--c-ok-texte); }
   .carte .ligne.cible { background: var(--c-accent-fond); }
-  .carte .ligne.cible:hover { background: var(--c-accent); color: var(--c-sur-accent); }
-  .carte .ligne.cible:hover .glyphe, .carte .ligne.cible:hover .nom { color: var(--c-sur-accent); }
+  /* La ligne où poser la commande s'éclaire sans passer à l'aplat, réservé au bouton principal. */
+  .carte .ligne.cible:hover { background: rgba(127, 208, 255, 0.26); box-shadow: inset 0 0 0 1px var(--c-accent); }
+  .carte .ligne.cible:hover .glyphe, .carte .ligne.cible:hover .nom { color: var(--c-texte-fort); }
 </style>

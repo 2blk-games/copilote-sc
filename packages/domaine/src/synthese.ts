@@ -1,7 +1,7 @@
 // Ce que le copilote dit de la situation, en une phrase : la ligne d'état du pied d'écran et le
 // conseil affiché sous le vaisseau. Fonctions pures, calculées depuis l'état en direct seulement :
 // rien n'est inventé quand la télémétrie ne donne pas l'information.
-import type { Alarmes, EtatDirect, Vaisseau, Voyant } from './etat';
+import type { Alarmes, EtatDirect, Vaisseau, Voyant, Blessure, PartieCorps } from './etat';
 
 export type TonEtat = 'ok' | 'attention' | 'danger' | 'neutre' | 'info';
 
@@ -68,7 +68,7 @@ export interface PhraseEtat {
 export interface AvisTenue { ton: 'attention' | 'danger'; court: string; titre: string; texte: string }
 
 /** La phrase du pied d'écran : le pire d'abord. */
-export function phraseEtat(e: Pick<EtatDirect, 'mode' | 'contexte' | 'connexions' | 'alarmes' | 'vaisseau' | 'vol' | 'pied'>, tenue: AvisTenue | null = null): PhraseEtat {
+export function phraseEtat(e: Pick<EtatDirect, 'mode' | 'contexte' | 'connexions' | 'alarmes' | 'vaisseau' | 'vol' | 'pied'> & Partial<Pick<EtatDirect, 'blessures'>>, tenue: AvisTenue | null = null): PhraseEtat {
   const a = e.alarmes;
   if (a?.misl === 'majeur') return { ton: 'danger', mot: 'Alerte', texte: 'missile en approche', urgent: true };
   const majeur = a ? pire(a, 'majeur') : null;
@@ -89,6 +89,9 @@ export function phraseEtat(e: Pick<EtatDirect, 'mode' | 'contexte' | 'connexions
   if (!e.vaisseau && p) {
     if (p.sante != null && p.sante < SEUIL_BAS) return { ton: 'danger', mot: 'Alerte', texte: `santé à ${pc(p.sante)}`, urgent: false };
     if (p.oxygene != null && p.oxygene < SEUIL_BAS) return { ton: 'danger', mot: 'Alerte', texte: `oxygène à ${pc(p.oxygene)}`, urgent: false };
+    const blessure = [...(e.blessures ?? [])].sort((a, b) => b.gravite - a.gravite)[0];
+    if (blessure?.gravite === 3) return { ton: 'danger', mot: 'Alerte', texte: 'blessure grave, va au lit médical', urgent: false };
+    if (tenue?.ton !== 'danger' && blessure) return { ton: 'attention', mot: 'Attention', texte: blessure.gravite === 2 ? 'blessure modérée' : 'blessure légère', urgent: false };
     if (tenue) return { ton: tenue.ton, mot: tenue.ton === 'danger' ? 'Alerte' : 'Attention', texte: tenue.court, urgent: false };
     if ((p.faim != null && p.faim < 0.25) || (p.soif != null && p.soif < 0.25)) return { ton: 'attention', mot: 'Attention', texte: p.soif != null && p.soif < 0.25 ? 'soif' : 'faim', urgent: false };
     return { ton: 'ok', mot: 'Nominal', texte: 'vitaux stables', urgent: false };
@@ -139,3 +142,10 @@ export function conseilCopilote(e: Pick<EtatDirect, 'alarmes' | 'vaisseau' | 'vo
   if (e.mission?.objectif) return { ton: 'info', titre: 'Prochaine étape', texte: e.mission.objectif };
   return { ton: 'ok', titre: 'Rien à signaler', texte: e.vol?.atterri ? (coupes ? 'Vaisseau posé, boucliers coupés.' : 'Vaisseau posé, systèmes prêts.') : 'Vol stable, tous les systèmes répondent.' };
 }
+
+export const NOMS_PARTIES: Record<PartieCorps, string> = {
+  tete: 'Tête', torse: 'Torse', bras_gauche: 'Bras gauche', bras_droit: 'Bras droit', jambe_gauche: 'Jambe gauche', jambe_droite: 'Jambe droite',
+};
+export const NOMS_GRAVITES: Record<Blessure['gravite'], string> = { 1: 'légère', 2: 'modérée', 3: 'grave' };
+/** Le lit médical demandé par le jeu : classe 3 pour une blessure légère, 1 pour une grave. */
+export const classeLit = (b: Pick<Blessure, 'gravite'>) => 4 - b.gravite;

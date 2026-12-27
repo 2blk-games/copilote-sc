@@ -844,7 +844,7 @@ dependencies = [
 
 [[package]]
 name = "copilote-sc"
-version = "0.11.12"
+version = "0.11.13"
 dependencies = [
  "arboard",
  "chrono",
@@ -1628,7 +1628,7 @@ dependencies = [
 
 [[package]]
 name = "gamelog"
-version = "0.11.12"
+version = "0.11.13"
 dependencies = [
  "chrono",
  "regex",
@@ -2192,7 +2192,7 @@ dependencies = [
 
 [[package]]
 name = "ia"
-version = "0.11.12"
+version = "0.11.13"
 dependencies = [
  "anthropic",
  "chrono",
@@ -2559,7 +2559,7 @@ dependencies = [
 
 [[package]]
 name = "journal"
-version = "0.11.12"
+version = "0.11.13"
 dependencies = [
  "rusqlite",
  "serde",
@@ -2847,7 +2847,7 @@ dependencies = [
 
 [[package]]
 name = "modele3d"
-version = "0.11.12"
+version = "0.11.13"
 dependencies = [
  "image",
  "serde_json",
@@ -3830,7 +3830,7 @@ checksum = "985ede7b27e96936c369ba18787c9178af0ef38d130792fc88e936242a7071c4"
 
 [[package]]
 name = "raccourcis"
-version = "0.11.12"
+version = "0.11.13"
 dependencies = [
  "windows-sys 0.61.2",
 ]
@@ -4207,7 +4207,7 @@ dependencies = [
 
 [[package]]
 name = "scanner"
-version = "0.11.12"
+version = "0.11.13"
 dependencies = [
  "regex",
  "serde",
@@ -5216,7 +5216,7 @@ dependencies = [
 
 [[package]]
 name = "telemetrie"
-version = "0.11.12"
+version = "0.11.13"
 dependencies = [
  "quick-xml 0.38.4",
  "sc-telemetry-client",
@@ -5228,7 +5228,7 @@ dependencies = [
 
 [[package]]
 name = "telephone"
-version = "0.11.12"
+version = "0.11.13"
 dependencies = [
  "axum",
  "base64 0.22.1",
@@ -5626,7 +5626,7 @@ checksum = "35ce68ad442924d0ecb5b35745e9f6c4acff2825ebb76cfccafacef9eed5315f"
 
 [[package]]
 name = "traduction"
-version = "0.11.12"
+version = "0.11.13"
 dependencies = [
  "serde",
  "serde_json",
@@ -5852,7 +5852,7 @@ checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 
 [[package]]
 name = "voix"
-version = "0.11.12"
+version = "0.11.13"
 dependencies = [
  "bzip2 0.6.1",
  "serde",
@@ -5863,7 +5863,7 @@ dependencies = [
 
 [[package]]
 name = "voix-moteur"
-version = "0.11.12"
+version = "0.11.13"
 dependencies = [
  "cpal",
  "serde",

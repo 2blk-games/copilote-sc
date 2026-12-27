@@ -68,7 +68,7 @@
 
 <div class="tableau">
 <Tuile etiquette="Armes à pied" icone="armes" note={`${liste.length} arme${liste.length > 1 ? 's' : ''}${distance ? `, dégâts à ${distance} m` : ''}`} nue>
-  <div class="defile">
+  <div class="defile c-defile-bas">
     <table class="c-tableau">
       <thead><tr><th>Arme</th><th>Genre</th><th>Tir</th><th>Dégâts</th><th class="nombre">Dég./s</th><th class="barre"></th><th class="nombre">Par tir</th><th class="nombre">Cadence</th><th class="nombre">Chargeur</th><th class="nombre">Dég./chargeur</th><th class="nombre">Portée</th><th class="nombre">Vitesse</th><th class="nombre">Prix dès</th></tr></thead>
       <tbody>

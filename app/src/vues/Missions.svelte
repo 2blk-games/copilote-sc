@@ -2,7 +2,7 @@
   // « Missions » : les contrats en cours et toutes les missions du jeu, chacune avec sa fiche (étapes
   // d'avance, objets demandés, où les trouver, où livrer). Lecture seule : rien n'est envoyé au jeu.
   import { onMount } from 'svelte';
-  import { formatJour } from '@copilote/ui';
+  import { formatJour, fleches } from '@copilote/ui';
   import { titreMission } from '@copilote/missions';
   import { etat } from '../lib/etat.svelte';
   import { prix } from '../lib/encyclopedie.svelte';
@@ -49,7 +49,7 @@
     <div class="deux">
       <section class="c-plaque gauche" aria-label="Choix de la mission">
         <h2>En cours</h2>
-        <ul class="liste courte">
+        <ul class="liste courte" {@attach fleches}>
           {#each enCours as s (s.contrat.missionId)}
             {const choisie = $derived(s === parDefaut)}
             <li><button type="button" class={{ ligne: true, choisie }} aria-current={choisie} onclick={() => (vue.choisie = `mission:${s.contrat.missionId}`)}>
@@ -66,7 +66,7 @@
         </select>
         {#if cherche}
           <p class="c-legende" role="status">{liste.length.toLocaleString('fr-FR')} mission{liste.length > 1 ? 's' : ''}</p>
-          <ul class="liste longue">
+          <ul class="liste longue c-defile" {@attach fleches}>
             {#each liste.slice(0, limite) as m (m.id)}
               <li><button type="button" class={{ ligne: true, choisie: m.id === idPreparee }} aria-current={m.id === idPreparee} onclick={() => (vue.choisie = `contrat:${m.id}`)}>
                 <span class="noms"><b>{m.titre}</b><small>{m.resume}</small></span>

@@ -11,7 +11,8 @@
   <button type="button" class="prix" aria-expanded={ouvert} {onclick} title="Voir où l'acheter">
     <span>{aUEC(v[0].prix)}</span><small>{ouvert ? 'Fermer' : v.length > 1 ? `${v.length} offres` : v[0].terminal}</small>
   </button>
-{:else}<span class="c-legende">{prix.etat === 'pret' ? 'Aucun vendeur connu' : prix.etat === 'erreur' ? '—' : '…'}</span>{/if}
+{:else if prix.etat === 'pret'}<span class="c-absent" title="Aucun vendeur connu de UEX" aria-label="Aucun vendeur connu">—</span>
+{:else}<span class="c-absent">{prix.etat === 'erreur' ? '—' : '…'}</span>{/if}
 
 <style>
   .prix { display: inline-flex; flex-direction: column; align-items: flex-end; min-height: 0; padding: 2px 6px; margin: -2px -6px; background: none; box-shadow: none;

@@ -51,7 +51,7 @@
 
 <div class="tableau">
 <Tuile etiquette="Vaisseaux et véhicules" icone="solde" note={tout.length ? `${liste.length} sur ${tout.length}` : null} nue>
-  <div class="defile">
+  <div class="defile c-defile-bas">
     <table class="c-tableau">
       <thead><tr><th>Modèle</th><th>Genre</th><th>Rôle</th><th class="nombre">Louer, un jour</th><th class="nombre">Acheter</th><th></th></tr></thead>
       <tbody>
@@ -62,8 +62,8 @@
             <td><button type="button" class="nom" aria-expanded={ouvert === o.id} onclick={basculer}>{o.nom}{#if o.nom_en}<small>{o.nom_en}</small>{/if}</button></td>
             <td class="doux">{o.genre ? GENRES[o.genre] : '—'}</td>
             <td class="doux">{o.role ?? '—'}</td>
-            <td class="nombre">{#if o.locations.length}<span class="fort">{aUEC(o.locations[0].prix)}</span><small>{offres(o.locations.length, 'loueur')}</small>{:else}<span class="doux">Aucun loueur connu</span>{/if}</td>
-            <td class="nombre">{#if o.achats.length}<span class="fort">{aUEC(o.achats[0].prix)}</span><small>{offres(o.achats.length, 'vendeur')}</small>{:else}<span class="doux">Aucun vendeur connu</span>{/if}</td>
+            <td class="nombre">{#if o.locations.length}<span class="fort">{aUEC(o.locations[0].prix)}</span><small>{offres(o.locations.length, 'loueur')}</small>{:else}<span class="c-absent" title="Aucun loueur connu de UEX" aria-label="Aucun loueur connu">—</span>{/if}</td>
+            <td class="nombre">{#if o.achats.length}<span class="fort">{aUEC(o.achats[0].prix)}</span><small>{offres(o.achats.length, 'vendeur')}</small>{:else}<span class="c-absent" title="Aucun vendeur connu de UEX" aria-label="Aucun vendeur connu">—</span>{/if}</td>
             <td class="nombre"><button type="button" class="petit" onclick={basculer}>{ouvert === o.id ? 'Fermer' : 'Voir où'}</button></td>
           </tr>
           {#if ouvert === o.id}

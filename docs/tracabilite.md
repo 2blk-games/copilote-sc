@@ -9,7 +9,7 @@ C'est le principe des catalogues de logiciels comme [Backstage](https://backstag
 | Objet | Où vit sa fiche | Champs de traçabilité |
 | --- | --- | --- |
 | Fonctionnalité | `fonctionnalite.yaml` dans le dossier du module (une entrée par fonctionnalité) | `cree_pour`, `verifie_pour`, `verifie_le`, `verifie_par`, `depend_de`, `tests`, `cycle` |
-| Règle Game.log | `crates/gamelog/regles/*.yaml` | `vu_en` (versions où la ligne a été observée), `exemple` (ligne réelle anonymisée), `verifie_pour` |
+| Règle Game.log | `crates/gamelog/regles/*.yaml` | `vu_en` (versions où la ligne a été observée ; vide seulement avec `a_confirmer`, qui dit pourquoi), `exemple` (ligne réelle anonymisée), `verifie_pour` |
 | Donnée de patch | Chaque enregistrement de `donnees/patchs/<version>/` | `source`, `lu_le`, `version_jeu`, `confiance` |
 | Guide | En-tête de `connaissance/**/*.md` | `verifie_pour`, `verifie_le`, `sources`, `depend_de` |
 

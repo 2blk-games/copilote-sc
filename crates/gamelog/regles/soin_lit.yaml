@@ -1,0 +1,8 @@
+id: soin_lit
+nom: "Un lit médical soigne une blessure"
+cree_pour: 5.0.0
+vu_en: []
+verifie_pour: 5.0.0
+verifie_le: 2026-12-27
+a_confirmer: "forme donnée par le lecteur de journaux all-slain (github.com/DimmaDont/all-slain), écrite pour le jeu 4.x ; jamais vue en 5.0"
+exemple: "<2026-12-20T10:22:00.000Z> [Notice] <MED BED HEAL> Actor: Joueur (Non-Authoritative CLIENT: Joueur) | [CEntityComponentMedBed::HandleComponentEvent:1] | -> Perform surgery event Success, med bed name: Bed_Single_Medical, vehicle name: none, head: false torso: false leftArm: true rightArm: false leftLeg: false rightLeg: false [Team_ActorFeatures][Actor]"

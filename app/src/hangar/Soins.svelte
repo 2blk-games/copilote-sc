@@ -63,7 +63,7 @@
 
 <div class="tableau">
 <Tuile etiquette="Stylos" icone="coque" note={symptome ? `${liste.length} pour « ${symptome} », le plus léger pour le sang d'abord` : `${liste.length} stylos`} nue>
-  <div class="defile">
+  <div class="defile c-defile-bas">
     <table class="c-tableau">
       <thead><tr><th>Stylo</th><th>Soulage</th><th class="nombre">Taux ajouté</th><th class="nombre">Encore possible</th><th class="nombre">Pris</th><th class="nombre">Prix</th><th></th></tr></thead>
       <tbody>

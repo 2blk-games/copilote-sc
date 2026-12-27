@@ -3,7 +3,7 @@
   // sous un seul titre et une seule rangée d'onglets. Tout est dessiné par l'app (la page v1 n'est plus montée ici).
   import { onMount } from 'svelte';
   import { Onglets } from '@copilote/ui';
-  import { nav } from '../lib/navigation.svelte';
+  import { nav, vueDe } from '../lib/navigation.svelte';
   import { ouvrirMarche } from '../lib/marche.svelte';
   import { tenirSessionTrading } from '../lib/session-trading.svelte';
   import Situation from '../trading/Situation.svelte';
@@ -20,7 +20,7 @@
     { id: 'journal', nom: 'Carnet de ventes' },
     { id: 'doc', nom: 'Méthode' },
   ];
-  const vue = $derived(nav.vues.trading ?? 'routes');
+  const vue = $derived(vueDe('trading', onglets));
   onMount(() => {
     const fermerMarche = ouvrirMarche(), fermerSession = tenirSessionTrading();
     return () => { fermerSession(); fermerMarche(); };

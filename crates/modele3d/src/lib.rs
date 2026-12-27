@@ -8,6 +8,7 @@
 use serde_json::{json, Value};
 
 mod habits;
+mod systemes;
 pub use habits::habiller;
 
 /// Ce qu'il reste après l'allègement.
@@ -277,6 +278,8 @@ struct Groupe {
     normales: Vec<[i8; 4]>,
     images: Vec<[f32; 2]>,
     indices: Vec<u32>,
+    /// Le système du vaisseau auquel appartient chaque sommet (`systemes::SYSTEMES`), 0 pour la coque.
+    systemes: Vec<u8>,
 }
 
 /// Le tampon de sortie : chaque bloc ajouté devient une vue, alignée sur 4 octets.
@@ -348,7 +351,18 @@ impl Sortie {
         let indices = self.acces(
             json!({ "bufferView": v, "componentType": genre, "count": g.indices.len(), "type": "SCALAR" }),
         );
-        json!({ "attributes": { "POSITION": position, "NORMAL": normale, "TEXCOORD_0": image }, "indices": indices, "material": matiere })
+        let mut attributs = json!({ "POSITION": position, "NORMAL": normale, "TEXCOORD_0": image });
+        // Un groupe tout en coque s'en passe : sans la donnée, la carte graphique lit 0.
+        if g.systemes.iter().any(|s| *s > 0) {
+            let v = self.vue(
+                g.systemes.iter().flat_map(|s| [*s, 0, 0, 0]),
+                json!({ "target": 34962, "byteStride": 4 }),
+            );
+            attributs["_SYSTEME"] = json!(self.acces(
+                json!({ "bufferView": v, "componentType": 5121, "count": n, "type": "SCALAR" })
+            ));
+        }
+        json!({ "attributes": attributs, "indices": indices, "material": matiere })
     }
 }
 
@@ -375,6 +389,7 @@ fn boite(groupes: &[(usize, &'static str, Groupe)], total: usize) -> Value {
 pub fn alleger(octets: &[u8]) -> Result<(Vec<u8>, Bilan), String> {
     let s = Source::lire(octets).ok_or("ce n'est pas un modèle .glb lisible")?;
     let places = s.places();
+    let mut reperes = systemes::Reperes::lire(&s.json, &places);
     let vide = Vec::new();
     let tableau = |nom: &str| s.json[nom].as_array().unwrap_or(&vide);
     let (noeuds, maillages, matieres) = (tableau("nodes"), tableau("meshes"), tableau("materials"));
@@ -411,7 +426,8 @@ pub fn alleger(octets: &[u8]) -> Result<(Vec<u8>, Bilan), String> {
     // Où chaque sommet de la pièce en cours a été rangé ; le tour évite de tout effacer entre deux pièces.
     let mut range: Vec<(u32, u32)> = Vec::new();
     let mut tour = 0;
-    for (n, place) in noeuds.iter().zip(&places) {
+    for (i_piece, (n, place)) in noeuds.iter().zip(&places).enumerate() {
+        let systeme = reperes.systeme(i_piece);
         let (Some(place), Some(m)) = (place, indice(&n["mesh"]).and_then(|i| maillages.get(i)))
         else {
             continue;
@@ -473,6 +489,8 @@ pub fn alleger(octets: &[u8]) -> Result<(Vec<u8>, Bilan), String> {
                         range[i] = (tour, g.positions.len() as u32);
                         let (position, normale) = v.poser(i).ok_or("sommet illisible")?;
                         g.positions.push(position);
+                        g.systemes.push(systeme);
+                        reperes.agrandir(i_piece, position);
                         g.normales.push(normale);
                         let image = v.images.as_ref().and_then(|x| x.lire(i));
                         g.images.push(image.unwrap_or_default());
@@ -526,7 +544,7 @@ pub fn alleger(octets: &[u8]) -> Result<(Vec<u8>, Bilan), String> {
     }
 
     let mut json = json!({
-        "asset": { "version": "2.0", "generator": "Copilote SC", "extras": { "boite": boite(&groupes, sommets) } },
+        "asset": { "version": "2.0", "generator": "Copilote SC", "extras": { "boite": boite(&groupes, sommets), "systemes": reperes.json() } },
         "scene": 0,
         "scenes": [{ "nodes": (0..objets.len()).collect::<Vec<_>>() }],
         "nodes": (0..objets.len()).map(|i| json!({ "mesh": i })).collect::<Vec<_>>(),
@@ -764,6 +782,37 @@ mod tests {
         let image = &e["materials"][0]["pbrMetallicRoughness"]["baseColorTexture"]["index"];
         assert_eq!(*image, 0);
         assert_eq!(e["images"].as_array().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn chaque_systeme_garde_ses_pieces_et_sa_place() {
+        // Un propulseur visible, un réacteur sans forme, un rayon tracteur (pas une arme) et la coque.
+        let noeuds = json!([
+            { "name": "coque", "mesh": 0 },
+            { "name": "hardpoint_thruster_main_left", "translation": [10, 0, 0], "children": [2] },
+            { "name": "RSI_Hermes_Thruster_Main", "mesh": 0 },
+            { "name": "hardpoint_power_plant_01", "translation": [0, 5, 0] },
+            { "name": "hardpoint_power_plant_01_hermes", "translation": [0, 5.1, 0] },
+            { "name": "hardpoint_remote_turret", "translation": [0, 0, 9], "children": [6] },
+            { "name": "GRIN_TractorBeam_S2", "mesh": 0 },
+            { "name": "hardpoint_weapon_rack", "translation": [0, 0, 3] },
+        ]);
+        let mut o = modele(noeuds, json!([{}]), json!([piece(0)]));
+        // `modele` met tous les nœuds à la racine : on y laisse seulement ceux qui n'ont pas de parent.
+        let mut s = Source::lire(&o).unwrap();
+        s.json["scenes"][0]["nodes"] = json!([0, 1, 3, 4, 5, 7]);
+        o = ecrire(&s.json, s.bin);
+        let (leger, _) = alleger(&o).unwrap();
+        let s = Source::lire(&leger).unwrap();
+        let i = indice(&s.json["meshes"][0]["primitives"][0]["attributes"]["_SYSTEME"]).unwrap();
+        let v: Vec<f32> = tout::<1>(&s, i).into_iter().flatten().collect();
+        assert_eq!(v, [0., 0., 0., 1., 1., 1., 0., 0., 0.]);
+        assert_eq!(
+            s.json["asset"]["extras"]["systemes"],
+            json!([
+                { "systeme": "thr", "place": [10.5, 0.5, 0.], "taille": 1. },
+                { "systeme": "pwr", "place": [0., 5., 0.], "taille": 0. }])
+        );
     }
 
     #[test]

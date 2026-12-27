@@ -7,7 +7,7 @@
   verifie_par: [tests]
   depend_de:
     telemetrie: [vehicle.state.annunciators, vehicle.state.shields, vehicle.state.health, vehicle.state.flight, vehicle.state.quantum_travel, actor.vitals, actor.state.tracked_contract, actor.state.location]
-    gamelog: [quantum_route, quantum_arrivee, mission_terminee, objectif_nouveau]
+    gamelog: [blessure, soin_lit, quantum_route, quantum_arrivee, mission_terminee, objectif_nouveau]
   tests: [packages/voix/tests/annonces.test.ts]
   notes: "Vérifié par tests sur des états construits à la main. À vérifier en jeu : le bon moment et le nombre d'annonces à chaque niveau."
 - id: voix.commandes

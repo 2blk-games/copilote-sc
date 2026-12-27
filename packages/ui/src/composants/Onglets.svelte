@@ -10,9 +10,26 @@
     nom: string;
     forme?: 'segments' | 'onglets';
   } = $props();
+
+  // Au clavier : les flèches passent au choix voisin, Début et Fin vont aux bouts. Le choix suit le
+  // curseur, comme sur une rangée d'onglets ordinaire, et on ne sort pas de la rangée par les côtés.
+  function touche(e: KeyboardEvent) {
+    const pas = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!pas && e.key !== 'Home' && e.key !== 'End') return;
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    const boutons = [...(e.currentTarget as HTMLElement).querySelectorAll<HTMLButtonElement>('button:not(:disabled)')];
+    const ici = boutons.indexOf(document.activeElement as HTMLButtonElement);
+    if (ici < 0) return;
+    const vers = e.key === 'Home' ? 0 : e.key === 'End' ? boutons.length - 1 : ici + pas;
+    if (vers < 0 || vers >= boutons.length || vers === ici) return;
+    e.preventDefault();
+    boutons[vers].focus();
+    boutons[vers].click();
+  }
 </script>
 
-<div class={['rangee', forme]} role="group" aria-label={nom}>
+<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+<div class={['rangee', forme]} role="group" aria-label={nom} onkeydown={touche}>
   {#each choix as c (c.id)}
     <button type="button" class={{ actif: c.id === actif }} aria-pressed={c.id === actif} onclick={() => onchoisir(c.id)}>{c.nom}</button>
   {/each}

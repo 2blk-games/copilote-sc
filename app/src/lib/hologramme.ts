@@ -6,12 +6,15 @@
 // puis au rouge quand l'état baisse (couleurs de l'identité, packages/ui/src/styles/tokens.css).
 // Aux commandes (cadrage « pose »), le vaisseau est présenté de trois quarts sur un plateau gradué,
 // dans la bulle de son bouclier : une coque alvéolée dont chaque face se vide avec son niveau.
+// Une blessure ou une panne allume sa partie du modèle (`zones`) ; un composant caché sous la coque se voit au travers,
+// par un halo posé à sa vraie place. Le joueur tourne et rapproche le modèle à la souris.
 // Un rendu est cher à construire : `emprunter` le garde d'un écran à l'autre, modèle compris.
 import { echelleActuelle } from './echelle';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { colorer, imagesDe, liberer, type Lisere } from './matieres';
+import { colorer, imagesDe, liberer, zonesEteintes, type Lisere } from './matieres';
+import { marquerCorps, numero, type Gravite, type Zone } from './zonesModele';
 
 // Les morceaux « skinning » de three.js sont inclus : un personnage articulé garde sa pose.
 const vertex = /* glsl */ `
@@ -154,6 +157,16 @@ const GLACIER = '#7fd0ff';
 const POSE = 4.0;
 const PLONGEE_POSE = 0.36;
 
+/** Présentation d'un personnage blessé : presque de face, sans se balancer, pour qu'on suive les étiquettes. */
+const POSE_BLESSE = Math.PI + 0.3;
+/** De l'ambre au rouge, par gravité. */
+const COULEURS_GRAVITE: Record<Gravite, string> = { 1: '#ffa928', 2: '#ff9150', 3: '#ff4d6a' };
+/** Les systèmes logés sous la coque : on les montre par un halo, pas par leurs surfaces. */
+const DEDANS: ReadonlySet<Zone> = new Set<Zone>(['shld', 'pwr', 'cool', 'qdrv', 'radr']);
+
+/** Un point du modèle, à l'écran, en pixels de la toile. */
+export interface Ancre { x: number; y: number }
+
 type Cadrage = 'vaisseau' | 'debout' | 'pose';
 
 export interface OptionsModele {
@@ -191,7 +204,7 @@ export class Hologramme {
   private demande = 0;
   private enCours: { cle: string; fini: Promise<boolean> } | null = null;
   private cle: string | null = null;
-  private lisere: Lisere = { uLisere: { value: new THREE.Color(SAIN) }, uForce: { value: 0.22 } };
+  private lisere: Lisere = { uLisere: { value: new THREE.Color(SAIN) }, uForce: { value: 0.22 }, uZones: { value: zonesEteintes() } };
   private immobile = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   readonly toile = document.createElement('canvas');
   /** L'élément qui affiche le rendu en ce moment. */
@@ -214,7 +227,23 @@ export class Hologramme {
   private niveaux = [1, 1, 1, 1];
   private nombreFaces = 0;
   private impacts: { direction: THREE.Vector3; debut: number }[] = [];
-  /** Appelé quand le cadrage change (modèle chargé, fenêtre redimensionnée) : les étiquettes se replacent. */
+  /** Où se trouve chaque zone : un os du personnage, ou des points fixes du vaisseau. */
+  private os = new Map<Zone, THREE.Object3D>();
+  private places = new Map<Zone, { place: THREE.Vector3; taille: number }[]>();
+  private modele: THREE.Object3D | null = null;
+  private halos: THREE.Group | null = null;
+  private allumees = new Map<Zone, Gravite>();
+  private soleil: THREE.DirectionalLight;
+  private contre: THREE.DirectionalLight;
+  private images = 0;
+  private abime = false;
+  /** Ce que le joueur a ajouté à la souris à l'angle de présentation. */
+  private lacet = 0;
+  private tangage = 0;
+  /** Décalage de l'image quand on s'est rapproché, en pixels de la toile. */
+  private vise = { x: 0, y: 0 };
+  private prise: { x: number; y: number } | null = null;
+  /** Appelé quand le cadrage change (modèle chargé, tourné, fenêtre redimensionnée) : les étiquettes se replacent. */
   surCadrage: (() => void) | null = null;
 
   constructor() {
@@ -223,9 +252,14 @@ export class Hologramme {
     toile.style.cssText = 'display:block;width:100%;height:100%';
     this.rendu = new THREE.WebGLRenderer({ canvas: toile, antialias: true, alpha: true });
     this.rendu.toneMapping = THREE.ACESFilmicToneMapping;
-    const cle = new THREE.DirectionalLight(0xffffff, 3);
-    cle.position.set(3, 6, 5);
-    this.scene.add(cle);
+    // La lumière tourne avec le modèle : ses ombres sont calculées une fois, pas à chaque image.
+    this.rendu.shadowMap.enabled = true;
+    this.rendu.shadowMap.autoUpdate = false;
+    this.soleil = new THREE.DirectionalLight(0xfff4e6, 3);
+    this.soleil.shadow.mapSize.set(2048, 2048);
+    this.soleil.shadow.intensity = 0.8;
+    this.contre = new THREE.DirectionalLight(GLACIER, 1.6);
+    this.souris();
     this.materiau = new THREE.ShaderMaterial({
       vertexShader: vertex,
       fragmentShader: fragment,
@@ -288,8 +322,9 @@ export class Hologramme {
     this.angle += (this.vitesse + this.elanRestant) * dt;
     const k = immobile ? 1 : 1 - Math.exp(-dt * 6);
     this.pivot.scale.setScalar(this.pivot.scale.x + (this.echelleVoulue - this.pivot.scale.x) * k);
-    if (this.cadrage === 'debout') this.pivot.rotation.y = Math.PI + (immobile ? 0.45 : Math.sin(t * this.vitesse) * 0.75);
-    else if (this.cadrage === 'pose') this.pivot.rotation.y = POSE + (immobile ? 0 : Math.sin(t * 0.21) * 0.045);
+    // Tourné par le joueur ou blessé, le personnage cesse de se balancer.
+    if (this.cadrage === 'debout') this.pivot.rotation.y = this.repos() + (immobile || this.lacet || this.allumees.size ? 0 : Math.sin(t * this.vitesse) * 0.75);
+    else if (this.cadrage === 'pose') this.pivot.rotation.y = this.repos() + (immobile || this.lacet ? 0 : Math.sin(t * 0.21) * 0.045);
     else this.pivot.rotation.y = immobile ? 0.6 : this.angle;
     if (this.matieresBulle.length) {
       // les quatre derniers impacts, avec leur âge en secondes (-1 = aucun)
@@ -303,7 +338,11 @@ export class Hologramme {
         });
       }
     }
-    if (!immobile) this.animation?.update(dt * 0.5);
+    if (!immobile && this.animation) {
+      this.animation.update(dt * 0.5);
+      // Le personnage respire à peine : ses ombres suivent de loin.
+      if (this.images++ % 6 === 0) this.rendu.shadowMap.needsUpdate = true;
+    }
     this.rendu.render(this.scene, this.camera);
   };
 
@@ -327,6 +366,11 @@ export class Hologramme {
     liberer(this.pivot);
     this.cle = null;
     this.pivot.clear();
+    this.os.clear();
+    this.places.clear();
+    for (const h of this.halos?.children ?? []) (h as THREE.Sprite).material.dispose();
+    this.modele = this.halos = null;
+    this.recentrer();
     this.pivot.scale.setScalar(1);
     this.echelleVoulue = 1;
     for (const m of this.matieresBulle) m.dispose();
@@ -367,6 +411,7 @@ export class Hologramme {
   private cadrer(modele: THREE.Object3D, cadrage: Cadrage, { centre, dim } = boiteRobuste(modele, cadrage === 'debout' ? 0 : 0.01)) {
     modele.position.sub(centre);
     this.pivot.add(modele);
+    this.modele = modele;
     this.materiau.uniforms.uEchelle.value = Math.max(dim.y, 0.01);
     this.cadrage = cadrage;
     // Le modèle tourne : sa largeur à l'écran peut atteindre sa plus grande dimension au sol.
@@ -380,8 +425,154 @@ export class Hologramme {
       this.poserPlateau();
       this.poserBulle();
     }
+    this.eclairerModele();
+    this.poserZones();
     this.placerCamera();
     this.surCadrage?.();
+  }
+
+  /** L'angle du modèle au repos, souris comprise. */
+  private repos() {
+    const base = this.cadrage === 'pose' ? POSE : this.allumees.size ? POSE_BLESSE : Math.PI + (this.immobile ? 0.45 : 0);
+    return base + this.lacet;
+  }
+
+  /** Lumière principale devant à gauche et au-dessus, contre-jour derrière à droite, réglés sur la taille du modèle. */
+  private eclairerModele() {
+    const r = this.demi.length();
+    const angle = this.cadrage === 'pose' ? POSE : Math.PI;
+    const place = (l: THREE.DirectionalLight, x: number, y: number, z: number) => {
+      l.position.set(x, y, z).normalize().multiplyScalar(r * 2).applyAxisAngle(new THREE.Vector3(0, 1, 0), -angle);
+      this.pivot.add(l, l.target);
+    };
+    place(this.soleil, -0.75, 0.95, 0.8);
+    place(this.contre, 0.9, 0.45, -1);
+    const { shadow } = this.soleil;
+    this.soleil.castShadow = this.cadrage !== 'vaisseau';
+    Object.assign(shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: r * 0.5, far: r * 3.5 });
+    shadow.camera.updateProjectionMatrix();
+    // Un point de la carte d'ombre couvre r/1024 : on décale d'à peine plus, sinon la coque se zèbre.
+    shadow.normalBias = r / 500;
+    shadow.bias = -0.0004;
+    this.rendu.shadowMap.needsUpdate = true;
+  }
+
+  private recentrer() {
+    this.lacet = this.tangage = 0;
+    this.camera.zoom = 1;
+    this.vise = { x: 0, y: 0 };
+  }
+
+  /** Glisser tourne le modèle, la molette le rapproche, un double clic le remet en place. */
+  private souris() {
+    const { toile } = this;
+    const mobile = () => this.cadrage !== 'vaisseau';
+    const bouge = () => { this.placerCamera(); this.sale = true; this.surCadrage?.(); };
+    toile.addEventListener('pointerdown', (e) => {
+      if (!mobile() || e.button !== 0) return;
+      this.prise = { x: e.clientX, y: e.clientY };
+      toile.setPointerCapture(e.pointerId);
+    });
+    toile.addEventListener('pointermove', (e) => {
+      if (!this.prise) return;
+      this.lacet += (e.clientX - this.prise.x) * 0.008;
+      this.tangage = THREE.MathUtils.clamp(this.tangage + (e.clientY - this.prise.y) * 0.005, -0.7, 0.9);
+      this.prise = { x: e.clientX, y: e.clientY };
+      bouge();
+    });
+    for (const fin of ['pointerup', 'pointercancel']) toile.addEventListener(fin, () => (this.prise = null));
+    toile.addEventListener('dblclick', () => { if (mobile()) { this.recentrer(); bouge(); } });
+    toile.addEventListener('wheel', (e) => {
+      if (!mobile()) return;
+      // Dans un écran qui défile, la molette garde son rôle.
+      for (let p = toile.parentElement; p; p = p.parentElement) if (p.scrollHeight > p.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(p).overflowY)) return;
+      e.preventDefault();
+      const zoom = THREE.MathUtils.clamp(this.camera.zoom * Math.exp(-e.deltaY * 0.0012), 1, 6);
+      const k = zoom / this.camera.zoom;
+      // Ce qui est sous le curseur y reste : on s'approche de ce qu'on montre, pas du milieu.
+      const b = toile.getBoundingClientRect();
+      const x = ((e.clientX - b.left) / b.width - 0.5) * toile.clientWidth, y = ((e.clientY - b.top) / b.height - 0.5) * toile.clientHeight;
+      this.vise = zoom === 1 ? { x: 0, y: 0 } : { x: (this.vise.x + x) * k - x, y: (this.vise.y + y) * k - y };
+      this.camera.zoom = zoom;
+      bouge();
+    }, { passive: false });
+  }
+
+  /** Allume des zones du modèle, par gravité ; les autres s'éteignent. */
+  zones(voulues: Map<Zone, Gravite>) {
+    this.allumees = new Map(voulues);
+    this.regler();
+    this.poserZones();
+    this.sale = true;
+    this.surCadrage?.();
+  }
+
+  private poserZones() {
+    const u = this.lisere.uZones.value;
+    for (const v of u) v.set(0, 0, 0, 0);
+    const { halos } = this;
+    if (halos) {
+      for (const h of halos.children) (h as THREE.Sprite).material.dispose();
+      halos.removeFromParent();
+      this.halos = null;
+    }
+    if (!this.modele) return;
+    const groupe = new THREE.Group();
+    const taille = this.demi.length() * 0.16;
+    for (const [zone, gravite] of this.allumees) {
+      const couleur = new THREE.Color(COULEURS_GRAVITE[gravite]);
+      if (!DEDANS.has(zone)) { u[numero(zone)].set(couleur.r, couleur.g, couleur.b, this.places.size ? 1.3 : 0.75 + 0.08 * gravite); continue; }
+      for (const { place } of this.places.get(zone) ?? []) {
+        const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: imageHalo(), color: couleur, blending: THREE.AdditiveBlending, depthTest: false, depthWrite: false, toneMapped: false, transparent: true }));
+        halo.position.copy(place);
+        halo.scale.setScalar(taille);
+        halo.renderOrder = 6;
+        groupe.add(halo);
+      }
+    }
+    if (!groupe.children.length) return;
+    this.halos = groupe;
+    this.modele.add(groupe);
+  }
+
+  /** Où tombent à l'écran les zones demandées. D'un système à plusieurs pièces, une des plus grandes, la plus proche de nous. */
+  ancresZones(zones: Iterable<Zone>): Map<Zone, Ancre> {
+    const ancres = new Map<Zone, Ancre>();
+    if (!this.modele) return ancres;
+    const tourne = this.pivot.rotation.y;
+    this.pivot.rotation.y = this.repos();
+    this.scene.updateMatrixWorld(true);
+    this.camera.updateMatrixWorld();
+    for (const zone of zones) {
+      const os = this.os.get(zone);
+      const points = os ? [os.getWorldPosition(new THREE.Vector3())] : this.grandes(zone).map((p) => this.modele!.localToWorld(p.clone()));
+      const proche = points.sort((a, b) => a.distanceToSquared(this.camera.position) - b.distanceToSquared(this.camera.position))[0];
+      if (proche) ancres.set(zone, this.aLEcran(proche));
+    }
+    this.pivot.rotation.y = tourne;
+    return ancres;
+  }
+
+  private grandes(zone: Zone) {
+    const pieces = this.places.get(zone) ?? [];
+    const seuil = Math.max(0, ...pieces.map((p) => p.taille)) * 0.8;
+    return pieces.filter((p) => p.taille >= seuil).map((p) => p.place);
+  }
+
+  /** Le rectangle que le modèle occupe à l'écran, ses pointes laissées de côté : les étiquettes l'évitent. */
+  emprise(): { x: number; y: number; l: number; h: number } {
+    const repos = new THREE.Matrix4().makeRotationY(this.repos());
+    this.camera.updateMatrixWorld();
+    const { x, y, z } = this.demi;
+    const coins = [-1, 1].flatMap((a) => [-1, 1].flatMap((b) => [-1, 1].map((c) => this.aLEcran(new THREE.Vector3(a * x, b * y, c * z).multiplyScalar(0.85).applyMatrix4(repos)))));
+    const xs = coins.map((p) => p.x), ys = coins.map((p) => p.y);
+    const gauche = Math.min(...xs), haut = Math.min(...ys);
+    return { x: gauche, y: haut, l: Math.max(...xs) - gauche, h: Math.max(...ys) - haut };
+  }
+
+  private aLEcran(point: THREE.Vector3): Ancre {
+    const q = point.project(this.camera);
+    return { x: (q.x * 0.5 + 0.5) * (this.toile.clientWidth || 1), y: (0.5 - q.y * 0.5) * (this.toile.clientHeight || 1) };
   }
 
   /** Le plateau gradué sous le vaisseau : une ellipse au sol, un repère tous les 10°, le nez marqué en clair. */
@@ -468,21 +659,19 @@ export class Hologramme {
 
   /** Où tombent à l'écran les faces du bouclier (avant, arrière, gauche, droite), en pixels de la toile,
    *  vaisseau au repos. Sert à poser les étiquettes et leurs traits de rappel. */
-  ancres(): { x: number; y: number }[] {
+  ancres(): Ancre[] {
     if (this.cadrage !== 'pose') return [];
-    const l = this.toile.clientWidth || 1, h = this.toile.clientHeight || 1;
     const { x: rx, y: ry, z: rz } = this.rayons;
     const points = [new THREE.Vector3(0, ry * 0.15, -rz), new THREE.Vector3(0, ry * 0.15, rz), new THREE.Vector3(-rx, ry * 0.15, 0), new THREE.Vector3(rx, ry * 0.15, 0)];
-    const repos = new THREE.Matrix4().makeRotationY(POSE);
+    const repos = new THREE.Matrix4().makeRotationY(this.repos());
     this.camera.updateMatrixWorld();
-    return points.map((p) => {
-      const q = p.applyMatrix4(repos).multiplyScalar(this.pivot.scale.x || 1).project(this.camera);
-      return { x: (q.x * 0.5 + 0.5) * l, y: (0.5 - q.y * 0.5) * h };
-    });
+    return points.map((p) => this.aLEcran(p.applyMatrix4(repos).multiplyScalar(this.pivot.scale.x || 1)));
   }
 
   /** Recule la caméra jusqu'à ce que le modèle tienne en largeur comme en hauteur. */
   private placerCamera() {
+    const l = this.toile.clientWidth, h = this.toile.clientHeight;
+    if (l && h) this.camera.setViewOffset(l, h, this.vise.x, this.vise.y, l, h);
     const tan = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2));
     if (this.cadrage === 'pose') {
       // la bulle entière doit tenir : sa largeur vue de trois quarts, sa hauteur vue d'au-dessus
@@ -491,9 +680,10 @@ export class Hologramme {
       const large = Math.hypot(rx * c, rz * s) * 1.08;
       const profond = Math.hypot(rx * s, rz * c);
       const haut = ry * Math.cos(PLONGEE_POSE) + profond * Math.sin(PLONGEE_POSE);
-      const d = Math.max(haut / tan, large / (tan * this.camera.aspect)) * 1.04 + profond * 0.55;
+      const d = Math.max(haut / tan, large / (tan * this.camera.aspect)) * 1.02 + profond * 0.38;
       if (!(d > 0)) return;
-      this.camera.position.set(0, d * Math.sin(PLONGEE_POSE), d * Math.cos(PLONGEE_POSE));
+      const plongee = PLONGEE_POSE + this.tangage;
+      this.camera.position.set(0, d * Math.sin(plongee), d * Math.cos(plongee));
       this.camera.near = d / 100;
       this.camera.far = d * 10;
       this.camera.lookAt(0, -ry * 0.06, 0);
@@ -506,7 +696,7 @@ export class Hologramme {
     const hauteur = this.demiHauteur + this.demiLargeur * plongee;
     const d = Math.max(hauteur / tan, this.demiLargeur / (tan * this.camera.aspect)) * marge + this.demiLargeur * 0.5;
     if (!(d > 0)) return;
-    this.camera.position.set(0, d * plongee, d);
+    this.camera.position.set(0, d * plongee, d).applyAxisAngle(new THREE.Vector3(1, 0, 0), -this.tangage);
     this.camera.near = d / 100;
     this.camera.far = d * 10;
     this.camera.lookAt(0, 0, 0);
@@ -543,6 +733,10 @@ export class Hologramme {
     }
     if (demande !== this.demande) { liberer(modele); return false; }
     this.vider();
+    for (const s of (gltf.asset.extras?.systemes ?? []) as { systeme: Zone; place: [number, number, number]; taille: number }[]) {
+      this.places.set(s.systeme, [...(this.places.get(s.systeme) ?? []), { place: new THREE.Vector3(...s.place), taille: s.taille }]);
+    }
+    if (couleurs && !boite) this.os = marquerCorps(modele);
     if (!couleurs) {
       this.habiller(modele, options.masquer);
       if (options.aretes) this.tracerAretes(modele, options.aretes);
@@ -554,7 +748,10 @@ export class Hologramme {
       modele.updateMatrixWorld(true);
     }
     // Une tenue est plus claire et plus près qu'une coque : elle demande moins de lumière.
-    this.rendu.toneMappingExposure = boite ? 1.8 : 0.7;
+    this.rendu.toneMappingExposure = boite ? 1.8 : 0.8;
+    // Moins de lumière d'ambiance et une source plus franche : les volumes et les panneaux se détachent.
+    this.scene.environmentIntensity = boite ? 0.5 : 0.65;
+    this.soleil.intensity = boite ? 4.5 : 3.5;
     this.cadrer(modele, options.cadrage ?? (habille ? 'debout' : 'vaisseau'), boite && { centre: new THREE.Vector3(...boite.centre), dim: new THREE.Vector3(...boite.dim) });
     // Devant une coque peinte, la bulle se fait discrète : on doit voir le vaisseau.
     if (boite && this.matieresBulle[1]) this.matieresBulle[1].uniforms.uGain.value = 0.4;
@@ -634,8 +831,14 @@ export class Hologramme {
   etat(niveau: number | null) {
     const sain = niveau == null || niveau > 0.6;
     this.couleur(sain ? SAIN : niveau > 0.3 ? ATTENTION : DANGER);
-    // Sain, le liseré détache à peine le modèle du fond ; abîmé, il doit se voir.
-    this.lisere.uForce.value = sain ? 0.22 : 1.1;
+    this.abime = !sain;
+    this.regler();
+  }
+
+  /** Sain, le liseré détache à peine le modèle du fond ; abîmé, il se voit, sans couvrir la peinture. Il
+   *  s'efface quand des zones sont allumées : ce sont elles qu'il faut regarder. */
+  private regler() {
+    this.lisere.uForce.value = this.abime ? (this.allumees.size ? 0.3 : 0.7) : 0.22;
   }
 
   couleur(c: string) {
@@ -656,6 +859,25 @@ export class Hologramme {
     this.scene.environment?.dispose();
     this.rendu.dispose();
   }
+}
+
+let halo: THREE.CanvasTexture | null = null;
+/** Le halo d'un composant caché : un cœur net dans un anneau fin, puis une lueur. */
+function imageHalo() {
+  if (halo) return halo;
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const g = c.getContext('2d')!;
+  const lueur = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  for (const [a, o] of [[0, 1], [0.14, 0.9], [0.2, 0.42], [0.5, 0.16], [1, 0]]) lueur.addColorStop(a, `rgba(255,255,255,${o})`);
+  g.fillStyle = lueur;
+  g.fillRect(0, 0, 128, 128);
+  g.strokeStyle = 'rgba(255,255,255,0.8)';
+  g.lineWidth = 3;
+  g.beginPath();
+  g.arc(64, 64, 30, 0, Math.PI * 2);
+  g.stroke();
+  return (halo = new THREE.CanvasTexture(c));
 }
 
 const gardes = new Map<string, { rendu: Hologramme; oubli?: ReturnType<typeof setTimeout> }>();
@@ -704,8 +926,8 @@ function boiteRobuste(modele: THREE.Object3D, ecart: number) {
   return { centre: new THREE.Vector3((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), dim: new THREE.Vector3(x1 - x0, y1 - y0, z1 - z0) };
 }
 
-/** Version du rendu attendue dans l'index (hologrammes.rs) : 2 = vraies couleurs. */
-export const RENDU = 2;
+/** Version du rendu attendue dans l'index (hologrammes.rs) : 2 = vraies couleurs, 3 = systèmes repérés. */
+export const RENDU = 3;
 
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
 

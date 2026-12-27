@@ -67,6 +67,16 @@ describe('annonces', () => {
     expect(v.relever(etat({ vaisseau: vaisseau(), vol: vol({ train: 'sorti' }) }), T + 100, regle())).toEqual([]);
   });
 
+  it('annonce une blessure nouvelle ou aggravée, pas un soin', () => {
+    const b = (gravite: number) => etat({ blessures: [{ partie: 'bras_gauche', gravite, vueLe: T }] });
+    const v = new Veilleur();
+    v.relever(etat({ blessures: [] }), T, regle('normal'));
+    expect(v.relever(b(2), T + 1, regle('normal')).map((d) => d.phrase.complet)).toEqual(['Blessure modérée, bras gauche. Il te faut un lit de classe deux.']);
+    expect(v.relever(b(2), T + 2, regle('normal'))).toEqual([]);
+    expect(v.relever(b(1), T + 3, regle('normal'))).toEqual([]);
+    expect(v.relever(b(3), T + 60_003, regle('normal'))).toHaveLength(1);
+  });
+
   it('se tait au menu et repart de zéro ensuite', () => {
     const v = new Veilleur();
     v.relever(etat({ vaisseau: vaisseau(), vol: vol() }), T, regle());

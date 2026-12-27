@@ -2,7 +2,7 @@
   // Écran Lancement : un bouton prépare tout dans l'ordre. Même gabarit que les autres écrans : la situation
   // en haut, les étapes à gauche, l'étape choisie à droite avec ses gestes.
   import { onMount } from 'svelte';
-  import { Icone, Pastille, type Ton } from '@copilote/ui';
+  import { Icone, Pastille, type Ton, fleches } from '@copilote/ui';
   import { deroule } from '../lancement/deroule.svelte';
   import { lancement } from '../lancement/etat.svelte';
   import { etapes } from '../lancement/etapes';
@@ -65,7 +65,7 @@
   </section>
 
   <div class="deux">
-    <ol aria-label="Étapes du lancement">
+    <ol class="c-defile" {@attach fleches} aria-label="Étapes du lancement">
       {#each lisibles as { e, c, tourne }, i (e.id)}
         {const choisie = $derived(courante?.e.id === e.id)}
         <li>
@@ -100,7 +100,7 @@
             {#if c?.detail}<p>{c.detail}</p>{/if}
             {#if c?.statut === 'a_faire' && e.preparer || c?.corrections?.length}
               <div class="gestes">
-                {#if c?.statut === 'a_faire' && e.preparer}<button type="button" class="principal" disabled={deroule.tourne} onclick={() => deroule.une(e)}>Régler cette étape</button>{/if}
+                {#if c?.statut === 'a_faire' && e.preparer}<button type="button" class="second" disabled={deroule.tourne} onclick={() => deroule.une(e)}>Régler cette étape</button>{/if}
                 {#each c?.corrections ?? [] as k (k.nom)}<button type="button" class={{ danger: k.danger }} disabled={deroule.tourne} onclick={() => deroule.geste(e.id, k.faire)}>{k.nom}</button>{/each}
               </div>
             {/if}

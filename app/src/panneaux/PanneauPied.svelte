@@ -10,7 +10,9 @@
   import { api, type IndexHologrammes } from '../lib/api';
   import { alerteTenue, chargerTenue, maTenue } from '../lib/tenue.svelte';
   import TuileTenue from './TuileTenue.svelte';
-  import { emprunter, RENDU, type Hologramme } from '../lib/hologramme';
+  import { emprunter, RENDU, type Ancre, type Hologramme } from '../lib/hologramme';
+  import { placer } from '../lib/etiquettes';
+  import { classeLit, NOMS_GRAVITES, NOMS_PARTIES } from '@copilote/domaine';
   import { pouls, suivrePouls, tracePouls } from '../lib/pouls.svelte';
 
   // Noms essayés dans le dossier des hologrammes, du plus soigné au plus simple.
@@ -69,6 +71,11 @@
     const r = pret3d.rendu;
     r.corps(0.4);
     rendu = r;
+    const cadre = toile;
+    r.surCadrage = () => {
+      ancres = r.ancresZones(blessures.map((b) => b.partie));
+      taille = { l: cadre.clientWidth, h: cadre.clientHeight };
+    };
     pret = true;
     return () => { pret3d.rendre(); pret = false; charge = null; if (rendu === r) rendu = null; };
   });
@@ -88,6 +95,25 @@
     : modele?.echec ? 'Armure d\'exemple : le modèle de ta tenue n\'a pas pu être généré.'
     : modele?.en_cours ? 'Ta tenue se dessine à partir de ton jeu, quelques secondes…'
     : 'Armure d\'exemple : le modèle de ta tenue n\'est pas encore généré.');
+
+  // Les blessures du Game.log : le jeu nomme la partie et la gravité. Il n'écrit pas toujours qu'une blessure est
+  // soignée : le joueur peut la retirer d'un clic.
+  const blessures = $derived([...etat.blessures].sort((a, b) => b.gravite - a.gravite));
+  const cleBlessures = $derived(blessures.map((b) => `${b.partie}${b.gravite}`).join());
+  let ancres = $state.raw<Map<string, Ancre>>(new Map());
+  let taille = $state({ l: 0, h: 0 });
+  $effect(() => {
+    void cleBlessures;
+    if (silhouette !== 'ok' || !pret) return;
+    untrack(() => rendu?.zones(new Map(blessures.map((b) => [b.partie, b.gravite]))));
+  });
+  const etiquettes = $derived(
+    silhouette === 'ok' && taille.l
+      ? placer(blessures.flatMap((b) => { const a = ancres.get(b.partie); return a && a.x >= 0 && a.y >= 0 && a.x <= taille.l && a.y <= taille.h ? [{ cle: b.partie, ...a }] : []; }), taille, { l: Math.min(148, taille.l * 0.34), h: 64 })
+      : [],
+  );
+  /** Celles qui n'ont pas de place sur la silhouette, ou pas de silhouette du tout. */
+  const enListe = $derived(blessures.filter((b) => silhouette !== 'ok' || !ancres.has(b.partie)));
 
   chargerTenue();
   const alerte = $derived(alerteTenue());
@@ -115,6 +141,7 @@
     if (!p) return null;
     const bas = constantes.filter(([, v]) => v < 0.25).map(([n]) => n.toLowerCase());
     if (bas.length) return { ton: 'danger' as Ton, texte: `${bas.join(', ')} au plus bas` };
+    if (blessures[0]) return { ton: (blessures[0].gravite === 3 ? 'danger' : 'attention') as Ton, texte: blessures.length > 1 ? `${blessures.length} blessures à soigner` : 'une blessure à soigner' };
     if (alerte) return { ton: alerte.ton as Ton, texte: alerte.court };
     const moyen = constantes.filter(([, v]) => v < 0.5).map(([n]) => n.toLowerCase());
     if (moyen.length) return { ton: 'attention' as Ton, texte: `${moyen.join(', ')} à surveiller` };
@@ -155,7 +182,29 @@
 
     <div class="scene">
       <div class="socle" aria-hidden="true"></div>
-      <div bind:this={toile} class={{ toile: true, cache: silhouette !== 'ok' }} role="img" aria-label="Silhouette en armure"></div>
+      <div bind:this={toile} class={{ toile: true, cache: silhouette !== 'ok' }} role="img" aria-label="Silhouette en armure" title="Glisse pour tourner, molette pour rapprocher, double clic pour revenir"></div>
+      {#snippet fiche(b: (typeof blessures)[number])}
+        <b>{NOMS_PARTIES[b.partie]}</b>
+        <span>Blessure {NOMS_GRAVITES[b.gravite]}</span>
+        <small>Lit de classe {classeLit(b)}</small>
+        <button type="button" title="Le jeu n'annonce pas toujours la guérison : retire la blessure ici si tu es soigné." onclick={() => api.blessureSoignee(b.partie)}>Soignée</button>
+      {/snippet}
+      {#if etiquettes.length}
+        <svg class="rappels" viewBox="0 0 {taille.l} {taille.h}" aria-hidden="true">
+          {#each etiquettes as e (e.cle)}
+            {const g = $derived(blessures.find((b) => b.partie === e.cle)?.gravite)}
+            <line class="g{g}" x1={e.ax} y1={e.ay} x2={e.bout} y2={e.y + e.h / 2} />
+            <circle class="g{g}" cx={e.ax} cy={e.ay} r="3.5" />
+          {/each}
+        </svg>
+        {#each etiquettes as e (e.cle)}
+          {const b = $derived(blessures.find((b) => b.partie === e.cle))}
+          {#if b}<div class={['blessure', `g${b.gravite}`, { gauche: e.gauche }]} style:left="{e.x}px" style:top="{e.y}px" style:width="{e.l}px">{@render fiche(b)}</div>{/if}
+        {/each}
+      {/if}
+      {#if enListe.length}
+        <div class="liste">{#each enListe as b (b.partie)}<div class={['blessure', `g${b.gravite}`]}>{@render fiche(b)}</div>{/each}</div>
+      {/if}
       {#if silhouette === 'absente' || silhouette === 'sans3d'}
         <svg class="mannequin" viewBox="0 0 120 300" aria-hidden="true">
           <circle cx="60" cy="30" r="19" />
@@ -259,9 +308,29 @@
   .toile.cache { opacity: 0; }
   .socle { position: absolute; left: 50%; bottom: 3%; width: min(78%, 300px); aspect-ratio: 3.4; transform: translateX(-50%); }
   .socle { border-radius: 50%; border: 1px solid rgba(127, 208, 255, 0.45); background: radial-gradient(closest-side, rgba(127, 208, 255, 0.16), transparent 78%); }
+  .toile { cursor: grab; }
+  .toile:active { cursor: grabbing; }
+
+  /* Une blessure : reliée à la partie touchée, de l'ambre au rouge. */
+  .rappels { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .g1 { --ton: var(--c-attention); }
+  .g2 { --ton: #ff9150; }
+  .g3 { --ton: var(--c-danger); }
+  .rappels line { stroke: var(--ton); stroke-width: 1; opacity: 0.8; }
+  .rappels circle { fill: var(--ton); }
+  .blessure { position: absolute; display: grid; grid-template-columns: 1fr auto; align-content: center; gap: 1px 8px; min-height: 64px; padding: 5px 10px; border-left: 2px solid var(--ton); background: rgba(6, 10, 21, 0.8); }
+  .blessure.gauche { border-left: 0; border-right: 2px solid var(--ton); }
+  .blessure b { grid-column: 1 / -1; font-weight: 600; line-height: 1.15; color: var(--c-texte-fort); }
+  .blessure span { grid-column: 1 / -1; font-size: var(--t-mini); color: var(--ton); white-space: nowrap; }
+  .blessure small { font-size: 0.75rem; color: var(--c-texte-doux); white-space: nowrap; }
+  .blessure button { min-width: 0; min-height: 0; width: auto; height: auto; padding: 0; border: 0; background: none; font: inherit; font-size: 0.75rem; color: var(--c-accent); cursor: pointer; }
+  .blessure button:hover { text-decoration: underline; }
+  .liste { position: absolute; left: 0; right: 0; bottom: 34px; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--e-2); }
+  .liste .blessure { position: static; min-width: 148px; }
   .mannequin { position: absolute; left: 50%; top: 15%; height: 72%; transform: translateX(-50%); fill: none; stroke: var(--c-texte-discret); stroke-width: 1.2; stroke-linejoin: round; opacity: 0.7; }
   .note { position: absolute; left: 6%; right: 6%; top: 0; margin: 0; text-align: center; text-wrap: balance; color: var(--c-texte-doux); font-size: var(--t-petit); }
   .etat { position: absolute; left: 0; right: 0; bottom: -4px; display: flex; justify-content: center; }
+  .etat :global(> *) { background-color: rgba(6, 10, 21, 0.85); }
 
   /* À l'étroit : la silhouette passe au-dessus, les deux colonnes dessous. */
   @container (max-width: 640px) {

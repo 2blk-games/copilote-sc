@@ -10,8 +10,8 @@ use crate::{Evenement, LigneLue};
 
 /// À augmenter quand une règle apprend à lire des lignes qu'elle manquait : l'app relit alors les
 /// anciennes parties. 2 : jeu en français, achats en boutique, objectifs (23 décembre 2026).
-/// 3 : caisses d'un achat de marchandise (24 décembre 2026).
-pub const VERSION_REGLES: u32 = 3;
+/// 3 : caisses d'un achat de marchandise (24 décembre 2026). 4 : morts et blessures (27 décembre 2026).
+pub const VERSION_REGLES: u32 = 4;
 
 struct Regle {
     id: &'static str,
@@ -49,6 +49,20 @@ fn caisses(suite: &str) -> Vec<(f64, u32)> {
 fn objet_reel(c: &Captures, i: usize) -> Option<String> {
     let id = texte(c, i);
     (!(id.len() == 12 && id.starts_with("20000000"))).then_some(id)
+}
+
+/// La partie du corps nommée par le jeu, en anglais ou en français. Les accents peuvent manquer.
+fn partie_du_corps(nom: &str) -> Option<&'static str> {
+    let n = nom.trim().to_lowercase();
+    Some(match n.as_str() {
+        "head" | "tête" | "tete" => "tete",
+        "torso" | "torse" => "torse",
+        "left arm" | "bras gauche" => "bras_gauche",
+        "right arm" | "bras droit" => "bras_droit",
+        "left leg" | "jambe gauche" => "jambe_gauche",
+        "right leg" | "jambe droite" => "jambe_droite",
+        _ => return None,
+    })
 }
 
 /// Préfixe commun des notifications du HUD (une seule ligne par notification ; la ligne
@@ -297,6 +311,49 @@ static REGLES: LazyLock<Vec<Regle>> = LazyLock::new(|| {
                     vaisseau: texte(c, 1),
                 })
             },
+        ),
+        // « Blessure - partie - traitement requis » (`hud_actorStatus_injuryWarning_*` dans les textes du jeu).
+        r(
+            "blessure",
+            MOT_NOTIF,
+            &format!(
+                r#"{NOTIF}(?i:(minor injury|blessure l.g.re)|(moderate injury|blessure (?:moyenne|mod.r.e))|(severe injury|blessure grave)|(?:no injury|aucune blessure)) (?i:detected|d.tect.e)\s*-\s*([^-":]+?)\s*[-":]"#
+            ),
+            |c| {
+                Some(Evenement::Blessure {
+                    partie: partie_du_corps(&texte(c, 4))?,
+                    gravite: (1..=3).find(|i| c.get(*i).is_some()).unwrap_or(0) as u8,
+                })
+            },
+        ),
+        r(
+            "soin_lit",
+            "<MED BED HEAL>",
+            r"<MED BED HEAL>.*Perform surgery event Success,.* head: (true|false) torso: (true|false) leftArm: (true|false) rightArm: (true|false) leftLeg: (true|false) rightLeg: (true|false)",
+            |c| {
+                let parties: Vec<_> = [
+                    "tete",
+                    "torse",
+                    "bras_gauche",
+                    "bras_droit",
+                    "jambe_gauche",
+                    "jambe_droite",
+                ]
+                .into_iter()
+                .enumerate()
+                .filter(|(i, _)| &c[i + 1] == "true")
+                .map(|(_, p)| p)
+                .collect();
+                (!parties.is_empty()).then_some(Evenement::SoinLit { parties })
+            },
+        ),
+        // À la mort, le jeu dresse la liste de ce que le corps laissé derrière portait : une ligne par objet,
+        // une seule pour le corps lui-même.
+        r(
+            "mort",
+            "CSCActorCorpseUtils::PopulateItemPortForItemRecoveryEntitlement",
+            r"PopulateItemPortForItemRecoveryEntitlement\]> Item '[^']*', Recorded data is: Port Name 'Body_ItemPort'",
+            |_| Some(Evenement::Mort),
         ),
         // La tenue portée. Le personnage du menu est annoncé pareil, avec des identifiants à lui :
         // `objet_reel` les écarte. Un `Status[local]` est un aperçu, avant la réponse du serveur.

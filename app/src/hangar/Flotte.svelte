@@ -66,11 +66,11 @@
               {/if}
             </td>
             <td><input type="text" bind:value={l.possede.surnom} onchange={enregistrerFlotte} placeholder="Surnom" maxlength="30" aria-label="Surnom" /></td>
-            <td>{nomRole(l.vaisseau?.role) ?? '—'}</td>
+            <td class="fixe">{nomRole(l.vaisseau?.role) ?? '—'}</td>
             <td class="nombre">{l.vaisseau?.equipage ?? '—'}</td>
             <td class="nombre fort">{l.bilan ? n(l.bilan.dpsPilote) : '—'}</td>
             <td class="nombre">{l.bilan ? n(l.bilan.boucliers.points) : '—'}</td>
-            <td>{lieuDe(l.possede.id) ?? '—'}</td>
+            <td class="fixe">{lieuDe(l.possede.id) ?? '—'}</td>
             <td><input type="text" class="note" bind:value={l.possede.note} onchange={enregistrerFlotte} placeholder="Assurance, où il est rangé, ce qui manque…" maxlength="80" aria-label="Note" /></td>
             <td><button type="button" class="petit" onclick={() => retirer(l.possede)} aria-label="Retirer {l.vaisseau?.nom ?? l.possede.id} de ma flotte">Retirer</button></td>
           </tr>
@@ -93,7 +93,7 @@
   .lien { border: 0; background: none; padding: 0; font: inherit; font-weight: 600; color: var(--c-accent-texte); cursor: pointer; text-align: left; }
   .lien:hover { text-decoration: underline; }
   td input { width: 100%; min-width: 110px; }
-  td input.note { min-width: 340px; }
+  td input.note { min-width: 240px; }
   .lien { margin-right: 8px; }
   th, .lien { white-space: nowrap; }
   .marge { padding: var(--e-4); }

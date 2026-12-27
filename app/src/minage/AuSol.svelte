@@ -3,7 +3,7 @@
   // Les parts par astre viennent des fichiers du jeu (paquet gisements du patch) ; les prix, des relevés UEX
   // déjà lus pour le Trading. En haut les gemmes du mode, à gauche les astres classés, à droite la fiche.
   import { onMount } from 'svelte';
-  import { Onglets, Pastille, formatNombre } from '@copilote/ui';
+  import { Onglets, Pastille, formatNombre, fleches } from '@copilote/ui';
   import { evaluerAstres, gemmesAuSol, normaliser, ouTrouver, prixDeReference, type AstreEvalue, type ModeAuSol, type PaquetGisements } from '@copilote/minage';
   import { allowed, type UexTerminal } from '@copilote/trading';
   import { etat } from '../lib/etat.svelte';
@@ -149,7 +149,7 @@
           {astres.length} planètes et lunes{prix.size ? ', de la plus rentable à la moins rentable' : ''}.
           {#if !prix.size}Sans prix, le classement attend UEX ; les parts restent justes.{/if}
         </p>
-        <ol>
+        <ol class="c-defile" {@attach fleches}>
           {#each astres as a, i (a.zone.id)}
             <li>
               <button type="button" class={['astre', { choisie: courant === a }]} aria-pressed={courant === a} onclick={() => (choisi = a.zone.id)}>

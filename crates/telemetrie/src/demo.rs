@@ -173,13 +173,18 @@ pub fn trame(t: f64, sequence: u64) -> TelemetryStreamResponse {
                 annunciators: Some(VehicleAnnunciator {
                     pwr: ann(false),
                     wpn: ann(false),
-                    thr: ann(false),
+                    // Touché au moteur en fin de combat, réparé avant l'arrivée.
+                    thr: if (79.0..90.0).contains(&t) {
+                        V::MinorOn as i32
+                    } else {
+                        ann(false)
+                    },
                     shld: if combat {
                         V::MinorOn as i32
                     } else {
                         ann(false)
                     },
-                    cool: ann(false),
+                    cool: ann((80.0..88.0).contains(&t)),
                     qdrv: ann(false),
                     radr: ann(false),
                     prox: ann(t < 33.0),
