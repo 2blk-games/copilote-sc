@@ -8,7 +8,7 @@
     "Descends du vaisseau : le bleu d'origine doit revenir après quelques secondes.",
     "Si tu utilises le HUD ou le téléphone, vérifie qu'ils prennent la même couleur."
   ],
-  "pr": null,
+  "pr": 64,
   "idee": "couleurs-constructeur",
   "entre_le": "2026-12-27",
   "version_test": null,

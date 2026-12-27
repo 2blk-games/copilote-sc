@@ -8,7 +8,7 @@
     "Clique « Ne plus me parler de la… » : le signal sous l'étape doit disparaître et ne pas revenir en rouvrant l'app.",
     "Si tu veux ne plus chercher du tout, coupe « Suivre les versions de Joystick Gremlin et de HidHide » dans Paramètres › Fonctions."
   ],
-  "pr": null,
+  "pr": 64,
   "idee": "versions-des-outils",
   "entre_le": "2026-12-27",
   "version_test": null,
