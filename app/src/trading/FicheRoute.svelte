@@ -66,7 +66,7 @@
       {#if !x.demKnown}<Pastille ton="neutre">Demande inconnue à l'arrivée</Pastille>{/if}
     </div>
     {#if onprendre && !prise}
-      <button type="button" class="principal prendre" onclick={onprendre}>Prendre cette route</button>
+      <button type="button" class="second prendre" onclick={onprendre}>Prendre cette route</button>
     {/if}
   </header>
 

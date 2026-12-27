@@ -60,7 +60,7 @@
 
 <div class="tableau">
 <Tuile etiquette="Armes de vaisseau" icone="armes" note={`${liste.length} arme${liste.length > 1 ? 's' : ''}`} nue>
-  <div class="defile">
+  <div class="defile c-defile-bas">
     <table class="c-tableau">
       <thead><tr><th>Arme</th><th>Taille</th><th>Tir</th><th>Dégâts</th><th class="nombre">Dég./s</th><th class="barre"></th><th class="nombre">Par tir</th><th class="nombre">Tirs/s</th><th class="nombre">Portée</th><th class="nombre">Vitesse</th><th class="nombre">Munitions</th><th class="nombre">Prix</th></tr></thead>
       <tbody>
@@ -68,8 +68,8 @@
           <tr>
             <td><span class="nom">{nomAffiche(a)}</span>{#if a.nom_fr && a.nom_fr !== a.nom}<span class="c-legende"> {a.nom}</span>{/if}{#if a.propre} <span class="c-etiq">Propre à un vaisseau</span>{/if}</td>
             <td>T{a.taille}</td>
-            <td>{MODES[a.mode]}{a.plombs ? `, ${a.plombs} plombs` : ''}{a.salve ? ` de ${a.salve}` : ''}</td>
-            <td>{GENRES_DEGATS[genrePrincipal(a) ?? ''] ?? '—'}</td>
+            <td class="fixe">{MODES[a.mode]}{a.plombs ? `, ${a.plombs} plombs` : ''}{a.salve ? ` de ${a.salve}` : ''}</td>
+            <td class="fixe">{GENRES_DEGATS[genrePrincipal(a) ?? ''] ?? '—'}</td>
             <td class="nombre fort">{n(dps(a))}</td>
             <td class="barre"><div class="c-barre" style="--p:{((dps(a) ?? 0) / maxi) * 100}"><i></i></div></td>
             <td class="nombre">{n(alpha(a))}</td>

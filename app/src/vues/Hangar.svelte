@@ -1,8 +1,9 @@
 <script lang="ts">
   // Écran Hangar : l'équipement de combat d'un vaisseau (celui du jeu, puis le tien), le comparateur d'armes, le comparateur de vaisseaux,
   // le voyage quantique, ce qui s'achète et se loue, ta flotte, et l'équipement à pied (armes, armures, soins, vivres). Les chiffres viennent des fiches du jeu du patch ; rien n'est réglé dans le jeu depuis ici.
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import { Onglets, formatJour } from '@copilote/ui';
+  import { nav } from '../lib/navigation.svelte';
   import { armurerie, chargerArmurerie, chargerArsenal, chargerSoins, chargerVivres, hangar, maFlotte, regard, soins, vivres } from '../lib/hangar.svelte';
   import Equipement from '../hangar/Equipement.svelte';
   import Armes from '../hangar/Armes.svelte';
@@ -38,6 +39,16 @@
     { id: 'soins', nom: 'Soins' },
     { id: 'vivres', nom: 'Vivres' },
   ]);
+  // La vue du Hangar est retenue comme celles des autres écrans ; une vue retirée depuis ramène à l'équipement.
+  // Dans les deux sens : un retour en arrière change la vue retenue, et le Hangar la suit.
+  $effect(() => {
+    const v = nav.vues.hangar;
+    if (v && v !== untrack(() => regard.vue) && onglets.some((o) => o.id === v)) regard.vue = v;
+  });
+  $effect(() => {
+    if (!onglets.some((o) => o.id === regard.vue)) regard.vue = 'equipement';
+    nav.vues.hangar = regard.vue;
+  });
 </script>
 
 <div class="ecran">

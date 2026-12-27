@@ -58,7 +58,7 @@
         </p>
         <div class="tri"><span class="c-legende">Classer par</span><ListeDeroulante nom="Classer par" choix={TRIS} value={r.sort ?? 'eph'} onchange={(id) => { r.sort = id; enregistrerTrading(); }} /></div>
       </div>
-      <ol>
+      <ol class="c-defile">
         {#each lignes as { x, c, prise }, i (cle(x))}
           <li>
             <button type="button" class={['route', tonChance(x.conf), { choisie: courante === x, prise }]} aria-pressed={courante === x} onclick={() => (choisie = cle(x))}>

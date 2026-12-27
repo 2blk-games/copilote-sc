@@ -59,7 +59,7 @@
   </div>
 {:else}
   <div class="actions">
-    <div class="choix" role="group" aria-label="Familles d'actions">
+    <div class="choix c-defile-ligne" role="group" aria-label="Familles d'actions">
       {#each choix as c (c.id)}<button type="button" class={{ actif: c.id === actif }} aria-pressed={c.id === actif} onclick={() => (choisi = c.id)}>{c.nom}</button>{/each}
     </div>
     {#if actif === 'energie-vaisseau'}
@@ -71,7 +71,7 @@
         <p>Pour répartir la puissance, garde les touches du jeu : il ne l'ouvre pas aux applis.</p>
       </div>
     {:else}
-      <div class="grille t-defile">
+      <div class="grille t-defile c-defile">
         {#each elements as x ('variantes' in x ? `groupe/${x.base}` : x.nom)}
           {#if 'variantes' in x}
             <section class={['groupe', { large: large(x) }]}>

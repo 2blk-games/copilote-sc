@@ -7,13 +7,16 @@
   import { api } from '../lib/api';
   import { chargerPlans, donnees, joueur, mesPlans, plansInconnus, relireRecus } from '../lib/plans.svelte';
   import { prendreFiche } from '../lib/demande.svelte';
+  import { nav, vueDe } from '../lib/navigation.svelte';
   import Gains from '../plans/Gains.svelte';
   import VuePlans from '../plans/VuePlans.svelte';
   import VueWikelo from '../plans/VueWikelo.svelte';
   import VueChasse from '../plans/VueChasse.svelte';
   import VueRangs from '../plans/VueRangs.svelte';
 
-  let vue = $state('plans');
+  // La vue ouverte est retenue avec celles des autres écrans : on la retrouve en revenant sur Plans.
+  const VUES = [{ id: 'plans' }, { id: 'wikelo' }, { id: 'chasse' }, { id: 'rangs' }];
+  const vue = $derived(vueDe('plans', VUES));
   let choisi = $state<string | null>(null);
   let message = $state('');
   let occupe = $state(false);
@@ -31,7 +34,7 @@
     { id: 'plans', nom: 'Plans' }, { id: 'wikelo', nom: 'Wikelo' },
     { id: 'chasse', nom: mesPlans.chasse.length ? `Ma chasse (${mesPlans.chasse.length})` : 'Ma chasse' }, { id: 'rangs', nom: 'Mes rangs' },
   ]);
-  function ouvrir(id: string) { choisi = id; vue = 'plans'; }
+  function ouvrir(id: string) { choisi = id; nav.vues.plans = 'plans'; }
   let echange = $state<string | null>(null);
   // Une fiche demandée par la recherche rapide : un plan, ou un échange de Wikelo (par son rang).
   $effect(() => {
@@ -40,7 +43,7 @@
     if (!f) return;
     untrack(() => {
       const rang = /^contrat:wikelo-(\d+)$/.exec(f)?.[1];
-      if (rang) { echange = d.cat.paquet.wikelo[Number(rang)]?.ids[0] ?? null; vue = 'wikelo'; } else ouvrir(f.replace(/^plan:/, ''));
+      if (rang) { echange = d.cat.paquet.wikelo[Number(rang)]?.ids[0] ?? null; nav.vues.plans = 'wikelo'; } else ouvrir(f.replace(/^plan:/, ''));
     });
   });
 
@@ -64,7 +67,7 @@
 <div class="ecran">
   <header>
     <h1>Plans et récompenses</h1>
-    <Onglets nom="Vues" choix={onglets} actif={vue} onchoisir={(id: string) => (vue = id)} />
+    <Onglets nom="Vues" choix={onglets} actif={vue} onchoisir={(id: string) => (nav.vues.plans = id)} />
     <div class="droite">
       {#if message}<span class="c-legende" role="status">{message}</span>{/if}
       {#if d}<span class="acquis"><b class="c-n3">{acquis}</b> plans acquis</span>{/if}

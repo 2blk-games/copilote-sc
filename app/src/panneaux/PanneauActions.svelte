@@ -94,7 +94,7 @@
         {/each}
       </nav>
 
-      <div class="liste">
+      <div class="liste c-defile">
         {#if recherche.trim()}<p class="titre-liste">{visibles.length} action{visibles.length > 1 ? 's' : ''} pour « {recherche.trim()} »</p>{/if}
         {#each groupes as [groupe, liste] (groupe)}
           <section>
@@ -138,8 +138,10 @@
   .famille { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; min-height: 40px; padding: 0 12px; border-radius: var(--r-moyen); background: none; box-shadow: none; text-align: left; color: var(--c-texte); font-weight: 500; }
   .famille:hover { background: var(--c-voile); }
   .famille b { min-width: 2em; padding: 1px 7px; border-radius: var(--r-petit); background: var(--c-creux); color: var(--c-texte-doux); font-size: var(--t-legende); font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
-  .famille.choisie { background: var(--c-accent); color: var(--c-sur-accent); font-weight: 650; }
-  .famille.choisie b { background: rgba(4, 18, 30, 0.2); color: var(--c-sur-accent); }
+  /* La famille ouverte porte le voyant des listes de l'app : l'aplat glacier reste au bouton principal. */
+  .famille.choisie { background: var(--c-accent-fond); box-shadow: inset 2px 0 0 var(--c-accent); color: var(--c-texte-fort); font-weight: 600; }
+  .famille.choisie svg { color: var(--c-accent); }
+  .famille.choisie b { background: rgba(127, 208, 255, 0.16); color: var(--c-accent-texte); }
 
   .liste { min-height: 0; overflow: auto; padding: 1px 6px 1px 1px; min-width: 0; display: flex; flex-direction: column; gap: var(--e-4); }
   .titre-liste { margin: 0; color: var(--c-texte-doux); }

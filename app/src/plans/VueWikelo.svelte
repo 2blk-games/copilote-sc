@@ -22,7 +22,7 @@
     <Onglets nom="Type de récompense" actif={genre} onchoisir={(id: string) => (genre = id as typeof genre)}
       choix={[{ id: 'tous', nom: 'Tout' }, { id: 'vaisseau', nom: 'Vaisseaux' }, { id: 'objet', nom: 'Équipement' }]} />
     <p class="c-legende compte" role="status">{liste.length} échange{liste.length > 1 ? 's' : ''}</p>
-    <ul class="liste">
+    <ul class="liste c-defile">
       {#each liste as x (x.ids[0])}
         <li><button type="button" class={{ ligne: true, choisie: x === w }} aria-current={x === w} onclick={() => (choisi = x.ids[0])}>
           <span class="noms"><b>{titreDe(x)}</b><small>{(x.objets ?? []).map(nomDe).join(', ') || 'Récompense non précisée'}</small></span>

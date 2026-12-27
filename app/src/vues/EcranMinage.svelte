@@ -3,12 +3,12 @@
   // sur quel astre et où le vendre.
   import { Onglets, formatJour } from '@copilote/ui';
   import { paquet } from '../lib/minage.svelte';
-  import { nav } from '../lib/navigation.svelte';
+  import { nav, vueDe } from '../lib/navigation.svelte';
   import Minage from '../modules/Minage.svelte';
   import AuSol from '../minage/AuSol.svelte';
 
   const onglets = [{ id: 'casse', nom: 'Casse de roche' }, { id: 'pied', nom: 'À pied et au ROC' }];
-  const vue = $derived(nav.vues.minage ?? 'casse');
+  const vue = $derived(vueDe('minage', onglets));
 </script>
 
 <div class="ecran">

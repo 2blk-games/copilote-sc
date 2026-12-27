@@ -65,7 +65,7 @@
   </section>
 
   <div class="deux">
-    <ol aria-label="Étapes du lancement">
+    <ol class="c-defile" aria-label="Étapes du lancement">
       {#each lisibles as { e, c, tourne }, i (e.id)}
         {const choisie = $derived(courante?.e.id === e.id)}
         <li>

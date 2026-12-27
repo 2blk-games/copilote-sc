@@ -149,7 +149,7 @@
           {astres.length} planètes et lunes{prix.size ? ', de la plus rentable à la moins rentable' : ''}.
           {#if !prix.size}Sans prix, le classement attend UEX ; les parts restent justes.{/if}
         </p>
-        <ol>
+        <ol class="c-defile">
           {#each astres as a, i (a.zone.id)}
             <li>
               <button type="button" class={['astre', { choisie: courant === a }]} aria-pressed={courant === a} onclick={() => (choisi = a.zone.id)}>
