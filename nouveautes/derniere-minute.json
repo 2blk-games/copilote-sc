@@ -7,7 +7,7 @@
     "En jeu, télémétrie allumée, clique « Garder la minute passée » après quelques manœuvres : la vitesse et les boucliers correspondent-ils à ce que tu as fait ?",
     "À ta prochaine perte ou mort, clique « Revoir » dans la bulle : est-ce bien ce qui s'est passé, et l'heure est-elle juste ?"
   ],
-  "pr": null,
+  "pr": 67,
   "idee": "derniere-minute",
   "entre_le": "2026-12-27",
   "version_test": null,

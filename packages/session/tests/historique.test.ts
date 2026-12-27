@@ -99,3 +99,18 @@ describe('ce qui rapporte et records', () => {
     expect(records([])).toEqual([]);
   });
 });
+
+describe('la soirée du 23 décembre 2026', () => {
+  it('compte la partie, son petit achat et ses deux sauts', () => {
+    const m = (n: number) => J0 + n * MIN;
+    const p = lire([
+      ev(m(0), 'entree_univers'), ev(m(1), 'solde', { aUEC: 1_053_565, ecart: null }), ev(m(27), 'saut_quantique', { vaisseau: 'DRAK_Clipper', duree_s: 29 }),
+      ev(m(29), 'contrat_accepte', { mission_id: 'm', titre: 'Très Faim' }), ev(m(32), 'achat_boutique', { article: 'Drink_bottle_smoothie_01_a', prix: 7 }), ev(m(32), 'solde', { aUEC: 1_053_558, ecart: -7 }),
+      ev(m(39), 'quantum_arrivee', { vaisseau: 'DRAK_Clipper' }), ev(m(39), 'saut_quantique', { vaisseau: 'DRAK_Clipper', duree_s: 40 }), ev(m(39), 'saut_quantique', { vaisseau: 'DRAK_Clipper', duree_s: 0 }),
+      ev(m(42), 'mission_terminee', { mission_id: 'm', issue: 'Complete' }),
+    ]);
+    expect(totaliser(p)).toMatchObject({ parties: 1, dureeS: 42 * 60, net: -7, missions: 1, sauts: 2, morts: 0 });
+    // Une partie à perte ne fait pas un record de gain.
+    expect(records(p).map((r) => r.id)).toEqual(['longue', 'missions', 'saut']);
+  });
+});
