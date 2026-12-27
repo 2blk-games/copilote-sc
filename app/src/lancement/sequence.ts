@@ -33,7 +33,7 @@ export interface Etape {
   /** Regarde sans rien changer sur le PC. */
   verifier: () => Promise<Constat>;
   /** Règle l'étape. Peut être rejouée sans dégât. N'envoie rien au jeu et n'écrit jamais dans ses fichiers :
-   *  un réglage du jeu est un geste à part, dans les corrections (ADR 0035). */
+   *  un réglage du jeu est un geste à part, dans les corrections (ADR 0036). */
   preparer?: () => Promise<unknown>;
   /** Préparée aussi quand elle est déjà prête, si le joueur vient de cliquer : il attend de voir le résultat. */
   memePrete?: boolean;

@@ -392,7 +392,7 @@
     fichiers_jeu: [user/client/0/Profiles/default/actionmaps.xml]
     donnees: [commandes.json, suivi_visage.json]
   tests: [app/tests/lancement.test.ts, app/src-tauri/src/lancement.rs, app/src-tauri/src/hidhide.rs]
-  notes: "ADR 0017 et 0035 : aucune étape n'écrit dans les fichiers du jeu, chacune peut être laissée de côté (tests et images le 27/12). Options de Joystick Gremlin (R14.3, R15, 16.2) et sortie de HidHideCLI relevées dans leur code source, pas sur un PC. Vu chez Nate le 23/12 (essai 167) : HidHide, vJoy, commandes et lanceur lus correctement ; faux « 2 sticks sur 3 » corrigé ensuite, revérifié par tests. À vérifier : ouverture de Gremlin par l'app et essai en bougeant les sticks."
+  notes: "ADR 0017 et 0036 : aucune étape n'écrit dans les fichiers du jeu, chacune peut être laissée de côté (tests et images le 27/12). Options de Joystick Gremlin (R14.3, R15, 16.2) et sortie de HidHideCLI relevées dans leur code source, pas sur un PC. Vu chez Nate le 23/12 (essai 167) : HidHide, vJoy, commandes et lanceur lus correctement ; faux « 2 sticks sur 3 » corrigé ensuite, revérifié par tests. À vérifier : ouverture de Gremlin par l'app et essai en bougeant les sticks."
 - id: app.outils_du_joueur
   nom: Choix du premier démarrage (joysticks, webcam, voix) qui retire de l'app ce qui ne sert pas au joueur
   cycle: experimental
@@ -412,7 +412,7 @@
   verifie_par: [tests]
   depend_de: {}
   tests: [app/tests/memoire.test.ts, app/tests/outils.test.ts, app/src-tauri/src/memoire.rs, app/src-tauri/src/config.rs]
-  notes: "ADR 0035. Vérifié par tests et en images. À vérifier sous Windows : choix repris après une mise à jour, jeu trouvé par le journal du lanceur RSI."
+  notes: "ADR 0036. Vérifié par tests et en images. À vérifier sous Windows : choix repris après une mise à jour, jeu trouvé par le journal du lanceur RSI."
 - id: telephone.panneau
   nom: Panneau tactile sur un téléphone du réseau local (pages qui suivent la situation, actions, mission, minuteurs), écran tenu allumé
   cycle: experimental

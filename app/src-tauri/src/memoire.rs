@@ -1,4 +1,4 @@
-//! Ce que le joueur a choisi, gardé en double dans `preferences.json`, à côté de `config.json` (ADR 0035).
+//! Ce que le joueur a choisi, gardé en double dans `preferences.json`, à côté de `config.json` (ADR 0036).
 //!
 //! L'interface range ses choix dans le stockage de la vue web, que Windows n'écrit sur le disque qu'au
 //! bout de quelques secondes : une app fermée ou mise à jour juste après un réglage pouvait le perdre.

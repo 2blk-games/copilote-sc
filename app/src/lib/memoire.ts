@@ -1,4 +1,4 @@
-// Les choix du joueur, gardés en double (ADR 0035). La vue web range tout dans son stockage local, qu'elle
+// Les choix du joueur, gardés en double (ADR 0036). La vue web range tout dans son stockage local, qu'elle
 // n'écrit sur le disque qu'au bout de quelques secondes : fermer l'app ou la mettre à jour juste après un
 // réglage pouvait le perdre. Chaque choix part donc aussi, tout de suite, dans `preferences.json`.
 import { invoke } from './pont';

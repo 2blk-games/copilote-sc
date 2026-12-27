@@ -1,4 +1,4 @@
-# 0035 · Tout est facultatif, retenu, et rien n'est réécrit dans le jeu sans un clic
+# 0036 · Tout est facultatif, retenu, et rien n'est réécrit dans le jeu sans un clic
 
 Statut : acceptée (27 décembre 2026, demande de Nate : « que tout soit paramétrable, et que rien ne soit obligatoire et que rien ne soit reforcé dans les systèmes du jeu à chaque fois », conception laissée à Claude)
 

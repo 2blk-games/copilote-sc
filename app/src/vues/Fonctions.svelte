@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Paramètres › Fonctions (ADR 0035) : tout ce qui s'allume ou se coupe dans le Copilote, au même endroit.
+  // Paramètres › Fonctions (ADR 0036) : tout ce qui s'allume ou se coupe dans le Copilote, au même endroit.
   // Chaque case agit et se retient tout de suite.
   import { onMount } from 'svelte';
   import { lancement } from '../lancement/etat.svelte';
