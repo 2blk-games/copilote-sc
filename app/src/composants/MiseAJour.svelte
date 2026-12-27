@@ -1,17 +1,13 @@
 <script lang="ts">
   // Propose la nouvelle version au lancement (ADR 0010). Rien ne s'installe sans le clic du joueur.
   import { onMount } from 'svelte';
-  import { relaunch } from '@tauri-apps/plugin-process';
   import { nomVersion } from '../lib/version';
   import { reglages } from '../lib/reglages.svelte';
-  import { majTrouvee, verifierMaj, version } from '../lib/version.svelte';
+  import { installer, majTrouvee, verifierMaj, version } from '../lib/version.svelte';
 
-  let etape = $state<'propose' | 'telecharge' | 'erreur'>('propose');
-  let recu = $state(0);
-  let total = $state(0);
   const maj = $derived(majTrouvee());
-  const retour = $derived(version.etat.genre === 'disponible' && !!version.etat.retour);
-  const ferme = $derived(version.bulleFermee);
+  const pose = $derived(version.installation);
+  const pct = $derived(Math.round((pose?.part ?? 0) * 100));
 
   onMount(() => {
     if (!reglages.auto.maj) return;
@@ -19,40 +15,24 @@
     const t = setTimeout(verifierMaj, 4000);
     return () => clearTimeout(t);
   });
-
-  async function installer() {
-    if (!maj) return;
-    etape = 'telecharge';
-    try {
-      await maj.downloadAndInstall((ev) => {
-        if (ev.event === 'Started') total = ev.data.contentLength ?? 0;
-        else if (ev.event === 'Progress') recu += ev.data.chunkLength;
-      });
-      await relaunch();
-    } catch (e) {
-      console.error(e);
-      etape = 'erreur';
-    }
-  }
-  const pct = $derived(total ? Math.min(100, Math.round((recu / total) * 100)) : 0);
 </script>
 
-{#if maj && !ferme}
+{#if (maj || pose) && !version.bulleFermee}
   <aside class="maj" role="status">
-    {#if etape === 'propose'}
-      <p><strong>{retour ? `Revenir à la version publique ${maj.version}` : `Version ${nomVersion(maj.version)} disponible`}</strong> <span>(tu as la {nomVersion(maj.currentVersion)})</span></p>
-      {#if maj.body}<p class="notes">{maj.body}</p>{/if}
-      <div class="boutons">
-        <button type="button" class="principal" onclick={installer}>{retour ? 'Revenir' : 'Mettre à jour'}</button>
-        <button type="button" onclick={() => (version.bulleFermee = true)}>Plus tard</button>
-      </div>
-    {:else if etape === 'telecharge'}
-      <p><strong>Téléchargement de la {nomVersion(maj.version)}</strong> {total ? pct + ' %' : ''}</p>
+    {#if pose?.echec}
+      <p><strong>L'installation a échoué.</strong> Rien n'a changé. Réessaie plus tard.</p>
+      <div class="boutons"><button type="button" onclick={() => (version.bulleFermee = true)}>Fermer</button></div>
+    {:else if pose}
+      <p><strong>Téléchargement de la {nomVersion(pose.version)}</strong> {pct ? pct + ' %' : ''}</p>
       <div class="c-barre" role="progressbar" aria-label="Téléchargement" aria-valuemin="0" aria-valuemax="100" aria-valuenow={pct} style:--p={pct}><i></i></div>
       <p class="notes">L'app se relance toute seule une fois installée.</p>
-    {:else}
-      <p><strong>La mise à jour a échoué.</strong> Réessaie plus tard.</p>
-      <div class="boutons"><button type="button" onclick={() => (version.bulleFermee = true)}>Fermer</button></div>
+    {:else if maj}
+      <p><strong>Version {nomVersion(maj.version)} disponible</strong> <span>(tu as la {nomVersion(maj.currentVersion)})</span></p>
+      {#if maj.body}<p class="notes">{maj.body}</p>{/if}
+      <div class="boutons">
+        <button type="button" class="principal" onclick={installer}>Mettre à jour</button>
+        <button type="button" onclick={() => (version.bulleFermee = true)}>Plus tard</button>
+      </div>
     {/if}
   </aside>
 {/if}

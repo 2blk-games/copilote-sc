@@ -5,7 +5,8 @@
   import VersionApp from '../composants/VersionApp.svelte';
   import { apportsDe, NOUVEAUTES, ranger, TABLEAU, type Nouveaute } from '../lib/nouveautes';
   import { reglages } from '../lib/reglages.svelte';
-  import { choisirEssais, revenirPublique, version } from '../lib/version.svelte';
+  import { nomVersion } from '../lib/version';
+  import { changerCanal, confirmerPublique, occupee, version } from '../lib/version.svelte';
 
   const essais = $derived(reglages.versionsTest === true);
   const enEssai = $derived(version.construction.canal === 'essai');
@@ -21,11 +22,29 @@
 <div class="colonnes">
   <div>
     <VersionApp />
-    <section aria-label="Versions de test">
-      <h2>Versions de test</h2>
-      <label class="case"><input type="checkbox" checked={essais} disabled={version.etat.genre === 'verification'} onchange={(ev) => choisirEssais(ev.currentTarget.checked)} /> Recevoir les versions de test</label>
-      <p class="doux">Elles apportent les nouveautés avant tout le monde, avec des défauts possibles. La version publique ne reçoit que ce qui a été confirmé. Tes réglages et ton journal servent aux deux, et une copie en est gardée à ton premier passage en test.</p>
-      {#if enEssai}<button type="button" disabled={version.etat.genre === 'verification'} onclick={revenirPublique}>Revenir à la version publique</button>{/if}
+    <section aria-label="Version suivie">
+      <h2>Version suivie</h2>
+      <div class="canaux">
+        <button type="button" aria-pressed={!essais} disabled={occupee()} onclick={() => { if (essais || enEssai) void changerCanal(false); }}><strong>Publique</strong><span class="doux">Ce qui a été essayé et confirmé.</span></button>
+        <button type="button" aria-pressed={essais} disabled={occupee()} onclick={() => { if (!essais) void changerCanal(true); }}><strong>Test</strong><span class="doux">Les nouveautés avant tout le monde, avec des défauts possibles.</span></button>
+      </div>
+      <div role="status">
+        {#if version.aConfirmer}
+          <p class="c-ton-attention">La version publique actuelle, la {version.aConfirmer}, n'a pas encore ce bouton. Pour revenir en test, il faudra réinstaller à la main.</p>
+          <div class="gestes">
+            <button type="button" onclick={confirmerPublique}>Passer quand même en publique</button>
+            <button type="button" class="lien" onclick={() => (version.aConfirmer = null)}>Rester en test</button>
+          </div>
+        {:else if version.installation && !version.installation.echec}
+          <p>Installation de la {nomVersion(version.installation.version)}. L'app va se fermer, puis se rouvrir toute seule.</p>
+        {:else if version.etat.genre === 'verification'}
+          <p class="doux">Recherche de la version…</p>
+        {:else if essais && !enEssai && version.etat.genre === 'a_jour'}
+          <p>La version publique est la plus récente pour l'instant. La prochaine version de test te sera proposée ici.</p>
+        {:else}
+          <p class="doux">Clique sur l'autre : elle se télécharge, s'installe et l'app se rouvre. Tes réglages et ton journal te suivent dans les deux sens.</p>
+        {/if}
+      </div>
     </section>
   </div>
   <div>
@@ -83,7 +102,11 @@
   .avis button { white-space: nowrap; }
   h2 { font-size: var(--t-fort); margin: 0 0 var(--e-2); }
   .doux { color: var(--c-texte-doux); font-weight: 400; }
-  .case { display: flex; align-items: center; gap: var(--e-3); min-height: var(--cible, 44px); cursor: pointer; }
+  .canaux { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e-3); margin-bottom: var(--e-3); }
+  .canaux button { display: grid; gap: 4px; align-content: start; justify-items: start; padding: var(--e-3) var(--e-4); text-align: left; white-space: normal; }
+  .canaux button[aria-pressed='true'] { border-color: var(--c-accent); box-shadow: inset 0 0 0 1px var(--c-accent); }
+  .canaux .doux { font-size: var(--t-legende); }
+  .gestes { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-3); }
   ul { list-style: none; margin: 0; padding: 0; }
   ul > li { border-top: 1px solid var(--c-trait); padding: var(--e-3) 0; }
   li p { margin: 4px 0 0; }

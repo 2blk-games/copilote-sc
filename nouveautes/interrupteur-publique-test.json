@@ -1,0 +1,18 @@
+{
+  "id": "interrupteur-publique-test",
+  "titre": "Passer de la version publique à la version test",
+  "resume": "Un bouton Publique / Test dans Paramètres › Versions. Clique sur l'autre version : elle se télécharge, s'installe et l'app se rouvre, avec tes réglages.",
+  "etapes": [
+    "Attends que la 0.13.0 soit publique : la 0.12.0 n'a pas encore ce bouton, et l'app te préviendra si tu y retournes avant.",
+    "Dans Paramètres › Versions, clique « Publique » : l'app doit se fermer puis se rouvrir toute seule dans la version publique.",
+    "Clique « Test » : elle doit revenir dans la dernière version de test, s'il y en a une plus récente que la publique.",
+    "Vérifie que tes réglages n'ont pas bougé."
+  ],
+  "pr": null,
+  "idee": null,
+  "entre_le": "2026-12-27",
+  "version_test": null,
+  "publie_dans": null,
+  "confirme_le": null,
+  "corriger": null
+}
