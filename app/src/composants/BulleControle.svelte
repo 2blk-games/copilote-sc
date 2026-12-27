@@ -3,11 +3,12 @@
   import { controle } from '../lib/controle.svelte';
   import { aller, nav } from '../lib/navigation.svelte';
   import { reglages } from '../lib/reglages.svelte';
+  import { soucis } from '../lib/souci.svelte';
   import { majTrouvee, version } from '../lib/version.svelte';
 
   $effect(() => (reglages.auto.controle ? controle.guetter() : undefined));
   // Une seule bulle à la fois : la mise à jour du Copilote passe devant, elle peut être le remède.
-  const occupee = $derived(!!majTrouvee() && !version.bulleFermee);
+  const occupee = $derived((!!majTrouvee() && !version.bulleFermee) || !!soucis.bulle);
   const surPlace = $derived(nav.module === 'parametres' && nav.vues.parametres === 'controle');
   const a = $derived(occupee || surPlace || !reglages.auto.controle ? null : controle.annonce);
   function voir(cle: string) { controle.fermer(cle); aller('controle'); }

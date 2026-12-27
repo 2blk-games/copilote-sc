@@ -10,6 +10,7 @@ export const RACCOURCIS_JEU: Raccourci[] = [
   { id: 'hud', nom: 'HUD sur le jeu', aide: 'L\'affiche ou le masque, sans quitter le jeu.', origine: 'Alt+Delete' },
   { id: 'recherche', nom: 'Recherche', aide: 'Ouvre le Copilote, prêt à taper.', origine: 'Alt+Pause' },
   { id: 'carte', nom: 'Carte', aide: 'Ouvre le Copilote sur la Carte.', origine: '' },
+  { id: 'souci', nom: 'Noter un souci', aide: 'Garde les dernières minutes, sans quitter le jeu. Tu racontes après, dans Paramètres › Un souci.', origine: 'Alt+ScrollLock' },
 ];
 
 export const toucheRaccourci = (id: string, changes: Record<string, string>) =>

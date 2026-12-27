@@ -3,6 +3,8 @@
   // Le choix compte tout de suite et reste d'un lancement à l'autre.
   import { api, type Personnages } from '../lib/api';
 
+  /** Les modèles 3D ne se fabriquent pas seuls (Paramètres › Fonctions). */
+  let { coupe = false }: { coupe?: boolean } = $props();
   let vue = $state.raw<Personnages | null>(null);
   let erreur = $state('');
   const lire = () => api.personnages().then((v) => (vue = v)).catch((e) => (erreur = String(e)));
@@ -38,7 +40,11 @@
     <label class="case"><input type="checkbox" checked={vue.visageDecouvert} onchange={(e) => regler(vue!.choix, e.currentTarget.checked)} /> Montrer mon visage même avec un casque</label>
   {/if}
   {#if erreur}<p class="c-ton-danger" role="alert">{erreur}</p>{/if}
-  <p class="doux">L'app lit les personnages que tu enregistres avec l'éditeur du jeu. Tu changes de tête ? Enregistre-la de nouveau dans l'éditeur : l'hologramme se refait en une à deux minutes.</p>
+  {#if coupe}
+    <p class="doux">L'hologramme reste comme il est : « Fabriquer les modèles 3D » est coupé dans l'onglet Fonctions. Rallume-le pour qu'il suive ton choix.</p>
+  {:else}
+    <p class="doux">L'app lit les personnages que tu enregistres avec l'éditeur du jeu. Tu changes de tête ? Enregistre-la de nouveau dans l'éditeur : l'hologramme se refait en une à deux minutes.</p>
+  {/if}
 </section>
 
 <style>

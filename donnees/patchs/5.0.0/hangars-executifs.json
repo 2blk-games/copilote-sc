@@ -1,0 +1,15 @@
+{
+ "version_jeu": "5.0.0",
+ "lu_le": "2026-12-27T12:20:00Z",
+ "source": "communaute-hangars",
+ "confiance": "moyenne",
+ "remarque": "Cycle commun à tous les serveurs, relevé par des joueurs : fermé, ouvert, puis tout éteint. Les fichiers du jeu consultés ne donnent pas ces durées. Ancre : une ouverture relevée le 23 décembre 2026 sur le serveur 13459838 (Arkanis Overlay, licence MIT, réglage « 5.0.0-LIVE » du 24 décembre). Mêmes phases dans les autres relevés de la 5.0. Le correctif du 24 décembre (5.0.205.51942) a pu décaler le cycle : à recaler aux lampes.",
+ "lieu": "pyro-pyam-exhang-0-1",
+ "lampes": 5,
+ "phases": [
+  { "id": "ferme", "duree_ms": 7200181 },
+  { "id": "ouvert", "duree_ms": 3600000 },
+  { "id": "eteint", "duree_ms": 300098 }
+ ],
+ "ancre": { "ouverture": "2026-12-23T23:49:17.924Z", "serveur": "13459838", "url": "https://github.com/ArkanisCorporation/ArkanisOverlay" }
+}

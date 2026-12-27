@@ -11,7 +11,7 @@ use std::time::Duration;
 use serde::Serialize;
 
 use crate::hidhide::{self, EtatHidHide};
-use crate::{commandes, Etat, Partage};
+use crate::{commandes, versions_outils, Etat, Partage};
 
 const GREMLIN: &str = "joystick_gremlin.exe";
 const JEU: &str = "StarCitizen.exe";
@@ -33,6 +33,8 @@ pub struct ProfilGremlin {
 #[serde(rename_all = "camelCase")]
 pub struct EtatGremlin {
     pub exe: Option<PathBuf>,
+    /// None : pas su (avant la 14.3, rien ne la donne).
+    pub version: Option<String>,
     pub lance: bool,
     /// Dernier profil ouvert par Joystick Gremlin, d'après sa configuration.
     pub charge: Option<PathBuf>,
@@ -306,6 +308,7 @@ fn etat_gremlin(p: &Partage) -> EtatGremlin {
         .cloned()
         .collect();
     EtatGremlin {
+        version: exe.as_deref().and_then(versions_outils::version_gremlin),
         exe,
         lance,
         charge: conf.dernier,

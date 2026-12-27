@@ -1,6 +1,7 @@
 <script lang="ts">
   // « Plans et récompenses » : quoi gagner, par quel contrat, avec quoi le fabriquer.
   // Lecture seule : les données viennent des fichiers du jeu, les plans reçus du journal.
+  import BugsConnus from '../composants/BugsConnus.svelte';
   import { onMount, untrack } from 'svelte';
   import { Icone, Onglets, formatJour } from '@copilote/ui';
   import { etat } from '../lib/etat.svelte';
@@ -74,6 +75,7 @@
       <button type="button" class="petit" onclick={importer} disabled={occupe} title="Retrouve les plans reçus dans les parties d'avant">Lire mes anciennes parties</button>
     </div>
   </header>
+  <BugsConnus ecran="plans" />
 
   {#if d}
     {#if etat.contrats.length && vue === 'plans'}

@@ -30,14 +30,16 @@
   --c-texte-discret: #7a8cab;
 
   /* Tons : chaque ton a un trait (jauge, anneau), un texte et un fond.
-     Un seul accent, le bleu glacier ; vert, ambre et rouge ne servent qu'à dire un état. */
-  --c-accent: #7fd0ff;           /* glacier : l'élément actif, ce qu'on peut toucher */
+     Un seul accent à la fois, le bleu glacier d'origine (couleurs.ts peut en poser un autre, ADR 0041) ; vert, ambre et rouge ne servent qu'à dire un état. */
+  --rvb-accent: 127, 208, 255;   /* la même teinte en nombres, pour ses transparences : rgba(var(--rvb-accent), 0.2) */
+  --c-accent: rgb(var(--rvb-accent)); /* glacier : l'élément actif, ce qu'on peut toucher */
   --c-accent-texte: #a9e0ff;
-  --c-accent-fond: rgba(127, 208, 255, 0.13);
+  --c-accent-fond: rgba(var(--rvb-accent), 0.13);
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%237fd0ff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 7 7l5.5-5.5'/%3E%3C/svg%3E"); /* flèche des listes */
   --c-sur-accent: #04121e;       /* texte posé sur un aplat glacier */
-  --c-info: #7fd0ff;             /* ce qui est en cours, et la voix du copilote */
-  --c-info-texte: #a9e0ff;
-  --c-info-fond: rgba(127, 208, 255, 0.11);
+  --c-info: var(--c-accent);             /* ce qui est en cours, et la voix du copilote */
+  --c-info-texte: var(--c-accent-texte);
+  --c-info-fond: rgba(var(--rvb-accent), 0.11);
   --c-ok: #6fe3b0;
   --c-ok-texte: #93eec6;
   --c-ok-fond: rgba(111, 227, 176, 0.12);

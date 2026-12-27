@@ -1,0 +1,17 @@
+{
+  "id": "signatures-minage",
+  "titre": "Le nombre du radar donne le minerai",
+  "resume": "Tape le nombre affiché par le scanner : l'app dit quel minerai c'est et combien de roches, selon la zone où tu es.",
+  "etapes": [
+    "Ouvre Minage › Radar.",
+    "En jeu, scanne une roche seule, tape son nombre, puis approche-toi et compare le minerai.",
+    "Recommence avec un groupe : le nombre de roches annoncé doit être le bon."
+  ],
+  "pr": 66,
+  "idee": "signatures-minage",
+  "entre_le": "2026-12-27",
+  "version_test": null,
+  "publie_dans": null,
+  "confirme_le": null,
+  "corriger": null
+}

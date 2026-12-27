@@ -31,3 +31,15 @@
     donnees: [patchs/5.0.0/gisements.json]
   tests: [packages/minage/tests/recolte.test.ts]
   notes: "Les parts viennent du paquet ; les prix de vente sont fournis par l'appelant (relevés UEX), jamais codés. La valeur d'un astre suppose que chaque gisement donne autant : une part n'est pas une densité."
+- id: minage.signatures
+  nom: Nombre du radar traduit en minerai et en nombre de roches, avec l'aide-mémoire des valeurs et les minerais visés
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-27
+  verifie_par: [tests]
+  depend_de:
+    donnees: [patchs/5.0.0/signatures.json, patchs/5.0.0/gisements.json]
+    telemetrie: [actor.state.location]
+  tests: [packages/minage/tests/signatures.test.ts]
+  notes: "Valeurs lues dans le DataCore 5.0 par atelier/minage/extraire_signatures.py, identiques pour les 26 minerais à deux relevés de la communauté. La somme des roches d'un groupe vient des joueurs, pas des fichiers : à confirmer en jeu. Écrans : Minage › Radar, et panneau « Radar » du tableau de bord."

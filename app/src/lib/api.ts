@@ -3,6 +3,7 @@ import type { Bilan, Essai, Gardee, Materiel, Mesure, Minute } from '@copilote/g
 import type { Film, Resume } from '@copilote/pertes';
 import type { Ev } from '@copilote/session';
 import { invoke } from './pont';
+import type { ContexteSouci } from './rapport';
 import type { ActionJeu, EvenementJournal, PartieCorps } from '@copilote/domaine';
 
 export interface Config {
@@ -108,6 +109,8 @@ export interface EtatCommandes {
 export interface ProfilGremlin { nom: string; chemin: string; modifieMs: number; sticks: string[]; modes: string[] }
 export interface EtatGremlin {
   exe: string | null;
+  /** null : illisible (avant la 14.3). */
+  version: string | null;
   lance: boolean;
   /** Dernier profil ouvert par Joystick Gremlin. */
   charge: string | null;
@@ -116,7 +119,9 @@ export interface EtatGremlin {
   profils: ProfilGremlin[];
 }
 export interface AppareilHid { cle: string; nom: string; vjoy: boolean; cache: boolean; visible: boolean | null }
-export interface EtatHidHide { installe: boolean; actif: boolean; inverse: boolean; applis: string[]; appareils: AppareilHid[]; erreur: string | null }
+/** Dernière version publiée d'un outil de joystick, lue sur GitHub. */
+export interface Publication { outil: string; etiquette: string; publieeLe: string }
+export interface EtatHidHide { installe: boolean; version: string | null; actif: boolean; inverse: boolean; applis: string[]; appareils: AppareilHid[]; erreur: string | null }
 export interface EtatJeu { lance: boolean; lanceur: string | null; lanceurOuvert: boolean; lanceurVisible: boolean }
 export interface Manette { index: number; vjoy: boolean; axes: number[]; boutons: number; chapeau: number }
 
@@ -250,6 +255,17 @@ export const api = {
   iaResultatOutil: (id: number, resultat: string | null, erreur: string | null) => invoke<void>('ia_resultat_outil', { id, resultat, erreur }),
   iaAnnuler: () => invoke<void>('ia_annuler'),
   blessureSoignee: (partie: PartieCorps) => invoke<void>('blessure_soignee', { partie }),
+  /** Signaler un souci (app/src-tauri/src/souci.rs). Rien ne part : fichier ou presse-papiers, sur un clic. */
+  souciContexte: () => invoke<ContexteSouci>('souci_contexte'),
+  souciOublierPanne: () => invoke<void>('souci_oublier_panne'),
+  /** Le texte sans pseudo, nom de session, adresse, clé ni identifiant. */
+  souciNettoyer: (texte: string) => invoke<string>('souci_nettoyer', { texte }),
+  souciCopier: (texte: string) => invoke<void>('souci_copier', { texte }),
+  /** null : le joueur a annulé. */
+  souciEnregistrer: (texte: string) => invoke<string | null>('souci_enregistrer', { texte }),
+  /** Le fichier de réglages : le joueur choisit l'emplacement dans la fenêtre de Windows. */
+  reglagesEnregistrer: (contenu: string) => invoke<boolean>('reglages_enregistrer', { contenu }),
+  reglagesOuvrir: () => invoke<string | null>('reglages_ouvrir'),
   lireConfig: () => invoke<VueConfig>('lire_config'),
   enregistrerConfig: (config: Config) => invoke<void>('enregistrer_config', { config }),
   detecterJeu: () => invoke<string[]>('detecter_jeu'),
@@ -322,6 +338,8 @@ export const api = {
   lancementManettes: (relire: boolean) => invoke<Manette[]>('lancement_manettes', { relire }),
   lancementJeu: () => invoke<EtatJeu>('lancement_jeu'),
   lancementOuvrirLanceur: () => invoke<void>('lancement_ouvrir_lanceur'),
+  /** Une demande à GitHub par outil ; rien du joueur n'est envoyé. */
+  versionsOutils: () => invoke<Publication[]>('versions_outils'),
   actionsJeu: () => invoke<ActionJeu[]>('actions_jeu'),
   /** Une action par appui du joueur, jamais automatiquement (licence du SDK). */
   declencherAction: (nom: string, maintienMs?: number) =>

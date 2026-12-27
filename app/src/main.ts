@@ -3,9 +3,13 @@ import '@fontsource-variable/archivo/wdth.css';
 import '@copilote/ui/tokens.css';
 import '@copilote/ui/base.css';
 import { mount } from 'svelte';
+import { brancherBoite } from './lib/boite-noire';
 import { suivreEchelle } from './lib/echelle';
 import { brancherMemoire } from './lib/memoire';
 import { direTexteEntier } from './lib/texte-entier';
+
+// D'abord la boîte noire : une erreur au chargement doit y être.
+brancherBoite(location.hash.replace(/^#\/?/, ''));
 
 // Le HUD est une fenêtre transparente à taille fixe : ni fond, ni mise à l'échelle.
 const hud = location.hash === '#/hud';

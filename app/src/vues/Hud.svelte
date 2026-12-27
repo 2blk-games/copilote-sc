@@ -12,11 +12,13 @@
   import { chargerTenue } from '../lib/tenue.svelte';
   import { ALERTES_HUD } from '../lib/alertes-hud.svelte';
   import { ligneVoix, suivreMotVoix, type MotVoix } from '../lib/voix-hud';
+  import { depart, pointsDepart, suivreDepart } from '../lib/depart.svelte';
   import { nomRaccourci, toucheRaccourci } from '../lib/raccourcis';
   import { lectureGuidage } from '../lib/guidage.svelte';
   import { chargerMonde, dangersDeRoute, entraide, ligneRepere, repereGuide, retourVers } from '../lib/entraide.svelte';
   import { titreRepere } from '@copilote/entraide';
-  import { confirmationHud, hudVisible, lignesHud, suiviAlertes } from '../lib/hud';
+  import { ligneBug } from '../lib/bugs.svelte';
+  import { confirmationHud, hudVisible, ligneDepart, ligneSol, lignesHud, suiviAlertes } from '../lib/hud';
 
   chargerTenue();
   const suivre = suiviAlertes(ALERTES_HUD);
@@ -37,7 +39,12 @@
   $effect(() => { if (entraide.guide || entraide.reperes.some((r) => r.type === 'danger')) chargerMonde().catch(() => {}); });
   const repere = $derived.by(() => { const r = repereGuide(); return ligneRepere(r, r && retourVers(r), entraide.dernier?.le ?? 0, horloge.maintenant); });
   const danger = $derived(dangersDeRoute()[0] ?? null);
-  const lignes = $derived([...(parole ? [parole] : []), ...(danger ? [{ cle: 'Danger', texte: `${titreRepere(danger)} signalé sur ta route` }] : []), ...(repere ? [repere] : []), ...lignesHud(carnet.minuteurs, arret, horloge.maintenant, lectureGuidage())]);
+  suivreDepart();
+  // Près du sol, la hauteur passe devant : elle ne sert qu'à cet instant.
+  const sol = $derived(reglages.hud.approche === false ? null : ligneSol(etat, horloge.maintenant));
+  const avantDepart = $derived(reglages.hud.depart === false ? null : ligneDepart(pointsDepart(), depart.prepare));
+  const bug = $derived(ligneBug(horloge.maintenant));
+  const lignes = $derived([...(parole ? [parole] : []), ...(sol ? [sol] : []), ...(avantDepart ? [avantDepart] : []), ...(danger ? [{ cle: 'Danger', texte: `${titreRepere(danger)} signalé sur ta route` }] : []), ...(bug ? [bug] : []), ...(repere ? [repere] : []), ...lignesHud(carnet.minuteurs, arret, horloge.maintenant, lectureGuidage())]);
   const enVoyage = $derived(etat.quantum?.etat === 'voyage' && etat.quantum.etaS != null);
   const confirmation = $derived(confirmationHud(reglages.hud.confirmeLe, nomRaccourci(toucheRaccourci('hud', reglages.raccourcis)), horloge.maintenant));
   const quelqueChose = $derived(!!alerte || enVoyage || !!etat.mission || !!etat.lieu?.juridiction || !!etat.lieu?.armistice || lignes.length > 0);

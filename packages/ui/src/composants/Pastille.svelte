@@ -23,7 +23,7 @@
     white-space: nowrap;
   }
   .pastille::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--c-texte-discret); flex: none; }
-  .accent, .info { background: var(--c-accent-fond); box-shadow: inset 0 0 0 1px rgba(127, 208, 255, 0.4); color: var(--c-accent-texte); }
+  .accent, .info { background: var(--c-accent-fond); box-shadow: inset 0 0 0 1px rgba(var(--rvb-accent), 0.4); color: var(--c-accent-texte); }
   .accent::before, .info::before { background: var(--c-accent); }
   .ok { background: var(--c-ok-fond); box-shadow: inset 0 0 0 1px rgba(111, 227, 176, 0.4); color: var(--c-ok-texte); }
   .ok::before { background: var(--c-ok); }

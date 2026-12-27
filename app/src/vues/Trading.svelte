@@ -1,6 +1,7 @@
 <script lang="ts">
   // Trading : les routes de commerce et la session qui les enchaîne, les contrats de livraison, le carnet de ventes et la méthode,
   // sous un seul titre et une seule rangée d'onglets. Tout est dessiné par l'app (la page v1 n'est plus montée ici).
+  import BugsConnus from '../composants/BugsConnus.svelte';
   import { onMount } from 'svelte';
   import { Onglets } from '@copilote/ui';
   import { nav, vueDe } from '../lib/navigation.svelte';
@@ -33,6 +34,7 @@
     <Onglets nom="Vues" choix={onglets} actif={vue} onchoisir={(id: string) => (nav.vues.trading = id)} />
     <span class="c-legende">{vue === 'livraisons' ? 'Contrats de transport, fichiers du jeu' : vue === 'loi' ? 'Interdits et infractions, fichiers du jeu' : vue === 'journal' ? 'Achats et ventes lus dans le journal du jeu' : 'Prix et stocks relevés par UEX'}</span>
   </header>
+  <BugsConnus ecran="trading" />
   <div class="corps">
     {#if vue === 'livraisons'}<Livraisons />
     {:else if vue === 'loi'}<Loi />

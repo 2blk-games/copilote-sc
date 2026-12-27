@@ -66,3 +66,15 @@
     gamelog: [entree_univers, contrat_accepte, mission_terminee, quantum_route, quantum_arrivee, vaisseau_quitte, mort]
   tests: [packages/session/tests/historique.test.ts]
   notes: "Vérifié par tests. Une partie sans solde a des gains inconnus. Les morts et les vaisseaux perdus ne sont suivis que depuis la version qui apporte cet écran. Le temps aux commandes des parties plus anciennes est un minimum déduit des sauts."
+- id: session.hangars
+  nom: Hangars exécutifs de Pyro (ouverts ou fermés, prochaines ouvertures, alerte, recalage aux lampes)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-27
+  verifie_par: [tests]
+  depend_de:
+    donnees: [patchs/5.0.0/hangars-executifs.json]
+    telemetrie: [actor.state.location]
+  tests: [packages/session/tests/hangars.test.ts]
+  notes: "Durées et ouverture de référence relevées par la communauté en 5.0, confiance moyenne : rien trouvé dans les fichiers du jeu consultés. À vérifier devant les lampes ; l'écran dit « Estimé » tant que le joueur n'a pas calé."

@@ -29,16 +29,22 @@
   import Parametres from './vues/Parametres.svelte';
   import MiseAJour from './composants/MiseAJour.svelte';
   import BulleControle from './composants/BulleControle.svelte';
+  import BulleSouci from './composants/BulleSouci.svelte';
   import AnnoncesMinuteurs from './composants/AnnoncesMinuteurs.svelte';
-  import { ecouterMinuteurs } from './lib/session.svelte';
+  import { ecouterMinuteurs, suivreDecollage } from './lib/session.svelte';
+  import { suivreBugs } from './lib/bugs.svelte';
+  import BulleBug from './composants/BulleBug.svelte';
+  import { suivreHangars } from './lib/hangars.svelte';
   import { tenirGuidage } from './lib/guidage.svelte';
   import { tenirEntraide } from './lib/entraide.svelte';
   import { ecouterPertes } from './lib/pertes.svelte';
   import { releverClimats } from './lib/tenue.svelte';
   import { partagerAvecTelephone } from './lib/telephone.svelte';
   import { appliquerHud } from './lib/hud-fenetre';
+  import { tenirCouleur } from './lib/couleurs.svelte';
   import { suivreBoutons } from './lib/boutons.svelte';
   import { suivreRaccourcis, type Recherche } from './lib/raccourcis.svelte';
+  import { suivreSoucis } from './lib/souci.svelte';
   import { enregistrer as enregistrerReglages, reglages } from './lib/reglages.svelte';
   import VueHud from './vues/Hud.svelte';
   import Encyclopedie from './vues/Encyclopedie.svelte';
@@ -68,11 +74,16 @@
     return () => window.removeEventListener('copilote:fiche', versFiche);
   });
   onMount(async () => {
+    tenirCouleur();
     await suivreEtat();
     if (principale) {
       void chargerVersion();
+      suivreSoucis().catch((e) => console.error('soucis', e));
       demarrerVoix().then(demarrerCommandes).catch((e) => console.error('voix', e));
       ecouterMinuteurs();
+      suivreHangars();
+      suivreBugs();
+      suivreDecollage();
       tenirGuidage();
       tenirEntraide();
       ecouterPertes().catch((e) => console.error('pertes', e));
@@ -149,7 +160,9 @@
     </main>
   </div>
   <MiseAJour />
+  <BulleSouci />
   <BulleControle />
+  <BulleBug />
   <AnnoncesMinuteurs />
   <Palette bind:this={palette} onaller={(id) => aller(id)} />
 {/if}

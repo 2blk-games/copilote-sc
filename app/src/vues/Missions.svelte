@@ -1,6 +1,7 @@
 <script lang="ts">
   // « Missions » : les contrats en cours et toutes les missions du jeu, chacune avec sa fiche (étapes
   // d'avance, objets demandés, où les trouver, où livrer). Lecture seule : rien n'est envoyé au jeu.
+  import BugsConnus from '../composants/BugsConnus.svelte';
   import { onMount } from 'svelte';
   import { formatJour, fleches } from '@copilote/ui';
   import { titreMission } from '@copilote/missions';
@@ -44,6 +45,7 @@
       {:else if cat}Fichiers du jeu {cat.paquet.version_jeu}, lus le {formatJour(cat.paquet.lu_le)}{/if}
     </span>
   </header>
+  <BugsConnus ecran="missions" />
 
   {#if cat}
     <div class="deux">

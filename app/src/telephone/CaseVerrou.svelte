@@ -26,7 +26,7 @@
 
 <style>
   .verrou { position: relative; overflow: hidden; touch-action: none; }
-  .verrou::before { content: ''; position: absolute; inset: 0; background: rgba(127, 208, 255, 0.45); transform: scaleY(0); transform-origin: 50% 100%; transition: transform 0.15s; }
+  .verrou::before { content: ''; position: absolute; inset: 0; background: rgba(var(--rvb-accent), 0.45); transform: scaleY(0); transform-origin: 50% 100%; transition: transform 0.15s; }
   .appuye::before { transform: none; transition: transform 1s linear; }
   .verrou > :global(*) { position: relative; }
   .verrou.ouvert { background: var(--c-ok-fond); box-shadow: inset 0 0 0 1.5px var(--c-ok); color: var(--c-ok-texte); }
