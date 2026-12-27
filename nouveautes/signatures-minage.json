@@ -7,7 +7,7 @@
     "En jeu, scanne une roche seule, tape son nombre, puis approche-toi et compare le minerai.",
     "Recommence avec un groupe : le nombre de roches annoncé doit être le bon."
   ],
-  "pr": null,
+  "pr": 66,
   "idee": "signatures-minage",
   "entre_le": "2026-12-27",
   "version_test": null,

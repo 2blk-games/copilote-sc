@@ -7,7 +7,7 @@
     "Dans la Carte, pars d'ArcCorp et trace vers Beautiful Glen (CRU-L5) : le message doit parler de l'étoile et proposer une étape.",
     "En jeu, va à Lorville : une bulle doit prévenir une seule fois pendant la partie."
   ],
-  "pr": null,
+  "pr": 66,
   "idee": "pieges-connus-du-jeu",
   "entre_le": "2026-12-27",
   "version_test": null,

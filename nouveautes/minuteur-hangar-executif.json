@@ -7,7 +7,7 @@
     "En jeu, va au hangar, compte les lampes vertes et indique-les dans l'app : l'heure doit se corriger.",
     "Reviens une heure plus tard : le nombre de lampes prévu doit être le bon."
   ],
-  "pr": null,
+  "pr": 66,
   "idee": "minuteur-hangar-executif",
   "entre_le": "2026-12-27",
   "version_test": null,
