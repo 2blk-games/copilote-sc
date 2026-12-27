@@ -1,0 +1,16 @@
+{
+  "id": "missions-etapes",
+  "titre": "Une fiche par mission",
+  "resume": "Chaque mission a sa fiche, avec ses étapes et où trouver chaque objet demandé.",
+  "etapes": [
+    "Accepte une mission et suis-la dans le jeu.",
+    "Dans l'écran Missions, les étapes doivent avancer en même temps que dans le jeu."
+  ],
+  "pr": 37,
+  "idee": null,
+  "entre_le": "2026-12-27",
+  "version_test": null,
+  "publie_dans": "0.12.0",
+  "confirme_le": null,
+  "corriger": null
+}
