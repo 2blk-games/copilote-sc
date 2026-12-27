@@ -18,8 +18,7 @@ export type EtatMaj =
   | { genre: 'inconnu' }
   | { genre: 'verification' }
   | { genre: 'a_jour'; vuLe: number }
-  /** `retour` : la version publique, demandée pour quitter les essais, peut être plus ancienne. */
-  | { genre: 'disponible'; version: string; retour?: boolean }
+  | { genre: 'disponible'; version: string }
   | { genre: 'injoignable' };
 
 /** Lit ce que la compilation a écrit ; tout ce qui manque ou étonne donne une construction locale. */
@@ -30,6 +29,13 @@ export function lireConstruction(brut: unknown): Construction {
   const commit = typeof b.commit === 'string' && /^[0-9a-f]{7,40}$/i.test(b.commit) ? b.commit.slice(0, 7) : null;
   const date = typeof b.date === 'string' && !Number.isNaN(Date.parse(b.date)) ? b.date : null;
   return { canal, numero: Number.isInteger(numero) && numero > 0 ? numero : null, commit, date };
+}
+
+/** Les versions d'avant la 0.13.0 n'ont pas l'interrupteur Publique / Test : y aller est un aller simple.
+ *  Elles ne connaissent pas non plus `preferences.json` (voir memoire.ts). */
+export function sansInterrupteur(numero: string): boolean {
+  const [majeur, mineur] = numero.split('.').map(Number);
+  return majeur === 0 && mineur < 13;
 }
 
 /** « 0.13.0-essai.310 » se lit « 0.13.0, essai 310 » ; un numéro public reste tel quel. */

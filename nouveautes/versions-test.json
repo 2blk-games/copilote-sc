@@ -3,9 +3,9 @@
   "titre": "Versions de test à part",
   "resume": "Les nouveautés arrivent d'abord dans une version de test, reçue seulement par qui la demande. Les autres gardent la version publique, où n'entre que ce qui a été essayé et confirmé.",
   "etapes": [
-    "Ouvre Paramètres › Versions : « Recevoir les versions de test » doit être coché.",
-    "Quand une bulle annonce une nouvelle version de test, clique « Mettre à jour » : l'app se relance dans le nouvel essai.",
-    "Clique « Revenir à la version publique », puis recoche la case pour reprendre les essais."
+    "Ouvre Paramètres › Versions : « Test » doit être choisi.",
+    "Quand une bulle annonce une nouvelle version de test, clique « Mettre à jour » : l'app se rouvre dans le nouvel essai.",
+    "En bas du menu, le numéro d'essai doit avoir changé."
   ],
   "pr": null,
   "idee": null,

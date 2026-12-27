@@ -253,6 +253,7 @@ export function reponses(racine, scene, options = {}) {
       },
       souci_oublier_panne: null, souci_copier: null, souci_enregistrer: 'C:\\Users\\joueur\\Documents\\copilote-souci-2026-12-27-14h20.txt',
       reglages_enregistrer: true, reglages_ouvrir: options.partage === 'casse' ? 'bonjour' : JSON.stringify(partage(options.partage)),
+      version_publique: { rid: 8, currentVersion: '0.13.0-essai.349', version: '0.12.0', date: null, body: '', rawJson: {} },
       version_chercher: options.maj ? { rid: 7, currentVersion: '0.8.0', version: options.maj, date: null, body: 'Nouvel écran Plans et récompenses.\nÉcran Commandes : tes deux sticks dessinés.\nCorrections de l’écran Vol.', rawJson: {} } : null,
       'plugin:app|version': options.maj ? '0.8.0' : JSON.parse(lire(racine, 'app/package.json')).version,
       'plugin:dialog|open': null, 'plugin:opener|open_url': null, 'plugin:process|restart': null,

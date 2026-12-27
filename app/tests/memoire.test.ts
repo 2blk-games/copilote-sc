@@ -15,6 +15,11 @@ describe('les choix du joueur gardés en double', () => {
     expect(r).toEqual({ rendre: [['copilote.a', 'neuf']], noter: [['copilote.c', '2']] });
   });
 
+  it('au retour d\'une version sans fichier, les réglages changés là-bas restent', () => {
+    const r = reprendre({ 'copilote.a': 'vieux', 'copilote.b': '1', 'copilote.d': '4' }, { 'copilote.a': 'neuf', 'copilote.b': '1', 'copilote.c': '2', 'copilote.parti.v1': '1' });
+    expect(r).toEqual({ rendre: [['copilote.d', '4']], noter: [['copilote.a', 'neuf'], ['copilote.c', '2']] });
+  });
+
   describe('branchée', () => {
     class Storage { [c: string]: unknown; getItem(c: string) { return Object.hasOwn(this, c) ? (this[c] as string) : null; } setItem(c: string, v: string) { this[c] = String(v); } removeItem(c: string) { delete this[c]; } }
     let appels: [string, string | null][];

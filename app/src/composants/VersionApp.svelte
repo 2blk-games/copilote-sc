@@ -4,7 +4,7 @@
   import { Pastille, formatJour } from '@copilote/ui';
   import { aller } from '../lib/navigation.svelte';
   import { nomCanal, phraseMaj } from '../lib/version';
-  import { verifierMaj, version } from '../lib/version.svelte';
+  import { occupee, verifierMaj, version } from '../lib/version.svelte';
 
   const c = $derived(version.construction);
   const e = $derived(version.etat);
@@ -26,7 +26,7 @@
   </p>
   <div class="gestes">
     {#if e.genre === 'disponible'}<button type="button" class="principal" onclick={() => (version.bulleFermee = false)}>Voir la mise à jour</button>{/if}
-    <button type="button" disabled={e.genre === 'verification'} onclick={verifierMaj}>Chercher une mise à jour</button>
+    <button type="button" disabled={occupee()} onclick={verifierMaj}>Chercher une mise à jour</button>
     <button type="button" class="lien" onclick={() => openUrl('https://github.com/2blk-games/copilote-sc/releases')}>Notes des versions</button>
     <button type="button" class="lien" onclick={() => aller('souci')}>Signaler un souci</button>
   </div>

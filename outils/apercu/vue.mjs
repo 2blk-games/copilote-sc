@@ -62,7 +62,7 @@ const TOURNEE = [
   ['#/palette', 'croisiere'], ['#/palette', 'croisiere', { texte: 'daymar' }], ['#/palette', 'croisiere', { texte: 'où miner de la laranite' }],
   ...['sans', 'avec', 'erreur', 'plafond', 'lent'].map((ia) => ['#/palette', 'croisiere', { ia, texte: 'par où commencer le minage en solo ?', clic: ia === 'sans' || ia === 'plafond' ? [] : ["Demander à l'IA"] }]),
   ...['vaisseau', 'DRAK', 'BANU'].map((couleur) => ['#/parametres', 'croisiere', { couleur }]), ['#/tableau/vol', 'combat', { couleur: 'vaisseau' }], ['#/carte', 'croisiere', { couleur: 'ESPR' }],
-  ['#/parametres/versions', 'vide'], ['#/parametres/versions', 'vide', { maj: '0.13.0-essai.320' }],
+  ['#/parametres/versions', 'vide'], ['#/parametres/versions', 'vide', { maj: '0.13.0-essai.320', clic: ['css=.canaux button:last-child'] }],
   ['#/parametres/souci', 'croisiere'], ['#/parametres/souci', 'croisiere', { souci: 'garde' }], ['#/parametres/souci', 'vide', { souci: 'panne' }], ['#/tableau/general', 'vide', { souci: 'panne' }],
   ['#/parametres/sauvegarde', 'vide'], ['#/parametres/sauvegarde', 'vide', { partage: 'moi', clic: ['Choisir un fichier'] }], ['#/parametres/sauvegarde', 'vide', { partage: 'casse', clic: ['Choisir un fichier'] }], ['#/parametres/sauvegarde', 'vide', { partage: 'avant' }], ['#/', 'vide', { outils: 'question', partage: 'autre', clic: ['J\'ai un fichier'] }],
   ['#/parametres', 'croisiere', { ia: 'avec', hud: 'complet' }],
