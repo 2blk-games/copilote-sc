@@ -22,7 +22,7 @@ const VUES_PLANS = { plans: 'Plans', wikelo: 'Wikelo', chasse: 'Ma chasse', rang
 const VUES_HANGAR = { equipement: 'Équipement', armes: 'Armes', quantique: 'Quantique', comparer: 'Comparer', marche: 'Acheter, louer', flotte: 'Ma flotte', 'armes-pied': 'Armes à pied', armures: 'Armures', soins: 'Soins', vivres: 'Vivres' };
 const VUES_TRADING = { routes: 'Routes', livraisons: 'Livraisons', loi: 'Loi', journal: 'Carnet de ventes', doc: 'Méthode' };
 const VUES_MINAGE = { casse: 'Casse de roche', pied: 'À pied et au ROC' };
-const VUES_PARAMETRES = { reglages: 'Réglages', voix: 'Voix', visage: 'Webcam et tête', telephone: 'Téléphone', traduction: 'Traduction du jeu', controle: 'Après une mise à jour' };
+const VUES_PARAMETRES = { reglages: 'Réglages', fonctions: 'Fonctions', voix: 'Voix', visage: 'Webcam et tête', telephone: 'Téléphone', traduction: 'Traduction du jeu', controle: 'Après une mise à jour' };
 const VUES_GRAPHISMES = { reglages: 'Réglages', mesures: 'Mesures', outils: 'Aller plus loin' };
 const VUES_SESSION = { bilan: 'Bilan', partage: 'Partage', minuteurs: 'Minuteurs', tournee: 'Tournée', affaires: 'Mes affaires', entraide: 'Entraide', depart: 'Avant de partir', journal: 'Journal' };
 
@@ -35,7 +35,7 @@ const TOURNEE = [
   ...['vide', 'cargaison'].map((s) => ['#/tableau/trading', s]),
   ['#/tableau/vol', 'hostile'], ['#/tableau/carte', 'quantum'], ['#/tableau/general', 'croisiere', { trajet: true }], ['#/carte', 'croisiere', { texte: 'levski', clic: ['css=.resultats li button', 'Tracer le trajet'] }], ['#/tableau/actions', 'vide'], ['#/tableau/actions', 'croisiere'],
   ...['trading', 'carte', 'minage', 'commandes'].flatMap((m) => [[`#/${m}`, 'vide'], [`#/${m}`, m === 'minage' ? 'minage' : 'croisiere']]),
-  ...Object.keys(VUES_PLANS).map((v) => [`#/plans/${v}`, 'croisiere']), ['#/plans/plans', 'vide'], ['#/parametres', 'croisiere'],
+  ...Object.keys(VUES_PLANS).map((v) => [`#/plans/${v}`, 'croisiere']), ['#/plans/plans', 'vide'], ['#/parametres', 'croisiere'], ['#/parametres/fonctions', 'vide'], ['#/parametres/fonctions', 'vide', { outils: 'aucun' }],
   ['#/missions', 'wikelo'], ['#/missions', 'vide'], ['#/missions', 'croisiere', { texte: 'quartz' }], ['#/tableau/general', 'wikelo'],
   ['#/ecran', 'combat'], ['#/ecran', 'vide'],
   ...Object.keys(VUES_SESSION).flatMap((v) => [[`#/session/${v}`, 'croisiere', { session: true }], [`#/session/${v}`, 'vide']]),

@@ -14,7 +14,8 @@ Copilote SC est une app personnelle et locale. Cette page dit ce qu'elle lit, ce
 
 ## Ce qu'elle garde
 
-- Un journal d'événements SQLite dans le dossier de l'app (par défaut `D:\Jeux\Copilote SC\`), et un export lisible (JSON et Markdown) au même endroit.
+- Un journal d'événements SQLite dans le dossier de données choisi dans Paramètres › Réglages (par défaut celui de l'app, dans ton profil Windows), et un export lisible (JSON et Markdown) au même endroit.
+- Tes choix d'affichage et de fonctions (`preferences.json`) et tes réglages (`config.json`), dans le dossier de configuration de l'app. Aucun mot de passe n'y est écrit par l'app.
 - Le mot de passe de télémétrie et le jeton UEX éventuel dans le coffre de Windows, jamais en clair.
 - La copie des fichiers de langue et de `user.cfg` d'avant l'installation d'une traduction, dans le dossier de données de l'app (`%APPDATA%`).
 - Tes réglages FOIP et suivi de la tête d'avant le premier changement fait par l'app, au même endroit.

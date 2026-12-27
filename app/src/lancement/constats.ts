@@ -92,6 +92,7 @@ export function constatCommandes(lues: boolean, vjoys: number, attendus: number,
   return { statut: 'pret', resume: 'Tes boutons mènent aux bonnes actions' };
 }
 
+export const TELEMETRIE_COUPEE = 'La télémétrie du jeu est coupée';
 /** `info` : null si aucun dossier du jeu n'est choisi. `voulue` : le joueur veut la télémétrie. */
 export function constatLien(info: InfoDossierJeu | null, voulue: boolean): Constat {
   if (!info?.valide) return { statut: 'attention', resume: 'Dossier du jeu à choisir', detail: 'Sans lui, le Copilote ne peut pas suivre ta partie.' };
@@ -102,7 +103,7 @@ export function constatLien(info: InfoDossierJeu | null, voulue: boolean): Const
     detail: 'Tu vois tout, mais tes boutons (énergie, feux, train) resteront gris. Dans le jeu : Options › Comms, FOIP, VR & Head Tracking, tout en bas, active « Game Telemetry Actions ».',
   };
   if (info.telemetrieUserCfg || info.motDePasseTrouve) return { statut: 'pret', resume: `Dossier et télémétrie trouvés${info.version ? `, jeu ${info.version}` : ''}` };
-  return { statut: 'a_faire', resume: 'La télémétrie du jeu est coupée', detail: 'L\'app ajoute une ligne à user.cfg et garde une copie de l\'ancien fichier. Tu peux aussi l\'activer dans les options du jeu.' };
+  return { statut: 'attention', resume: TELEMETRIE_COUPEE, detail: 'Sans elle, le Copilote lit seulement le journal du jeu : pas de position exacte, de solde ni d\'état du vaisseau. Tu peux l\'allumer d\'un clic (une ligne ajoutée à user.cfg, avec une copie de l\'ancien fichier), dans les options du jeu, ou jouer sans.' };
 }
 
 export function constatJeu(j: EtatJeu, aRelancer: boolean): Constat {
