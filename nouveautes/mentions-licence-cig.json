@@ -1,0 +1,17 @@
+{
+  "id": "mentions-licence-cig",
+  "titre": "Une page à lire avant d'installer",
+  "resume": "Avant l'installation, une page dit ce que fait le Copilote, ses limites, ce qu'il garde de tes données et où demander de l'aide. La licence du SDK de Star Citizen est jointe, comme CIG le demande.",
+  "etapes": [
+    "Télécharge l'installeur de la version de test et lance-le : la page « À lire avant d'installer » doit s'afficher avant le choix du dossier, accents lisibles.",
+    "Lis-la une fois : dis si quelque chose est faux, manque ou te gêne, et si le contact (les signalements GitHub du dépôt) te convient.",
+    "Après l'installation, ouvre le dossier de l'app : le fichier A-LIRE-ET-LICENCE.txt doit s'y trouver, dans le dossier licences."
+  ],
+  "pr": null,
+  "idee": "mentions-licence-cig",
+  "entre_le": "2026-12-27",
+  "version_test": null,
+  "publie_dans": null,
+  "confirme_le": null,
+  "corriger": null
+}

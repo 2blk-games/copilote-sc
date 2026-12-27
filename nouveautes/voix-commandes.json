@@ -1,0 +1,18 @@
+{
+  "id": "voix-commandes",
+  "titre": "Commandes à la voix",
+  "resume": "Tiens Inser ou un bouton de stick, parle, relâche : le Copilote répond, change de page ou lance une seule action du jeu.",
+  "etapes": [
+    "Dans Paramètres › Voix, allume les commandes vocales et télécharge de quoi te comprendre (488 Mo).",
+    "Dans « Essaie ici », tiens le bouton et dis « Sors le train ». Rien ne part vers le jeu.",
+    "En jeu, tiens Inser, attends le petit son, dis « Allume les phares », relâche.",
+    "Recommence sans casque, avec le son du jeu."
+  ],
+  "pr": 55,
+  "idee": null,
+  "entre_le": "2026-12-27",
+  "version_test": null,
+  "publie_dans": "0.12.0",
+  "confirme_le": null,
+  "corriger": null
+}

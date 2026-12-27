@@ -1,0 +1,13 @@
+- id: domaine.bugs-connus
+  nom: Bugs du jeu reconnus par CIG (avertissement là où ils comptent, liste complète, masquage)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-27
+  verifie_par: [tests]
+  depend_de:
+    telemetrie: [actor.state.location, vehicle.state.quantum_travel]
+    gamelog: [contrat_accepte]
+    donnees: [bugs-connus.json, carte]
+  tests: [packages/domaine/tests/bugs.test.ts, packages/carte/tests/carte.test.ts]
+  notes: "Les 48 bugs ont été relus sur la page de CIG du 21 décembre 2026 ; leur présence dans le jeu n'a pas été rejouée. Le lien d'un bug avec un vaisseau, un lieu ou une mission suit ce que CIG écrit. La route qui passe par l'étoile est calculée avec les positions des fichiers du jeu et une marge de 5 % sur le rayon : le seuil réel du jeu n'est pas connu."

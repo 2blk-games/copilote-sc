@@ -30,6 +30,7 @@ Copilote SC est une app personnelle et locale. Cette page dit ce qu'elle lit, ce
 - Des requêtes de données publiques (prix UEX, données de jeu) vers les sources listées dans `donnees/sources.yaml`, chacune désactivable.
 - Le téléchargement d'une traduction chez son auteur (site Circuspes ou GitHub), seulement quand tu cliques dans l'écran Traduction.
 - Le téléchargement d'un modèle de voix chez GitHub (projet sherpa-onnx), seulement sur ton clic dans Paramètres › Voix.
+- La liste des bugs connus du jeu, relue une fois par jour sur la page publique du projet chez GitHub. Rien n'est envoyé ; GitHub voit une lecture de fichier, comme pour tout site. Se coupe dans Paramètres › Bugs du jeu.
 - Rien de la télémétrie vers Internet : elle reste sur le PC et sur les téléphones que tu relies toi-même, conformément à la licence du SDK CIG. Aucune donnée n'est regroupée avec celle d'autres joueurs.
 - Un repère partagé : l'app copie un message, et c'est toi qui le colles où tu veux. Il contient l'endroit et l'heure, ce que tu as écrit, et rien de la télémétrie.
 - Le panneau sur téléphone est éteint par défaut. Allumé, il n'envoie l'état du jeu, tes minuteurs et tes actions favorites qu'aux téléphones jumelés par QR code, chiffrés, sur le réseau local. Un autre appareil du réseau ne reçoit que la page vide de jumelage.
@@ -39,3 +40,7 @@ Copilote SC est une app personnelle et locale. Cette page dit ce qu'elle lit, ce
 ## Actions vers le jeu
 
 Désactivées par défaut. Une fois activées, une action n'est envoyée que sur un clic, une touche ou une phrase du joueur (bouton tenu, une action par phrase), sur le PC ou sur un téléphone relié, jamais automatiquement.
+
+## Contact
+
+Aide et questions de confidentialité : les signalements du dépôt, https://github.com/2blk-games/copilote-sc/issues. Ce texte est repris, en court, dans la page montrée avant l'installation (`app/src-tauri/licences/A-LIRE-ET-LICENCE.txt`, ADR 0038).

@@ -7,6 +7,9 @@
    Mettre à jour `constructions.json` : version exacte et empreintes SHA-256 des fichiers lus.
    Graphismes : extraire `sys_spec_*.cfg` de `Data.p4k` et lancer `python3 atelier/graphismes/comparer_sys_spec.py <dossier>`. Sans différence, ajouter la version à `constructions` dans `graphismes.json` ; sinon relire les niveaux qui ont changé.
    Températures : relancer `atelier/climats/extraire_climats.py`, puis comparer quelques valeurs avec celles relevées en jeu.
+   Radar de minage : relancer `atelier/minage/extraire_signatures.py`.
+   Bugs connus : repartir de la page de CIG du nouveau patch pour `bugs-connus.json` ; après un correctif, marquer `corrige_le` et mettre à jour `page_du` et `lu_le`.
+   Hangars exécutifs : revoir la durée du cycle et le point de départ de `hangars-executifs.json` ; dans le doute, retirer le fichier du paquet.
 3. **Sources en retard** : noter dans la PR chaque source encore sur l'ancienne version (champ `version_jeu`), avec la date du constat.
 4. **SDK CIG** : `sdk-cig.yml` signale une nouvelle release de `cig-oss/starcitizen-sdk`. Mettre à jour la dépendance, relire `SCHEMAS.md` (passage éventuel en `v2`), relancer les tests sur les enregistrements de télémétrie.
 5. **Game.log** : rejouer les fixtures ; ajouter des extraits du nouveau patch (anonymisés) pour toute ligne nouvelle ou changée.

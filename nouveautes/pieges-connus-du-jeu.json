@@ -1,0 +1,17 @@
+{
+  "id": "pieges-connus-du-jeu",
+  "titre": "Prévenu des bugs connus du jeu",
+  "resume": "Les bugs que CIG reconnaît en 5.0 sont rappelés là où ils comptent : vaisseau, lieu, mission, et trajet qui passe par l'étoile. Chacun se masque d'un clic.",
+  "etapes": [
+    "Ouvre Paramètres › Bugs du jeu, cherche un vaisseau que tu as, puis masque un bug et remontre-le.",
+    "Dans la Carte, pars d'ArcCorp et trace vers Beautiful Glen (CRU-L5) : le message doit parler de l'étoile et proposer une étape.",
+    "En jeu, va à Lorville : une bulle doit prévenir une seule fois pendant la partie."
+  ],
+  "pr": null,
+  "idee": "pieges-connus-du-jeu",
+  "entre_le": "2026-12-27",
+  "version_test": null,
+  "publie_dans": null,
+  "confirme_le": null,
+  "corriger": null
+}
