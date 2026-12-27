@@ -231,7 +231,7 @@ Point d’attention : la page Subliminal du preset SOL-R 2 indique encore la ver
 
 ## Règles CIG à respecter
 
-Le SDK est sous la licence « Star Citizen Developer Terms » : usage gratuit et non commercial, ce qui colle à une app perso. Ses sections 4 et 5 deviennent des règles de conception ([LICENSE](https://github.com/cig-oss/starcitizen-sdk/blob/main/LICENSE)).
+Le SDK est sous la licence « Star Citizen Developer Terms » : usage gratuit et non commercial, ce qui colle à une app perso. Ses sections 4 et 5 deviennent des règles de conception ([LICENSE](https://github.com/cig-oss/starcitizen-sdk/blob/main/LICENSE)). Ses sections 1, 3 et 4 demandent aussi de joindre la licence à chaque exemplaire et de dire, avant l'installation, ce que fait l'app, ses limites, ses données et un contact : c'est la page montrée par l'installeur ([ADR 0038](adr/0038-licence-et-notice-avant-installation.md)).
 
 - **Le joueur déclenche chaque action.** Un bouton de l’app peut envoyer une action au jeu, mais une mise à jour automatique de l’affichage ne doit jamais en déclencher. Donc : aucune automatisation, aucune macro, aucun bot.
 - **La télémétrie reste sur ton PC.** Pas d’envoi vers un serveur, pas de base en ligne de type Supabase pour ces données. La base SQLite locale est conforme ; les appels sortants vers UEX ou le Wiki ne contiennent que des requêtes de prix et de données publiques.
