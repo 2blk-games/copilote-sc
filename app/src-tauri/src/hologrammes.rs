@@ -56,9 +56,9 @@ fn ecrire_index(f: &Path, v: &Value) {
     }
 }
 
-/// Version du rendu notée dans l'index : 2 = vraies couleurs et pièces réunies. À augmenter quand la
+/// Version du rendu notée dans l'index : 2 = vraies couleurs et pièces réunies, 3 = systèmes repérés. À augmenter quand la
 /// préparation change, pour que les modèles soient refaits. L'interface la connaît aussi (`RENDU`).
-const RENDU: u64 = 2;
+const RENDU: u64 = 3;
 
 fn a_jour(entree: &Value) -> bool {
     entree["rendu"].as_u64() >= Some(RENDU)

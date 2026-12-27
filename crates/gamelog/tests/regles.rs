@@ -10,6 +10,9 @@ struct Fiche {
     #[serde(default)]
     autres_exemples: Vec<String>,
     vu_en: Vec<serde_yaml::Value>,
+    /// Pourquoi la règle existe sans que la ligne ait été vue dans un vrai journal.
+    #[serde(default)]
+    a_confirmer: Option<String>,
     verifie_pour: serde_yaml::Value,
 }
 
@@ -43,7 +46,11 @@ fn regles_declarees() {
         "une règle sans fiche, ou une fiche sans règle"
     );
     for f in &fiches {
-        assert!(!f.vu_en.is_empty(), "{} : vu_en vide", f.id);
+        assert!(
+            f.vu_en.is_empty() == f.a_confirmer.is_some(),
+            "{} : vu_en vide sans a_confirmer, ou l'inverse",
+            f.id
+        );
         assert!(
             !f.verifie_pour.is_null(),
             "{} : verifie_pour manquant",
@@ -88,4 +95,38 @@ fn achat_avec_ses_caisses() {
         gamelog::Evenement::AchatMarchandise { caisses, .. } => assert!(caisses.is_empty()),
         autre => panic!("événement inattendu : {autre:?}"),
     }
+}
+
+#[test]
+fn blessures_dans_les_deux_langues() {
+    use gamelog::Evenement::{Blessure, SoinLit};
+    let evenements = |id: &str| -> Vec<_> {
+        let f = fiches().into_iter().find(|f| f.id == id).unwrap();
+        std::iter::once(&f.exemple)
+            .chain(&f.autres_exemples)
+            .map(|l| gamelog::analyser_ligne(l).unwrap().evenement)
+            .collect()
+    };
+    let lues: Vec<_> = evenements("blessure")
+        .into_iter()
+        .map(|e| match e {
+            Blessure { partie, gravite } => (partie, gravite),
+            e => panic!("{e:?}"),
+        })
+        .collect();
+    assert_eq!(
+        lues,
+        [
+            ("bras_gauche", 1),
+            ("torse", 3),
+            ("jambe_droite", 2),
+            ("tete", 1)
+        ]
+    );
+    match &evenements("soin_lit")[0] {
+        SoinLit { parties } => assert_eq!(parties, &["bras_gauche"]),
+        e => panic!("{e:?}"),
+    }
+    // Le conseil d'aide du jeu parle de blessure sans dire où : ce n'est pas un relevé.
+    assert!(gamelog::analyser_ligne("<2026-12-20T10:20:00.000Z> [Notice] <SHUDEvent_OnNotification> Added notification \"Minor Injuries: You have received a minor injury. \" [4] to queue.").is_none());
 }

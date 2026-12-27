@@ -159,7 +159,31 @@
     telemetrie: [actor.vitals, actor.environment]
     fichiers_locaux: [hologrammes/pilote.glb, hologrammes/pilote_marine_heavy_pose.glb, hologrammes/pilote_marine_heavy.glb]
   tests: [crates/telemetrie/src/demo.rs]
-  notes: "Rendu vérifié en image le 22/12 avec l'armure lourde extraite du jeu de Nate (pose et articulation). Armure d'exemple, montrée seulement tant que la vraie tenue n'est pas connue ou pas générée (voir `pied.tenue`). Pouls en courbe de 2 minutes (1 relevé par seconde). Pas de blessures par membre : ActorVitals 5.0.4 ne les donne pas."
+  notes: "Rendu vérifié en image le 22/12 avec l'armure lourde extraite du jeu de Nate (pose et articulation). Armure d'exemple, montrée seulement tant que la vraie tenue n'est pas connue ou pas générée (voir `pied.tenue`). Pouls en courbe de 2 minutes (1 relevé par seconde). Blessures par partie du corps : voir `pied.blessures`."
+- id: pied.blessures
+  nom: Blessures localisées sur le personnage (partie du corps, gravité, classe de lit médical)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-27
+  verifie_par: [tests]
+  depend_de:
+    gamelog: [blessure, soin_lit, mort]
+    fichiers_locaux: [hologrammes/index.json]
+  tests: [crates/gamelog/tests/regles.rs, app/src-tauri/src/etat.rs, app/tests/zonesModele.test.ts, app/tests/etiquettes.test.ts]
+  notes: "ADR 0033. Textes des notifications relevés dans les fichiers de langue du jeu 5.0 (anglais, français officiel, Circuspes) ; aucune blessure dans les 13 vrais Game.log relus : la ligne exacte reste à confirmer en jeu. Mort vérifiée sur de vraies lignes. Vu en images avec la tenue exportée du jeu."
+- id: vol.pannes
+  nom: Systèmes en alarme allumés à leur place sur le vaisseau
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-27
+  verifie_par: [tests]
+  depend_de:
+    telemetrie: [vehicle.state.annunciators, vehicle.state.power]
+    fichiers_locaux: [hologrammes/index.json]
+  tests: [crates/modele3d/src/lib.rs, app/tests/zonesModele.test.ts, app/tests/etiquettes.test.ts]
+  notes: "ADR 0033. Emplacements relevés dans les modèles exportés de l'Hermes, du Clipper, du Prospector et du Cutlass Black, vus en images. La télémétrie juge un système entier et ne donne pas de dégâts par endroit de la coque. À voir en jeu."
 - id: pied.tenue
   nom: Vraie tenue portée (hologramme, températures, radiations, protection) et alerte de climat
   cycle: experimental

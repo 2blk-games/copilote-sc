@@ -159,6 +159,19 @@ pub enum Evenement {
     VaisseauQuitte {
         vaisseau: String,
     },
+    /// Le jeu signale une blessure, ou son absence, sur une partie du corps.
+    Blessure {
+        /// `tete`, `torse`, `bras_gauche`, `bras_droit`, `jambe_gauche` ou `jambe_droite`.
+        partie: &'static str,
+        /// 1 légère, 2 modérée, 3 grave ; 0 : plus de blessure ici.
+        gravite: u8,
+    },
+    /// Un lit médical vient de soigner ces parties du corps.
+    SoinLit {
+        parties: Vec<&'static str>,
+    },
+    /// Le personnage du joueur est mort.
+    Mort,
     /// Le personnage du joueur vient d'être recréé (entrée en jeu, réapparition) : le jeu réannonce
     /// ensuite tout ce qu'il porte.
     CorpsRecree,

@@ -1,6 +1,7 @@
 // Les vraies matières d'un modèle tiré du jeu : peinture, métal, vitrages, marquages (ADR 0029).
 // Le modèle garde ses couleurs et ses images ; on y ajoute un liseré lumineux, qui dit l'état de la coque.
 import * as THREE from 'three';
+import { NOMBRE_ZONES } from './zonesModele';
 
 /** Ce que le modèle dit d'une matière. `genre` est écrit par la préparation (crates/modele3d) ; un modèle
  *  qui n'y est pas passé porte encore les indications de StarBreaker. */
@@ -20,7 +21,9 @@ export function genreDe(m: { userData: Indications; map?: unknown }): 'plein' | 
   return 'plein';
 }
 
-export interface Lisere { uLisere: { value: THREE.Color }; uForce: { value: number } }
+/** `uZones` : une couleur et une force par zone du modèle (zonesModele.ts), pour allumer une blessure ou une panne. */
+export interface Lisere { uLisere: { value: THREE.Color }; uForce: { value: number }; uZones: { value: THREE.Vector4[] } }
+export const zonesEteintes = () => Array.from({ length: NOMBRE_ZONES }, () => new THREE.Vector4());
 
 const NEUTRE = '#7f8894';
 const PEAU = '#4a5563';
@@ -28,9 +31,15 @@ const PEAU = '#4a5563';
 function eclairer(m: THREE.MeshStandardMaterial, lisere: Lisere) {
   m.onBeforeCompile = (programme) => {
     Object.assign(programme.uniforms, lisere);
+    // La force est calculée par sommet : au bord d'une zone, la lueur se fond dans le reste.
+    programme.vertexShader = programme.vertexShader
+      .replace('#include <common>', `#include <common>\nattribute float _systeme;\nuniform vec4 uZones[${NOMBRE_ZONES}];\nvarying vec4 vZone;`)
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvZone = uZones[int(_systeme + 0.5)];\nvZone.rgb *= vZone.a;');
     programme.fragmentShader = programme.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform vec3 uLisere;\nuniform float uForce;')
-      .replace('#include <opaque_fragment>', `outgoingLight += uLisere * uForce * pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 3.0);
+      .replace('#include <common>', '#include <common>\nuniform vec3 uLisere;\nuniform float uForce;\nvarying vec4 vZone;')
+      .replace('#include <opaque_fragment>', `float bord = 1.0 - abs(dot(normal, normalize(vViewPosition)));
+outgoingLight = outgoingLight * (1.0 - 0.5 * vZone.a) + vZone.rgb * (0.16 + 1.1 * dot(outgoingLight, vec3(0.3, 0.6, 0.1)) + 0.7 * bord * bord);
+outgoingLight += uLisere * uForce * (1.0 - vZone.a) * pow(bord, 3.0);
 #include <opaque_fragment>`);
   };
   m.customProgramCacheKey = () => 'lisere';
@@ -72,6 +81,8 @@ export function colorer(modele: THREE.Object3D, lisere: Lisere, masquer?: RegExp
     // le chargeur glTF remplace les caractères spéciaux des noms : on regarde aussi le parent
     if (!matiere || masquer?.test(m.name) || masquer?.test(m.parent?.name ?? '')) { m.visible = false; return; }
     m.material = matiere;
+    m.castShadow = !matiere.transparent && !matiere.polygonOffset;
+    m.receiveShadow = true;
     m.frustumCulled = !(m as THREE.SkinnedMesh).isSkinnedMesh;
   });
 }

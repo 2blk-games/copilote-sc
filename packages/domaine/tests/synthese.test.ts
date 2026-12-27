@@ -28,6 +28,13 @@ describe('niveaux', () => {
 });
 
 describe('phrase d\'état', () => {
+  it('à pied, la pire blessure est dite, après la santé au plus bas', () => {
+    const pied = { sante: 0.6, oxygene: 1, faim: 1, soif: 1, temperatureC: 37, poulsBpm: 80, intoxication: 0, graviteG: 1, exterieurC: 20, radiation: 0, respirable: true };
+    const blessures: EtatDirect['blessures'] = [{ partie: 'torse', gravite: 1, vueLe: 0 }, { partie: 'tete', gravite: 3, vueLe: 0 }];
+    expect(phraseEtat(base({ contexte: 'pied', pied, blessures }))).toMatchObject({ ton: 'danger', texte: 'blessure grave, va au lit médical' });
+    expect(phraseEtat(base({ contexte: 'pied', pied, blessures: blessures.slice(0, 1) }))).toMatchObject({ ton: 'attention', texte: 'blessure légère' });
+    expect(phraseEtat(base({ contexte: 'pied', pied: { ...pied, sante: 0.1 }, blessures })).texte).toContain('santé');
+  });
   it('nominal aux commandes', () => {
     expect(phraseEtat(base({ vaisseau: VAISSEAU, vol: VOL, alarmes: CALME }))).toMatchObject({ ton: 'ok', mot: 'Nominal' });
   });
