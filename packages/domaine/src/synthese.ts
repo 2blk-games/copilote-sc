@@ -1,6 +1,7 @@
 // Ce que le copilote dit de la situation, en une phrase : la ligne d'état du pied d'écran et le
 // conseil affiché sous le vaisseau. Fonctions pures, calculées depuis l'état en direct seulement :
 // rien n'est inventé quand la télémétrie ne donne pas l'information.
+import { oxygeneTombe, reserveAir, resteJauge } from './autonomie';
 import type { Alarmes, EtatDirect, Vaisseau, Voyant, Blessure, PartieCorps } from './etat';
 
 export type TonEtat = 'ok' | 'attention' | 'danger' | 'neutre' | 'info';
@@ -68,7 +69,7 @@ export interface PhraseEtat {
 export interface AvisTenue { ton: 'attention' | 'danger'; court: string; titre: string; texte: string }
 
 /** La phrase du pied d'écran : le pire d'abord. */
-export function phraseEtat(e: Pick<EtatDirect, 'mode' | 'contexte' | 'connexions' | 'alarmes' | 'vaisseau' | 'vol' | 'pied'> & Partial<Pick<EtatDirect, 'blessures'>>, tenue: AvisTenue | null = null): PhraseEtat {
+export function phraseEtat(e: Pick<EtatDirect, 'mode' | 'contexte' | 'connexions' | 'alarmes' | 'vaisseau' | 'vol' | 'pied'> & Partial<Pick<EtatDirect, 'blessures' | 'vehiculeSol' | 'autonomie'>>, tenue: AvisTenue | null = null): PhraseEtat {
   const a = e.alarmes;
   if (a?.misl === 'majeur') return { ton: 'danger', mot: 'Alerte', texte: 'missile en approche', urgent: true };
   const majeur = a ? pire(a, 'majeur') : null;
@@ -87,14 +88,17 @@ export function phraseEtat(e: Pick<EtatDirect, 'mode' | 'contexte' | 'connexions
   if (e.vol?.hydrogene != null && e.vol.hydrogene < 0.2) return { ton: 'attention', mot: 'Attention', texte: 'hydrogène bas', urgent: false };
   const p = e.pied;
   if (!e.vaisseau && p) {
+    const reste = (j: 'oxygene' | 'faim' | 'soif') => { const r = resteJauge(e.autonomie, j); return r ? `, ${r}` : ''; };
     if (p.sante != null && p.sante < SEUIL_BAS) return { ton: 'danger', mot: 'Alerte', texte: `santé à ${pc(p.sante)}`, urgent: false };
-    if (p.oxygene != null && p.oxygene < SEUIL_BAS) return { ton: 'danger', mot: 'Alerte', texte: `oxygène à ${pc(p.oxygene)}`, urgent: false };
+    if (p.oxygene != null && p.oxygene < SEUIL_BAS) return { ton: 'danger', mot: 'Alerte', texte: `oxygène à ${pc(p.oxygene)}${reste('oxygene')}`, urgent: false };
+    if (oxygeneTombe(e)) return { ton: 'danger', mot: 'Alerte', texte: `oxygène en baisse${reste('oxygene')}`, urgent: false };
     const blessure = [...(e.blessures ?? [])].sort((a, b) => b.gravite - a.gravite)[0];
     if (blessure?.gravite === 3) return { ton: 'danger', mot: 'Alerte', texte: 'blessure grave, va au lit médical', urgent: false };
     if (tenue?.ton !== 'danger' && blessure) return { ton: 'attention', mot: 'Attention', texte: blessure.gravite === 2 ? 'blessure modérée' : 'blessure légère', urgent: false };
     if (tenue) return { ton: tenue.ton, mot: tenue.ton === 'danger' ? 'Alerte' : 'Attention', texte: tenue.court, urgent: false };
-    if ((p.faim != null && p.faim < 0.25) || (p.soif != null && p.soif < 0.25)) return { ton: 'attention', mot: 'Attention', texte: p.soif != null && p.soif < 0.25 ? 'soif' : 'faim', urgent: false };
-    return { ton: 'ok', mot: 'Nominal', texte: 'vitaux stables', urgent: false };
+    if (reserveAir(e.autonomie)?.bas) return { ton: 'attention', mot: 'Attention', texte: 'réserve d\'air bientôt vide', urgent: false };
+    if ((p.faim != null && p.faim < 0.25) || (p.soif != null && p.soif < 0.25)) return { ton: 'attention', mot: 'Attention', texte: p.soif != null && p.soif < 0.25 ? `soif${reste('soif')}` : `faim${reste('faim')}`, urgent: false };
+    return { ton: 'ok', mot: 'Nominal', texte: e.vehiculeSol?.nom ? `à bord, ${e.vehiculeSol.nom}` : 'vitaux stables', urgent: false };
   }
   if (e.vaisseau && tenue) return { ton: tenue.ton, mot: 'Attention', texte: tenue.court, urgent: false };
   if (e.vaisseau) return { ton: 'ok', mot: 'Nominal', texte: coupes ? 'vaisseau posé, boucliers coupés' : 'tous les systèmes répondent', urgent: false };

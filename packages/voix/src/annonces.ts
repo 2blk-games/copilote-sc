@@ -1,6 +1,6 @@
 // Ce que le Copilote dit de lui-même, à partir de l'état en direct. Rien n'est inventé : sans la
 // donnée du jeu, l'annonce se tait. Une annonce n'envoie jamais rien au jeu.
-import { boucliersCoupes, classeLit, descendTropVite, NOMS_GRAVITES, NOMS_PARTIES, direSouci, noterPose, NOTES_POSE, PALIERS_POSSIBLES, SuiviPaliers, trainOublie, type EtatDirect, type PointDepart, type Pose } from '@copilote/domaine';
+import { boucliersCoupes, classeLit, descendTropVite, NOMS_GRAVITES, NOMS_PARTIES, direSouci, noterPose, NOTES_POSE, oxygeneTombe, PALIERS_POSSIBLES, reserveAir, SuiviPaliers, trainOublie, type EtatDirect, type PointDepart, type Pose } from '@copilote/domaine';
 import { duree, enLettres, montant, pourCent } from './nombres';
 import type { Niveau, ReglagesVoix } from './reglages';
 
@@ -40,6 +40,10 @@ const si = (vrai: boolean, phrase: () => Phrase) => (vrai ? phrase() : null);
 /** Un texte du jeu, sans ses balises ni ses retours à la ligne. */
 export const propre = (s: string) => s.replace(/<[^>]*>/g, ' ').replace(/\\n|\s+/g, ' ').trim().replace(/[.\s]+$/, '');
 
+/** « , environ trente secondes » quand le temps restant est estimé. */
+const environ = (s: number | null | undefined) => (s != null && s >= 5 ? `, environ ${duree(s)}` : '');
+const enMinutes = (m: number | null | undefined) => (m ? ` d'ici ${duree(m * 60)}` : '');
+
 const SAUT_PRET = p('Saut prêt.', 'Le moteur quantique est prêt, tu peux sauter.');
 
 /** « Cinquante. » ou « Cinquante mètres. » */
@@ -66,7 +70,11 @@ export const ANNONCES: Annonce[] = [
     quand: (e) => si((e.vaisseau?.boucliers?.niveau ?? 1) < 0.05 && !boucliersCoupes(e.vaisseau), () => p('Boucliers tombés.', 'Les boucliers sont tombés.')) },
   { id: 'coque', nom: 'Coque sous 25 %', groupe: 'danger', niveau: 'discret', danger: true, exemple: p('Coque critique.', 'La coque est critique, dégage-toi.'), quand: (e) => si((e.vaisseau?.coque ?? 1) < 0.25, () => p('Coque critique.', 'La coque est critique, dégage-toi.')) },
   { id: 'surchauffe', nom: 'Refroidissement en alerte', groupe: 'danger', niveau: 'normal', danger: true, exemple: p('Surchauffe.', 'Le refroidissement est en alerte.'), quand: (e) => si(e.alarmes?.cool === 'majeur', () => p('Surchauffe.', 'Le refroidissement est en alerte.')) },
-  { id: 'oxygene', nom: 'Oxygène sous 25 %', groupe: 'danger', niveau: 'discret', danger: true, exemple: p('Oxygène bas.', 'Il te reste peu d\'oxygène.'), quand: (e) => si((e.pied?.oxygene ?? 1) < 0.25, () => p('Oxygène bas.', 'Il te reste peu d\'oxygène.')) },
+  { id: 'oxygene', nom: 'Oxygène sous 25 %', groupe: 'danger', niveau: 'discret', danger: true, exemple: p('Oxygène bas.', 'Il te reste peu d\'oxygène.'), quand: (e) => si((e.pied?.oxygene ?? 1) < 0.25, () => p('Oxygène bas.', `Il te reste peu d\'oxygène${environ(e.autonomie?.oxygeneS)}.`)) },
+  { id: 'oxygene_baisse', nom: 'Oxygène qui se met à baisser', groupe: 'danger', niveau: 'discret', danger: true, exemple: p('Plus d\'air, quarante secondes.', 'Tu n\'as plus d\'air, il te reste environ quarante secondes.'),
+    quand: (e) => si(oxygeneTombe(e) && (e.pied?.oxygene ?? 1) >= 0.25 && e.autonomie!.oxygeneS! >= 5, () => { const t = duree(e.autonomie!.oxygeneS!); return p(`Plus d'air, ${t}.`, `Tu n'as plus d'air, il te reste environ ${t}.`); }) },
+  { id: 'reserve_air', nom: 'Réserve de la combinaison bientôt vide, d\'après tes sorties', groupe: 'danger', niveau: 'normal', exemple: p('Pense à rentrer.', 'Ta réserve d\'air est bientôt vide, pense à rentrer.'),
+    quand: (e) => si(!!reserveAir(e.autonomie)?.bas && e.autonomie?.oxygeneS == null, () => p('Pense à rentrer.', 'Ta réserve d\'air est bientôt vide, pense à rentrer.')) },
   { id: 'sante', nom: 'Santé sous 30 %', groupe: 'danger', niveau: 'discret', danger: true, exemple: p('Santé basse.', 'Ta santé est basse, soigne-toi.'), quand: (e) => si((e.pied?.sante ?? 1) < 0.3, () => p('Santé basse.', 'Ta santé est basse, soigne-toi.')) },
   { id: 'blessure', nom: 'Blessure : partie touchée et gravité', groupe: 'danger', niveau: 'normal', danger: true, exemple: p('Blessure modérée, bras gauche.', 'Blessure modérée, bras gauche. Il te faut un lit de classe deux.'),
     passage: (a, e) => {
@@ -123,8 +131,8 @@ export const ANNONCES: Annonce[] = [
   { id: 'argent', nom: 'Argent reçu ou dépensé', groupe: 'mission', niveau: 'bavard', exemple: p('Plus quarante-cinq mille.', 'Tu reçois quarante-cinq mille.'),
     passage: (a, e) => { const d = a.solde && e.solde ? e.solde.aUEC - a.solde.aUEC : 0; return si(Math.abs(d) >= MOUVEMENT_MIN, () => p(`${d > 0 ? 'Plus' : 'Moins'} ${montant(d)}.`, `Tu ${d > 0 ? 'reçois' : 'dépenses'} ${montant(d)}.`)); } },
   // Toi
-  { id: 'soif', nom: 'Soif', groupe: 'toi', niveau: 'normal', exemple: p('Pense à boire.', 'Tu as soif, pense à boire.'), quand: (e) => si((e.pied?.soif ?? 1) < 0.2, () => p('Pense à boire.', 'Tu as soif, pense à boire.')) },
-  { id: 'faim', nom: 'Faim', groupe: 'toi', niveau: 'normal', exemple: p('Pense à manger.', 'Tu as faim, pense à manger.'), quand: (e) => si((e.pied?.faim ?? 1) < 0.2, () => p('Pense à manger.', 'Tu as faim, pense à manger.')) },
+  { id: 'soif', nom: 'Soif', groupe: 'toi', niveau: 'normal', exemple: p('Pense à boire.', 'Tu as soif, pense à boire.'), quand: (e) => si((e.pied?.soif ?? 1) < 0.2, () => p('Pense à boire.', `Tu as soif, pense à boire${enMinutes(e.autonomie?.soifMin)}.`)) },
+  { id: 'faim', nom: 'Faim', groupe: 'toi', niveau: 'normal', exemple: p('Pense à manger.', 'Tu as faim, pense à manger.'), quand: (e) => si((e.pied?.faim ?? 1) < 0.2, () => p('Pense à manger.', `Tu as faim, pense à manger${enMinutes(e.autonomie?.faimMin)}.`)) },
 ];
 
 export function majuscule(s: string) { return s.charAt(0).toUpperCase() + s.slice(1); }

@@ -12,7 +12,7 @@
   import TuileTenue from './TuileTenue.svelte';
   import { emprunter, RENDU_TENUE, type Ancre, type Hologramme } from '../lib/hologramme';
   import { placer } from '../lib/etiquettes';
-  import { classeLit, NOMS_GRAVITES, NOMS_PARTIES } from '@copilote/domaine';
+  import { classeLit, NOMS_GRAVITES, NOMS_PARTIES, oxygeneTombe, reserveAir, resteJauge } from '@copilote/domaine';
   import { pouls, suivrePouls, tracePouls } from '../lib/pouls.svelte';
 
   // Noms essayés dans le dossier des hologrammes, du plus soigné au plus simple.
@@ -146,6 +146,8 @@
         ] as [string, number | null][]).filter((c): c is [string, number] => c[1] != null)
       : [],
   );
+  const restes = $derived<Record<string, string | null>>({ Oxygène: resteJauge(etat.autonomie, 'oxygene'), Faim: resteJauge(etat.autonomie, 'faim'), Soif: resteJauge(etat.autonomie, 'soif') });
+  const air = $derived(reserveAir(etat.autonomie));
   const IVRESSE = ['', 'Éméché', 'Ivre', 'Overdose'];
   const nombre = (x: number, decimales = 0) => x.toLocaleString('fr-FR', { minimumFractionDigits: decimales, maximumFractionDigits: decimales }).replace('-', '−');
   // Le pouls des deux dernières minutes, en courbe : elle avance d'un cran par seconde, sans animation.
@@ -156,6 +158,7 @@
     if (!p) return null;
     const bas = constantes.filter(([, v]) => v < 0.25).map(([n]) => n.toLowerCase());
     if (bas.length) return { ton: 'danger' as Ton, texte: `${bas.join(', ')} au plus bas` };
+    if (oxygeneTombe(etat)) return { ton: 'danger' as Ton, texte: `oxygène en baisse, ${restes['Oxygène']}` };
     if (blessures[0]) return { ton: (blessures[0].gravite === 3 ? 'danger' : 'attention') as Ton, texte: blessures.length > 1 ? `${blessures.length} blessures à soigner` : 'une blessure à soigner' };
     if (alerte) return { ton: alerte.ton as Ton, texte: alerte.court };
     const moyen = constantes.filter(([, v]) => v < 0.5).map(([n]) => n.toLowerCase());
@@ -170,7 +173,7 @@
       {#if p}
         {#each constantes as [nom, v] (nom)}
           <div class={['releve', ton(v)]}>
-            <span class="nom">{nom}</span>
+            <span class="nom">{nom}{#if restes[nom]}<small class="reste" title="Estimé à la vitesse où la jauge descend">{restes[nom]}</small>{/if}</span>
             <span class="valeur">{Math.round(v * 100)}<small> %</small></span>
             <span class="barre" role="meter" aria-label={nom} aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(v * 100)}><i style:width="{Math.round(v * 100)}%"></i></span>
           </div>
@@ -243,6 +246,13 @@
           <span class="nom">Air</span>
           <span class="valeur mot">{p.respirable ? 'Respirable' : 'Casque obligatoire'}</span>
         </div>
+        {#if air}
+          <div class={['releve', 'simple', 'large', air.bas && 'danger']}>
+            <span class="nom">{air.nom}</span>
+            <span class="valeur mot">{air.valeur}</span>
+            <small class="reste">{air.detail}</small>
+          </div>
+        {/if}
         <div class={['releve', 'simple', (alerte?.genre === 'froid' || alerte?.genre === 'chaud') && alerte.origine === 'mesure' && alerte.ton]}>
           <span class="nom">Dehors</span>
           <span class="valeur">{nombre(p.exterieurC)}<small> °C</small></span>
@@ -283,6 +293,8 @@
   .colonne :global(.tuile) { flex: 1; gap: 14px; }
   .colonne.droite :global(.tuile) { flex: none; }
   .doux { color: var(--c-texte-doux); margin: 0; }
+
+  .reste { display: block; font-size: var(--t-mini); font-weight: 400; color: var(--c-texte-doux); }
 
   /* Autour de toi : l'air sur toute la largeur, puis les relevés deux par deux. */
   .grille { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 28px; }

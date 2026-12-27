@@ -50,3 +50,4 @@ Modèle : Contexte, Décision, Conséquences, Statut (proposée, acceptée, remp
 | [0043](0043-reglages-dans-un-fichier.md) | Réglages dans un fichier : liste blanche, pour soi ou pour un proche, chaque changement montré avant d'accepter, retour en arrière | Acceptée |
 | [0044](0044-bugs-connus-au-bon-moment.md) | Les bugs reconnus par CIG sont rappelés au moment où ils comptent (vaisseau, lieu, mission, route par l'étoile), masquables un par un, avec une liste relue en ligne une fois par jour | Acceptée |
 | [0045](0045-derniere-minute-avant-une-perte.md) | La dernière minute avant une perte vit en mémoire et ne s'écrit que sur une perte ou à la demande ; des faits mesurés, jamais un coupable ; tout reste sur le PC | Acceptée |
+| [0046](0046-vehicules-au-sol-et-temps-restant.md) | Véhicules au sol nommés par leur siège quand le jeu n'envoie rien ; temps restant en oxygène, faim et soif estimé, réserve d'air apprise des sorties | Acceptée |

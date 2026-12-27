@@ -7,6 +7,7 @@
   import { Icone, formatDistance, formatDuree, type NomIcone } from '@copilote/ui';
   import { boucliersCoupes, conseilCopilote, faceFaible, tonNiveau, FACES } from '@copilote/domaine';
   import { etat } from '../lib/etat.svelte';
+  import { NON_TRANSMIS, vehiculeMuet } from '../lib/vehicule-sol';
   import { alerteTenue, chargerTenue } from '../lib/tenue.svelte';
   import { api, type IndexHologrammes } from '../lib/api';
   import { emprunter, trouverVaisseau, RENDU, type Ancre, type Hologramme } from '../lib/hologramme';
@@ -28,6 +29,7 @@
   lireIndex();
 
   const v = $derived(etat.vaisseau);
+  const muet = $derived(vehiculeMuet(etat));
   const vol = $derived(etat.vol);
   const q = $derived(etat.quantum);
   const nom = $derived(v?.nom ?? null);
@@ -168,7 +170,7 @@
         <strong>{entree?.nom ?? v.nom}</strong>
         {#if v.constructeur && !(entree?.nom ?? v.nom).toLowerCase().startsWith(v.constructeur.toLowerCase())}<span>{v.constructeur}</span>{/if}
       {:else}
-        <strong>Pas de vaisseau</strong>
+        <strong>{muet?.nom ?? 'Pas de vaisseau'}</strong>{#if muet?.role}<span>{muet.role}</span>{/if}
       {/if}
     </div>
     {#if v}
@@ -241,8 +243,8 @@
     {#if !v}
       <div class="vide">
         <Icone nom="vaisseau" taille={34} />
-        <b>Monte à bord</b>
-        <span>L'hologramme du vaisseau, ses boucliers et ses états s'affichent ici dès que tu es aux commandes.</span>
+        <b>{muet ? 'Au sol' : 'Monte à bord'}</b>
+        <span>{muet ? NON_TRANSMIS : "L'hologramme du vaisseau, ses boucliers et ses états s'affichent ici dès que tu es aux commandes."}</span>
       </div>
     {:else if sansModele}
       <div class="vide">

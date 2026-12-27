@@ -3,6 +3,7 @@
   // (ta place, la mission suivie, le gain de la session). Tout vient de l'état en direct.
   import { Icone, Pastille, formatEcart } from '@copilote/ui';
   import { etat } from '../lib/etat.svelte';
+  import { auVolant } from '../lib/vehicule-sol';
 
   const lieu = $derived(etat.lieu);
   const nom = $derived(lieu?.chemin.at(-1) ?? null);
@@ -31,8 +32,8 @@
   <dl>
     <div>
       <dt>Ta place</dt>
-      <dd>{etat.contexte ? PLACES[etat.contexte] : 'Non transmise'}</dd>
-      <dd class="detail">{etat.vaisseau?.nom ?? (etat.contexte ? 'Sans vaisseau' : 'Le jeu ne tourne pas')}</dd>
+      <dd>{auVolant(etat) ? 'Au volant' : etat.contexte ? PLACES[etat.contexte] : 'Non transmise'}</dd>
+      <dd class="detail">{etat.vaisseau?.nom ?? etat.vehiculeSol?.nom ?? (etat.contexte ? 'Sans vaisseau' : 'Le jeu ne tourne pas')}</dd>
     </div>
     <div>
       <dt>Mission suivie</dt>

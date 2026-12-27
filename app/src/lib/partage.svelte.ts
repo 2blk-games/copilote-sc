@@ -29,7 +29,7 @@ export async function photographier(): Promise<Photo> {
   const vue = {
     reglages, voix, lancement: lancement.reglages, favoris: favoris(), trading: reglagesTrading, minage, plans: mesPlans, bugs: reglagesBugs, flotte: maFlotte.liste,
     sol: localStorage.getItem(CLES.sol) === 'main' ? 'main' : 'roc', ia: ia?.reglages ?? null,
-    config: { modelesSurDemande: config.modelesSurDemande ?? false, sansBoiteNoire: config.sansBoiteNoire ?? false, masquerCaptures: config.masquerCaptures },
+    config: { modelesSurDemande: config.modelesSurDemande ?? false, sansBoiteNoire: config.sansBoiteNoire ?? false, sansAutonomie: config.sansAutonomie ?? false, masquerCaptures: config.masquerCaptures },
   };
   return $state.snapshot(vue) as unknown as Photo;
 }

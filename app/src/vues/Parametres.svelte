@@ -223,7 +223,7 @@
 {#if !assistant}
 <section>
   <h2>Affichage</h2>
-  <label class="case"><input type="checkbox" bind:checked={config.demo} onchange={() => garder({ demo: config.demo })} /> Mode démo : une partie simulée de 2 minutes et demie en boucle (rien n'est écrit dans le journal)</label>
+  <label class="case"><input type="checkbox" bind:checked={config.demo} onchange={() => garder({ demo: config.demo })} /> Mode démo : une partie simulée de 3 minutes et demie en boucle (rien n'est écrit dans le journal)</label>
   <label class="case"><input type="checkbox" bind:checked={config.masquerCaptures} onchange={() => garder({ masquerCaptures: config.masquerCaptures })} /> Cacher les fenêtres de l'app des captures d'écran et du streaming</label>
   <p class="doux">Le masquage des captures s'applique aux fenêtres ouvertes ensuite.</p>
 </section>

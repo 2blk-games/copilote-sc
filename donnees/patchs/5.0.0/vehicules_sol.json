@@ -1,0 +1,646 @@
+{
+ "meta": {
+  "version_jeu": "5.0.0",
+  "lu_le": "2026-12-27",
+  "confiance": "moyenne",
+  "source": "DataCore du jeu (Data.p4k) et textes du jeu, extraits par StarBreaker ; script atelier/vehicules-sol/extraire_vehicules_sol.py",
+  "notes": [
+   "Un même siège peut servir à plusieurs véhicules : l'app ne donne alors pas de nom exact.",
+   "Le nom du siège envoyé au volant de ces véhicules n'a pas encore été relevé en jeu."
+  ]
+ },
+ "vehicules": [
+  {
+   "classe": "ANVL_Auxilia",
+   "nom": "Anvil HM6 Auxilia",
+   "nom_court": "Auxilia",
+   "role": "Generalist",
+   "role_fr": null,
+   "minage": false,
+   "places": 1,
+   "sieges": [
+    {
+     "classe": "anvl_spartan_scitem_seat_driver",
+     "conduite": true
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/groundvehicles/anvl_auxilia.json"
+  },
+  {
+   "classe": "ANVL_Ballista",
+   "nom": "Anvil HM6 Ballista",
+   "nom_court": "Ballista",
+   "role": "Anti-Air",
+   "role_fr": null,
+   "minage": false,
+   "places": 2,
+   "sieges": [
+    {
+     "classe": "anvl_ballista_scitem_seat_driver",
+     "conduite": true
+    },
+    {
+     "classe": "anvl_ballista_scitem_seat_gunner",
+     "conduite": false
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/groundvehicles/anvl_ballista.json"
+  },
+  {
+   "classe": "ANVL_Centurion",
+   "nom": "Anvil HM6 Centurion",
+   "nom_court": "Centurion",
+   "role": "Anti-Air",
+   "role_fr": null,
+   "minage": false,
+   "places": 2,
+   "sieges": [
+    {
+     "classe": "anvl_centurion_scitem_seat_driver",
+     "conduite": true
+    },
+    {
+     "classe": "anvl_centurion_scitem_seatdashboard_gunner",
+     "conduite": false
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/groundvehicles/anvl_centurion.json"
+  },
+  {
+   "classe": "ANVL_Spartan",
+   "nom": "Anvil HM6 Spartan",
+   "nom_court": "Spartan",
+   "role": "Passenger",
+   "role_fr": "Passagers",
+   "minage": false,
+   "places": 1,
+   "sieges": [
+    {
+     "classe": "anvl_spartan_scitem_seat_driver",
+     "conduite": true
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/groundvehicles/anvl_spartan.json"
+  },
+  {
+   "classe": "ARGO_CSV_Cargo",
+   "nom": "Argo CSV-SM",
+   "nom_court": "CSV-SM",
+   "role": "Light Freight",
+   "role_fr": "Transport léger",
+   "minage": false,
+   "places": 1,
+   "sieges": [
+    {
+     "classe": "argo_csv_seat_driver",
+     "conduite": true
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/groundvehicles/argo_csv_cargo.json"
+  },
+  {
+   "classe": "DRAK_Mule",
+   "nom": "Drake Mule",
+   "nom_court": "Mule",
+   "role": "Light Freight",
+   "role_fr": "Transport léger",
+   "minage": false,
+   "places": 1,
+   "sieges": [
+    {
+     "classe": "drak_mule_seat_driver",
+     "conduite": true
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/groundvehicles/drak_mule.json"
+  },
+  {
+   "classe": "GRIN_MDC",
+   "nom": "Greycat MDC",
+   "nom_court": "MDC",
+   "role": "Anti-Air",
+   "role_fr": null,
+   "minage": false,
+   "places": 1,
+   "sieges": [
+    {
+     "classe": "grin_mdc_scitem_seatdashboard_pilot",
+     "conduite": true
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/groundvehicles/grin_mdc.json"
+  },
+  {
+   "classe": "GRIN_MFC",
+   "nom": "Greycat MFC",
+   "nom_court": "MFC",
+   "role": "Fabrication",
+   "role_fr": null,
+   "minage": false,
+   "places": 1,
+   "sieges": [
+    {
+     "classe": "grin_mxc_scitem_seatdashboard_pilot",
+     "conduite": true
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/groundvehicles/grin_mfc.json"
+  },
+  {
+   "classe": "GRIN_MTC",
+   "nom": "Greycat MTC",
+   "nom_court": "MTC",
+   "role": "Pathfinder",
+   "role_fr": "Éclaireur",
+   "minage": false,
+   "places": 1,
+   "sieges": [
+    {
+     "classe": "grin_mtc_scitem_seatdashboard_support",
+     "conduite": false
+    },
+    {
+     "classe": "grin_mxc_scitem_seatdashboard_pilot",
+     "conduite": true
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/groundvehicles/grin_mtc.json"
+  },
+  {
+   "classe": "GRIN_PTV",
+   "nom": "Greycat PTV",
+   "nom_court": "Greycat PTV",
+   "role": "Passenger",
+   "role_fr": "Passagers",
+   "minage": false,
+   "places": 1,
+   "sieges": [
+    {
+     "classe": "grin_greycat_scitem_seat_passenger",
+     "conduite": false
+    },
+    {
+     "classe": "grin_ptv_scitem_seatdashboard_pilot",
+     "conduite": true
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/groundvehicles/grin_ptv.json"
+  },
+  {
+   "classe": "GRIN_ROC",
+   "nom": "Greycat ROC",
+   "nom_court": "Greycat ROC",
+   "role": "Light Mining",
+   "role_fr": "Exploitation minière légère",
+   "minage": true,
+   "places": 1,
+   "sieges": [
+    {
+     "classe": "grin_roc_seat_driver",
+     "conduite": true
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/groundvehicles/grin_roc.json"
+  },
+  {
+   "classe": "GRIN_ROC_DS",
+   "nom": "Greycat ROC-DS",
+   "nom_court": "Greycat ROC-DS",
+   "role": "Light Mining",
+   "role_fr": "Exploitation minière légère",
+   "minage": true,
+   "places": 2,
+   "sieges": [
+    {
+     "classe": "grin_roc_ds_seat_driver",
+     "conduite": true
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/groundvehicles/grin_roc_ds.json"
+  },
+  {
+   "classe": "GRIN_STV",
+   "nom": "Greycat STV",
+   "nom_court": "Greycat STV",
+   "role": "Passenger",
+   "role_fr": "Passagers",
+   "minage": false,
+   "places": 2,
+   "sieges": [
+    {
+     "classe": "grin_stv_seat_driver",
+     "conduite": true
+    },
+    {
+     "classe": "grin_stv_seat_passenger",
+     "conduite": false
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/groundvehicles/grin_stv.json"
+  },
+  {
+   "classe": "GRIN_UTV",
+   "nom": "Greycat UTV",
+   "nom_court": "UTV",
+   "role": "Passenger",
+   "role_fr": "Passagers",
+   "minage": false,
+   "places": 2,
+   "sieges": [
+    {
+     "classe": "grin_utv_seat_driver",
+     "conduite": true
+    },
+    {
+     "classe": "grin_utv_seat_passenger",
+     "conduite": false
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/groundvehicles/grin_utv.json"
+  },
+  {
+   "classe": "MISC_Raptor",
+   "nom": "MISC RAPTOR",
+   "nom_court": "RAPTOR",
+   "role": "Cleaning",
+   "role_fr": null,
+   "minage": false,
+   "places": 1,
+   "sieges": [
+    {
+     "classe": "misc_raptor_seat_driver",
+     "conduite": true
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/groundvehicles/misc_raptor.json"
+  },
+  {
+   "classe": "MISC_Raptor_Cargo",
+   "nom": "MISC PELICAN",
+   "nom_court": "PELICAN",
+   "role": "Light Freight",
+   "role_fr": "Transport léger",
+   "minage": false,
+   "places": 1,
+   "sieges": [
+    {
+     "classe": "misc_raptor_seat_driver",
+     "conduite": true
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/groundvehicles/misc_raptor_cargo.json"
+  },
+  {
+   "classe": "RSI_Lynx",
+   "nom": "RSI Lynx",
+   "nom_court": "Lynx",
+   "role": "Luxury Touring",
+   "role_fr": "Tourisme de luxe",
+   "minage": false,
+   "places": 2,
+   "sieges": [
+    {
+     "classe": "rsi_lynx_scitem_seatdashboard_gunner",
+     "conduite": false
+    },
+    {
+     "classe": "rsi_lynx_scitem_seatdashboard_pilot",
+     "conduite": true
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/groundvehicles/rsi_lynx.json"
+  },
+  {
+   "classe": "RSI_Ursa_Medivac",
+   "nom": "RSI Ursa Medivac",
+   "nom_court": "Ursa Medivac",
+   "role": "Medical",
+   "role_fr": "Médical",
+   "minage": false,
+   "places": 2,
+   "sieges": [
+    {
+     "classe": "rsi_ursa_rover_scitem_seat_copilot",
+     "conduite": false
+    },
+    {
+     "classe": "rsi_ursa_rover_scitem_seat_pilot",
+     "conduite": true
+    },
+    {
+     "classe": "seat_chair_anim_rsi_ursa_medivac",
+     "conduite": false
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/groundvehicles/rsi_ursa_medivac.json"
+  },
+  {
+   "classe": "RSI_Ursa_Medivac_Stealth",
+   "nom": "RSI Ursa Medivac Wikelo Special",
+   "nom_court": "RSI Ursa Medivac Wikelo Special",
+   "role": "Medical",
+   "role_fr": "Médical",
+   "minage": false,
+   "places": 2,
+   "sieges": [
+    {
+     "classe": "rsi_ursa_rover_scitem_seat_copilot",
+     "conduite": false
+    },
+    {
+     "classe": "rsi_ursa_rover_scitem_seat_pilot",
+     "conduite": true
+    },
+    {
+     "classe": "seat_chair_anim_rsi_ursa_medivac",
+     "conduite": false
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/groundvehicles/rsi_ursa_medivac_stealth.json"
+  },
+  {
+   "classe": "RSI_Ursa_Rover",
+   "nom": "RSI Ursa",
+   "nom_court": "Ursa",
+   "role": "Pathfinder",
+   "role_fr": "Éclaireur",
+   "minage": false,
+   "places": 2,
+   "sieges": [
+    {
+     "classe": "rsi_ursa_rover_scitem_seat_copilot",
+     "conduite": false
+    },
+    {
+     "classe": "rsi_ursa_rover_scitem_seat_pilot",
+     "conduite": true
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/groundvehicles/rsi_ursa_rover.json"
+  },
+  {
+   "classe": "RSI_Ursa_Rover_Emerald",
+   "nom": "RSI Ursa Fortuna",
+   "nom_court": "Ursa Fortuna",
+   "role": "Pathfinder",
+   "role_fr": "Éclaireur",
+   "minage": false,
+   "places": 2,
+   "sieges": [
+    {
+     "classe": "rsi_ursa_rover_scitem_seat_copilot",
+     "conduite": false
+    },
+    {
+     "classe": "rsi_ursa_rover_scitem_seat_pilot",
+     "conduite": true
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/groundvehicles/rsi_ursa_rover_emerald.json"
+  },
+  {
+   "classe": "RSI_Ursa_Rover_Survey",
+   "nom": "RSI Ursa",
+   "nom_court": "Ursa",
+   "role": "Pathfinder",
+   "role_fr": "Éclaireur",
+   "minage": false,
+   "places": 2,
+   "sieges": [
+    {
+     "classe": "rsi_ursa_rover_scitem_seat_copilot",
+     "conduite": false
+    },
+    {
+     "classe": "rsi_ursa_rover_scitem_seat_pilot",
+     "conduite": true
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/groundvehicles/rsi_ursa_rover_survey.json"
+  },
+  {
+   "classe": "TMBL_Cyclone",
+   "nom": "Tumbril Cyclone",
+   "nom_court": "Cyclone",
+   "role": "Passenger",
+   "role_fr": "Passagers",
+   "minage": false,
+   "places": 1,
+   "sieges": [
+    {
+     "classe": "tmbl_cyclone_scitem_seat_driver",
+     "conduite": true
+    },
+    {
+     "classe": "tmbl_cyclone_scitem_seat_passenger",
+     "conduite": false
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/groundvehicles/tmbl_cyclone.json"
+  },
+  {
+   "classe": "TMBL_Cyclone_AA",
+   "nom": "Tumbril Cyclone AA",
+   "nom_court": "Cyclone AA",
+   "role": "Anti-Air",
+   "role_fr": null,
+   "minage": false,
+   "places": 1,
+   "sieges": [
+    {
+     "classe": "tmbl_cyclone_scitem_seat_driver_aa",
+     "conduite": true
+    },
+    {
+     "classe": "tmbl_cyclone_scitem_seat_passenger",
+     "conduite": false
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/groundvehicles/tmbl_cyclone_aa.json"
+  },
+  {
+   "classe": "TMBL_Cyclone_MT",
+   "nom": "Tumbril Cyclone MT",
+   "nom_court": "Cyclone MT",
+   "role": "Anti-Air",
+   "role_fr": null,
+   "minage": false,
+   "places": 1,
+   "sieges": [
+    {
+     "classe": "tmbl_cyclone_scitem_seat_driver",
+     "conduite": true
+    },
+    {
+     "classe": "tmbl_cyclone_scitem_seat_passenger",
+     "conduite": false
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/groundvehicles/tmbl_cyclone_mt.json"
+  },
+  {
+   "classe": "TMBL_Cyclone_RC",
+   "nom": "Tumbril Cyclone RC",
+   "nom_court": "Cyclone RC",
+   "role": "Racing",
+   "role_fr": "Courses",
+   "minage": false,
+   "places": 1,
+   "sieges": [
+    {
+     "classe": "tmbl_cyclone_scitem_seat_driver",
+     "conduite": true
+    },
+    {
+     "classe": "tmbl_cyclone_scitem_seat_passenger",
+     "conduite": false
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/groundvehicles/tmbl_cyclone_rc.json"
+  },
+  {
+   "classe": "TMBL_Cyclone_RN",
+   "nom": "Tumbril Cyclone RN",
+   "nom_court": "Cyclone RN",
+   "role": "Pathfinder",
+   "role_fr": "Éclaireur",
+   "minage": false,
+   "places": 1,
+   "sieges": [
+    {
+     "classe": "tmbl_cyclone_scitem_seat_driver",
+     "conduite": true
+    },
+    {
+     "classe": "tmbl_cyclone_scitem_seat_passenger",
+     "conduite": false
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/groundvehicles/tmbl_cyclone_rn.json"
+  },
+  {
+   "classe": "TMBL_Cyclone_TR",
+   "nom": "Tumbril Cyclone TR",
+   "nom_court": "Cyclone TR",
+   "role": "Anti-Vehicle",
+   "role_fr": null,
+   "minage": false,
+   "places": 1,
+   "sieges": [
+    {
+     "classe": "tmbl_cyclone_scitem_seat_driver",
+     "conduite": true
+    },
+    {
+     "classe": "tmbl_cyclone_scitem_seat_passenger",
+     "conduite": false
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/groundvehicles/tmbl_cyclone_tr.json"
+  },
+  {
+   "classe": "TMBL_Nova",
+   "nom": "Tumbril Nova",
+   "nom_court": "Nova",
+   "role": "Heavy Tank",
+   "role_fr": null,
+   "minage": false,
+   "places": 1,
+   "sieges": [
+    {
+     "classe": "tmbl_nova_scitem_seat_codriver",
+     "conduite": false
+    },
+    {
+     "classe": "tmbl_nova_scitem_seat_driver",
+     "conduite": true
+    },
+    {
+     "classe": "tmbl_nova_scitem_seat_gunner",
+     "conduite": false
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/groundvehicles/tmbl_nova.json"
+  },
+  {
+   "classe": "TMBL_Storm",
+   "nom": "Tumbril Storm",
+   "nom_court": "Storm",
+   "role": "Light Tank",
+   "role_fr": null,
+   "minage": false,
+   "places": 1,
+   "sieges": [
+    {
+     "classe": "tmbl_storm_scitem_seat_pilot",
+     "conduite": true
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/groundvehicles/tmbl_storm.json"
+  },
+  {
+   "classe": "TMBL_Storm_AA",
+   "nom": "Tumbril Storm AA",
+   "nom_court": "Storm AA",
+   "role": "Light Tank",
+   "role_fr": null,
+   "minage": false,
+   "places": 1,
+   "sieges": [
+    {
+     "classe": "tmbl_storm_aa_scitem_seat_pilot",
+     "conduite": true
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/groundvehicles/tmbl_storm_aa.json"
+  },
+  {
+   "classe": "ARGO_ATLS",
+   "nom": "Argo ATLS",
+   "nom_court": "ATLS",
+   "role": null,
+   "role_fr": null,
+   "minage": false,
+   "places": 1,
+   "sieges": [
+    {
+     "classe": "argo_atls_powersuit_scitem_seat_driver",
+     "conduite": true
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/vehicles/seat/argo_atls_powersuit_scitem_seat_driver.json"
+  },
+  {
+   "classe": "ARGO_ATLS_GEO",
+   "nom": "Argo ATLS GEO",
+   "nom_court": "Argo ATLS GEO",
+   "role": null,
+   "role_fr": null,
+   "minage": true,
+   "places": 1,
+   "sieges": [
+    {
+     "classe": "argo_atls_geo_scitem_seat_driver",
+     "conduite": true
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/vehicles/seat/argo_atls_geo_scitem_seat_driver.json"
+  },
+  {
+   "classe": "ARGO_ATLS_IKTI",
+   "nom": "Argo ATLS IKTI",
+   "nom_court": "Argo ATLS IKTI",
+   "role": null,
+   "role_fr": null,
+   "minage": false,
+   "places": 1,
+   "sieges": [
+    {
+     "classe": "argo_atls_ikti_scitem_seat_driver",
+     "conduite": true
+    }
+   ],
+   "fiche": "libs/foundry/records/entities/scitem/vehicles/seat/argo_atls_ikti_scitem_seat_driver.json"
+  }
+ ]
+}

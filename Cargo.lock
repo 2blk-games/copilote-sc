@@ -5225,6 +5225,7 @@ dependencies = [
  "sc-telemetry-mock",
  "sc-telemetry-proto",
  "serde",
+ "serde_json",
  "tokio",
 ]
 

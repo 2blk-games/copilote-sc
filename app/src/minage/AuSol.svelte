@@ -2,22 +2,26 @@
   // « À pied et au ROC » : quelles gemmes ramasser, sur quelle planète ou lune, et où les vendre.
   // Les parts par astre viennent des fichiers du jeu (paquet gisements du patch) ; les prix, des relevés UEX
   // déjà lus pour le Trading. En haut les gemmes du mode, à gauche les astres classés, à droite la fiche.
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import { Onglets, Pastille, formatNombre, fleches } from '@copilote/ui';
-  import { evaluerAstres, gemmesAuSol, normaliser, ouTrouver, prixDeReference, type AstreEvalue, type ModeAuSol, type PaquetGisements } from '@copilote/minage';
-  import { allowed, type UexTerminal } from '@copilote/trading';
+  import { evaluerAstres, gemmesAuSol, ouTrouver, type AstreEvalue, type ModeAuSol, type PaquetGisements } from '@copilote/minage';
+  import type { UexTerminal } from '@copilote/trading';
   import { etat } from '../lib/etat.svelte';
   import { chargerLieux, ficheAstre } from '../lib/lieux.svelte';
   import { chargerMarche, enregistrerTrading, marche, reglagesTrading as r, trading } from '../lib/marche.svelte';
+  import { acheteursSol, astreIci, prixSol } from '../lib/recolte-sol';
   import { ZONES } from '../lib/zones';
   import { age, court } from '../trading/format';
+
+  // Dans la case du tableau de bord, au volant : le mode est celui du véhicule.
+  let { auVolant = false }: { auVolant?: boolean } = $props();
 
   const MODES = [{ id: 'main', nom: 'À la main' }, { id: 'roc', nom: 'Au ROC' }];
   const NOM_MODE: Record<ModeAuSol, string> = { main: 'à la main', roc: 'au ROC' };
   const CLE = 'copilote.minage.sol';
 
   let paquet = $state.raw<PaquetGisements | null>(null);
-  let mode = $state<ModeAuSol>(localStorage.getItem(CLE) === 'main' ? 'main' : 'roc');
+  let mode = $state<ModeAuSol>(untrack(() => auVolant) ? 'roc' : localStorage.getItem(CLE) === 'main' ? 'main' : 'roc');
   let choisi = $state<string | null>(null);
 
   onMount(() => {
@@ -30,31 +34,10 @@
     localStorage.setItem(CLE, mode);
   }
 
-  interface Acheteur { t: UexTerminal; prix: number; heures: number }
   const lieuDe = (t: UexTerminal) => (t.moon_name ? `${t.moon_name}, ${t.orbit_name}` : (t.orbit_name ?? ''));
 
-  /** Les acheteurs de chaque gemme dans les zones autorisées, le mieux payé d'abord. */
-  const acheteurs = $derived.by(() => {
-    const parGemme = new Map<string, Acheteur[]>();
-    const d = trading.donnees;
-    if (!paquet || !d) return parGemme;
-    const idParNom = new Map([...d.comms.values()].map((c) => [normaliser(c.name), c.id]));
-    for (const m of ['main', 'roc'] as const) {
-      for (const g of gemmesAuSol(paquet, m)) {
-        const id = idParNom.get(normaliser(g.nom_jeu));
-        if (id == null) continue;
-        const liste: Acheteur[] = [];
-        for (const p of d.prices) {
-          if (p.id_commodity !== id || !(p.price_sell > 0)) continue;
-          const t = d.terms.get(p.id_terminal);
-          if (t && allowed(t, { zone: r.zone, gate: r.gate, auto: false })) liste.push({ t, prix: p.price_sell, heures: Math.max(0, (trading.top / 1000 - p.date_modified) / 3600) });
-        }
-        if (liste.length) parGemme.set(g.id, liste.sort((a, b) => b.prix - a.prix || a.heures - b.heures));
-      }
-    }
-    return parGemme;
-  });
-  const prix = $derived(new Map([...acheteurs].flatMap(([id, l]) => { const p = prixDeReference(l.map((a) => a.prix)); return p == null ? [] : [[id, p] as const]; })));
+  const acheteurs = $derived(acheteursSol(paquet, trading.donnees, { zone: r.zone, gate: r.gate }, trading.top));
+  const prix = $derived(prixSol(acheteurs));
   const systemes = $derived(r.zone >= 2 ? ['stanton', 'pyro'] : ['stanton']);
   const noms = $derived(new Map((paquet ? [...gemmesAuSol(paquet, 'main'), ...gemmesAuSol(paquet, 'roc')] : []).map((g) => [g.id, g.nom])));
   const nom = (id: string) => noms.get(id) ?? id;
@@ -71,11 +54,7 @@
     const f = fiche(a), sys = a.zone.systeme === 'pyro' ? 'Pyro' : 'Stanton';
     return f?.genre === 'lune' && f.autour ? `Lune de ${f.autour}` : `Planète de ${sys}`;
   };
-  /** L'astre où se trouve le joueur, d'après le lieu en direct. */
-  const ici = $derived.by(() => {
-    const chemin = new Set((etat.lieu?.chemin ?? []).map((x) => x.toLowerCase()));
-    return chemin.size ? astres.find((a) => chemin.has(titre(a).toLowerCase())) ?? null : null;
-  });
+  const ici = $derived(astreIci(astres, etat.lieu?.chemin ?? [], titre));
   const courant = $derived(astres.find((a) => a.zone.id === choisi) ?? ici ?? astres[0] ?? null);
 
   /** Un terminal posé sur l'astre de la fiche. */

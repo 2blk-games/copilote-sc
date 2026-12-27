@@ -4,7 +4,7 @@
 import type { EtatDirect } from './etat';
 import { FENETRE_COMMERCE_MS } from './declencheurs';
 
-export type Situation = 'combat' | 'minage' | 'saut' | 'cargaison' | 'pose' | 'vol' | 'pied' | 'attente';
+export type Situation = 'combat' | 'minage' | 'saut' | 'cargaison' | 'pose' | 'vol' | 'sol' | 'pied' | 'attente';
 export type Page = 'vol' | 'combat' | 'minage' | 'cargaison' | 'pied' | 'commandes' | 'mission' | 'minuteurs';
 /** Une page, ou `rester` : cette situation ne change pas la page affichée. */
 export type ChoixPage = Page | 'rester';
@@ -13,24 +13,30 @@ export type SituationReglable = Exclude<Situation, 'attente'>;
 
 export const SITUATIONS: { id: SituationReglable; nom: string; quand: string }[] = [
   { id: 'combat', nom: 'Combat', quand: 'mode combat, ou missile en approche' },
-  { id: 'minage', nom: 'Minage', quand: 'mode minage activé' },
+  { id: 'minage', nom: 'Minage', quand: 'mode minage activé, ou au volant d\'un ROC' },
   { id: 'saut', nom: 'Saut quantique', quand: 'alignement et voyage' },
   { id: 'cargaison', nom: 'Chargement', quand: 'posé, marchandise achetée depuis peu' },
   { id: 'pose', nom: 'Posé', quand: 'aux commandes, au sol' },
   { id: 'vol', nom: 'Vol', quand: 'aux commandes, le reste du temps' },
+  { id: 'sol', nom: 'Véhicule au sol', quand: 'à bord d\'un véhicule à roues' },
   { id: 'pied', nom: 'À pied', quand: 'hors du vaisseau' },
 ];
 
 export const PAGES_PAR_DEFAUT: Record<SituationReglable, ChoixPage> = {
-  combat: 'combat', minage: 'minage', saut: 'vol', cargaison: 'cargaison', pose: 'vol', vol: 'vol', pied: 'pied',
+  combat: 'combat', minage: 'minage', saut: 'vol', cargaison: 'cargaison', pose: 'vol', vol: 'vol', sol: 'vol', pied: 'pied',
 };
 
-type Vu = Pick<EtatDirect, 'contexte' | 'operateur' | 'menuOuvert' | 'alarmes' | 'commerce' | 'quantum' | 'vol' | 'vaisseau' | 'pied'>;
+type Vu = Pick<EtatDirect, 'contexte' | 'operateur' | 'menuOuvert' | 'alarmes' | 'commerce' | 'quantum' | 'vol' | 'vaisseau' | 'pied'> & Partial<Pick<EtatDirect, 'vehiculeSol'>>;
 
 /** Ce que vit le joueur ; null quand il est dans un menu : on ne touche à rien. */
 export function situation(e: Vu, maintenant: number): Situation | null {
   if (e.menuOuvert) return null;
   if (e.contexte === 'pied' || e.contexte === 'eva') return e.pied ? 'pied' : 'attente';
+  // Le jeu n'envoie pas toujours un véhicule au sol : son siège suffit à savoir quoi montrer.
+  if (e.vehiculeSol && e.alarmes?.misl !== 'majeur') {
+    if (e.operateur === 'minage' || e.vehiculeSol.minage) return 'minage';
+    return e.operateur === 'combat' || e.operateur === 'missiles' ? 'combat' : 'sol';
+  }
   if (!e.vaisseau) return e.contexte && e.pied ? 'pied' : 'attente';
   if (e.alarmes?.misl === 'majeur') return 'combat';
   if (e.operateur === 'minage') return 'minage';
@@ -47,11 +53,12 @@ export function situation(e: Vu, maintenant: number): Situation | null {
 export function raisonSituation(s: Situation, e: Vu): string {
   switch (s) {
     case 'combat': return e.alarmes?.misl === 'majeur' ? 'missile en approche' : 'mode combat';
-    case 'minage': return 'mode minage activé';
+    case 'minage': return e.operateur === 'minage' || !e.vehiculeSol?.nom ? 'mode minage activé' : `au volant, ${e.vehiculeSol.nom}`;
     case 'saut': return 'saut quantique';
     case 'cargaison': return `${Math.round(e.commerce?.scuABord ?? 0)} SCU à bord`;
     case 'pose': return 'vaisseau posé';
     case 'vol': return 'aux commandes';
+    case 'sol': return e.vehiculeSol?.nom ? `à bord, ${e.vehiculeSol.nom}` : 'véhicule au sol';
     case 'pied': return e.contexte === 'eva' ? 'sortie dans l\'espace' : 'à pied';
     case 'attente': return 'en attente du jeu';
   }

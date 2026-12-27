@@ -87,6 +87,9 @@
         {@render ligne('Fabriquer les modèles 3D', 'Une fois par vaisseau ou par tenue, en fond, à partir de ton jeu. Demande StarBreaker.', !config.modelesSurDemande, (oui) => regler({ modelesSurDemande: !oui }))}
         {@render ligne('Garder la dernière minute avant une perte', 'Vaisseau perdu ou mort : tu la revois dans Session › Pertes. Elle reste sur ton PC, les 30 dernières.', !config.sansBoiteNoire, (oui) => regler({ sansBoiteNoire: !oui }))}
       {/if}
+      {#if config}
+        {@render ligne('Estimer le temps qu\'il reste', 'Oxygène, faim et soif, sur les écrans, le HUD, le téléphone et à la voix.', !config.sansAutonomie, (oui) => regler({ sansAutonomie: !oui }))}
+      {/if}
       {@render ligne('Tout préparer à l\'ouverture', 'Déroule l\'écran Lancement dès que tu ouvres le Copilote.', lancement.reglages.auto, (oui) => { lancement.reglages.auto = oui; lancement.garderReglages(); })}
       {@render ligne('Prévenir des bugs connus du jeu', 'Quand ton vaisseau, ton lieu, ta mission ou ton trajet est touché. Le détail est dans l\'onglet Bugs du jeu.', reglagesBugs.actif && reglagesBugs.prevenir, (oui) => { reglagesBugs.prevenir = oui; if (oui) reglagesBugs.actif = true; enregistrerBugs(); })}
       {@render ligne('Relire la liste de ces bugs', 'Une fois par jour, sur GitHub. Rien n\'est envoyé.', reglagesBugs.enLigne, (oui) => { reglagesBugs.enLigne = oui; enregistrerBugs(); })}

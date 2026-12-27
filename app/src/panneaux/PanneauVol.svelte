@@ -6,8 +6,10 @@
   import { Tuile, formatNombre } from '@copilote/ui';
   import { noterPose, NOTES_POSE, tonNiveau } from '@copilote/domaine';
   import { etat } from '../lib/etat.svelte';
+  import { NON_TRANSMIS, vehiculeMuet } from '../lib/vehicule-sol';
 
   const v = $derived(etat.vol);
+  const muet = $derived(vehiculeMuet(etat));
   const pc = (x: number) => Math.round(Math.min(1, Math.max(0, x)) * 100);
   const nombre = (x: number, d = 1) => x.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
   const MODES = { nav: 'Mode NAV', scm: 'Mode SCM', furtif: 'Mode furtif' } as const;
@@ -158,7 +160,7 @@
   </div>
 {:else}
   <Tuile etiquette="Instruments de vol" icone="vitesse">
-    <span class="c-vide">Vitesse, altitude, cap et réservoirs s'affichent ici dès que tu es aux commandes d'un vaisseau.</span>
+    <span class="c-vide">{muet ? NON_TRANSMIS : "Vitesse, altitude, cap et réservoirs s'affichent ici dès que tu es aux commandes d'un vaisseau."}</span>
   </Tuile>
 {/if}
 

@@ -3,6 +3,7 @@
 import type { FicheCourte } from '../lib/missions.svelte';
 import type { Minuteur } from '@copilote/session';
 import type { BilanRoche } from '../lib/minage-bilan';
+import type { RecolteIci } from '../lib/recolte-sol';
 import type { TenueTelephone } from '../lib/telephone.svelte';
 import type { Pont } from '../lib/pont';
 import { guidage } from '../lib/guidage.svelte';
@@ -23,7 +24,7 @@ export const liaison = $state({
 });
 
 /** Ce que le PC partage de son carnet. */
-export const carnet = $state({ minuteurs: [] as Minuteur[], favoris: [] as string[], roche: null as BilanRoche | null, fiches: [] as FicheCourte[], tenue: null as TenueTelephone | null });
+export const carnet = $state({ minuteurs: [] as Minuteur[], favoris: [] as string[], roche: null as BilanRoche | null, fiches: [] as FicheCourte[], tenue: null as TenueTelephone | null, recolte: null as RecolteIci | null });
 
 const RAISONS: Record<string, string> = {
   code_perime: 'Ce code a déjà servi, ou il a plus de dix minutes. Affiche un nouveau QR code sur le PC.',
@@ -59,6 +60,7 @@ function recevoir(nom: string, donnees: any) {
     guidage.arriveLe = donnees.arriveLe ?? null;
     carnet.fiches = donnees.fiches ?? [];
     carnet.tenue = donnees.tenue ?? null;
+    carnet.recolte = donnees.recolte ?? null;
     // La couleur choisie sur le PC ; un PC d'avant cette option n'en envoie pas.
     poserAccent(donnees.accent ?? null);
   }

@@ -183,6 +183,28 @@ export interface Alarmes {
   qdrv: Voyant; radr: Voyant; prox: Voyant; hit: Voyant; misl: Voyant;
 }
 
+/** Le véhicule au sol où le joueur est assis, reconnu à son siège : le jeu n'envoie souvent rien d'autre. */
+export interface VehiculeSol {
+  /** « Greycat ROC », ou les deux noms possibles ; null si le siège n'est pas connu. */
+  nom: string | null;
+  classe: string | null;
+  role: string | null;
+  /** Il casse des roches (ROC, ROC-DS, ATLS GEO). */
+  minage: boolean;
+  conduite: boolean;
+  siege: string;
+}
+
+/** Temps restants estimés à la vitesse où les jauges descendent, déjà arrondis. */
+export interface Autonomie {
+  /** Avant que l'oxygène du sang soit à zéro ; null tant qu'il ne descend pas. */
+  oxygeneS: number | null;
+  faimMin: number | null;
+  soifMin: number | null;
+  /** Hors d'un air respirable : temps passé sur la réserve de la combinaison, et ce qui reste d'après les sorties passées. */
+  combinaison: { depuisMin: number; resteMin: number | null } | null;
+}
+
 export type Contexte = 'pied' | 'eva' | 'pilote' | 'tourelle' | 'equipage' | 'assis';
 
 export interface EtatDirect {
@@ -200,7 +222,10 @@ export interface EtatDirect {
   contrats: ContratEnCours[];
   quantum: Quantum | null;
   vaisseau: Vaisseau | null;
+  vehiculeSol: VehiculeSol | null;
   pied: Pied | null;
+  /** null si le joueur n'en veut pas, ou sans télémétrie. */
+  autonomie: Autonomie | null;
   /** Les pièces d'armure portées, du casque aux jambes (Game.log) ; null tant que le jeu n'a pas annoncé le personnage. */
   tenue: PiecePortee[] | null;
   /** Les blessures en cours ; la télémétrie ne les donne pas, seulement la santé globale. */
@@ -238,7 +263,9 @@ export const ETAT_VIDE: EtatDirect = {
   contexte: null,
   operateur: null,
   menuOuvert: false,
+  vehiculeSol: null,
   pied: null,
+  autonomie: null,
   tenue: null,
   blessures: [],
   vol: null,

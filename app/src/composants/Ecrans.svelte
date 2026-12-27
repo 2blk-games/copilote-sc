@@ -9,6 +9,7 @@
   import { Onglets, Pastille, Logo, Icone, formatNombre } from '@copilote/ui';
   import { etat } from '../lib/etat.svelte';
   import { api } from '../lib/api';
+  import { auVolant } from '../lib/vehicule-sol';
   import { ECRANS, PANNEAUX, panneauxDe, type Panneau } from '../lib/ecrans';
   import { alerteTenue, chargerTenue } from '../lib/tenue.svelte';
   import { ecranAuto, raisonEcranAuto, phraseEtat, VOYANTS } from '@copilote/domaine';
@@ -140,7 +141,7 @@
       </ul>
     {/if}
     <div class="fin">
-      {#if etat.contexte}<span><Icone nom="siege" taille={14} />{SIEGES[etat.contexte]}</span>{/if}
+      {#if etat.contexte}<span><Icone nom="siege" taille={14} />{auVolant(etat) ? 'Au volant' : SIEGES[etat.contexte]}</span>{/if}
       <span class="liaison {liaison.ton}"><i aria-hidden="true"></i>{liaison.texte}</span>
       {#if etat.solde}<span><Icone nom="solde" taille={14} />{formatNombre(etat.solde.aUEC)} aUEC</span>{/if}
       <span class="heure">{heure}</span>

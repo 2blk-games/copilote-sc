@@ -7,7 +7,7 @@ const photo = (): Photo => ({
   reglages: { ongletAuto: true, masques: {}, hud: { actif: false, ancre: 'haut-droite', marge: 32, forme: 'complet', confirmeLe: 5 }, raccourcis: {}, boutons: structuredClone(DEFAUT_BOUTONS), outils: { sticks: true, webcam: false, voix: true }, horsMenu: [], auto: { maj: true, controle: true, raccourcis: true, outils: true }, versionsTest: true, couleur: 'glacier', depart: { coupes: [], carburantMin: 0.5, decocher: true } },
   voix: { active: true, niveau: 'normal', choix: {}, phrases: 'courtes', moteur: 'windows', voixWindows: 'SECRET-voix', timbre: 0, vitesse: 1, volume: 0.8, ecart: 10, calmeEnCombat: true, paliers: [], sortie: 'SECRET-sortie', commandes: { actives: false, touche: '', certitude: 'normale', reponse: 'courte', bip: true, choix: {}, phrases: { x: ['ouvre pour SECRET-nom'] }, micro: 'SECRET-micro' } } as unknown as Photo['voix'],
   lancement: { auto: false, lanceur: true, ignores: ['SECRET-chemin'], sautees: [] },
-  config: { modelesSurDemande: false, sansBoiteNoire: false, masquerCaptures: false, dossierJeu: 'SECRET-dossier' },
+  config: { modelesSurDemande: false, sansBoiteNoire: false, sansAutonomie: false, masquerCaptures: false, dossierJeu: 'SECRET-dossier' },
   favoris: ['v_toggle_landing'],
   trading: { cap: 288, maxbox: 32, budget: 0, zone: 1, auto: true, gate: false, hidelow: false, riskcap: 100000, jeton: 'SECRET-jeton' } as unknown as Photo['trading'],
   minage: { vaisseau: '', equipements: {}, lectureAuto: false }, sol: 'roc',

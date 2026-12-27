@@ -14,7 +14,7 @@ use gamelog::{LigneLue, Suiveur};
 use journal::{Journal, NouvelEvenement};
 use serde_json::json;
 use tauri::{AppHandle, Emitter};
-use telemetrie::{Apercu, EtatConnexion, Mesure, Pose, SuiviSol};
+use telemetrie::{Apercu, EtatConnexion, Mesure, Pose, SuiviAutonomie, SuiviSol};
 use tokio::sync::mpsc;
 
 use crate::boite_noire::{self, BoiteNoire, Perte};
@@ -151,6 +151,27 @@ fn noter_preuves(
     }
 }
 
+/// Durées, en secondes, des dernières sorties allées au bout de la réserve d'air.
+const META_SORTIES: &str = "autonomie:sorties";
+
+fn lire_sorties(p: &Partage) -> Vec<u32> {
+    p.journal
+        .lock()
+        .unwrap()
+        .as_ref()
+        .and_then(|j| j.meta(META_SORTIES).ok().flatten())
+        .and_then(|t| serde_json::from_str(&t).ok())
+        .unwrap_or_default()
+}
+
+fn garder_sorties(p: &Partage, sorties: &[u32]) {
+    if let Some(j) = p.journal.lock().unwrap().as_ref() {
+        if let Err(e) = j.ecrire_meta(META_SORTIES, &json!(sorties).to_string()) {
+            crate::signaler!("durée de la réserve d'air : {e}");
+        }
+    }
+}
+
 fn maintenant_ms() -> i64 {
     chrono::Utc::now().timestamp_millis()
 }
@@ -191,6 +212,14 @@ fn evenements_tele(
     let titre = |a: Option<&Apercu>| a.and_then(|a| a.mission.as_ref()).map(|m| m.titre.clone());
     if titre(Some(apres)) != titre(avant) {
         v.push(ev("mission_suivie", json!({ "titre": titre(Some(apres)) })));
+    }
+    // Le siège tel que le jeu l'envoie : la preuve qu'un véhicule au sol est bien reconnu, ou ce qui manque.
+    let sol = |a: Option<&Apercu>| a.and_then(|a| a.vehicule_sol.clone());
+    if let Some(s) = sol(Some(apres)).filter(|s| Some(s) != sol(avant).as_ref()) {
+        v.push(ev(
+            "vehicule_sol",
+            json!({ "nom": s.nom, "siege": s.siege, "transmis": apres.vaisseau.is_some() }),
+        ));
     }
     v
 }
@@ -502,6 +531,14 @@ pub async fn boucle(app: AppHandle, p: Arc<Partage>, mut rx: mpsc::UnboundedRece
 
         let mut dernier_apercu: Option<Apercu> = None;
         let mut saut: Option<Saut> = None;
+        // La partie simulée ne mélange pas ses sorties à celles du joueur.
+        let mut autonomie = (!config.sans_autonomie).then(|| {
+            SuiviAutonomie::nouveau(if config.demo {
+                vec![telemetrie::demo::RESERVE_S]
+            } else {
+                lire_sorties(&p)
+            })
+        });
         let mut pilotage: Option<Pilotage> = None;
         *p.boite_noire.lock().unwrap() = BoiteNoire::default();
         // Ce que la télémétrie a déjà prouvé, et pour quelle version du jeu.
@@ -609,6 +646,10 @@ pub async fn boucle(app: AppHandle, p: Arc<Partage>, mut rx: mpsc::UnboundedRece
                 t_demo = t;
                 let trame = telemetrie::demo::trame(t, tour);
                 contrat_demo.absorb(&trame);
+                if let Some(a) = autonomie.as_mut() {
+                    a.suivre(&trame, maintenant_ms(), true);
+                    fusion.autonomie = Some(a.resultat().clone());
+                }
                 // De quoi essayer l'écran Graphismes ; rien n'est gardé en démo.
                 if tour.is_multiple_of(4) {
                     if let Some(m) = Mesure::depuis_trame(&trame) {
@@ -633,6 +674,19 @@ pub async fn boucle(app: AppHandle, p: Arc<Partage>, mut rx: mpsc::UnboundedRece
                     .borrow()
                     .as_ref()
                     .map(|t| Apercu::depuis_trame(t, &r.contract.borrow()));
+                if let Some(a) = autonomie.as_mut() {
+                    let trame = r.frames.borrow();
+                    let trame = trame.as_ref().filter(|_| {
+                        fusion.statut_tele == EtatConnexion::Connectee
+                            && apercu.as_ref().is_some_and(|a| a.en_jeu)
+                    });
+                    if let Some(t) = trame {
+                        if let Some(s) = a.suivre(t, maintenant_ms(), fusion.casque_possible()) {
+                            garder_sorties(&p, s);
+                        }
+                        fusion.autonomie = Some(a.resultat().clone());
+                    }
+                }
                 if apercu != dernier_apercu {
                     if let Some(a) = apercu.as_ref() {
                         let mut lot = evenements_tele(dernier_apercu.as_ref(), a, fusion.version());

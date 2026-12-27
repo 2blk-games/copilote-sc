@@ -145,12 +145,16 @@ impl From<&ConnectionStatus> for EtatConnexion {
 }
 
 mod apercu;
+mod autonomie;
 pub mod demo;
 mod mesure;
 mod sol;
+mod vehicules_sol;
 pub use apercu::*;
+pub use autonomie::{Autonomie, Combinaison, SuiviAutonomie, SORTIES_GARDEES};
 pub use mesure::Mesure;
 pub use sol::{Approche, Pose, SuiviSol};
+pub use vehicules_sol::VehiculeSol;
 
 /// Une action que le jeu accepte de recevoir (liste blanche donnée par le jeu à la connexion).
 #[derive(Clone, Debug, PartialEq, Serialize)]

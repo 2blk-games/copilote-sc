@@ -6,6 +6,8 @@
   import { commande, proposee, RACCOURCIS, suivreActions } from '../../lib/commande.svelte';
   import { etat } from '../../lib/etat.svelte';
   import { liaison } from '../liaison.svelte';
+  import { vehiculeMuet } from '../../lib/vehicule-sol';
+  import AuVolant from '../AuVolant.svelte';
   import Coque from '../Coque.svelte';
   import Touche from '../Touche.svelte';
 
@@ -34,37 +36,41 @@
 </script>
 
 <div class="t-vue vol">
-  <Coque />
+  {#if vehiculeMuet(etat)}
+    <AuVolant />
+  {:else}
+    <Coque />
 
-  <section class="t-bloc marche">
-    {#if saut && q}
-      <div>
-        <h2 class="t-titre">{q.etat === 'voyage' ? 'Saut vers' : 'Alignement sur'}</h2>
-        <p class="t-grand destination">{q.destination ?? 'Destination inconnue'}</p>
-      </div>
-      <div>
-        <p class="t-geant">{q.etaS != null ? formatChrono(q.etaS) : '—'}</p>
-        <p class="legende">{q.distanceM != null ? formatDistance(q.distanceM) : ''}</p>
-      </div>
-    {:else if vol}
-      <div>
-        <h2 class="t-titre">Vitesse{#if v?.modeMaitre}<em>{MODES[v.modeMaitre]}</em>{/if}</h2>
-        <p class="t-geant">{formatNombre(enKm ? vol.vitesseMs / 1000 : vol.vitesseMs)}<span class="t-unite">{enKm ? 'km/s' : 'm/s'}</span></p>
-      </div>
-      <p class="legende">{#if vol.atterri}Posé{:else if vol.altitudeRadarM == null}Aucun sol dessous{:else}Sol à <b>{formatDistance(vol.altitudeRadarM)}</b>{/if}</p>
-    {:else}
-      <p class="legende">Les instruments s'affichent quand tu prends les commandes.</p>
-    {/if}
-    <div class="reserves">
-      {#each reserves as r (r.nom)}
-        {const bas = $derived(r.part != null && r.part < r.bas)}
-        <div class={['reserve', { bas }]}>
-          <span>{r.nom}</span><b>{r.part == null ? '—' : `${pc(r.part)} %`}</b>
-          <div class={['c-barre', bas ? 'danger' : '']} role="meter" aria-label={r.nom} aria-valuemin="0" aria-valuemax="100" aria-valuenow={pc(r.part ?? 0)} aria-valuetext={r.part == null ? 'inconnu' : undefined} style:--p={pc(r.part ?? 0)}><i></i></div>
+    <section class="t-bloc marche">
+      {#if saut && q}
+        <div>
+          <h2 class="t-titre">{q.etat === 'voyage' ? 'Saut vers' : 'Alignement sur'}</h2>
+          <p class="t-grand destination">{q.destination ?? 'Destination inconnue'}</p>
         </div>
-      {/each}
-    </div>
-  </section>
+        <div>
+          <p class="t-geant">{q.etaS != null ? formatChrono(q.etaS) : '—'}</p>
+          <p class="legende">{q.distanceM != null ? formatDistance(q.distanceM) : ''}</p>
+        </div>
+      {:else if vol}
+        <div>
+          <h2 class="t-titre">Vitesse{#if v?.modeMaitre}<em>{MODES[v.modeMaitre]}</em>{/if}</h2>
+          <p class="t-geant">{formatNombre(enKm ? vol.vitesseMs / 1000 : vol.vitesseMs)}<span class="t-unite">{enKm ? 'km/s' : 'm/s'}</span></p>
+        </div>
+        <p class="legende">{#if vol.atterri}Posé{:else if vol.altitudeRadarM == null}Aucun sol dessous{:else}Sol à <b>{formatDistance(vol.altitudeRadarM)}</b>{/if}</p>
+      {:else}
+        <p class="legende">Les instruments s'affichent quand tu prends les commandes.</p>
+      {/if}
+      <div class="reserves">
+        {#each reserves as r (r.nom)}
+          {const bas = $derived(r.part != null && r.part < r.bas)}
+          <div class={['reserve', { bas }]}>
+            <span>{r.nom}</span><b>{r.part == null ? '—' : `${pc(r.part)} %`}</b>
+            <div class={['c-barre', bas ? 'danger' : '']} role="meter" aria-label={r.nom} aria-valuemin="0" aria-valuemax="100" aria-valuenow={pc(r.part ?? 0)} aria-valuetext={r.part == null ? 'inconnu' : undefined} style:--p={pc(r.part ?? 0)}><i></i></div>
+          </div>
+        {/each}
+      </div>
+    </section>
+  {/if}
 
   <section class="touches" aria-label="Commandes du vaisseau">
     {#if !liaison.actions || !etat.actionsDisponibles}

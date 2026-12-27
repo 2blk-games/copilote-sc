@@ -24,6 +24,11 @@ describe('réponses', () => {
       expect(repondre(c.id, etat({ contexte: null }), autour), c.id).toMatch(/heure|minuteur|jeu/);
     }
   });
+  it('au volant d\'un véhicule muet, dit pourquoi il ne sait pas', () => {
+    const roc = etat({ vaisseau: null, vol: null, vehiculeSol: { nom: 'Greycat ROC' } });
+    for (const q of ['vaisseau', 'carburant', 'depart']) expect(repondre(q, roc, autour), q).toBe('Tu es à bord : Greycat ROC. Le jeu ne transmet pas son état.');
+    expect(repondre('carburant', etat({ vaisseau: null, vol: null }), autour)).toBe('Tu n\'es pas dans un vaisseau.');
+  });
   it('heure et minuteurs marchent hors du jeu', () => {
     expect(repondre('heure', etat({ contexte: null }), autour)).toBe('Il est dix-huit heures cinq.');
     expect(repondre('minuteurs', etat({ contexte: null }), { ...autour, minuteurs: [{ nom: 'Raffinage', fin: autour.maintenant + 600_000 }] })).toBe('Raffinage, encore dix minutes.');

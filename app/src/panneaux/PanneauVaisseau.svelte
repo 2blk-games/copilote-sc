@@ -2,11 +2,13 @@
   // Coque, boucliers face par face, systèmes allumés, mode maître.
   import { Tuile, Icone, Jauge, Pastille } from '@copilote/ui';
   import { etat } from '../lib/etat.svelte';
+  import { NON_TRANSMIS, vehiculeMuet } from '../lib/vehicule-sol';
 
   // `court` : sur l'écran Vol, les boucliers sont déjà autour de l'hologramme.
   let { court = false }: { court?: boolean } = $props();
 
   const v = $derived(etat.vaisseau);
+  const muet = $derived(vehiculeMuet(etat));
   const NOMS_FACES = ['Avant', 'Arrière', 'Gauche', 'Droite'];
   const SYSTEMES = [
     ['centrales', 'Centrales'], ['moteurs', 'Moteurs'], ['armes', 'Armes'], ['refroidissement', 'Refroidissement'],
@@ -50,7 +52,7 @@
       </ul>
     {/if}
   {:else}
-    <div class="vide"><Icone nom="vaisseau" taille={34} /><b>Aucun vaisseau</b><span>Monte à bord : sa coque, ses boucliers et ses systèmes s'affichent ici.</span></div>
+    <div class="vide"><Icone nom="vaisseau" taille={34} /><b>{muet?.nom ?? 'Aucun vaisseau'}</b>{#if muet?.role}<span>{muet.role}</span>{/if}<span>{muet ? NON_TRANSMIS : "Monte à bord : sa coque, ses boucliers et ses systèmes s'affichent ici."}</span></div>
   {/if}
 </Tuile>
 
