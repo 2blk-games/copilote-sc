@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Paramètres › Versions : la version installée, le canal suivi, et ce qui attend encore un essai (ADR 0035).
+  // Paramètres › Versions : la version installée, le canal suivi, et ce qui attend encore un essai (ADR 0037).
   import { openUrl } from '@tauri-apps/plugin-opener';
   import { Pastille } from '@copilote/ui';
   import VersionApp from '../composants/VersionApp.svelte';

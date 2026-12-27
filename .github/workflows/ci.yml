@@ -1,5 +1,5 @@
 # Tests Rust et TypeScript sur Linux, puis l'installeur Windows (NSIS).
-# Dans le message du commit de tête (ADR 0035) :
+# Dans le message du commit de tête (ADR 0037) :
 #   [essai]      version de test, proposée par l'app à qui les reçoit
 #   [installeur] installeur isolé en préversion, que l'app ne propose pas
 #   [version]    version publique, pour tout le monde ; refusée s'il reste du non confirmé, sauf avec [sans-essai]

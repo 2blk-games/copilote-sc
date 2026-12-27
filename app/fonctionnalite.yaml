@@ -309,7 +309,7 @@
   verifie_par: [tests]
   depend_de: {}
   tests: [app/tests/nouveautes.test.ts, app/tests/version.test.ts, app/src-tauri/src/versions.rs]
-  notes: "ADR 0035. Indépendant du jeu. Vérifié par tests et en images. À voir sous Windows : passage d'un essai au suivant et retour à la version publique."
+  notes: "ADR 0037. Indépendant du jeu. Vérifié par tests et en images. À voir sous Windows : passage d'un essai au suivant et retour à la version publique."
 - id: missions.ecran
   nom: Écran Missions (étapes d'avance, objets et où les trouver, arrêt groupé, livraison) et version courte sur le téléphone
   cycle: experimental

@@ -1,4 +1,4 @@
-//! Deux canaux de mise à jour (ADR 0035) : la version publique, pour tout le monde, et les versions de
+//! Deux canaux de mise à jour (ADR 0037) : la version publique, pour tout le monde, et les versions de
 //! test, seulement pour qui les a demandées. Rien ne se télécharge ici : l'interface reçoit la version
 //! trouvée et l'installe par le greffon officiel, sur un clic.
 

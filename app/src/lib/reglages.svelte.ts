@@ -22,7 +22,7 @@ export interface Reglages {
   boutons: ReglageBoutons;
   /** Ce que le joueur utilise (joysticks, webcam) : le reste de l'app s'y adapte. */
   outils: Outils;
-  /** Recevoir les versions de test (ADR 0035). null = jamais choisi : oui dans une version de test, non sinon. */
+  /** Recevoir les versions de test (ADR 0037). null = jamais choisi : oui dans une version de test, non sinon. */
   versionsTest: boolean | null;
 }
 

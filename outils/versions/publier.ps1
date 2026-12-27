@@ -1,7 +1,7 @@
 # Prépare une version installable par la mise à jour automatique (ADR 0010).
 # Lancé par la CI sur Windows après la compilation signée. Écrit dans $Sortie :
 #   copilote-sc_<version>_x64-setup.exe, son .sig et latest.json (lu par l'app).
-# Version publique : le numéro vient de tauri.conf.json et les notes du CHANGELOG. Version de test (ADR 0035) :
+# Version publique : le numéro vient de tauri.conf.json et les notes du CHANGELOG. Version de test (ADR 0037) :
 # le numéro, l'étiquette de la version GitHub et le fichier de notes sont donnés par la CI.
 param([string]$Depot, [string]$Sortie = 'versions', [string]$Version = '', [string]$Etiquette = '', [string]$Notes = '')
 $ErrorActionPreference = 'Stop'

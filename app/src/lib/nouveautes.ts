@@ -1,4 +1,4 @@
-// Les nouveautés écrites dans l'app à la compilation (dossier nouveautes/, ADR 0035).
+// Les nouveautés écrites dans l'app à la compilation (dossier nouveautes/, ADR 0037).
 // Une fiche reste « à essayer » tant que Nate ne l'a pas confirmée ; le statut se déduit, comme dans outils/versions/nouveautes.mjs.
 
 export interface Nouveaute {

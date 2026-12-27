@@ -1,4 +1,4 @@
-# 0035 · Une version de test et une version publique
+# 0037 · Une version de test et une version publique
 
 Statut : acceptée (27 décembre 2026). Demande de Nate : « il faudrait un environnement de test et un environnement de production pour bien cadrer tout ça […] avoir un patch note de toutes les dernières choses dans l'environnement de test qui n'ont pas encore été testées ». Complète les ADR 0010 et 0021.
 

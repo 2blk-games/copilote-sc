@@ -1,4 +1,4 @@
-// Les nouveautés du Copilote, une fiche par fichier dans nouveautes/ (ADR 0035).
+// Les nouveautés du Copilote, une fiche par fichier dans nouveautes/ (ADR 0037).
 // Une nouveauté est « en test » jusqu'à ce que Nate la confirme ; son statut se déduit des dates, il n'est jamais écrit.
 //
 //   node outils/versions/nouveautes.mjs verifier            fiches bien formées (CI)
