@@ -4,8 +4,8 @@
 import { noter as noterFait } from './boite-noire';
 import { invoke } from './pont';
 
-/** Ce qui se retrouve tout seul : prix et listes d'UEX, mot du HUD, moments d'un souci. Inutile de le garder deux fois. */
-const PASSAGERS = new Set(['copilote.data', 'copilote.hist', 'copilote.guid', 'copilote.ships', 'copilote.ships.at', 'copilote.voix.hud', 'copilote.outils.versions.v1', 'copilote.soucis.v1']);
+/** Ce qui se retrouve tout seul : prix et listes d'UEX, bugs relus en ligne, mot du HUD, moments d'un souci. Inutile de le garder deux fois. */
+const PASSAGERS = new Set(['copilote.data', 'copilote.hist', 'copilote.guid', 'copilote.ships', 'copilote.ships.at', 'copilote.voix.hud', 'copilote.outils.versions.v1', 'copilote.soucis.v1', 'copilote.bugs.liste', 'copilote.bugs.dernier']);
 export const aGarder = (cle: string) => cle.startsWith('copilote.') && !PASSAGERS.has(cle);
 
 export interface Reprise { rendre: [string, string][]; noter: [string, string][] }

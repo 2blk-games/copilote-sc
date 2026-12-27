@@ -22,12 +22,13 @@
   import Telephone from './Telephone.svelte';
   import Controle from './Controle.svelte';
   import Voix from './Voix.svelte';
+  import BugsDuJeu from './BugsDuJeu.svelte';
   import Sauvegarde from './Sauvegarde.svelte';
   import Souci from './Souci.svelte';
   import Fonctions from './Fonctions.svelte';
 
   let { assistant = false, ontermine }: { assistant?: boolean; ontermine: () => void } = $props();
-  const VUES = [{ id: 'reglages', nom: 'Réglages' }, { id: 'fonctions', nom: 'Fonctions' }, { id: 'voix', nom: 'Voix' }, { id: 'visage', nom: 'Webcam et tête' }, { id: 'telephone', nom: 'Téléphone' }, { id: 'traduction', nom: 'Traduction du jeu' }, { id: 'controle', nom: 'Après une mise à jour' }, { id: 'versions', nom: 'Versions' }, { id: 'sauvegarde', nom: 'Sauvegarde' }, { id: 'souci', nom: 'Un souci' }];
+  const VUES = [{ id: 'reglages', nom: 'Réglages' }, { id: 'fonctions', nom: 'Fonctions' }, { id: 'voix', nom: 'Voix' }, { id: 'visage', nom: 'Webcam et tête' }, { id: 'telephone', nom: 'Téléphone' }, { id: 'traduction', nom: 'Traduction du jeu' }, { id: 'controle', nom: 'Après une mise à jour' }, { id: 'bugs', nom: 'Bugs du jeu' }, { id: 'versions', nom: 'Versions' }, { id: 'sauvegarde', nom: 'Sauvegarde' }, { id: 'souci', nom: 'Un souci' }];
   const vues = $derived(VUES.filter((v) => disponible(v.id)));
   const vue = $derived(assistant ? 'reglages' : (vues.find((v) => v.id === nav.vues.parametres)?.id ?? 'reglages'));
 
@@ -147,6 +148,8 @@
   <Fonctions />
 {:else if vue === 'controle'}
   <Controle />
+{:else if vue === 'bugs'}
+  <BugsDuJeu />
 {:else if vue === 'versions'}
   <Versions />
 {:else if vue === 'sauvegarde'}

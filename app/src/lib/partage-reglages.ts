@@ -25,6 +25,7 @@ export interface Photo {
   ia: ReglagesIa | null;
   flotte: VaisseauPossede[];
   plans: { rangs: Record<string, string>; manuels: Record<string, boolean>; chasse: string[]; coches: Record<string, number[]> };
+  bugs: { actif: boolean; prevenir: boolean; enLigne: boolean; masques: string[] };
 }
 
 export type Groupe = 'fonctions' | 'affichage' | 'touches' | 'voix' | 'metiers' | 'materiel' | 'ia' | 'affaires';
@@ -97,6 +98,9 @@ export const CHAMPS: Champ[] = [
   champ('reglages.auto.controle', 'fonctions', 'Se contrôler après une mise à jour du jeu', OUI_NON),
   champ('reglages.auto.maj', 'fonctions', 'Chercher une nouvelle version', OUI_NON),
   champ('reglages.auto.outils', 'fonctions', 'Chercher les versions de Joystick Gremlin et HidHide', OUI_NON),
+  champ('bugs.actif', 'fonctions', 'Bugs connus du jeu sur les écrans', OUI_NON),
+  champ('bugs.prevenir', 'fonctions', 'Prévenir quand un bug connu te concerne', OUI_NON),
+  champ('bugs.enLigne', 'fonctions', 'Relire la liste des bugs une fois par jour', OUI_NON),
   champ('config.modelesSurDemande', 'fonctions', 'Modèles 3D seulement sur demande', OUI_NON),
 
   champ('reglages.hud.actif', 'affichage', 'HUD sur le jeu', OUI_NON),
@@ -108,6 +112,7 @@ export const CHAMPS: Champ[] = [
   champ('reglages.depart.carburantMin', 'affichage', 'Carburant voulu au départ', POURCENT),
   champ('reglages.depart.decocher', 'affichage', 'Décocher la liste de départ une fois en l\'air', OUI_NON),
   champ('reglages.masques', 'affichage', 'Panneaux masqués', table((x) => Array.isArray(x) && x.length <= 100 && x.every(identifiant), (v: Record<string, string[]>) => compter('panneau', 'panneaux')(Object.values(v).flat().length))),
+  champ('bugs.masques', 'affichage', 'Bugs du jeu masqués', liste(identifiant, (l) => compter('bug', 'bugs')(l.length))),
   champ('favoris', 'affichage', 'Actions favorites', liste(identifiant, (l) => compter('action', 'actions', 'aucune')(l.length))),
   champ('config.masquerCaptures', 'affichage', 'Fenêtres cachées des captures et du streaming', OUI_NON),
 

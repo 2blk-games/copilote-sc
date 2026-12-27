@@ -35,6 +35,7 @@ Copilote SC est une app personnelle et locale. Cette page dit ce qu'elle lit, ce
 - Le téléchargement d'une traduction chez son auteur (site Circuspes ou GitHub), seulement quand tu cliques dans l'écran Traduction.
 - Le numéro de la dernière version de Joystick Gremlin et de HidHide, demandé à GitHub une fois par jour au plus, seulement si tu utilises des joysticks. Rien sur toi ni sur ton PC n'est envoyé. Se coupe dans Paramètres › Fonctions.
 - Le téléchargement d'un modèle de voix chez GitHub (projet sherpa-onnx), seulement sur ton clic dans Paramètres › Voix.
+- La liste des bugs connus du jeu, relue une fois par jour sur la page publique du projet chez GitHub. Rien n'est envoyé ; GitHub voit une lecture de fichier, comme pour tout site. Se coupe dans Paramètres › Fonctions ou › Bugs du jeu.
 - Rien de la télémétrie vers Internet : elle reste sur le PC et sur les téléphones que tu relies toi-même, conformément à la licence du SDK CIG. Aucune donnée n'est regroupée avec celle d'autres joueurs.
 - Un repère partagé : l'app copie un message, et c'est toi qui le colles où tu veux. Il contient l'endroit et l'heure, ce que tu as écrit, et rien de la télémétrie.
 - Un rapport de souci ou un fichier de réglages : l'app l'écrit où tu veux, et c'est toi qui le donnes. Le rapport ne contient aucun relevé du jeu ; ton pseudo, le nom de ta session Windows, les adresses et les clés en sont retirés, et tu le relis avant. Le fichier de réglages ne contient ni clé, ni mot de passe, ni téléphone relié.

@@ -4,6 +4,7 @@
   import { onMount } from 'svelte';
   import { lancement } from '../lancement/etat.svelte';
   import { api, type Config } from '../lib/api';
+  import { enregistrerBugs, reglagesBugs } from '../lib/bugs.svelte';
   import { modifierConfig } from '../lib/config';
   import { RETIRABLES } from '../lib/modules';
   import { aller, disponible } from '../lib/navigation.svelte';
@@ -86,6 +87,8 @@
         {@render ligne('Fabriquer les modèles 3D', 'Une fois par vaisseau ou par tenue, en fond, à partir de ton jeu. Demande StarBreaker.', !config.modelesSurDemande, (oui) => regler({ modelesSurDemande: !oui }))}
       {/if}
       {@render ligne('Tout préparer à l\'ouverture', 'Déroule l\'écran Lancement dès que tu ouvres le Copilote.', lancement.reglages.auto, (oui) => { lancement.reglages.auto = oui; lancement.garderReglages(); })}
+      {@render ligne('Prévenir des bugs connus du jeu', 'Quand ton vaisseau, ton lieu, ta mission ou ton trajet est touché. Le détail est dans l\'onglet Bugs du jeu.', reglagesBugs.actif && reglagesBugs.prevenir, (oui) => { reglagesBugs.prevenir = oui; if (oui) reglagesBugs.actif = true; enregistrerBugs(); })}
+      {@render ligne('Relire la liste de ces bugs', 'Une fois par jour, sur GitHub. Rien n\'est envoyé.', reglagesBugs.enLigne, (oui) => { reglagesBugs.enLigne = oui; enregistrerBugs(); })}
       {@render ligne('Se contrôler après une mise à jour du jeu', 'Te prévient si quelque chose ne répond plus.', reglages.auto.controle, (oui) => { reglages.auto.controle = oui; enregistrer(); })}
       {@render ligne('Chercher une nouvelle version du Copilote', 'À l\'ouverture, sur GitHub. Rien ne s\'installe sans ton clic.', reglages.auto.maj, (oui) => { reglages.auto.maj = oui; enregistrer(); })}
     </section>

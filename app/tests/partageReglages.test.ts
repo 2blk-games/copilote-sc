@@ -14,6 +14,7 @@ const photo = (): Photo => ({
   ia: { modele: 'econome', plafondUsd: 5, web: true, cle: 'SECRET-cle' } as unknown as Photo['ia'],
   flotte: [{ cle: 'a', id: 'RSI_Hermes', surnom: 'SECRET-surnom', note: '', choix: {}, ajouteLe: 1 }] as unknown as Photo['flotte'],
   plans: { rangs: {}, manuels: {}, chasse: [], coches: {} },
+  bugs: { actif: true, prevenir: true, enLigne: true, masques: ['route-etoile'] },
 });
 const relire = (f: unknown) => lireFichier(JSON.stringify(f));
 const fichier = (choix: Record<string, unknown>) => `{"copilote":"reglages","format":1,"choix":${JSON.stringify(choix)}}`;

@@ -3,8 +3,8 @@
   // Le dessin est dans carte/moteur.ts, les calculs dans @copilote/carte.
   import { onMount, untrack } from 'svelte';
   import {
-    astresAvec, Atlas, BESOINS, chercherNom, lieuDansTexte, lieuxPour, parDistance, SORTIR_VEHICULE, sortirVaisseau, stationDuPortail,
-    portailVers, TAILLES, titre, trajet, trajetRestant, trouverDestination, trouverLieu, type Besoin, type Genre, type Objet, type PaquetCarte,
+    astresAvec, Atlas, BESOINS, chercherNom, detourEtoile, lieuDansTexte, lieuxPour, parDistance, SORTIR_VEHICULE, sortirVaisseau, stationDuPortail,
+    portailVers, TAILLES, titre, trajet, trajetRestant, traverseEtoile, trouverDestination, trouverLieu, type Besoin, type Genre, type Objet, type PaquetCarte,
   } from '@copilote/carte';
   import paquet from '../../../donnees/patchs/5.0.0/carte.json';
   import paquetCeintures from '../../../donnees/patchs/5.0.0/ceintures.json';
@@ -14,6 +14,7 @@
   import { prendreFiche } from '../lib/demande.svelte';
   import { etat } from '../lib/etat.svelte';
   import { titreRepere } from '@copilote/entraide';
+  import { listeBugs, reglagesBugs } from '../lib/bugs.svelte';
   import { actifs, chargerMonde, dangersPres, entraide } from '../lib/entraide.svelte';
   import { astreEntier } from '../lib/monde';
   import { aller } from '../lib/navigation.svelte';
@@ -150,9 +151,20 @@
     else if (t.km > 1e6) moteur?.aller(atlas.etoile(o.systeme));
   }
 
+  // Bug connu du jeu : en 5.0, le saut n'est pas toujours refusé quand l'étoile est sur la ligne.
+  const parEtoile = $derived.by(() => {
+    if (!route || enVoyage || !reglagesBugs.actif || reglagesBugs.masques.includes('route-etoile') || !listeBugs().bugs.some((b) => b.id === 'route-etoile' && !b.corrige_le)) return null;
+    for (const e of route.t.etapes) if (e.type === 'vol' && traverseEtoile(atlas, e.a, e.b)) return { e, detour: detourEtoile(atlas, e.a, e.b) };
+    return null;
+  });
+
   // ---- la voix du copilote : ce qui se passe dans le jeu d'abord, la recherche ensuite
   const voix = $derived.by((): { texte: string; action?: string; fait?: () => void } | null => {
     if (enVoyage && destination) return { texte: `Voyage quantum vers ${titre(destination)}${etat.quantum?.distanceM ? `, encore ${km(etat.quantum.distanceM / 1000)}` : ''}.`, action: 'Voir l’arrivée', fait: () => choisir(destination) };
+    if (parEtoile) {
+      const { e, detour: d } = parEtoile, seul = d && e.a === depart;
+      return { texte: `Attention : de ${titre(e.a)} à ${titre(e.b)}, la ligne passe par l'étoile, et le jeu peut te laisser y sauter.${d ? ` Passe par ${titre(d.par)}, ${km(d.enPlusKm)} de plus.` : ' Fais une étape ailleurs.'}`, ...(d ? { action: seul ? 'Tracer vers cette étape' : 'Voir cette étape', fait: () => (seul ? tracer(d.par) : choisir(d.par)) } : {}) };
+    }
     if (route && dangers.length) return { texte: `Attention : ${titreRepere(dangers[0])} signalé près de ce trajet${dangers.length > 1 ? `, et ${dangers.length - 1} autre${dangers.length > 2 ? 's' : ''}` : ''}.`, action: 'Voir le signalement', fait: () => aller('session', 'entraide') };
     if (route) return { texte: `${titre(route.vers)} est à ${km(route.t.km)} de vol${route.t.sauts ? `, avec ${route.t.sauts > 1 ? 'deux sauts' : 'un saut'}` : ''}.`, action: 'Voir le trajet', fait: () => choisir(route!.vers) };
     if (filtre && filtre.type !== 'texte' && resultats.length) {

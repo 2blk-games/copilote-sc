@@ -367,7 +367,17 @@ Un écran pour ce qui entoure la partie, quel que soit le métier : `packages/se
 
 Le tableau de bord a un onglet « Session » avec les panneaux `minuteurs` et `tournee` (`app/src/panneaux/`), détachables comme les autres.
 
-Les saisies (minuteurs, contrats, équipage, dépôts, notes, objectif, liste) sont un carnet gardé dans le stockage local de la vue web (`copilote.session.v1`), comme les préférences d'affichage : ce ne sont pas des faits de jeu, elles n'entrent pas dans le journal d'événements. Écartés faute de valeurs vérifiées en 5.0 : le cycle des hangars exécutifs de Pyro (les valeurs communautaires datent de la 4.10.3) et le journal de combat (lignes du Game.log non revues en 5.0).
+Les saisies (minuteurs, contrats, équipage, dépôts, notes, objectif, liste) sont un carnet gardé dans le stockage local de la vue web (`copilote.session.v1`), comme les préférences d'affichage : ce ne sont pas des faits de jeu, elles n'entrent pas dans le journal d'événements. Écarté faute de valeurs vérifiées en 5.0 : le journal de combat (lignes du Game.log non revues en 5.0).
+
+**Hangars exécutifs de Pyro (27 décembre 2026).** Le cycle (`hangars-executifs.json`) vient de relevés de la communauté, confiance moyenne : le jeu ne l'annonce nulle part. L'écran le dit, montre les prochaines ouvertures dans l'heure du joueur, et se recale quand il indique les lampes qu'il voit. Ses alertes sont éteintes d'origine.
+
+### Radar de minage (27 décembre 2026)
+
+Minage › Radar traduit le nombre affiché par le scanner : chaque famille de roche a une signature, un groupe affiche la somme. Les valeurs sont lues dans les fichiers du jeu 5.0 (`atelier/minage/extraire_signatures.py`, `signatures.json`), jamais reprises d'une table de la communauté. Quand plusieurs réponses conviennent, elles sont classées par la zone du joueur et toutes montrées. La somme par groupe reste à confirmer en jeu.
+
+### Bugs du jeu (27 décembre 2026, ADR 0044)
+
+Les bugs reconnus par CIG sont dans `bugs-connus.json`. `packages/domaine/src/bugs.ts` dit lesquels concernent la situation, `traverseEtoile` et `detourEtoile` (`packages/carte`) repèrent un saut qui passe par l'étoile et l'étape qui l'évite. Chaque écran montre les siens, une bulle prévient une fois par partie pour les plus graves, et Paramètres › Bugs du jeu les liste tous.
 
 ### Écran Hangar (23 décembre 2026)
 

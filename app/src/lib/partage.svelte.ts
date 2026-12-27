@@ -1,5 +1,6 @@
 // Les réglages en fichier, côté effet : lire les écrans, écrire le fichier, reprendre celui qu'on ouvre.
 import { api } from './api';
+import { reglagesBugs } from './bugs.svelte';
 import { modifierConfig } from './config';
 import { maFlotte } from './hangar.svelte';
 import { reglagesTrading } from './marche.svelte';
@@ -16,7 +17,7 @@ import { lancement } from '../lancement/etat.svelte';
 /** Ce qu'il y avait avant le dernier import, pour pouvoir revenir. Reste sur ce PC. */
 const CLE_AVANT = 'copilote.partage.avant.v1';
 /** Où chaque partie de la photo est rangée. `config` et `ia` appartiennent au moteur. */
-const CLES = { reglages: 'copilote.reglages.v1', voix: 'copilote.voix.v1', lancement: 'copilote.lancement.v1', favoris: CLE_FAVORIS, trading: 'copilote.settings', minage: 'copilote.minage.v1', sol: 'copilote.minage.sol', plans: 'copilote.plans.v1' } as const;
+const CLES = { reglages: 'copilote.reglages.v1', voix: 'copilote.voix.v1', lancement: 'copilote.lancement.v1', favoris: CLE_FAVORIS, trading: 'copilote.settings', minage: 'copilote.minage.v1', sol: 'copilote.minage.sol', plans: 'copilote.plans.v1', bugs: 'copilote.bugs.v1' } as const;
 const CLE_FLOTTE = 'copilote.hangar.v1';
 
 function favoris(): string[] {
@@ -26,7 +27,7 @@ function favoris(): string[] {
 export async function photographier(): Promise<Photo> {
   const [{ config }, ia] = await Promise.all([api.lireConfig(), api.iaEtat().catch(() => null)]);
   const vue = {
-    reglages, voix, lancement: lancement.reglages, favoris: favoris(), trading: reglagesTrading, minage, plans: mesPlans, flotte: maFlotte.liste,
+    reglages, voix, lancement: lancement.reglages, favoris: favoris(), trading: reglagesTrading, minage, plans: mesPlans, bugs: reglagesBugs, flotte: maFlotte.liste,
     sol: localStorage.getItem(CLES.sol) === 'main' ? 'main' : 'roc', ia: ia?.reglages ?? null,
     config: { modelesSurDemande: config.modelesSurDemande ?? false, masquerCaptures: config.masquerCaptures },
   };
