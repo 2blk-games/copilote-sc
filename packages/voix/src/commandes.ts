@@ -79,7 +79,7 @@ export const COMMANDES: CommandeVocale[] = [
 
   jeu('mode_nav', 'Mode navigation', 'modes', ['mode navigation', 'passe en navigation', 'passe en mode navigation'], 'Navigation.', (e) => v(e.vaisseau?.modeMaitre, (m) => m === 'nav'), { annonce: 'mode' }),
   jeu('mode_combat', 'Mode combat', 'modes', ['mode combat', 'passe en combat', 'passe en mode combat'], 'Combat.', (e) => v(e.vaisseau?.modeMaitre, (m) => m === 'scm'), { annonce: 'mode' }),
-  jeu('mode_minage', 'Mode minage', 'modes', ['mode minage', 'passe en minage', 'passe en mode minage'], 'Minage.', (e) => v(e.operateur, (o) => o === 'minage')),
+  jeu('mode_minage', 'Mode minage', 'modes', ['mode minage', 'passe en minage', 'passe en mode minage'], 'Minage.', (e) => v(e.operateur, (o) => o === 'minage'), { annonce: 'poste' }),
   jeu('mode_recyclage', 'Mode récupération', 'modes', ['mode récupération', 'mode recyclage', 'passe en mode récupération']),
   jeu('mode_scan', 'Mode scan', 'modes', ['mode scan', 'passe en mode scan']),
   jeu('mode_quantique', 'Mode quantique', 'modes', ['mode quantique', 'passe en mode quantique', 'prépare le saut']),

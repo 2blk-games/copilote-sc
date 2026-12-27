@@ -63,6 +63,20 @@ export function phraseDepart(soucis: PointDepart[]): Phrase {
   return p(`${majuscule(suite)}.`, `Avant de partir : ${suite}.`);
 }
 
+/** Les modes du poste de pilotage qui se disent. Pas « combat » ni « quantum » : l'annonce `mode` dit déjà « Combat » et « Navigation ». */
+const POSTES: Record<string, Phrase> = {
+  minage: p('Minage.', 'Mode minage.'), recuperation: p('Récupération.', 'Mode récupération.'), scan: p('Scan.', 'Mode scan.'),
+  missiles: p('Missiles.', 'Mode missiles.'), ravitaillement: p('Ravitaillement.', 'Mode ravitaillement.'),
+};
+const RETOUR_VOL = p('Vol.', 'Mode vol.');
+/** Le poste a changé sans que le joueur ait changé de siège. */
+function phrasePoste(a: EtatDirect, e: EtatDirect): Phrase | null {
+  if (!a.operateur || !e.operateur || a.operateur === e.operateur || a.contexte !== e.contexte) return null;
+  if (POSTES[e.operateur]) return POSTES[e.operateur];
+  // Sorti d'un de ces modes vers le vol ; si le mode du vaisseau change du même coup, son annonce suffit.
+  return si(e.operateur === 'vol' && !!POSTES[a.operateur] && a.vaisseau?.modeMaitre === e.vaisseau?.modeMaitre, () => RETOUR_VOL);
+}
+
 export const ANNONCES: Annonce[] = [
   // Dangers
   { id: 'missile', nom: 'Missile en approche', groupe: 'danger', niveau: 'discret', danger: true, exemple: p('Missile !', 'Missile en approche !'), quand: (e) => si(e.alarmes?.misl === 'majeur', () => p('Missile !', 'Missile en approche !')) },
@@ -110,6 +124,7 @@ export const ANNONCES: Annonce[] = [
     passage: (a, e) => (!memeVaisseau(a, e) || !a.vol?.train || !e.vol?.train || a.vol.train === e.vol.train ? null : e.vol.train === 'sorti' ? p('Train sorti.', 'Le train d\'atterrissage est sorti.') : e.vol.train === 'rentre' ? p('Train rentré.', 'Le train d\'atterrissage est rentré.') : null) },
   { id: 'mode', nom: 'Mode navigation ou combat', groupe: 'vol', niveau: 'bavard', exemple: p('Navigation.', 'Mode navigation.'),
     passage: (a, e) => { const m = e.vaisseau?.modeMaitre; return si(memeVaisseau(a, e) && !!m && !!a.vaisseau!.modeMaitre && m !== a.vaisseau!.modeMaitre, () => (m === 'nav' ? p('Navigation.', 'Mode navigation.') : m === 'scm' ? p('Combat.', 'Mode combat.') : p('Furtif.', 'Mode furtif.'))); } },
+  { id: 'poste', nom: 'Mode minage, récupération, scan, missiles, et retour au vol', groupe: 'vol', niveau: 'bavard', exemple: POSTES.minage, variantes: [...Object.values(POSTES).slice(1), RETOUR_VOL], passage: phrasePoste },
   { id: 'couple', nom: 'Vol couplé ou découplé', groupe: 'vol', niveau: 'bavard', exemple: p('Découplé.', 'Vol découplé.'),
     passage: (a, e) => (!memeVaisseau(a, e) || !a.vol || !e.vol || a.vol.decouple === e.vol.decouple ? null : e.vol.decouple ? p('Découplé.', 'Vol découplé.') : p('Couplé.', 'Vol couplé.')) },
   { id: 'portes', nom: 'Portes ouvertes en vol', groupe: 'vol', niveau: 'normal', exemple: p('Portes ouvertes.', 'Attention, les portes sont ouvertes en vol.'), quand: (e) => si(!!e.vaisseau?.portes?.ouvertes && !!e.vol && !e.vol.atterri && e.contexte === 'pilote', () => p('Portes ouvertes.', 'Attention, les portes sont ouvertes en vol.')) },
