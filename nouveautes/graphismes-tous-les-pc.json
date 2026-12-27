@@ -1,0 +1,17 @@
+{
+  "id": "graphismes-tous-les-pc",
+  "titre": "Graphismes pour tous les PC, choix gardés",
+  "resume": "Les conseils s'adaptent à la carte graphique (NVIDIA, AMD, Intel) et à l'écran. Tes choix sont retenus : l'app te dit si le jeu les a changés, et ne réécrit rien sans toi.",
+  "etapes": [
+    "Ouvre Graphismes, réponds à la question sur ton écran (G-SYNC, FreeSync), ferme l'app puis rouvre-la : ta réponse doit être restée.",
+    "Clique « Ne plus le dire » sous un conseil : il disparaît, et « Revoir le conseil masqué » le ramène.",
+    "Jeu fermé, change un réglage dans l'app et enregistre. Change-le ensuite dans le jeu, quitte, et rouvre Graphismes : l'app doit te proposer de reprendre ton choix, sans l'avoir fait seule."
+  ],
+  "pr": 58,
+  "idee": null,
+  "entre_le": "2026-12-27",
+  "version_test": null,
+  "publie_dans": null,
+  "confirme_le": null,
+  "corriger": null
+}

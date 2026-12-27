@@ -15,7 +15,7 @@ Statut : acceptée (27 décembre 2026, demandée par Nate depuis le tableau des 
 - Véhicule de minage : page Minage, avec les gemmes au sol et non le calculateur des lasers de vaisseau. Autre véhicule : page Vol, réglable sur le téléphone.
 - Faim et soif : vitesse de base du jeu, `vitaux.json`. Oxygène : vitesse de la baisse mesurée en direct.
 - Réserve d'air : la plus courte des cinq dernières sorties menées jusqu'à la baisse de l'oxygène. Sans sortie mesurée, seul le temps passé casque mis s'affiche.
-- Tout temps s'écrit « environ » et se coupe d'une case dans les Paramètres.
+- Tout temps s'écrit « environ » et se coupe d'une case dans Paramètres › Fonctions.
 
 ## Conséquences
 

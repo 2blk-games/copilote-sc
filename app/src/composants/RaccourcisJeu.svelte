@@ -65,7 +65,8 @@
 <section>
   <h2>Raccourcis en jeu</h2>
   <p class="doux">Ils marchent pendant que tu joues, sans passer par Alt + Tab. Clique sur une touche pour la changer.</p>
-  <ul>
+  <label class="case"><input type="checkbox" bind:checked={reglages.auto.raccourcis} onchange={() => { enregistrer(); void appliquerRaccourcis(); }} /> Prendre ces touches pendant que le Copilote est ouvert</label>
+  <ul class={{ coupe: !reglages.auto.raccourcis }}>
     {#each lignes as l (l.id)}
       <li>
         <span class="quoi"><b>{l.nom}</b><small>{l.aide}</small></span>
@@ -95,6 +96,8 @@
   h2 { font-size: var(--t-fort); margin: 0 0 var(--e-2); }
   .doux { color: var(--c-texte-doux); }
   ul { list-style: none; margin: 0; padding: 0; }
+  ul.coupe .quoi { color: var(--c-texte-doux); }
+  .case { display: flex; align-items: center; gap: var(--e-3); min-height: var(--cible, 44px); cursor: pointer; }
   li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 var(--e-4); padding: var(--e-2) 0; }
   li + li { border-top: 1px solid var(--c-trait); }
   .quoi { display: flex; flex-direction: column; }

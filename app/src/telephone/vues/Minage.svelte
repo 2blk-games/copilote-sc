@@ -57,7 +57,7 @@
       <div><dt>Masse</dt><dd>{vide ? '—' : formatNombre(r!.masse)}<span class="t-unite">kg</span></dd></div>
       <div><dt>Résistance</dt><dd>{vide ? '—' : formatNombre(r!.resistance)}<span class="t-unite">%</span></dd></div>
       {#if !vide && r!.instabilite}<div><dt>Instabilité</dt><dd>{formatNombre(r!.instabilite)}</dd></div>{/if}
-      {#if vol}<div><dt>Sol à</dt><dd>{vol.altitudeRadarM ? formatDistance(vol.altitudeRadarM) : '—'}</dd></div>{/if}
+      {#if vol}<div><dt>Sol à</dt><dd>{vol.altitudeRadarM != null ? formatDistance(vol.altitudeRadarM) : '—'}</dd></div>{/if}
       {#if (r?.lasers.length ?? 0) < 2 && etat.vaisseau?.coque != null}<div><dt>Coque</dt><dd>{pc(etat.vaisseau.coque)}<span class="t-unite">%</span></dd></div>{/if}
     </dl>
   </section>

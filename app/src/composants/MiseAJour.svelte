@@ -2,6 +2,7 @@
   // Propose la nouvelle version au lancement (ADR 0010). Rien ne s'installe sans le clic du joueur.
   import { onMount } from 'svelte';
   import { relaunch } from '@tauri-apps/plugin-process';
+  import { reglages } from '../lib/reglages.svelte';
   import { nomVersion } from '../lib/version';
   import { majTrouvee, verifierMaj, version } from '../lib/version.svelte';
 
@@ -13,6 +14,7 @@
   const ferme = $derived(version.bulleFermee);
 
   onMount(() => {
+    if (!reglages.auto.maj) return;
     // Laisse l'app démarrer avant d'aller voir sur GitHub ; sans réseau, on se tait.
     const t = setTimeout(verifierMaj, 4000);
     return () => clearTimeout(t);

@@ -11,8 +11,8 @@ use serde::{Deserialize, Serialize};
 pub struct Config {
     /// Dossier du canal du jeu, par exemple `D:\Jeux\Roberts Space Industries\StarCitizen\LIVE`.
     pub dossier_jeu: Option<PathBuf>,
-    /// Dossier des données de l'app (journal SQLite, exports). Défaut : `D:\Jeux\Copilote SC` s'il
-    /// y a un dossier `D:\Jeux`, sinon le dossier de données de l'app.
+    /// Dossier des données de l'app (journal SQLite, exports). Défaut : le dossier de données de l'app,
+    /// ou `D:\Jeux\Copilote SC` s'il existe déjà (voir `dossier_donnees_defaut`).
     pub dossier_donnees: Option<PathBuf>,
     /// Se connecter à la télémétrie officielle (si elle est activée dans le jeu).
     pub telemetrie: bool,
@@ -37,6 +37,14 @@ pub struct Config {
     pub sticks_caches: Option<Vec<String>>,
     /// Ne pas estimer le temps restant (oxygène, faim, soif). Dit à l'envers : une config d'avant l'a.
     pub sans_autonomie: bool,
+    /// Ne plus fabriquer les modèles 3D tout seul en montant dans un vaisseau ou en changeant d'armure.
+    /// Dit à l'envers pour qu'une config d'avant garde ce qu'elle faisait.
+    pub modeles_sur_demande: bool,
+    /// Le personnage de l'hologramme : un fichier de l'éditeur du jeu (`Moi.chf`), ou `jeu` pour celui que le
+    /// jeu donne. None = le dernier enregistré.
+    pub personnage: Option<String>,
+    /// L'hologramme montre le visage même quand le casque est mis.
+    pub visage_decouvert: bool,
 }
 
 impl Config {
@@ -68,21 +76,29 @@ impl Config {
     }
 }
 
-/// Dossier de données par défaut.
+/// Dossier de données par défaut : celui de l'app. Les premières versions le mettaient dans `D:\Jeux` ;
+/// qui l'a déjà le garde, mais l'app ne crée plus rien sur un disque qu'on ne lui a pas montré.
 pub fn dossier_donnees_defaut(repli: &Path) -> PathBuf {
-    let jeux = Path::new(r"D:\Jeux");
-    if cfg!(windows) && jeux.is_dir() {
-        jeux.join("Copilote SC")
+    let ancien = Path::new(r"D:\Jeux\Copilote SC");
+    if cfg!(windows) && ancien.is_dir() {
+        ancien.to_path_buf()
     } else {
         repli.to_path_buf()
     }
 }
 
-/// Emplacements habituels du canal LIVE, essayés dans l'ordre. Un dossier est retenu s'il
-/// contient `Game.log` ou `Bin64`.
+/// Le jeu tel que le lanceur RSI l'a déjà ouvert (son journal), puis les emplacements habituels, dans
+/// l'ordre. Un dossier est retenu s'il contient `Game.log` ou `Bin64`.
 pub fn detecter_dossiers_jeu() -> Vec<PathBuf> {
-    let mut candidats = Vec::new();
-    for lecteur in ['C', 'D', 'E', 'F', 'G', 'H'] {
+    let mut candidats = std::env::var_os("APPDATA")
+        .map(|d| Path::new(&d).join("rsilauncher"))
+        .map(|d| [d.join("logs").join("log.log"), d.join("log.log")])
+        .into_iter()
+        .flatten()
+        .filter_map(|f| std::fs::read(f).ok())
+        .flat_map(|o| dossiers_du_lanceur(&String::from_utf8_lossy(&o)))
+        .collect::<Vec<_>>();
+    for lecteur in 'C'..='Z' {
         for base in [
             r"Program Files\Roberts Space Industries",
             r"Roberts Space Industries",
@@ -96,10 +112,48 @@ pub fn detecter_dossiers_jeu() -> Vec<PathBuf> {
             }
         }
     }
+    let mut vus = std::collections::HashSet::new();
     candidats
         .into_iter()
-        .filter(|d| est_dossier_jeu(d))
+        .filter(|d| vus.insert(d.to_string_lossy().to_lowercase()) && est_dossier_jeu(d))
         .collect()
+}
+
+/// Les dossiers `…\StarCitizen\<canal>` cités dans le journal du lanceur, LIVE d'abord puis le plus récent.
+/// Rien n'y est sûr : l'appelant vérifie que chaque dossier est bien celui du jeu.
+fn dossiers_du_lanceur(journal: &str) -> Vec<PathBuf> {
+    // Dans du JSON, chaque barre est doublée.
+    let texte = journal.replace(r"\\", r"\");
+    let octets = texte.as_bytes();
+    let mut trouves: Vec<String> = Vec::new();
+    for (i, _) in texte.match_indices(r":\") {
+        if i == 0 || !octets[i - 1].is_ascii_alphabetic() {
+            continue;
+        }
+        let ligne = texte[i - 1..].lines().next().unwrap_or_default();
+        let fin = ligne[2..]
+            .find(['"', '<', '>', '|', '?', '*', ':'])
+            .map_or(ligne.len(), |f| f + 2);
+        let chemin = &ligne[..fin];
+        const DOSSIER: &str = r"\starcitizen\";
+        // Minuscules ASCII : les positions restent celles du texte d'origine.
+        let Some(p) = chemin.to_ascii_lowercase().find(DOSSIER) else {
+            continue;
+        };
+        let debut_canal = p + DOSSIER.len();
+        let canal: String = chemin[debut_canal..]
+            .chars()
+            .take_while(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_'))
+            .collect();
+        if !canal.is_empty() {
+            trouves.push(chemin[..debut_canal + canal.len()].to_owned());
+        }
+    }
+    trouves.reverse();
+    let mut vus = std::collections::HashSet::new();
+    trouves.retain(|d| vus.insert(d.to_lowercase()));
+    trouves.sort_by_key(|d| !d.to_lowercase().ends_with(r"\live"));
+    trouves.into_iter().map(PathBuf::from).collect()
 }
 
 pub fn est_dossier_jeu(d: &Path) -> bool {
@@ -326,6 +380,39 @@ mod tests {
         assert!(activer_telemetrie_user_cfg(&d).is_err());
         assert!(d.join("user.cfg").is_dir());
         assert!(sauvegardes(&d).is_empty());
+        std::fs::remove_dir_all(&d).ok();
+    }
+
+    #[test]
+    fn le_journal_du_lanceur_dit_ou_est_le_jeu() {
+        let journal = r#"
+{ "t":"2026-12-20 10:00", "[main][info] ": "Launching Star Citizen LIVE from (E:\\SC (nouveau)\\StarCitizen\\LIVE)" },
+{ "t":"2026-12-21 10:00", "[main][info] ": "Installing at Z:\\Vidéos\\StarCitizen\\PTU\\Data.p4k" },
+[Launcher::launch] Launching Star Citizen LIVE from (e:\SC (nouveau)\StarCitizen\LIVE)
+Installeur C:\Program Files\Roberts Space Industries\RSI Launcher"#;
+        assert_eq!(
+            dossiers_du_lanceur(journal),
+            [
+                PathBuf::from(r"e:\SC (nouveau)\StarCitizen\LIVE"),
+                PathBuf::from(r"Z:\Vidéos\StarCitizen\PTU"),
+            ]
+        );
+        assert!(dossiers_du_lanceur("rien ici").is_empty());
+    }
+
+    /// Une config écrite par une version d'avant garde tout, et rien de neuf ne s'y allume.
+    #[test]
+    fn une_vieille_config_garde_ses_choix() {
+        let d = dossier_test("conf-ancienne");
+        let f = d.join("config.json");
+        std::fs::write(
+            &f,
+            r#"{"dossierJeu":"X:/LIVE","telemetrie":false,"inconnu":1}"#,
+        )
+        .unwrap();
+        let c = Config::lire(&f);
+        assert!(!c.telemetrie && !c.modeles_sur_demande);
+        assert_eq!(c.dossier_jeu, Some("X:/LIVE".into()));
         std::fs::remove_dir_all(&d).ok();
     }
 

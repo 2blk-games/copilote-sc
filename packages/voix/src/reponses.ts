@@ -24,7 +24,7 @@ export function verifierDepart(e: EtatDirect): PointDepart[] {
   ajouter('survie', n?.supportVie, 'support de vie coupé');
   ajouter('portes', e.vaisseau?.portes && !e.vaisseau.portes.ouvertes, 'portes ouvertes', 'ferme les portes');
   ajouter('coque', e.vaisseau?.coque == null ? null : e.vaisseau.coque >= 0.9, `coque à ${pourCent(e.vaisseau?.coque ?? 0)}`);
-  ajouter('hydrogène', vol && vol.hydrogene >= 0.5, `hydrogène à ${pourCent(vol?.hydrogene ?? 0)}`);
+  ajouter('hydrogène', vol?.hydrogene == null ? null : vol.hydrogene >= 0.5, `hydrogène à ${pourCent(vol?.hydrogene ?? 0)}`);
   ajouter('carburant quantique', vol?.quantumCarburant == null ? null : vol.quantumCarburant >= 0.5, `carburant quantique à ${pourCent(vol?.quantumCarburant ?? 0)}`);
   return points;
 }
@@ -53,7 +53,7 @@ export function repondre(id: string, e: EtatDirect, a: Autour): string {
       const d: string[] = [];
       if (v.coque != null) d.push(`coque ${pourCent(v.coque)}`);
       if (v.boucliers) d.push(boucliersCoupes(v) ? 'boucliers éteints' : `boucliers ${pourCent(v.boucliers.niveau)}`);
-      if (e.vol) d.push(`hydrogène ${pourCent(e.vol.hydrogene)}`);
+      if (e.vol?.hydrogene != null) d.push(`hydrogène ${pourCent(e.vol.hydrogene)}`);
       if (long && e.vol?.quantumCarburant != null) d.push(`quantique ${pourCent(e.vol.quantumCarburant)}`);
       if (long && v.portes?.ouvertes) d.push('portes ouvertes');
       return d.length ? `${majuscule(d.join(', '))}.` : INCONNU;
@@ -68,7 +68,7 @@ export function repondre(id: string, e: EtatDirect, a: Autour): string {
     }
     case 'carburant':
       if (!e.vol) return horsVaisseau(e);
-      return `Hydrogène ${pourCent(e.vol.hydrogene)}${e.vol.quantumCarburant != null ? `, quantique ${pourCent(e.vol.quantumCarburant)}` : ''}.`;
+      return `Hydrogène ${e.vol.hydrogene == null ? 'inconnu tant que les moteurs sont coupés' : pourCent(e.vol.hydrogene)}${e.vol.quantumCarburant != null ? `, quantique ${pourCent(e.vol.quantumCarburant)}` : ''}.`;
     case 'saut': {
       const q = e.quantum;
       if (q?.etat !== 'voyage') return 'On n\'est pas en saut.';

@@ -13,7 +13,7 @@ const TENUE = [['casque', 'outlaw_legacy_armor_light_helmet_01_04_04'], ['torse'
   ['jambes', 'cds_combat_medium_legs_04_01_01'], ['sac', 'cds_combat_medium_backpack_02_01_01'], ['combinaison', 'rsi_odyssey_undersuit_01_01_01']].map(([emplacement, classe]) => ({ emplacement, classe }));
 export const CLE_TENUE = TENUE.map((p) => p.classe).join('+');
 const vol = (v = {}) => ({
-  vitesseMs: 236, altitudeM: null, altitudeRadarM: 0, vitesseVerticaleMs: 0, cap: 128, g: 1.1, gMax: 1.8, hydrogene: 0.81, quantumCarburant: 0.68,
+  vitesseMs: 236, altitudeM: null, altitudeRadarM: null, vitesseVerticaleMs: 0, cap: 128, g: 1.1, gMax: 1.8, hydrogene: 0.81, quantumCarburant: 0.68,
   boostReserves: 1, boostEngage: false, boostCritique: false, atterri: false, train: 'rentre', decouple: false, croisiere: false, ...v,
 });
 const vaisseau = (v = {}) => ({
@@ -67,7 +67,7 @@ export const SCENES = {
     quantum: { etat: 'voyage', destination: 'ArcCorp', etaS: 94, distanceM: 24_600_000_000, armement: 1, calibrage: 1 }, vol: vol({ vitesseMs: 0, quantumCarburant: 0.52 }),
   }),
   pose: (m, c) => ({
-    ...base(m, c), pied: pied({ poulsBpm: 0 }), vol: vol({ vitesseMs: 0, atterri: true, train: 'sorti', altitudeM: 12, altitudeRadarM: 0, g: 1 }),
+    ...base(m, c), pied: pied({ poulsBpm: 0 }), vol: vol({ vitesseMs: 0, atterri: true, train: 'sorti', altitudeM: 12, altitudeRadarM: 0, g: 1, hydrogene: null }),
     vaisseau: vaisseau({ boucliers: { niveau: 0, faces: [0, 0, 0, 0] }, energie: { ...ENERGIE, armes: false, moteurs: false, generateursBoucliers: false, emetteursBoucliers: false }, portes: { ouvertes: true, verrouillees: false }, lumieres: false }),
     lieu: { chemin: ['Stanton', 'Hurston', 'Lorville'], juridiction: 'Hurston Dynamics', armistice: true, crimeStat: 0, source: 'telemetrie' },
   }),

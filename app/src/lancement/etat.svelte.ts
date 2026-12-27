@@ -1,5 +1,6 @@
 // L'état de l'écran Lancement : ce que les étapes ont lu en dernier, partagé avec leurs panneaux.
 import { api, type Config, type EtatGremlin, type EtatHidHide, type EtatJeu, type Manette } from '../lib/api';
+import { modifierConfig } from '../lib/config';
 import { Mouvements, profilChoisi, sticksACacher } from './constats';
 
 const CLE = 'copilote.lancement.v1';
@@ -10,9 +11,11 @@ interface Reglages {
   lanceur: boolean;
   /** Sticks du profil dont le joueur a dit ne pas se servir. */
   ignores: string[];
+  /** Étapes que le joueur ne veut plus : ni vérifiées ni préparées. */
+  sautees: string[];
 }
 function lireReglages(): Reglages {
-  const defaut = { auto: false, lanceur: true, ignores: [] };
+  const defaut = { auto: false, lanceur: true, ignores: [], sautees: [] };
   try { return { ...defaut, ...JSON.parse(localStorage.getItem(CLE) ?? '{}') }; } catch { return defaut; }
 }
 
@@ -34,11 +37,15 @@ class Lancement {
 
   garderReglages() { localStorage.setItem(CLE, JSON.stringify(this.reglages)); }
 
+  saute = (id: string) => this.reglages.sautees.includes(id);
+  sauter(id: string, oui: boolean) {
+    this.reglages.sautees = [...this.reglages.sautees.filter((x) => x !== id), ...(oui ? [id] : [])];
+    this.garderReglages();
+  }
+
   async lireConfig() { return (this.config = (await api.lireConfig()).config); }
   async regler(partiel: Partial<Config>) {
-    const config = { ...(await this.lireConfig()), ...partiel };
-    await api.enregistrerConfig(config);
-    this.config = config;
+    this.config = await modifierConfig(partiel);
   }
 
   async lireGremlin() { return (this.gremlin = await api.lancementGremlin()); }

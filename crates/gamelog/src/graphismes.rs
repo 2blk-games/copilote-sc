@@ -12,6 +12,8 @@ pub struct Materiel {
     pub memoire_mo: Option<u32>,
     pub carte: Option<String>,
     pub vram_mo: Option<u32>,
+    /// Une autre carte du PC, bien mieux dotée que celle que le jeu utilise (portable à deux puces).
+    pub meilleure_carte: Option<String>,
     pub pilote: Option<String>,
     /// Le jeu tourne en Vulkan (sinon DirectX 11).
     pub vulkan: bool,
@@ -186,13 +188,21 @@ pub fn lire(texte: &str) -> Lecture {
         }
     }
     // En DirectX, le jeu ne nomme pas la carte retenue : on prend celle qui a le plus de mémoire.
+    let mieux_dotee = cartes.iter().max_by_key(|(_, v)| *v);
     let carte = match &m.carte {
-        Some(nom) => cartes.iter().find(|(n, _)| n == nom),
-        None => cartes.iter().max_by_key(|(_, v)| *v),
+        // Vulkan et Windows n'écrivent pas toujours le même nom : à défaut, la seule carte qui a de la mémoire.
+        Some(nom) => cartes.iter().find(|(n, _)| n == nom).or_else(|| {
+            let mut avec = cartes.iter().filter(|(_, v)| v.is_some_and(|v| v > 0));
+            avec.next().filter(|_| avec.next().is_none())
+        }),
+        None => mieux_dotee,
     };
     if let Some((nom, vram)) = carte {
         m.vram_mo = *vram;
         m.carte.get_or_insert_with(|| nom.clone());
+        m.meilleure_carte = mieux_dotee
+            .filter(|(n, v)| n != nom && v.unwrap_or(0) > 2 * vram.unwrap_or(0))
+            .map(|(n, _)| n.clone());
     }
     Lecture {
         materiel: m,

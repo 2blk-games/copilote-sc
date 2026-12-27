@@ -31,6 +31,12 @@ describe('annonces', () => {
     expect(v.relever(etat({ vaisseau: vaisseau(), vol: vol({ train: 'sorti' }) }), T + 200, regle())).toEqual([]);
   });
 
+  it('se tait quand le jeu ne donne pas l\'hydrogène, moteurs coupés', () => {
+    const dit = (hydrogene: number | null) => new Veilleur().relever(etat({ vaisseau: vaisseau(), vol: vol({ hydrogene }) }), T, regle()).map((d) => d.id);
+    expect(dit(null)).not.toContain('hydrogene');
+    expect(dit(0)).toContain('hydrogene');
+  });
+
   it('distingue des boucliers tombés de boucliers éteints', () => {
     const dit = (allumes: boolean) => new Veilleur().relever(etat({ vol: vol(), vaisseau: vaisseau({ boucliers: { niveau: 0, faces: [0] }, energie: { generateursBoucliers: allumes, emetteursBoucliers: allumes } }) }), T, regle()).map((d) => d.id);
     expect(dit(true)).toContain('boucliers');

@@ -99,12 +99,14 @@ export interface Blessure {
 export interface Vol {
   vitesseMs: number;
   altitudeM: number | null;
-  altitudeRadarM: number;
+  /** Hauteur au-dessus du sol ; null quand il n'y a pas de sol dessous. */
+  altitudeRadarM: number | null;
   vitesseVerticaleMs: number;
   cap: number;
   g: number | null;
   gMax: number | null;
-  hydrogene: number;
+  /** null quand le jeu ne le donne pas (moteurs coupés). */
+  hydrogene: number | null;
   quantumCarburant: number | null;
   boostReserves: number;
   boostEngage: boolean;

@@ -7,7 +7,7 @@
     "Dans un lieu sans air, casque mis : « Casque depuis » doit compter les minutes.",
     "Si tu veux tester la réserve : reste dehors près d'un sas jusqu'à ce que l'oxygène baisse. Le temps restant doit s'afficher en secondes. Rentre aussitôt, car ton personnage peut en mourir.",
     "À la sortie suivante, « Réserve d'air » doit donner un temps proche de la première sortie.",
-    "Dans Paramètres, décoche « Estimer le temps qu'il reste », enregistre et relance l'app : les temps doivent disparaître."
+    "Dans Paramètres › Fonctions, décoche « Estimer le temps qu'il reste » : les temps doivent disparaître tout de suite."
   ],
   "pr": 0,
   "idee": "oxygene-restant",

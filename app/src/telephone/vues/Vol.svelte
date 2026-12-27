@@ -20,8 +20,6 @@
   const saut = $derived(q?.etat === 'voyage' || q?.etat === 'alignement');
   const enKm = $derived((vol?.vitesseMs ?? 0) >= 10_000);
   const MODES = { nav: 'NAV', scm: 'SCM', furtif: 'Furtif' } as const;
-  // Loin de tout sol, le jeu envoie 0 au radar et aucune altitude : il n'y a rien dessous.
-  const sansSol = $derived(!!vol && vol.altitudeRadarM === 0 && vol.altitudeM == null && !vol.atterri);
   const reserves = $derived(
     vol
       ? [
@@ -58,15 +56,16 @@
           <h2 class="t-titre">Vitesse{#if v?.modeMaitre}<em>{MODES[v.modeMaitre]}</em>{/if}</h2>
           <p class="t-geant">{formatNombre(enKm ? vol.vitesseMs / 1000 : vol.vitesseMs)}<span class="t-unite">{enKm ? 'km/s' : 'm/s'}</span></p>
         </div>
-        <p class="legende">{#if vol.atterri}Posé{:else if sansSol}Aucun sol dessous{:else}Sol à <b>{formatDistance(vol.altitudeRadarM)}</b>{/if}</p>
+        <p class="legende">{#if vol.atterri}Posé{:else if vol.altitudeRadarM == null}Aucun sol dessous{:else}Sol à <b>{formatDistance(vol.altitudeRadarM)}</b>{/if}</p>
       {:else}
         <p class="legende">Les instruments s'affichent quand tu prends les commandes.</p>
       {/if}
       <div class="reserves">
         {#each reserves as r (r.nom)}
-          <div class={['reserve', { bas: r.part < r.bas }]}>
-            <span>{r.nom}</span><b>{pc(r.part)} %</b>
-            <div class={['c-barre', r.part < r.bas ? 'danger' : '']} role="meter" aria-label={r.nom} aria-valuemin="0" aria-valuemax="100" aria-valuenow={pc(r.part)} style:--p={pc(r.part)}><i></i></div>
+          {const bas = $derived(r.part != null && r.part < r.bas)}
+          <div class={['reserve', { bas }]}>
+            <span>{r.nom}</span><b>{r.part == null ? '—' : `${pc(r.part)} %`}</b>
+            <div class={['c-barre', bas ? 'danger' : '']} role="meter" aria-label={r.nom} aria-valuemin="0" aria-valuemax="100" aria-valuenow={pc(r.part ?? 0)} aria-valuetext={r.part == null ? 'inconnu' : undefined} style:--p={pc(r.part ?? 0)}><i></i></div>
           </div>
         {/each}
       </div>
