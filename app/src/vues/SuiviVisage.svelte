@@ -144,7 +144,7 @@
       {:else}
         <p class="doux">Rien ne bloque dans les réglages. En jeu, calibre ton visage une fois, regard droit et expression neutre.</p>
       {/if}
-      {#if corrigeable}<p><button type="button" class="principal" onclick={() => { for (const c of constats) Object.assign(valeurs, c.correction); }}>Corriger</button></p>{/if}
+      {#if corrigeable}<p><button type="button" class="second" onclick={() => { for (const c of constats) Object.assign(valeurs, c.correction); }}>Corriger</button></p>{/if}
       <p class="doux petit">{vue.camera ? `Webcam ouverte par le jeu la dernière fois : ${vue.camera.nom}, ${vue.camera.largeur}x${vue.camera.hauteur}, ${nombre(vue.camera.ips)} images par seconde, ${vue.camera.format}.` : "Le jeu n'a pas ouvert de webcam dans ses derniers journaux."} Elle se choisit dans le jeu.</p>
     </section>
 
@@ -195,7 +195,8 @@
   </div>
 </div>
 
-<div class="pied">
+<!-- Comme dans Graphismes : la barre ne suit l'écran que s'il y a des changements à enregistrer. -->
+<div class={['pied', { attente: nModifs > 0 }]}>
   <span>{nModifs ? `${nModifs} changement${nModifs > 1 ? 's' : ''} en attente` : 'Rien à enregistrer'}</span>
   {#if vue.peutRevenir}<button type="button" disabled={occupe || vue.jeuOuvert} onclick={() => ecrire(api.revenirVisage, "Tes réglages d'avant le Copilote sont remis.")}>Remettre mes réglages d'avant</button>{/if}
   <button type="button" disabled={!nModifs || occupe} onclick={() => (valeurs = { ...enPlace })}>Annuler</button>
@@ -239,6 +240,8 @@
   .touches small { color: var(--c-attention-texte); }
   .touches small.ok { color: var(--c-ok-texte); }
   kbd { padding: 3px 9px; border-radius: var(--r-petit); box-shadow: inset 0 0 0 1px var(--c-trait-fort); font: inherit; font-size: var(--t-legende); color: var(--c-texte-fort); white-space: nowrap; }
-  .pied { position: sticky; bottom: calc(var(--e-3) - var(--page-bas)); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--e-3); padding: var(--e-3) var(--e-5); border-radius: var(--r-grand); background: var(--c-opaque); box-shadow: var(--ombre-plaque); }
+  .pied { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--e-3); padding: var(--e-3) var(--e-5); border-radius: var(--r-grand); background: var(--plaque); box-shadow: inset 0 0 0 1px var(--c-trait); }
+  .pied.attente { position: sticky; bottom: calc(var(--e-3) - var(--page-bas)); z-index: 5; background: var(--c-opaque); box-shadow: inset 0 0 0 1px rgba(127, 208, 255, 0.45), 0 12px 40px rgb(0 0 0 / 45%); }
+  .pied.attente span { color: var(--c-accent-texte); font-weight: 600; }
   .pied span { margin-right: auto; color: var(--c-texte-doux); }
 </style>

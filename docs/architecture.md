@@ -197,8 +197,10 @@ Complétées le 27 décembre 2026 :
 - **Liste qui défile** : classes `.c-defile`, `.c-defile-bas` (tableau à en-tête collé) et `.c-defile-ligne` (rangée qui défile de côté) dans `packages/ui/src/styles/base.css`. Le bord se fond là où il reste à lire, d'après la position de défilement (`animation-timeline: scroll()`), sans mouvement propre. À poser sur une zone sans cadre, jamais sur une vitre ni sur la page entière. Sur le téléphone, où les barres sont cachées, c'est le seul signe qu'une liste continue.
 - **Donnée absente dans un tableau** : un tiret en `.c-absent`, la phrase en bulle (`title`), jamais répétée à chaque ligne. Une valeur courte (rôle, genre, lieu) porte `.fixe` et ne se replie pas.
 - **Navigation** (`app/src/lib/navigation.svelte.ts`) : la vue ouverte de chaque module est gardée dans le stockage local (`copilote.nav.v1`) et relue par `vueDe`, qui écarte une vue disparue. L'écran d'ouverture reste le tableau de bord. Le fil des écrans visités (`app/src/lib/historique.ts`) sert le retour et l'avance : boutons de côté de la souris, Alt + flèche. Changer d'écran ou de vue ramène la page en haut.
-- **Onglets au clavier** : flèches gauche et droite, Début, Fin (`Onglets.svelte`) ; le choix suit le curseur.
-- **Barre d'enregistrement** : elle ne se colle au bas de l'écran que s'il y a des changements en attente (Graphismes).
+- **Clavier** : flèches gauche et droite, Début, Fin dans une rangée d'onglets (`Onglets.svelte`) ; flèches haut et bas, Début, Fin dans une liste de choix, par l'attache `fleches` de `@copilote/ui` (`<ul {@attach fleches}>`). Le choix suit le curseur. L'accueil de la recherche rappelle ces touches.
+- **Texte coupé** : `direTexteEntier` (`app/src/lib/texte-entier.ts`, lancé par `main.ts` hors HUD) donne en bulle le texte complet de tout élément réellement coupé (points de suspension ou nombre de lignes limité) que la souris survole. Un `title` écrit à la main n'est jamais remplacé. Sur le téléphone, la règle reste de ne rien couper.
+- **Barre d'enregistrement** : elle ne se colle au bas de l'écran que s'il y a des changements en attente (Graphismes, Webcam et tête).
+- **Bouton second, suite** : « Régler cette étape » (Lancement) et « Corriger » (Webcam et tête) sont seconds, le plein restant à « Préparer et lancer » et à « Enregistrer dans le jeu ».
 
 ## Module mappings HOSAS SOL-R 2
 
