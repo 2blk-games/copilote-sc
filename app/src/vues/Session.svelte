@@ -1,6 +1,6 @@
 <script lang="ts">
   // Écran Session : ce que la partie a rapporté, comment le partager, les comptes à rebours,
-  // la tournée de livraison, où sont tes affaires et la liste d'avant départ. Le bilan vient du journal ; le reste
+  // la tournée de livraison, où sont tes affaires, les repères à partager et la liste d'avant départ. Le bilan vient du journal ; le reste
   // est saisi par le joueur et reste sur ce PC.
   import { onMount } from 'svelte';
   import { Onglets } from '@copilote/ui';
@@ -8,16 +8,18 @@
   import { api } from '../lib/api';
   import { etat, horloge } from '../lib/etat.svelte';
   import { carnet } from '../lib/session.svelte';
+  import { actifs } from '../lib/entraide.svelte';
   import Bilan from '../session/Bilan.svelte';
   import Partage from '../session/Partage.svelte';
   import Minuteurs from '../session/Minuteurs.svelte';
   import Tournee from '../session/Tournee.svelte';
   import Affaires from '../session/Affaires.svelte';
+  import Entraide from '../session/Entraide.svelte';
   import Depart from '../session/Depart.svelte';
   import Journal from './Journal.svelte';
   import { nav, vueDe } from '../lib/navigation.svelte';
 
-  const ONGLETS = ['bilan', 'partage', 'minuteurs', 'tournee', 'affaires', 'depart', 'journal'].map((id) => ({ id }));
+  const ONGLETS = ['bilan', 'partage', 'minuteurs', 'tournee', 'affaires', 'entraide', 'depart', 'journal'].map((id) => ({ id }));
   const vue = $derived(vueDe('session', ONGLETS));
   let evenements = $state.raw<Ev[]>([]);
   /** Le journal n'est lu en entier que depuis cet instant ; null = rien ne manque. */
@@ -56,12 +58,14 @@
   const enCours = $derived(carnet.minuteurs.filter((m) => m.fin > horloge.maintenant).length);
   const aLivrer = $derived(carnet.contrats.reduce((n, c) => n + c.lots.filter((l) => !l.livre).length, 0));
   const aFaire = $derived(carnet.depart.filter((p) => !p.fait).length);
+  const reperes = $derived(actifs().length);
   const onglets = $derived([
     { id: 'bilan', nom: 'Bilan' },
     { id: 'partage', nom: 'Partage' },
     { id: 'minuteurs', nom: enCours ? `Minuteurs (${enCours})` : 'Minuteurs' },
     { id: 'tournee', nom: aLivrer ? `Tournée (${aLivrer})` : 'Tournée' },
     { id: 'affaires', nom: 'Mes affaires' },
+    { id: 'entraide', nom: reperes ? `Entraide (${reperes})` : 'Entraide' },
     { id: 'depart', nom: aFaire && aFaire < carnet.depart.length ? `Avant de partir (${aFaire})` : 'Avant de partir' },
     { id: 'journal', nom: 'Journal' },
   ]);
@@ -78,6 +82,7 @@
     {:else if vue === 'minuteurs'}<Minuteurs />
     {:else if vue === 'tournee'}<Tournee />
     {:else if vue === 'affaires'}<Affaires {evenements} />
+    {:else if vue === 'entraide'}<Entraide />
     {:else if vue === 'journal'}<Journal />
     {:else}<Depart />{/if}
   </div>

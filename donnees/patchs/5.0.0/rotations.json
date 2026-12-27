@@ -1,0 +1,52 @@
+{
+ "version_jeu": "5.0.0",
+ "lu_le": "2026-12-27T12:00:00Z",
+ "source": "communaute-verse",
+ "confiance": "moyenne",
+ "remarque": "Durée d'un tour (heures) et angle au 1er janvier 2020 à 0 h UTC, autour de l'axe des pôles. Valeurs relevées par la communauté (VerseTime, StarMap). Recoupées le 27 décembre 2026 : Nyx I contre une mesure faite en 5.0 le 24 décembre (projet StarCitizen-Handels-Planer), écart de 0,05° ; Crusader, ArcCorp, microTech et Clio contre des mesures d'octobre 2026 en 4.x (projet sc-locator), écart de 0,3° au plus. Hurston n'a pas été confirmé par la mesure d'octobre (écart d'une heure de rotation, horloge du relevé probablement décalée), mais tourne comme Nyx I et Daymar. Pyro : aucune mesure indépendante trouvée. Un angle faux décale un lieu du paquet carte.json, pas un repère enregistré puis retrouvé.",
+ "zone_rayons": 2,
+ "remarque_zone": "Autour d'un astre, tout tourne avec lui jusqu'à environ deux rayons (de 2 à 3,25 selon l'astre dans les relevés de Stanton).",
+ "marqueurs_orbitaux": {
+  "rayons": 1.45,
+  "remarque": "Hauteur moyenne ; les relevés de Stanton vont de 1,437 à 1,474.",
+  "directions": {
+   "OM-1": [0, 0, 1],
+   "OM-2": [0, 0, -1],
+   "OM-3": [0, 1, 0],
+   "OM-4": [0, -1, 0],
+   "OM-5": [1, 0, 0],
+   "OM-6": [-1, 0, 0]
+  }
+ },
+ "astres": [
+  { "id": "stanton-microtech", "periode_h": 4.12, "phase_deg": 131.621 },
+  { "id": "stanton-euterpe", "periode_h": 4.28, "phase_deg": 72.554 },
+  { "id": "stanton-calliope", "periode_h": 4.59, "phase_deg": 114.335 },
+  { "id": "stanton-clio", "periode_h": 3.25, "phase_deg": 285.42 },
+  { "id": "stanton-arccorp", "periode_h": 3.11, "phase_deg": 88.718 },
+  { "id": "stanton-wala", "periode_h": 6.32, "phase_deg": 294.841 },
+  { "id": "stanton-lyria", "periode_h": 6.43, "phase_deg": 85.383 },
+  { "id": "stanton-crusader", "periode_h": 5.1, "phase_deg": 152.311 },
+  { "id": "stanton-cellin", "periode_h": 4.45, "phase_deg": 300.531 },
+  { "id": "stanton-daymar", "periode_h": 2.48, "phase_deg": 27.482 },
+  { "id": "stanton-yela", "periode_h": 1.82, "phase_deg": 271.832 },
+  { "id": "stanton-hurston", "periode_h": 2.48, "phase_deg": 27.481 },
+  { "id": "stanton-arial", "periode_h": 5.51, "phase_deg": 293.738 },
+  { "id": "stanton-aberdeen", "periode_h": 2.6, "phase_deg": 198.981 },
+  { "id": "stanton-magda", "periode_h": 1.94, "phase_deg": 117.217 },
+  { "id": "stanton-ita", "periode_h": 4.85, "phase_deg": 143.818 },
+  { "id": "pyro-pyro-v", "periode_h": 5.1, "phase_deg": 170.164 },
+  { "id": "pyro-vatra", "periode_h": 3.42, "phase_deg": 230.635 },
+  { "id": "pyro-vuur", "periode_h": 5.16, "phase_deg": 40.552 },
+  { "id": "pyro-fairo", "periode_h": 5.08, "phase_deg": 264.492 },
+  { "id": "pyro-fuego", "periode_h": 0.0, "phase_deg": 274.77 },
+  { "id": "pyro-adir", "periode_h": 2.37, "phase_deg": 227.295 },
+  { "id": "pyro-ignis", "periode_h": 3.44, "phase_deg": 250.564 },
+  { "id": "pyro-pyro-iv", "periode_h": 4.09, "phase_deg": 113.318 },
+  { "id": "pyro-terminus", "periode_h": 2.87, "phase_deg": 36.18 },
+  { "id": "pyro-pyro-i", "periode_h": 2.42, "phase_deg": 256.794 },
+  { "id": "pyro-monox", "periode_h": 3.11, "phase_deg": 88.721 },
+  { "id": "pyro-bloom", "periode_h": 5.03, "phase_deg": 109.592 },
+  { "id": "nyx-nyx-i", "periode_h": 2.48, "phase_deg": 27.379 }
+ ]
+}

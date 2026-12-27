@@ -43,6 +43,14 @@ export function montant(x: number): string {
   return enLettres(Math.round(n / pas) * pas);
 }
 
+/** 12400 → « douze kilomètres » ; à l'oreille, deux chiffres suffisent. */
+export function distanceDite(metres: number): string {
+  const m = Math.max(0, metres), km = m >= 950, brut = km ? m / 1000 : m;
+  const pas = brut < 100 ? (km ? 1 : 10) : 10 ** (Math.floor(Math.log10(brut)) - 1);
+  const n = Math.max(1, Math.round(brut / pas)) * pas, mots = enLettres(n);
+  return `${mots} ${/(million|milliard)s?$/.test(mots) ? 'de ' : ''}${km ? 'kilomètre' : 'mètre'}${n > 1 ? 's' : ''}`;
+}
+
 export const pourCent = (part: number) => `${enLettres(Math.round(part * 100))} pour cent`;
 
 /** 95 → « une minute trente-cinq » ; 3700 → « une heure et une minute ». */

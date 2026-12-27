@@ -75,3 +75,9 @@ pub fn rendre(avant: isize, f: isize) -> bool {
         true
     }
 }
+
+/// Un compteur que Windows avance à chaque copie, sans rien dire du contenu : il évite d'ouvrir le
+/// presse-papiers quand rien n'a changé.
+pub fn numero_presse_papiers() -> u32 {
+    unsafe { windows_sys::Win32::System::DataExchange::GetClipboardSequenceNumber() }
+}

@@ -17,6 +17,7 @@
     "@copilote/domaine": "*",
     "@copilote/graphismes": "*",
     "@copilote/encyclopedie": "*",
+    "@copilote/entraide": "*",
     "@copilote/minage": "*",
     "@copilote/missions": "*",
     "@copilote/equipement": "*",

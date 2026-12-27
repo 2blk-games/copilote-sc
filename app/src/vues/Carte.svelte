@@ -13,6 +13,10 @@
   import SuiteTrajet from '../composants/SuiteTrajet.svelte';
   import { prendreFiche } from '../lib/demande.svelte';
   import { etat } from '../lib/etat.svelte';
+  import { titreRepere } from '@copilote/entraide';
+  import { actifs, chargerMonde, dangersPres, entraide } from '../lib/entraide.svelte';
+  import { astreEntier } from '../lib/monde';
+  import { aller } from '../lib/navigation.svelte';
   import { effacerTrajet, guidage, poserTrajet } from '../lib/guidage.svelte';
   import { appliquerNoms } from '../lib/noms-jeu';
 
@@ -69,6 +73,18 @@
 
   $effect(() => { if (moteur) { moteur.ici = ici; moteur.redessiner(); } });
   $effect(() => moteur?.tracer(route?.t ?? null));
+  // Les repères du joueur, et les dangers signalés près du trajet montré.
+  const reperes = $derived(actifs());
+  $effect(() => { if (entraide.reperes.length) chargerMonde().catch(() => {}); });
+  $effect(() => {
+    if (!moteur) return;
+    moteur.reperes = reperes.filter((r) => !astreEntier(r.ancre)).map((r) => ({
+      systeme: r.ancre.systeme, astre: atlas.objets.get(r.ancre.corps ?? '') ?? null, nom: titreRepere(r),
+      local: [r.ancre.pos[0] / 1000, r.ancre.pos[1] / 1000, r.ancre.pos[2] / 1000], ton: r.type === 'danger' || r.type === 'secours' ? r.type : 'repere',
+    }));
+    moteur.redessiner();
+  });
+  const dangers = $derived(route ? dangersPres(route.t) : []);
   // Une traduction peut arriver entre deux lancements du jeu : on relit ses noms à chaque liaison.
   $effect(() => { void etat.connexions.telemetrie; appliquerNoms(atlas).then((change) => { if (change) noms++; }); });
 
@@ -137,6 +153,7 @@
   // ---- la voix du copilote : ce qui se passe dans le jeu d'abord, la recherche ensuite
   const voix = $derived.by((): { texte: string; action?: string; fait?: () => void } | null => {
     if (enVoyage && destination) return { texte: `Voyage quantum vers ${titre(destination)}${etat.quantum?.distanceM ? `, encore ${km(etat.quantum.distanceM / 1000)}` : ''}.`, action: 'Voir l’arrivée', fait: () => choisir(destination) };
+    if (route && dangers.length) return { texte: `Attention : ${titreRepere(dangers[0])} signalé près de ce trajet${dangers.length > 1 ? `, et ${dangers.length - 1} autre${dangers.length > 2 ? 's' : ''}` : ''}.`, action: 'Voir le signalement', fait: () => aller('session', 'entraide') };
     if (route) return { texte: `${titre(route.vers)} est à ${km(route.t.km)} de vol${route.t.sauts ? `, avec ${route.t.sauts > 1 ? 'deux sauts' : 'un saut'}` : ''}.`, action: 'Voir le trajet', fait: () => choisir(route!.vers) };
     if (filtre && filtre.type !== 'texte' && resultats.length) {
       const { o, km: d } = resultats[0];
@@ -264,6 +281,8 @@
         </div>
       {/if}
     </div>
+
+    {#if reperes.length}<button type="button" class="lien" onclick={() => aller('session', 'entraide')}>Mes repères ({reperes.length})</button>{/if}
 
     {#if filtre}
       <div class="resultats">

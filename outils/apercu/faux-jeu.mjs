@@ -2,7 +2,7 @@
 // aux événements et aux plugins. `reponses()` prépare les données côté Node, `poserFauxTauri()` tourne dans la page.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { CLE_TENUE, SCENES, carnet, evenements, trajet } from './scenes.mjs';
+import { CLE_TENUE, SCENES, carnet, entraide, evenements, trajet } from './scenes.mjs';
 import { mannequin, vaisseau } from './modele.mjs';
 
 let catalogue = null;
@@ -190,6 +190,7 @@ export function reponses(racine, scene, options = {}) {
     phrase: options.phrase ?? 'Sort le train.',
     stockage: {
       ...(options.session ? { 'copilote.session.v1': JSON.stringify(carnet(maintenant)) } : {}),
+      ...(options.entraide ? { 'copilote.reperes.v1': JSON.stringify(entraide(maintenant, racine)) } : {}),
       ...(options.trajet ? { 'copilote.trajet.v1': JSON.stringify({ plan: trajet(), arriveLe: null, poseLe: maintenant }) } : {}),
       ...(parole.reglages ? { 'copilote.voix.v1': JSON.stringify(parole.reglages) } : {}),
       'copilote.reglages.v1': JSON.stringify({
@@ -218,7 +219,7 @@ export function reponses(racine, scene, options = {}) {
       ecrire_profil_commandes: 'D:\\Jeux\\StarCitizen\\LIVE\\user\\client\\0\\controls\\mappings\\layout_essai.xml',
       ...lancement(options.setup ?? 'pret'), ...telephone(options.telephone ?? 'eteint'), ...parole.commandes,
       actions_jeu: etat.actionsDisponibles ? actions : [],
-      declencher_action: 'ok', copier_texte: null, noms_du_jeu: { Stanton_Nyx_JPStation: 'Porte de Nyx', Nyx_Stanton_JPStation: 'Porte de Stanton' },
+      declencher_action: 'ok', copier_texte: null, suivre_position: null, lire_position: null, noms_du_jeu: { Stanton_Nyx_JPStation: 'Porte de Nyx', Nyx_Stanton_JPStation: 'Porte de Stanton' },
       lire_graphismes: pc, enregistrer_graphismes: { ...pc, peutRevenir: true }, revenir_graphismes: { ...pc, peutRevenir: false }, mesures_graphismes: { minutes, essais }, // De quoi finir un essai lancé dans les premières secondes (--attente 135000).
       direct_graphismes: Array.from({ length: 150 }, (_, i) => [maintenant + i * 1000, { imagesS: 70 + (i % 7), imageMs: 13.7, principalMs: 12.9, renduMs: 8.1, carteMs: 9.3, vramMo: 7600, vramBudgetMo: 11100, pingMs: 31, serveurS: 29 }]),
       garder_essai_graphismes: null, effacer_mesures_graphismes: null, preparer_preset_graphismes: 'C:\\Users\\joueur\\AppData\\Local\\CopiloteSC\\reshade\\Copilote.ini',

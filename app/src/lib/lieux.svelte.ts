@@ -48,6 +48,8 @@ export const lieuDuJoueur = (chemin: string[]) => atlas && trouverLieu(atlas, ch
 export const lieuVise = (nom: string, systeme?: IdSysteme) => atlas && trouverDestination(atlas, nom, systeme);
 export const lieuConnu = (nom: string) => !!atlas && !!trouverNom(atlas, nom);
 export const lieuxPrets = () => atlas !== null;
+/** La carte elle-même ; null tant qu'elle n'est pas lue (`chargerLieux`). */
+export const atlasDesLieux = () => atlas;
 
 /** Nom d'un astre d'après son code dans le jeu (« Stanton1a » → « Arial ») ; undefined tant que la carte n'est pas lue ou si elle ne le connaît pas. */
 export const nomAstre = (code: string) => astres.get(code)?.nom;

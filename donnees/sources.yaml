@@ -41,6 +41,16 @@
   fiabilite: moyenne
   verifie_le: 2026-12-21
 
+- id: communaute-verse
+  nom: VerseTime et StarMap (relevés de la communauté)
+  url: https://github.com/dydrmr/VerseTime
+  type: depot-public
+  couvre: [rotation_des_astres]
+  remarque: seules la durée d'un tour et l'angle de départ des planètes et lunes sont repris (des faits, pas le code, qui est en GPL-3). Recoupements dans rotations.json. À remesurer après chaque patch qui touche aux astres.
+  version_jeu: 5.0.0
+  fiabilite: moyenne
+  verifie_le: 2026-12-27
+
 - id: datacore-local
   nom: Fichiers du jeu (Data.p4k, Game2.dcb + global.ini) extraits sur le PC de Nate par StarBreaker
   type: atelier-local

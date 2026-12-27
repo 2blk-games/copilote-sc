@@ -32,6 +32,7 @@
   import AnnoncesMinuteurs from './composants/AnnoncesMinuteurs.svelte';
   import { ecouterMinuteurs } from './lib/session.svelte';
   import { tenirGuidage } from './lib/guidage.svelte';
+  import { tenirEntraide } from './lib/entraide.svelte';
   import { releverClimats } from './lib/tenue.svelte';
   import { partagerAvecTelephone } from './lib/telephone.svelte';
   import { appliquerHud } from './lib/hud-fenetre';
@@ -87,6 +88,7 @@
       demarrerVoix().then(demarrerCommandes).catch((e) => console.error('voix', e));
       ecouterMinuteurs();
       tenirGuidage();
+      tenirEntraide();
       releverClimats();
       partagerAvecTelephone();
       appliquerHud().catch((e) => {

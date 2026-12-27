@@ -343,7 +343,7 @@ Première version de la fenêtre HUD décrite plus haut : `app/src-tauri/src/hud
 
 ### Écran Session (23 décembre 2026)
 
-Un écran pour ce qui entoure la partie, quel que soit le métier : `packages/session` (calculs, TypeScript pur) et `app/src/vues/Session.svelte` avec ses six vues dans `app/src/session/`.
+Un écran pour ce qui entoure la partie, quel que soit le métier : `packages/session` (calculs, TypeScript pur) et `app/src/vues/Session.svelte` avec ses vues dans `app/src/session/`.
 
 - **Bilan** : une session va d'une arrivée dans l'univers (`entree_univers`) à la suivante. Le livre de comptes est la suite des événements `solde` de la télémétrie (chaque changement de solde avec son écart). Le jeu ne dit pas pourquoi le solde bouge : le motif est déduit de l'événement du Game.log le plus proche, à 20 s près (mission réussie, vente, achat, boutique), sinon « recette » ou « dépense ». Résumé copiable en texte.
 - **Partage** d'équipage : gains, frais remboursés d'abord, parts par équipier. Tout est saisi, rien n'est envoyé ni regroupé entre joueurs (licence du SDK) ; le joueur fait les virements en jeu.
@@ -352,6 +352,7 @@ Un écran pour ce qui entoure la partie, quel que soit le métier : `packages/se
 - **Mes affaires** : le dernier lieu où le joueur a quitté les commandes de chaque vaisseau (`vaisseau_quitte` rapproché du dernier événement `lieu`), sans prétendre savoir où le vaisseau est aujourd'hui ; les dépôts notés par le joueur, rangés par lieu ; des notes libres. Le jeu ne donne ni l'inventaire ni la flotte.
 - **Objectif** d'épargne dans le bilan : montant saisi, reste à gagner et temps au rythme de la session.
 - **Avant de partir** : une liste à cocher que le joueur écrit.
+- **Entraide** (27 décembre 2026, ADR 0034) : repères exacts, retour guidé, dernière mort, appels à l'aide et dangers partagés par un code. `packages/entraide` (pur) lit `/showlocation`, défait la rotation des astres (`donnees/patchs/<version>/rotations.json`), calcule distance, cap et virage, et code ou lit un repère. `app/src-tauri/src/position.rs` lit le presse-papiers et n'en laisse sortir que ce format. `app/src/lib/entraide.svelte.ts` tient l'état (`copilote.reperes.v1`), `lib/monde.ts` dit un endroit en toutes lettres. Les repères se voient sur la Carte ; le repère suivi et un danger sur la route s'affichent sur le HUD et se disent à la voix. Aucun serveur, et aucune donnée de télémétrie dans un code.
 
 Le tableau de bord a un onglet « Session » avec les panneaux `minuteurs` et `tournee` (`app/src/panneaux/`), détachables comme les autres.
 
@@ -420,6 +421,7 @@ copilote-sc/
 │  ├─ minage/
 │  ├─ carte/                 ← atlas, recherche de lieux, trajet par les portails
 │  ├─ missions/
+│  ├─ entraide/              ← position exacte, retour guidé, codes à partager (ADR 0034)
 │  ├─ voix/                  ← annonces, commandes vocales, reconnaissance d'une phrase
 │  ├─ bindings/              ← modèle des actions, conflits, diff
 │  └─ ui/                    ← design tokens et composants Svelte partagés (second écran, HUD), seule exception « avec interface »

@@ -13,3 +13,6 @@ pub fn poser(_: isize) {}
 pub fn rendre(_: isize, _: isize) -> bool {
     false
 }
+pub fn numero_presse_papiers() -> u32 {
+    0
+}

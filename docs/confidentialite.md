@@ -10,6 +10,7 @@ Copilote SC est une app personnelle et locale. Cette page dit ce qu'elle lit, ce
 - La version du jeu installé (`build_manifest.id`) et, après une mise à jour, quatre fichiers de `Data.p4k` : copiés un instant dans le dossier de l'app pour voir s'ils ont changé, puis effacés. Lecture seule, jamais pendant une partie.
 - L'image de la webcam, seulement quand tu l'allumes dans l'écran Webcam et tête. Elle reste dans la fenêtre : ni enregistrée, ni envoyée.
 - Le micro, seulement si tu allumes les commandes vocales et seulement pendant que tu tiens le bouton ou la touche. Le son est compris sur le PC, puis effacé de la mémoire : jamais enregistré, jamais envoyé.
+- Le presse-papiers, seulement quand tu cliques « Coller ma position » ou si tu allumes « La lire toute seule » (Session › Entraide). Seul le texte copié par `/showlocation` est retenu ; tout autre contenu est oublié aussitôt, ni gardé, ni noté, ni envoyé.
 
 ## Ce qu'elle garde
 
@@ -21,6 +22,7 @@ Copilote SC est une app personnelle et locale. Cette page dit ce qu'elle lit, ce
 - Les températures la plus basse et la plus haute relevées à pied sur chaque astre, pour prévenir avant d'y retourner, et les modèles 3D de tes quatre dernières tenues. Rien de cela ne quitte le PC.
 - Si tu les télécharges : la voix naturelle et le modèle qui comprend tes phrases, dans le dossier de données de l'app. Un bouton les efface.
 - Le texte de tes commandes vocales et ce qu'elles ont lancé, dans le journal d'événements du PC, pour comprendre les erreurs. Jamais le son. Les phrases du banc d'essai n'y vont pas.
+- Tes repères, tes deux dernières positions `/showlocation` et le nom que tu mets dans tes messages d'entraide. « Effacer » retire un repère ; un danger ou un appel s'efface après une heure.
 - Suppression : effacer le dossier de l'app suffit ; un bouton le fait depuis les Paramètres.
 
 ## Ce qui sort du PC
@@ -29,6 +31,7 @@ Copilote SC est une app personnelle et locale. Cette page dit ce qu'elle lit, ce
 - Le téléchargement d'une traduction chez son auteur (site Circuspes ou GitHub), seulement quand tu cliques dans l'écran Traduction.
 - Le téléchargement d'un modèle de voix chez GitHub (projet sherpa-onnx), seulement sur ton clic dans Paramètres › Voix.
 - Rien de la télémétrie vers Internet : elle reste sur le PC et sur les téléphones que tu relies toi-même, conformément à la licence du SDK CIG. Aucune donnée n'est regroupée avec celle d'autres joueurs.
+- Un repère partagé : l'app copie un message, et c'est toi qui le colles où tu veux. Il contient l'endroit et l'heure, ce que tu as écrit, et rien de la télémétrie.
 - Le panneau sur téléphone est éteint par défaut. Allumé, il n'envoie l'état du jeu, tes minuteurs et tes actions favorites qu'aux téléphones jumelés par QR code, chiffrés, sur le réseau local. Un autre appareil du réseau ne reçoit que la page vide de jumelage.
 - Le QR code ouvre une page publique hébergée par GitHub, sans donnée ni mesure d'audience. GitHub voit qu'un téléphone l'a ouverte, comme pour tout site ; l'adresse du PC et le code restent dans le téléphone. Écran Téléphone ouvert, l'app demande à GitHub si cette page est en ligne.
 - Sur ton clic, et après la confirmation de Windows, l'app ajoute une règle au pare-feu : elle seule, depuis le réseau local seulement.

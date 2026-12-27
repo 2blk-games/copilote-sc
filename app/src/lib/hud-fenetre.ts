@@ -8,8 +8,8 @@ export const ANCRES_HUD: { id: string; nom: string }[] = [
   { id: 'bas-gauche', nom: 'En bas à gauche' }, { id: 'bas-centre', nom: 'En bas au centre' }, { id: 'bas-droite', nom: 'En bas à droite' },
 ];
 
-/** Taille de la fenêtre pour chaque forme, en pixels : cinq lignes au plus, ou une seule longue ligne. */
-export const TAILLES_HUD: Record<string, [number, number]> = { complet: [400, 240], bande: [900, 46] };
+/** Taille de la fenêtre pour chaque forme, en pixels : sept lignes au plus, ou une seule longue ligne. */
+export const TAILLES_HUD: Record<string, [number, number]> = { complet: [400, 290], bande: [900, 46] };
 
 /** Envoie les réglages du HUD au moteur : crée, déplace ou masque sa fenêtre. */
 export function appliquerHud() {

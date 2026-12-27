@@ -1,5 +1,7 @@
 // Les scènes de l'aperçu : un état en direct plausible par situation de jeu.
 // Forme : packages/domaine/src/etat.ts. Les valeurs sont inventées, elles servent seulement à remplir les écrans.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 const MIN = 60_000;
 
 const NOMINAL = { pwr: 'normal', wpn: 'normal', thr: 'normal', shld: 'normal', cool: 'normal', qdrv: 'normal', radr: 'normal', prox: 'normal', hit: 'normal', misl: 'normal' };
@@ -170,5 +172,29 @@ export function carnet(maintenant) {
     depots: [['Armure lourde complète', '1', 'Lorville'], ['Or raffiné', '12 SCU', 'ARC-L1'], ['Fusil P4-AR et chargeurs', '6', 'Lorville'], ['Stylos médicaux', '20', 'Area18'], ['Prospector (outils de minage)', '', 'Area18']]
       .map(([quoi, quantite, lieu], i) => ({ id: `d${i}`, quoi, quantite, lieu, noteLe: maintenant - (i + 1) * 9 * 60 * MIN })),
     notes: 'Reprendre la chasse aux plans à Magda. Vendre le quartz avant de partir.', objectif: { nom: 'Prospector', montant: 2_061_000 },
+  };
+}
+
+/** Les repères de l'écran Entraide : le joueur est posé sur Daymar, dans son repère tournant. */
+export function entraide(maintenant, racine) {
+  const paquet = (f) => JSON.parse(readFileSync(join(racine, 'donnees/patchs/5.0.0', f), 'utf8'));
+  const astre = paquet('carte.json').astres.find((a) => a.id === 'stanton-daymar'), r = paquet('rotations.json').astres.find((a) => a.id === 'stanton-daymar');
+  const ici = paquet('carte.json').lieux.find((l) => l.repere === 'stanton-daymar' && l.genre === 'avant_poste').pos_km.map((x) => x * 1000);
+  const autour = (dx, dy) => { const p = [ici[0] + dx, ici[1] + dy, ici[2]], k = Math.hypot(...ici) / Math.hypot(...p); return p.map((x) => x * k); };
+  const releve = (local, le) => {
+    const a = (((le - Date.UTC(2020, 0, 1)) / (r.periode_h * 3_600_000)) % 1) * 2 * Math.PI + (r.phase_deg * Math.PI) / 180;
+    return { le, p: [local[0] * Math.cos(a) - local[1] * Math.sin(a) + astre.pos_km[0] * 1000, local[0] * Math.sin(a) + local[1] * Math.cos(a) + astre.pos_km[1] * 1000, local[2] + astre.pos_km[2] * 1000] };
+  };
+  const repere = (id, type, pos, plus = {}) => ({ id, type, detail: null, nom: '', note: '', de: '', ancre: { systeme: 'stanton', corps: 'stanton-daymar', pos }, approximatif: false, creeLe: maintenant - 50 * MIN, finLe: null, recu: false, ...plus });
+  return {
+    suivre: true, guide: 'grotte', pseudo: '', systeme: null, mortVue: 0,
+    avant: releve(autour(-2600, 900), maintenant - 100_000), dernier: releve(autour(-1400, 700), maintenant - 25_000),
+    reperes: [
+      repere('grotte', 'minerai', autour(9000, 4000), { nom: 'Grotte aux gemmes', note: 'Entrée côté nord, ROC laissé devant' }),
+      repere('aide', 'secours', autour(30_000, -52_000), { detail: 'soins', note: 'Jambe cassée, pirates partis', de: 'Équipier 1', creeLe: maintenant - 12 * MIN, finLe: maintenant + 48 * MIN, recu: true }),
+      repere('danger', 'danger', autour(400_000, 0), { detail: 'interdiction', creeLe: maintenant - 20 * MIN, finLe: maintenant + 40 * MIN, recu: true }),
+      repere('mort', 'mort', autour(-20_000, 14_000), { note: 'Position copiée 4 min avant', creeLe: maintenant - 90 * MIN }),
+      repere('cutlass', 'vaisseau', autour(120_000, 60_000), { nom: 'Cutlass posé', creeLe: maintenant - 300 * MIN }),
+    ],
   };
 }

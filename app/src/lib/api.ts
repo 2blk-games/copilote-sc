@@ -302,6 +302,10 @@ export const api = {
   nomsDuJeu: (cles: string[]) => invoke<Record<string, string>>('noms_du_jeu', { cles }),
   /** Dans le presse-papiers du PC, même quand la fenêtre n'a pas le focus. */
   copierTexte: (texte: string) => invoke<void>('copier_texte', { texte }),
+  /** La position que /showlocation a copiée ; null pour tout autre contenu, qui ne sort pas du moteur (ADR 0034). */
+  lirePosition: () => invoke<{ p: [number, number, number]; le: number } | null>('lire_position'),
+  /** Chaque position copiée part vers « position-lue » ; coupé, le presse-papiers n'est plus regardé. */
+  suivrePosition: (actif: boolean) => invoke<void>('suivre_position', { actif }),
   lireTraductions: () => invoke<VueTraduction>('lire_traductions'),
   installerTraduction: (id: string) => invoke<VueTraduction>('installer_traduction', { id }),
   activerTraduction: (actif: boolean) => invoke<VueTraduction>('activer_traduction', { actif }),

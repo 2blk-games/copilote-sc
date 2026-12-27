@@ -14,6 +14,7 @@ mod ia_app;
 mod lancement;
 mod modele_stick;
 mod moteur;
+mod position;
 mod raccourcis;
 mod secret;
 mod telephone_app;
@@ -522,6 +523,8 @@ fn commande_permise(fenetre: &str, commande: &str) -> bool {
                         | "revenir_au_jeu"
                         | "regler_boutons"
                         | "poser_sur_le_jeu"
+                        | "suivre_position"
+                        | "lire_position"
                 )
         }
     }
@@ -546,6 +549,8 @@ pub fn run() {
             actions_jeu,
             declencher_action,
             copier_texte,
+            position::suivre_position,
+            position::lire_position,
             controle::lire_controle,
             controle::comparer_fiches,
             ia_app::ia_etat,

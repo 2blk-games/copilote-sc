@@ -107,6 +107,9 @@ export const ANNONCES_APP: FicheAnnonce[] = [
   { id: 'tenue', nom: 'Trop chaud, trop froid ou irradié pour ta tenue', groupe: 'danger', niveau: 'discret', danger: true, exemple: p('Ta tenue ne tient pas ici.', 'Attention, ta tenue ne tient pas ici.') },
   { id: 'tenue_avant', nom: 'Destination trop hostile pour ta tenue', groupe: 'danger', niveau: 'discret', exemple: p('Tenue trop légère pour là-bas.', 'Ta tenue risque de ne pas suffire là-bas.') },
   { id: 'minuteur', nom: 'Fin d\'un minuteur', groupe: 'toi', niveau: 'discret', exemple: p('Raffinage terminé.') },
+  { id: 'danger_route', nom: 'Danger signalé sur ta route', groupe: 'danger', niveau: 'discret', danger: true, exemple: p('Danger signalé sur ta route.') },
+  { id: 'repere', nom: 'Distance au repère suivi, après /showlocation', groupe: 'trajet', niveau: 'discret', exemple: p('Douze kilomètres, trente degrés à droite.') },
+  { id: 'position', nom: 'Position lue, après /showlocation', groupe: 'trajet', niveau: 'normal', exemple: p('Position lue.') },
 ];
 export const TOUTES_ANNONCES: FicheAnnonce[] = [...ANNONCES, ...ANNONCES_APP];
 export const fiche = (id: string) => TOUTES_ANNONCES.find((a) => a.id === id);
