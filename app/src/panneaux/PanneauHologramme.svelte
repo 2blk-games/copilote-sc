@@ -39,6 +39,13 @@
     return directe ? { classe: cle!, ...directe } : trouverVaisseau(index.vaisseaux, nom);
   });
   const donnees = $derived(entree && index ? index.vaisseaux[entree.classe] : null);
+  /** Sur un clic, pour qui a coupé la fabrication automatique (Paramètres › Fonctions). */
+  let refus = $state('');
+  async function fabriquer() {
+    if (!v?.classe) return;
+    refus = '';
+    try { await api.genererHologramme(v.classe, v.nom); await lireIndex(); } catch (e) { refus = String(e); }
+  }
   const sansModele = $derived(!entree?.fichier);
 
   // Tant que le modèle manque, ou qu'il date d'avant les vraies couleurs, l'app le génère peut-être en fond
@@ -248,6 +255,8 @@
           <span>L'hologramme du {nom} n'a pas pu être généré : {donnees.echec}</span>
         {:else}
           <span>{index ? `Pas encore d'hologramme pour le ${nom}. Il se génère depuis ton jeu à la montée à bord.` : "Aucun hologramme sur ce PC pour l'instant."}</span>
+          {#if v.classe}<button type="button" onclick={fabriquer}>Le fabriquer</button>{/if}
+          {#if refus}<span class="c-ton-attention" role="alert">{refus}</span>{/if}
         {/if}
       </div>
     {:else if message}

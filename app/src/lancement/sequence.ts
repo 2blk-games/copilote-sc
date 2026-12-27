@@ -32,10 +32,9 @@ export interface Etape {
   bloquante: boolean;
   /** Regarde sans rien changer sur le PC. */
   verifier: () => Promise<Constat>;
-  /** Règle l'étape. Peut être rejouée sans dégât. N'envoie jamais rien au jeu. */
+  /** Règle l'étape. Peut être rejouée sans dégât. N'envoie rien au jeu et n'écrit jamais dans ses fichiers :
+   *  un réglage du jeu est un geste à part, dans les corrections (ADR 0036). */
   preparer?: () => Promise<unknown>;
-  /** Touche à un réglage du jeu : jamais faite par la préparation à l'ouverture de l'app. */
-  surClicSeulement?: boolean;
   /** Préparée aussi quand elle est déjà prête, si le joueur vient de cliquer : il attend de voir le résultat. */
   memePrete?: boolean;
   /** Temps laissé à un programme pour s'ouvrir après `preparer`. */
@@ -69,7 +68,7 @@ const dormir = (ms: number) => new Promise<void>((ok) => setTimeout(ok, ms));
 export async function preparerEtape(e: Etape, { auto = false, attendre = dormir }: Partial<Options> = {}): Promise<Constat> {
   let c = await verifier(e);
   const utile = c.statut === 'a_faire' || (c.statut === 'pret' && e.memePrete && !auto);
-  if (!utile || !e.preparer || (auto && e.surClicSeulement)) return c;
+  if (!utile || !e.preparer) return c;
   try {
     await e.preparer();
   } catch (err) {

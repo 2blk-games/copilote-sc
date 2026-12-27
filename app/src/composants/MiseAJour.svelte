@@ -3,6 +3,7 @@
   import { onMount } from 'svelte';
   import { relaunch } from '@tauri-apps/plugin-process';
   import { nomVersion } from '../lib/version';
+  import { reglages } from '../lib/reglages.svelte';
   import { majTrouvee, verifierMaj, version } from '../lib/version.svelte';
 
   let etape = $state<'propose' | 'telecharge' | 'erreur'>('propose');
@@ -13,6 +14,7 @@
   const ferme = $derived(version.bulleFermee);
 
   onMount(() => {
+    if (!reglages.auto.maj) return;
     // Laisse l'app démarrer avant d'aller voir sur GitHub ; sans réseau, on se tait.
     const t = setTimeout(verifierMaj, 4000);
     return () => clearTimeout(t);

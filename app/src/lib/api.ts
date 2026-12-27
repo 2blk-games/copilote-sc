@@ -19,6 +19,8 @@ export interface Config {
   lanceurRsi?: string | null;
   /** Sticks que l'écran Lancement cache au jeu ; null = ceux du profil Joystick Gremlin. */
   sticksCaches?: string[] | null;
+  /** Ne plus fabriquer les modèles 3D tout seul (vaisseau, armure). */
+  modelesSurDemande?: boolean;
 }
 
 export interface VueConfig {

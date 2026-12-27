@@ -8,7 +8,7 @@ import { aller } from '../lib/navigation.svelte';
 import { utilise } from '../lib/outils';
 import { reglages } from '../lib/reglages.svelte';
 import { verifierVisage } from '../lib/visage';
-import { constatCommandes, constatEssai, constatGremlin, constatHidHide, constatJeu, constatLien, constatSticks, sticksManquants } from './constats';
+import { constatCommandes, constatEssai, constatGremlin, constatHidHide, constatJeu, constatLien, constatSticks, sticksManquants, TELEMETRIE_COUPEE } from './constats';
 import { lancement as l } from './etat.svelte';
 import PanneauEssai from './PanneauEssai.svelte';
 import PanneauGremlin from './PanneauGremlin.svelte';
@@ -100,15 +100,23 @@ const visage: Etape = {
   },
 };
 
+// Sans `preparer`, comme la webcam : sinon chaque lancement rallumerait une télémétrie que le joueur a coupée dans le jeu.
 const lien: Etape = {
-  id: 'lien', nom: 'Lien avec le jeu', ordre: 70, bloquante: false, surClicSeulement: true,
+  id: 'lien', nom: 'Lien avec le jeu', ordre: 70, bloquante: false,
   pourquoi: 'Le Copilote suit ta partie grâce au dossier du jeu et à la télémétrie officielle, que le jeu lit en démarrant.',
   async verifier() {
     const { dossierJeu, telemetrie } = await l.lireConfig();
     const c = constatLien(dossierJeu ? await api.inspecterDossierJeu(dossierJeu) : null, telemetrie);
-    return c.statut === 'pret' ? c : { ...c, corrections: [{ nom: 'Ouvrir les réglages', faire: () => aller('parametres', 'reglages') }] };
+    if (c.statut === 'pret') return c;
+    const eteinte = dossierJeu && c.resume === TELEMETRIE_COUPEE;
+    return { ...c, corrections: [
+      ...(eteinte ? [
+        { nom: 'L\'activer dans user.cfg', faire: () => api.activerTelemetrieUserCfg(dossierJeu) },
+        { nom: 'Jouer sans', faire: () => l.regler({ telemetrie: false }) },
+      ] : []),
+      { nom: 'Ouvrir les réglages', faire: () => aller('parametres', 'reglages') },
+    ] };
   },
-  preparer: async () => { if (l.config?.dossierJeu) await api.activerTelemetrieUserCfg(l.config.dossierJeu); },
 };
 
 const jeu: Etape = {

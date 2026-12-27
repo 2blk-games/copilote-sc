@@ -396,23 +396,33 @@
   cycle: experimental
   cree_pour: 5.0.0
   verifie_pour: 5.0.0
-  verifie_le: 2026-12-23
+  verifie_le: 2026-12-27
   verifie_par: [tests]
   depend_de:
     fichiers_jeu: [user/client/0/Profiles/default/actionmaps.xml]
     donnees: [commandes.json, suivi_visage.json]
   tests: [app/tests/lancement.test.ts, app/src-tauri/src/lancement.rs, app/src-tauri/src/hidhide.rs]
-  notes: "ADR 0017. Options de Joystick Gremlin (R14.3, R15, 16.2) et sortie de HidHideCLI relevées dans leur code source, pas sur un PC. Vu chez Nate le 23/12 (essai 167) : HidHide, vJoy, commandes et lanceur lus correctement ; faux « 2 sticks sur 3 » corrigé ensuite, revérifié par tests. À vérifier : ouverture de Gremlin par l'app et essai en bougeant les sticks."
+  notes: "ADR 0017 et 0036 : aucune étape n'écrit dans les fichiers du jeu, chacune peut être laissée de côté (tests et images le 27/12). Options de Joystick Gremlin (R14.3, R15, 16.2) et sortie de HidHideCLI relevées dans leur code source, pas sur un PC. Vu chez Nate le 23/12 (essai 167) : HidHide, vJoy, commandes et lanceur lus correctement ; faux « 2 sticks sur 3 » corrigé ensuite, revérifié par tests. À vérifier : ouverture de Gremlin par l'app et essai en bougeant les sticks."
 - id: app.outils_du_joueur
-  nom: Choix du premier démarrage (joysticks, webcam) qui retire de l'app ce qui ne sert pas au joueur
+  nom: Choix du premier démarrage (joysticks, webcam, voix) qui retire de l'app ce qui ne sert pas au joueur
   cycle: experimental
   cree_pour: 5.0.0
   verifie_pour: 5.0.0
-  verifie_le: 2026-12-23
+  verifie_le: 2026-12-27
   verifie_par: [tests]
   depend_de: {}
   tests: [app/tests/outils.test.ts]
   notes: "ADR 0018. Vérifié par tests et en images (question, aucun outil, webcam seule, sticks seuls, tout). La détection qui coche d'avance reste à voir sur un vrai PC."
+- id: app.fonctions_et_memoire
+  nom: Paramètres › Fonctions (tout se coupe) et choix gardés dans preferences.json
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-27
+  verifie_par: [tests]
+  depend_de: {}
+  tests: [app/tests/memoire.test.ts, app/tests/outils.test.ts, app/src-tauri/src/memoire.rs, app/src-tauri/src/config.rs]
+  notes: "ADR 0036. Vérifié par tests et en images. À vérifier sous Windows : choix repris après une mise à jour, jeu trouvé par le journal du lanceur RSI."
 - id: telephone.panneau
   nom: Panneau tactile sur un téléphone du réseau local (pages qui suivent la situation, actions, mission, minuteurs), écran tenu allumé
   cycle: experimental
