@@ -14,9 +14,9 @@
   cycle: experimental
   cree_pour: 5.0.0
   verifie_pour: 5.0.0
-  verifie_le: 2026-12-23
+  verifie_le: 2026-12-27
   verifie_par: [tests]
   depend_de:
     donnees: [patchs/5.0.0/carte.json]
   tests: [packages/carte/tests/guidage.test.ts]
-  notes: "ADR 0022. Noms de lieux recoupés le 23/12 avec la traduction Circuspes d'un jeu 5.0 installé et un vrai chemin de télémétrie (« Station MIC-L1 Shallow Frontier »). Pas encore suivi en jeu."
+  notes: "ADR 0022. Noms de lieux recoupés le 23/12 avec la traduction Circuspes d'un jeu 5.0 installé et un vrai chemin de télémétrie (« Station MIC-L1 Shallow Frontier »). Pas encore suivi en jeu. Revérifié par tests le 27/12 : en saut vers une station, le jeu 5.0 ne donne pas la destination (cig-oss/starcitizen-sdk, signalement 33) ; le trajet dit « en saut » sans demander de viser."

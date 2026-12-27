@@ -10,7 +10,8 @@ use sc_telemetry_proto::v1::{
     vehicle_annunciator::AnnunciatorState,
     vehicle_door_state::{DoorLockState, DoorOpenState},
     ActorCrewRole, ActorLocomotionState, ActorOperatorMode, GameState, Gauge, QuantumTravelState,
-    TelemetryStreamResponse, VehicleComponentDeploymentState, VehicleMasterMode,
+    TelemetryStreamResponse, VehicleComponentDeploymentState, VehicleFlightInstruments,
+    VehicleMasterMode, VehicleState,
 };
 use serde::Serialize;
 
@@ -72,12 +73,14 @@ pub struct Pied {
 pub struct Vol {
     pub vitesse_ms: u32,
     pub altitude_m: Option<i64>,
-    pub altitude_radar_m: i64,
+    /// Hauteur au-dessus du sol ; absente quand il n'y a pas de sol dessous.
+    pub altitude_radar_m: Option<i64>,
     pub vitesse_verticale_ms: i32,
     pub cap: u32,
     pub g: Option<f32>,
     pub g_max: Option<f32>,
-    pub hydrogene: f32,
+    /// Absent quand le jeu ne le donne pas : moteurs coupés, il envoie 0 même réservoir plein.
+    pub hydrogene: Option<f32>,
     pub quantum_carburant: Option<f32>,
     pub boost_reserves: f32,
     pub boost_engage: bool,
@@ -221,6 +224,27 @@ fn voyant(v: i32) -> &'static str {
     }
 }
 
+/// Au-delà, ce n'est plus une hauteur : dans le vide, le jeu envoie le plus grand `f32` (3,4e38).
+const HAUTEUR_MAX_M: f32 = 1e9;
+
+/// Hauteur du radar, ou rien quand le jeu dit à sa façon qu'il n'y a pas de sol dessous : un nombre
+/// démesuré, ou 0 sans altitude alors que le vaisseau n'est pas posé.
+fn hauteur_sol(i: &VehicleFlightInstruments, atterri: bool) -> Option<i64> {
+    let h = i.radar_altitude;
+    let vide = h == 0.0 && i.altitude.is_none() && !atterri;
+    (h.abs() < HAUTEUR_MAX_M && !vide).then(|| h.round() as i64)
+}
+
+/// Niveau d'hydrogène, ou rien quand les moteurs sont coupés et que le jeu envoie 0. Le voyant `thr`
+/// passe à `off` tout de suite, `power.engines` environ 2 s après : l'un des deux suffit.
+fn hydrogene(v: &VehicleState, i: &VehicleFlightInstruments) -> Option<f32> {
+    let coupes = v.power.as_ref().is_some_and(|p| !p.engines)
+        || v.annunciators
+            .as_ref()
+            .is_some_and(|a| a.thr == AnnunciatorState::Off as i32);
+    (i.hydrogen_fuel > 0.0 || !coupes).then(|| centieme(i.hydrogen_fuel))
+}
+
 fn deploiement(v: i32) -> Option<&'static str> {
     match VehicleComponentDeploymentState::try_from(v).ok()? {
         VehicleComponentDeploymentState::Retracted => Some("rentre"),
@@ -318,36 +342,40 @@ impl Apercu {
                 calibrage: centieme(q.calibration_ratio),
             });
 
-        let vol = vehicule.and_then(|v| v.flight.as_ref()).map(|f| {
-            let i = f.instruments.as_ref();
-            let r = f.settings.as_ref();
-            let boost = i.and_then(|i| i.boost.as_ref());
-            Vol {
-                vitesse_ms: i.map_or(0, |i| i.speed.max(0.0).round() as u32),
-                altitude_m: i
-                    .and_then(|i| i.altitude)
-                    .map(|a| (a / 10.0).round() as i64 * 10),
-                altitude_radar_m: i.map_or(0, |i| i.radar_altitude.round() as i64),
-                vitesse_verticale_ms: i.map_or(0, |i| i.vertical_speed_indicator.round() as i32),
-                cap: i.map_or(0, |i| (i.heading.round() as u32) % 360),
-                g: i.and_then(|i| i.g_meter.as_ref())
-                    .map(|g| dixieme(g.current)),
-                g_max: i.and_then(|i| i.g_meter.as_ref()).map(|g| dixieme(g.max)),
-                hydrogene: i.map_or(0.0, |i| centieme(i.hydrogen_fuel)),
-                quantum_carburant: i.and_then(|i| i.quantum_fuel).map(centieme),
-                boost_reserves: boost.map_or(0.0, |b| centieme(b.reserves)),
-                boost_engage: boost.is_some_and(|b| b.engaged),
-                boost_critique: boost.is_some_and(|b| b.critical),
-                atterri: f.state.as_ref().is_some_and(|s| s.is_landed),
-                train: f.state.as_ref().and_then(|s| s.gear).and_then(deploiement),
-                decouple: r
-                    .and_then(|r| r.ifcs_coupled.as_ref())
-                    .is_some_and(|a| a.enabled && !a.active),
-                croisiere: r
-                    .and_then(|r| r.ifcs_cruise_mode.as_ref())
-                    .is_some_and(|a| a.active),
-            }
-        });
+        let vol = vehicule
+            .and_then(|v| Some((v, v.flight.as_ref()?)))
+            .map(|(v, f)| {
+                let i = f.instruments.as_ref();
+                let r = f.settings.as_ref();
+                let boost = i.and_then(|i| i.boost.as_ref());
+                let atterri = f.state.as_ref().is_some_and(|s| s.is_landed);
+                Vol {
+                    vitesse_ms: i.map_or(0, |i| i.speed.max(0.0).round() as u32),
+                    altitude_m: i
+                        .and_then(|i| i.altitude)
+                        .map(|a| (a / 10.0).round() as i64 * 10),
+                    altitude_radar_m: i.and_then(|i| hauteur_sol(i, atterri)),
+                    vitesse_verticale_ms: i
+                        .map_or(0, |i| i.vertical_speed_indicator.round() as i32),
+                    cap: i.map_or(0, |i| (i.heading.round() as u32) % 360),
+                    g: i.and_then(|i| i.g_meter.as_ref())
+                        .map(|g| dixieme(g.current)),
+                    g_max: i.and_then(|i| i.g_meter.as_ref()).map(|g| dixieme(g.max)),
+                    hydrogene: i.and_then(|i| hydrogene(v, i)),
+                    quantum_carburant: i.and_then(|i| i.quantum_fuel).map(centieme),
+                    boost_reserves: boost.map_or(0.0, |b| centieme(b.reserves)),
+                    boost_engage: boost.is_some_and(|b| b.engaged),
+                    boost_critique: boost.is_some_and(|b| b.critical),
+                    atterri,
+                    train: f.state.as_ref().and_then(|s| s.gear).and_then(deploiement),
+                    decouple: r
+                        .and_then(|r| r.ifcs_coupled.as_ref())
+                        .is_some_and(|a| a.enabled && !a.active),
+                    croisiere: r
+                        .and_then(|r| r.ifcs_cruise_mode.as_ref())
+                        .is_some_and(|a| a.active),
+                }
+            });
 
         let vaisseau = vehicule.filter(|v| !v.name.is_empty()).map(|v| Vaisseau {
             nom: v.name.clone(),
@@ -409,12 +437,18 @@ impl Apercu {
                 .collect(),
         });
 
+        // En saut, le moteur quantique pousse le vaisseau et le jeu met le voyant des propulseurs en
+        // alerte. Une vraie panne se verra à l'arrivée ; les autres voyants gardent leur sens.
+        let en_saut = quantum.as_ref().is_some_and(|q| q.etat == "voyage");
         let alarmes = vehicule
             .and_then(|v| v.annunciators.as_ref())
             .map(|a| Alarmes {
                 pwr: voyant(a.pwr),
                 wpn: voyant(a.wpn),
-                thr: voyant(a.thr),
+                thr: match voyant(a.thr) {
+                    "mineur" | "majeur" if en_saut => "normal",
+                    v => v,
+                },
                 shld: voyant(a.shld),
                 cool: voyant(a.cool),
                 qdrv: voyant(a.qdrv),
@@ -451,5 +485,139 @@ impl Apercu {
             alarmes,
             armes,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use sc_telemetry_proto::v1::{
+        VehicleAnnunciator, VehicleFlight, VehicleFlightState, VehicleFrame, VehiclePowerState,
+        VehicleQuantumTravel,
+    };
+
+    /// Un vaisseau en vol, moteurs allumés, sans rien à signaler.
+    fn etat() -> VehicleState {
+        VehicleState {
+            name: "Cutlass Black".into(),
+            flight: Some(VehicleFlight {
+                state: Some(VehicleFlightState::default()),
+                instruments: Some(VehicleFlightInstruments {
+                    hydrogen_fuel: 0.8,
+                    altitude: Some(1_200.0),
+                    radar_altitude: 900.0,
+                    ..Default::default()
+                }),
+                ..Default::default()
+            }),
+            power: Some(VehiclePowerState {
+                engines: true,
+                ..Default::default()
+            }),
+            annunciators: Some(VehicleAnnunciator {
+                thr: AnnunciatorState::Nominal as i32,
+                ..Default::default()
+            }),
+            ..Default::default()
+        }
+    }
+
+    fn apercu(regler: impl FnOnce(&mut VehicleState)) -> Apercu {
+        let mut v = etat();
+        regler(&mut v);
+        let trame = TelemetryStreamResponse {
+            vehicle: Some(VehicleFrame { state: Some(v) }),
+            ..Default::default()
+        };
+        Apercu::depuis_trame(&trame, &ContractLatch::default())
+    }
+
+    fn instruments(v: &mut VehicleState) -> &mut VehicleFlightInstruments {
+        v.flight.as_mut().unwrap().instruments.as_mut().unwrap()
+    }
+
+    #[test]
+    fn moteurs_coupes_un_hydrogene_a_zero_est_inconnu() {
+        let hydrogene = |moteurs: bool, thr: AnnunciatorState, niveau: f32| {
+            apercu(|v| {
+                v.power.as_mut().unwrap().engines = moteurs;
+                v.annunciators.as_mut().unwrap().thr = thr as i32;
+                instruments(v).hydrogen_fuel = niveau;
+            })
+            .vol
+            .unwrap()
+            .hydrogene
+        };
+        assert_eq!(hydrogene(false, AnnunciatorState::Off, 0.0), None);
+        // `engines` suit le voyant avec environ 2 s de retard : l'un des deux suffit.
+        assert_eq!(hydrogene(true, AnnunciatorState::Off, 0.0), None);
+        assert_eq!(hydrogene(false, AnnunciatorState::Nominal, 0.0), None);
+        // Un vrai réservoir vide, moteurs allumés, reste une alerte.
+        assert_eq!(hydrogene(true, AnnunciatorState::Nominal, 0.0), Some(0.0));
+        assert_eq!(hydrogene(true, AnnunciatorState::Nominal, 0.12), Some(0.12));
+        assert_eq!(hydrogene(false, AnnunciatorState::Off, 0.12), Some(0.12));
+    }
+
+    #[test]
+    fn en_saut_le_voyant_des_propulseurs_ne_compte_pas() {
+        let alarmes = |etat: QuantumTravelState, thr: AnnunciatorState| {
+            apercu(|v| {
+                v.quantum_travel = Some(VehicleQuantumTravel {
+                    state: etat as i32,
+                    ..Default::default()
+                });
+                let a = v.annunciators.as_mut().unwrap();
+                a.thr = thr as i32;
+                a.cool = AnnunciatorState::MajorOn as i32;
+            })
+            .alarmes
+            .unwrap()
+        };
+        let en_saut = alarmes(QuantumTravelState::Traveling, AnnunciatorState::MajorOn);
+        assert_eq!(en_saut.thr, "normal");
+        assert_eq!(en_saut.cool, "majeur", "les autres alertes restent");
+        assert_eq!(
+            alarmes(
+                QuantumTravelState::Traveling,
+                AnnunciatorState::MinorFlashing
+            )
+            .thr,
+            "normal"
+        );
+        assert_eq!(
+            alarmes(QuantumTravelState::Traveling, AnnunciatorState::Off).thr,
+            "off"
+        );
+        for etat in [
+            QuantumTravelState::Idle,
+            QuantumTravelState::Aligning,
+            QuantumTravelState::Cooldown,
+        ] {
+            assert_eq!(alarmes(etat, AnnunciatorState::MajorOn).thr, "majeur");
+        }
+    }
+
+    #[test]
+    fn sans_sol_dessous_la_hauteur_est_inconnue() {
+        let hauteur = |radar: f32, altitude: Option<f32>, pose: bool| {
+            apercu(|v| {
+                let i = instruments(v);
+                i.radar_altitude = radar;
+                i.altitude = altitude;
+                let vol = v.flight.as_mut().unwrap();
+                vol.state.as_mut().unwrap().is_landed = pose;
+            })
+            .vol
+            .unwrap()
+            .altitude_radar_m
+        };
+        assert_eq!(hauteur(f32::MAX, None, false), None);
+        assert_eq!(hauteur(f32::MAX, Some(60_000.0), false), None);
+        assert_eq!(hauteur(f32::INFINITY, None, false), None);
+        assert_eq!(hauteur(f32::NAN, None, false), None);
+        assert_eq!(hauteur(0.0, None, false), None);
+        assert_eq!(hauteur(0.0, None, true), Some(0));
+        assert_eq!(hauteur(0.0, Some(10.0), false), Some(0));
+        assert_eq!(hauteur(17_500.0, Some(18_000.0), false), Some(17_500));
     }
 }

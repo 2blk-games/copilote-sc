@@ -1,0 +1,19 @@
+{
+  "id": "fausses-alertes-vol",
+  "titre": "Trois fausses alertes en vol corrigées",
+  "resume": "Moteurs coupés, le Copilote n'annonce plus un réservoir d'hydrogène vide. En saut, il n'affiche plus d'alerte propulseurs. Loin de tout sol, l'altitude devient un tiret au lieu d'un nombre absurde.",
+  "etapes": [
+    "Assieds-toi aux commandes d'un vaisseau posé, moteurs coupés, écran Vol ouvert : la tuile Hydrogène doit montrer un tiret et rien ne doit parler de carburant bas.",
+    "Allume les moteurs : le vrai pourcentage doit revenir en quelques secondes.",
+    "Fais un saut quantique et regarde le bas de l'écran : aucune alerte propulseurs jusqu'à l'arrivée.",
+    "Dans l'espace, loin d'une planète, la tuile Altitude doit montrer un tiret et « aucun sol dessous ».",
+    "Trace un trajet vers une station dans la Carte et saute : le trajet doit dire « En saut » au lieu de te demander encore de la viser."
+  ],
+  "pr": null,
+  "idee": "fausses-alertes-vol",
+  "entre_le": "2026-12-27",
+  "version_test": null,
+  "publie_dans": null,
+  "confirme_le": null,
+  "corriger": null
+}
