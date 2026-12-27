@@ -1,8 +1,9 @@
 // La voix du Copilote (ADR 0032) : le moteur à part, ce qui se dit et comment. Rien ne part sur Internet.
 // Seule la fenêtre principale parle et écoute (sinon chaque fenêtre détachée répéterait).
-import { COMMANDES, seDit, TOUTES_ANNONCES, Veilleur, type Phrase } from '@copilote/voix';
+import { COMMANDES, phrasesToutesFaites, seDit, TOUTES_ANNONCES, Veilleur, type Phrase } from '@copilote/voix';
 import { api, type VueVoix } from './api';
 import { annoncesTenue } from './alertes-hud.svelte';
+import { annonceDepart, suivreDepart } from './depart.svelte';
 import { etat, horloge } from './etat.svelte';
 import { ecouter } from './pont';
 import { PHRASES_FIXES, type Entendu } from './voix-execution';
@@ -205,7 +206,7 @@ function preparer() {
     PHRASES_FIXES.forEach((p) => textes.add(p));
     if (voix.commandes.reponse === 'verifiee') COMMANDES.forEach((c) => c.fait && textes.add(c.fait));
   }
-  if (voix.active) for (const a of TOUTES_ANNONCES) if (seDit(a, voix)) textes.add(selon(a.exemple));
+  if (voix.active) for (const a of TOUTES_ANNONCES) if (seDit(a, voix)) phrasesToutesFaites(a).forEach((p) => textes.add(selon(p)));
   void ordre({ op: 'preparer', textes: [...textes], timbre: voix.timbre, vitesse: voix.vitesse });
 }
 
@@ -215,6 +216,7 @@ export async function demarrerVoix() {
   await ecouter<{ id: string; etape: 'telechargement' | 'installation'; part: number }>('voix-telechargement', (t) => { if (moteur.telechargement) moteur.telechargement = t; });
   await relireVoix();
   $effect.root(() => {
+    suivreDepart();
     // Un modèle prend de la mémoire : il n'est ouvert que s'il sert, et refermé ensuite.
     $effect(() => {
       void relance;
@@ -234,10 +236,15 @@ export async function demarrerVoix() {
     });
     $effect(() => {
       if (!voix.active) return;
-      const dites = veilleur.relever($state.snapshot(etat) as typeof etat, horloge.maintenant, voix, annoncesTenue());
-      // Un danger d'abord : il coupe le reste, qui se dit ensuite.
-      dites.sort((a, b) => Number(b.danger) - Number(a.danger));
-      dites.forEach((d, i) => dire(selon(d.phrase), { urgent: d.danger && i === 0, unique: selon(d.phrase) !== selon(TOUTES_ANNONCES.find((a) => a.id === d.id)!.exemple) }));
+      const dites = veilleur.relever($state.snapshot(etat) as typeof etat, horloge.maintenant, voix, [...annoncesTenue(), annonceDepart()]);
+      // Un danger d'abord, puis une hauteur : ils coupent le reste, qui se dit ensuite.
+      dites.sort((a, b) => Number(b.danger) - Number(a.danger) || Number(b.direct) - Number(a.direct));
+      dites.forEach((d, i) => {
+        // Une hauteur dite après coup serait fausse : elle n'attend pas que le joueur ait fini de parler.
+        if (d.direct && moteur.micro) return;
+        const phrase = selon(d.phrase);
+        dire(phrase, { urgent: (d.danger || d.direct) && i === 0, unique: !phrasesToutesFaites(TOUTES_ANNONCES.find((a) => a.id === d.id)!).some((p) => selon(p) === phrase) });
+      });
     });
   });
 }

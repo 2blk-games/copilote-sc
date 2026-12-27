@@ -341,6 +341,14 @@ Première version de la fenêtre HUD décrite plus haut : `app/src-tauri/src/hud
 - **Construction** : la CI compile `voix-moteur` à part, puis le fait parler et se réécouter sous Windows avant de le joindre à l'installeur.
 - **Limites** : reconnaissance mesurée sur des voix de synthèse seulement ; ni la voix de Nate ni le jeu n'ont encore été essayés.
 
+### Se poser et partir (27 décembre 2026, ADR 0039)
+
+- **Mesure** : `crates/telemetrie/src/sol.rs` (`SuiviSol`) lit toutes les trames, retient par modèle de vaisseau la hauteur lue une fois posé, et rend `approche` (hauteur, descente) puis `dernierPose` (vitesse au contact, dérive, rebonds, coque perdue). Chaque posé entre au journal, genre `pose`.
+- **Sens** : `packages/domaine/src/approche.ts` (hauteurs à annoncer, trop vite, train oublié, douceur) et `packages/domaine/src/depart.ts` (points vérifiés avant de partir, préparation reconnue). Purs, partagés par la voix, le HUD et les écrans.
+- **Où ça se voit** : groupe « Décoller et se poser » dans Paramètres › Voix (cinq annonces, hauteurs au choix) ; lignes « Sol », « Posé » et « Départ » du HUD ; tuile Altitude de l'écran Vol ; Session › Avant de partir, avec la touche du joueur pour chaque oubli et les derniers posés.
+- **Réglages** : chaque annonce, chaque ligne du HUD, chaque point vérifié et le minimum de carburant se coupent ou se changent. La liste écrite par le joueur se décoche seule après le décollage, sauf s'il le refuse.
+- **Limites** : rien n'a encore été essayé en jeu. Le premier posé d'un vaisseau annonce des hauteurs un peu trop grandes, le temps d'apprendre où est son train.
+
 ### Écran Session (23 décembre 2026)
 
 Un écran pour ce qui entoure la partie, quel que soit le métier : `packages/session` (calculs, TypeScript pur) et `app/src/vues/Session.svelte` avec ses vues dans `app/src/session/`.

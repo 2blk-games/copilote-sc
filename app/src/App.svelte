@@ -30,7 +30,7 @@
   import MiseAJour from './composants/MiseAJour.svelte';
   import BulleControle from './composants/BulleControle.svelte';
   import AnnoncesMinuteurs from './composants/AnnoncesMinuteurs.svelte';
-  import { ecouterMinuteurs } from './lib/session.svelte';
+  import { ecouterMinuteurs, suivreDecollage } from './lib/session.svelte';
   import { tenirGuidage } from './lib/guidage.svelte';
   import { tenirEntraide } from './lib/entraide.svelte';
   import { releverClimats } from './lib/tenue.svelte';
@@ -87,6 +87,7 @@
       void chargerVersion();
       demarrerVoix().then(demarrerCommandes).catch((e) => console.error('voix', e));
       ecouterMinuteurs();
+      suivreDecollage();
       tenirGuidage();
       tenirEntraide();
       releverClimats();

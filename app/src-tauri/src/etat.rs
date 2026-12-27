@@ -7,7 +7,7 @@ use std::collections::HashMap;
 
 use gamelog::{Evenement, LigneLue};
 use serde::Serialize;
-use telemetrie::{Alarmes, Apercu, Armes, EtatConnexion, Pied, Vol};
+use telemetrie::{Alarmes, Apercu, Approche, Armes, EtatConnexion, Pied, Pose, Vol};
 
 pub use telemetrie::Vaisseau;
 
@@ -36,6 +36,10 @@ pub struct EtatDirect {
     /// Les blessures que le jeu a signalées et qui ne sont pas encore soignées (Game.log).
     pub blessures: Vec<Blessure>,
     pub vol: Option<Vol>,
+    /// Près du sol, aux commandes : hauteur sous le train et vitesse de descente.
+    pub approche: Option<Approche>,
+    /// Le dernier posé de la partie, mesuré au contact.
+    pub dernier_pose: Option<Pose>,
     pub alarmes: Option<Alarmes>,
     /// Armes, groupe actif et leurres (télémétrie, quand le joueur a les commandes de tir).
     pub armes: Option<Armes>,
@@ -244,6 +248,8 @@ pub struct Fusion {
     solde_debut: Option<i64>,
     pub demo: bool,
     pub actions_disponibles: bool,
+    pub approche: Option<Approche>,
+    pub dernier_pose: Option<Pose>,
 }
 
 impl Default for Fusion {
@@ -258,6 +264,8 @@ impl Default for Fusion {
             solde_debut: None,
             demo: false,
             actions_disponibles: false,
+            approche: None,
+            dernier_pose: None,
         }
     }
 }
@@ -572,6 +580,8 @@ impl Fusion {
             }),
             blessures: l.blessures.clone(),
             vol: t.and_then(|t| t.vol.clone()),
+            approche: t.and_then(|_| self.approche.clone()),
+            dernier_pose: self.dernier_pose.clone(),
             alarmes: t.and_then(|t| t.alarmes.clone()),
             armes: t.and_then(|t| t.armes.clone()),
             commerce: l.commerce.clone(),

@@ -325,6 +325,30 @@
     gamelog: [contrat_identifie, contrat_accepte, plan_recu, mission_terminee]
   tests: [app/tests/plans.test.ts, packages/missions/tests/missions.test.ts]
   notes: "Vu en image le 22/12 à 1600 × 900 et 1200 × 800 avec un état simulé ; à essayer en jeu. Les plans acquis viennent du journal (les noms de chargeurs y sont écrits sans leur capacité) et se corrigent à la main ; les rangs, la chasse et les cases restent sur le PC."
+- id: vol.pose
+  nom: Aide au posé (hauteur sous le train, descente, train oublié, douceur du contact) sur le HUD, l'écran Vol et au journal
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-27
+  verifie_par: [tests]
+  depend_de:
+    telemetrie: [vehicle.state.flight, vehicle.state.health, vehicle.state.class_name, vehicle.state.quantum_travel, actor.state.crew_role]
+  tests: [crates/telemetrie/src/sol.rs, crates/telemetrie/src/demo.rs, packages/domaine/tests/approche.test.ts, app/tests/hud.test.ts, app/src-tauri/src/moteur.rs]
+  notes: "ADR 0039. Vérifié par tests sur des trames fabriquées et en images. À vérifier en jeu : la hauteur lue une fois posé, les seuils de vitesse, un hangar ouvert, une plateforme."
+- id: session.depart
+  nom: Avant de partir (points cochés par le jeu avec la touche du joueur, liste écrite par le joueur, derniers posés)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-27
+  verifie_par: [tests]
+  depend_de:
+    telemetrie: [vehicle.state.power, vehicle.state.doors, vehicle.state.health, vehicle.state.master_mode, vehicle.state.flight, actor.vitals]
+    gamelog: [blessure]
+    donnees: [raccourcis.json, commandes.json]
+  tests: [packages/domaine/tests/depart.test.ts, app/tests/hud.test.ts]
+  notes: "ADR 0039. L'app coche et montre la touche, elle n'envoie rien. Vérifié par tests et en images. À vérifier en jeu : le délai de démarrage des systèmes et les boucliers en mode navigation."
 - id: hud.fenetre
   nom: HUD sur le jeu (fenêtre transparente toujours devant, sans focus, traversée par la souris, posée dans un coin de l'écran principal)
   cycle: experimental

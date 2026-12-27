@@ -193,14 +193,14 @@
 </section>
 <section>
   <h2>Affichage</h2>
-  <label class="case"><input type="checkbox" bind:checked={config.demo} /> Mode démo : une partie simulée de 2 minutes en boucle (rien n'est écrit dans le journal)</label>
+  <label class="case"><input type="checkbox" bind:checked={config.demo} /> Mode démo : une partie simulée de 2 minutes et demie en boucle (rien n'est écrit dans le journal)</label>
   <label class="case"><input type="checkbox" bind:checked={config.masquerCaptures} /> Cacher les fenêtres de l'app des captures d'écran et du streaming</label>
   <label class="case"><input type="checkbox" bind:checked={reglages.ongletAuto} onchange={enregistrerReglages} /> L'écran du tableau de bord suit la situation (à pied, aux commandes, minage, cargaison)</label>
   <p class="doux">Les deux premières cases comptent après « Enregistrer ». Le masquage des captures s'applique aux fenêtres ouvertes ensuite.</p>
 </section>
 <section>
   <h2>HUD sur le jeu</h2>
-  <p class="doux">Un petit cadre posé par-dessus le jeu, dans un coin de ton écran principal : temps de saut quantique, objectif de la mission, zone, alertes, minuteur et prochain arrêt de ta tournée. Il laisse passer la souris, ne prend jamais le clavier, et disparaît au menu.</p>
+  <p class="doux">Un petit cadre posé par-dessus le jeu, dans un coin de ton écran principal : temps de saut quantique, objectif de la mission, zone, alertes, hauteur en te posant, oublis avant de décoller, minuteur et prochain arrêt de ta tournée. Il laisse passer la souris, ne prend jamais le clavier, et disparaît au menu.</p>
   <label class="case"><input type="checkbox" bind:checked={reglages.hud.actif} onchange={reglerHud} /> Afficher le HUD sur le jeu</label>
   {#if reglages.hud.actif}
     <div class="voix">
@@ -212,6 +212,8 @@
         <select bind:value={reglages.hud.forme} onchange={reglerHud}><option value="complet">Un cadre de quelques lignes</option><option value="bande">Une seule ligne</option></select>
       </label>
     </div>
+    <label class="case"><input type="checkbox" checked={reglages.hud.approche !== false} onchange={(ev) => { reglages.hud.approche = ev.currentTarget.checked; enregistrerReglages(); }} /> En te posant : la hauteur, la descente, le train et la douceur du posé</label>
+    <label class="case"><input type="checkbox" checked={reglages.hud.depart !== false} onchange={(ev) => { reglages.hud.depart = ev.currentTarget.checked; enregistrerReglages(); }} /> Avant de décoller : ce que tu as oublié (la liste se règle dans Session › Avant de partir)</label>
   {/if}
   {#if erreurHud}<p class="c-ton-danger" role="alert">{erreurHud}</p>{/if}
   <p class="doux">Rien n'est injecté dans le jeu : c'est une fenêtre de Windows comme une autre. Si tu ne la vois pas en « Plein écran », passe le jeu en « Fenêtré sans bordure » dans ses options graphiques.</p>
