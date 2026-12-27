@@ -1,4 +1,4 @@
-# 0042 · Véhicules au sol nommés par leur siège, temps restant mesuré et non promis
+# 0046 · Véhicules au sol nommés par leur siège, temps restant mesuré et non promis
 
 Statut : acceptée (27 décembre 2026, demandée par Nate depuis le tableau des nouveautés)
 

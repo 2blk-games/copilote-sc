@@ -43,4 +43,4 @@ Modèle : Contexte, Décision, Conséquences, Statut (proposée, acceptée, remp
 | [0036](0036-tout-est-facultatif-et-retenu.md) | Chaque fonction, écran et étape de lancement se coupe ; choix gardés dans un fichier à part ; aucune écriture dans les fichiers du jeu sans un clic | Acceptée |
 | [0037](0037-version-de-test-et-version-publique.md) | Deux canaux de mise à jour pour une seule app : versions de test numérotées par la CI, version publique réservée à ce que Nate a confirmé ; une fiche par nouveauté | Acceptée |
 | [0038](0038-licence-et-notice-avant-installation.md) | Avant l'installation, une notice (ce que fait l'app, limites, données, contact) et la licence du SDK de Star Citizen ; le fichier est livré avec l'app | Acceptée |
-| [0042](0042-vehicules-au-sol-et-temps-restant.md) | Véhicules au sol nommés par leur siège quand le jeu n'envoie rien ; temps restant en oxygène, faim et soif estimé, réserve d'air apprise des sorties | Acceptée |
+| [0046](0046-vehicules-au-sol-et-temps-restant.md) | Véhicules au sol nommés par leur siège quand le jeu n'envoie rien ; temps restant en oxygène, faim et soif estimé, réserve d'air apprise des sorties | Acceptée |

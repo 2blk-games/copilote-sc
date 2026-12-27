@@ -519,7 +519,7 @@
     telemetrie: [actor.state.seat_name]
     donnees: [patchs/5.0.0/vehicules_sol.json, patchs/5.0.0/gisements.json]
   tests: [crates/telemetrie/src/vehicules_sol.rs, packages/domaine/tests/autonomie.test.ts, app/tests/vehiculeSol.test.ts]
-  notes: "ADR 0042. Sièges tirés du DataCore ; aucune partie au ROC enregistrée depuis la 5.0. À vérifier en jeu : la classe du siège du ROC et le changement de page."
+  notes: "ADR 0046. Sièges tirés du DataCore ; aucune partie au ROC enregistrée depuis la 5.0. À vérifier en jeu : la classe du siège du ROC et le changement de page."
 - id: app.temps_restant
   nom: Temps restant en oxygène, faim et soif, réserve d'air apprise des sorties
   cycle: experimental
@@ -531,4 +531,4 @@
     telemetrie: [actor.vitals, actor.state.location]
     donnees: [patchs/5.0.0/vitaux.json]
   tests: [crates/telemetrie/src/autonomie.rs, packages/domaine/tests/autonomie.test.ts, packages/voix/tests/annonces.test.ts, app/tests/vehiculeSol.test.ts]
-  notes: "ADR 0042. Le jeu ne transmet pas la réserve de la combinaison. À vérifier en jeu : vitesse réelle de la faim et de la soif, durée d'une réserve."
+  notes: "ADR 0046. Le jeu ne transmet pas la réserve de la combinaison. À vérifier en jeu : vitesse réelle de la faim et de la soif, durée d'une réserve."
