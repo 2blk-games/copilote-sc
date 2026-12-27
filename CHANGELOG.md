@@ -1,5 +1,9 @@
 # Journal des versions
 
+## À paraître
+
+Rien n'est encore validé en jeu pour cette version.
+
 ## 0.12.0 · Lancement en un clic, Graphismes, voix, entraide, téléphone, Trading suivi et Missions
 
 Validée pour le jeu : 5.0.0 par tests et en images. Presque rien n'a encore été essayé en jeu : dis ce qui cloche.
