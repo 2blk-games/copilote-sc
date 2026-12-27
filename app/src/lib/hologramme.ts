@@ -928,6 +928,8 @@ function boiteRobuste(modele: THREE.Object3D, ecart: number) {
 
 /** Version du rendu attendue dans l'index (hologrammes.rs) : 2 = vraies couleurs, 3 = systèmes repérés. */
 export const RENDU = 3;
+/** Même chose pour les tenues portées, que l'app habille aussi du personnage du joueur (`RENDU_TENUE` côté Rust). */
+export const RENDU_TENUE = 4;
 
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
 

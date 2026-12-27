@@ -9,7 +9,7 @@
     telemetrie: [vehicle.state.annunciators, vehicle.state.shields, vehicle.state.health, vehicle.state.flight, vehicle.state.quantum_travel, actor.vitals, actor.state.tracked_contract, actor.state.location]
     gamelog: [blessure, soin_lit, quantum_route, quantum_arrivee, mission_terminee, objectif_nouveau]
   tests: [packages/voix/tests/annonces.test.ts]
-  notes: "Vérifié par tests sur des états construits à la main. À vérifier en jeu : le bon moment et le nombre d'annonces à chaque niveau."
+  notes: "Vérifié par tests sur des états construits à la main. À vérifier en jeu : le bon moment et le nombre d'annonces à chaque niveau. Moteurs coupés, l'hydrogène est inconnu : l'annonce se tait."
 - id: voix.commandes
   nom: Commandes vocales (reconnaître une phrase, refuser dans le doute, répondre selon l'effet vu)
   cycle: experimental

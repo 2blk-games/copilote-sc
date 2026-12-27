@@ -43,6 +43,10 @@ describe('guidage', () => {
     expect(lireGuidage(plan, jeu(dans, q('Port Tressler')))).toMatchObject({ phase: 'viser', autre: 'Port Tressler' });
     expect(lireGuidage(plan, jeu(['Stanton'], q('Porte de Nyx', 'voyage')))).toMatchObject({ phase: 'voyage' });
   });
+  it('en saut vers une station, que le jeu ne nomme pas, ne demande plus de viser', () => {
+    expect(lireGuidage(plan, jeu(['Stanton'], q(null, 'voyage')))).toMatchObject({ phase: 'voyage', autre: null });
+    expect(lireGuidage(plan, jeu(['Stanton'], q('Port Tressler', 'voyage')))).toMatchObject({ phase: 'viser', autre: 'Port Tressler' });
+  });
   it('avance quand on arrive au portail, puis dans l’autre système', () => {
     expect(lireGuidage(plan, jeu(['Stanton', 'Stanton', 'Porte de Nyx']))).toMatchObject({ index: 0, phase: 'portail' });
     expect(lireGuidage(plan, jeu(['Nyx', 'Porte de Stanton']))).toMatchObject({ index: 1, phase: 'viser' });
