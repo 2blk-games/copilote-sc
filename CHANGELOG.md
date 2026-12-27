@@ -1,8 +1,22 @@
 # Journal des versions
 
-## À paraître · Entraide, voix, Lancement centralisé, webcam, panneau sur téléphone, Hangar étendu avec prix, écran Missions, trajet sur la Carte
+## 0.12.0 · Lancement en un clic, Graphismes, voix, entraide, téléphone, Trading suivi et Missions
 
-Validée pour le jeu : 5.0.0 par tests et en images. Pas encore essayée en jeu. Les durées et le carburant de la vue Quantique sont des estimations.
+Validée pour le jeu : 5.0.0 par tests et en images. Presque rien n'a encore été essayé en jeu : dis ce qui cloche.
+
+- Lancement : « Préparer et lancer » vérifie sticks, HidHide, Joystick Gremlin, webcam et lien avec le jeu, puis ouvre le lanceur RSI. Sans joystick ni webcam, ces étapes disparaissent.
+- Graphismes : l'app reconnaît ton PC, dit ce qui retient tes images par seconde, propose trois points de départ et mesure avant et après. ReShade est guidé, jamais installé par l'app.
+- Voix : le Copilote annonce ce qui compte et répond quand tu tiens Inser ou un bouton de stick.
+- Entraide : repères exacts avec `/showlocation`, retour guidé, dernière mort, appels à l'aide et dangers à partager par un code, sans serveur.
+- Téléphone : un panneau tactile relié au PC, qui suit ce que tu fais et garde l'écran allumé.
+- Trading : une route se prend et se suit, la soute se dessine case par case, le carnet garde le prévu et l'obtenu.
+- Missions : une fiche par mission, avec ses étapes et où trouver chaque objet.
+- Hangar : où acheter et louer, à quel prix, et les vues Quantique, Armes à pied, Armures, Soins, Vivres et Comparer.
+- En jeu : raccourcis Alt + Inser, Alt + Suppr et Alt + Pause, pages du Copilote sur les boutons des sticks, vaisseau et tenue en vraies textures avec blessures et pannes à leur place.
+- FOIP et suivi de la tête : le Copilote ne les rallume plus, deux interrupteurs les commandent.
+- Après chaque mise à jour du jeu, le Copilote vérifie seul ses composants.
+
+### Tout le détail
 
 - Entraide (Session › Entraide) : garde l'endroit exact où tu laisses un vaisseau, une cargaison ou une grotte, et le Copilote t'y ramène avec la distance et le sens où tourner. Tape `/showlocation` dans le chat du jeu : il copie ta position, l'app la lit sur un clic, ou toute seule si tu l'allumes. La rotation des planètes est prise en compte. Pas encore essayé en jeu.
 - Dernière mort : l'endroit où tu es tombé devient un repère. Précis si tu avais tapé `/showlocation` dans les dix minutes d'avant, sinon au dernier lieu que le jeu a annoncé.
