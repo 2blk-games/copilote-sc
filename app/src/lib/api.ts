@@ -174,7 +174,8 @@ export interface VueGraphismes {
   peutRevenir: boolean;
   materiel: Materiel | null;
   bilans: Bilan[];
-  reshade: { version: string | null; fichiers: string[] } | null;
+  /** `demarre` : il a déjà tourné avec le jeu ; `effets` et `prereglage` : ceux du Copilote sont là, et chargés. */
+  reshade: { version: string | null; fichiers: string[]; demarre: boolean; effets: boolean; prereglage: boolean } | null;
 }
 export interface MesuresGraphismes { minutes: Gardee<Minute>[]; essais: Gardee<Essai>[] }
 

@@ -93,6 +93,12 @@ pub struct Reshade {
     version: Option<String>,
     /// Ce qu'il faut retirer du dossier du jeu pour s'en passer.
     fichiers: Vec<String>,
+    /// Son journal existe : il a démarré au moins une fois avec le jeu.
+    demarre: bool,
+    /// Les effets de notre préréglage sont dans son dossier.
+    effets: bool,
+    /// Notre préréglage est celui qu'il charge.
+    prereglage: bool,
 }
 
 fn valeurs_du_jeu(xml: &str) -> Result<BTreeMap<String, i32>, String> {
@@ -181,6 +187,27 @@ fn lire_journaux(jeu: &Path) -> Vec<Lecture> {
     sortie
 }
 
+/// Les deux effets du préréglage.
+const EFFETS: [&str; 2] = ["CAS.fx", "Vibrance.fx"];
+
+/// Cherche un fichier par son nom, sans descendre plus bas que `niveaux` dossiers.
+fn contient(dossier: &Path, nom: &str, niveaux: u8) -> bool {
+    dossier.join(nom).is_file()
+        || niveaux > 0
+            && std::fs::read_dir(dossier).is_ok_and(|l| {
+                l.flatten()
+                    .any(|e| e.path().is_dir() && contient(&e.path(), nom, niveaux - 1))
+            })
+}
+
+/// `ReShade.ini` nomme le préréglage chargé dans `PresetPath`, en chemin absolu ou relatif au jeu.
+fn prereglage_choisi(ini: &str) -> bool {
+    ini.lines()
+        .filter_map(|l| l.trim().strip_prefix("PresetPath="))
+        .filter_map(|c| c.rsplit(['\\', '/']).next())
+        .any(|n| n.eq_ignore_ascii_case(&PAQUET.reshade.prereglage.nom))
+}
+
 /// En Vulkan, ReShade ne pose qu'un `ReShade.ini` à côté du jeu ; en DirectX, aussi une DLL à son nom.
 fn chercher_reshade(bin: &Path) -> Option<Reshade> {
     let journal = std::fs::read(bin.join("ReShade.log")).ok();
@@ -204,10 +231,15 @@ fn chercher_reshade(bin: &Path) -> Option<Reshade> {
     if fichiers.is_empty() {
         return None;
     }
-    if bin.join("reshade-shaders").is_dir() {
+    let shaders = bin.join("reshade-shaders");
+    if shaders.is_dir() {
         fichiers.push("reshade-shaders".to_owned());
     }
+    let reglages = std::fs::read(bin.join("ReShade.ini")).unwrap_or_default();
     Some(Reshade {
+        demarre: journal.is_some(),
+        effets: EFFETS.iter().all(|e| contient(&shaders, e, 4)),
+        prereglage: prereglage_choisi(&String::from_utf8_lossy(&reglages)),
         version: journal.and_then(|o| {
             let texte = String::from_utf8_lossy(&o).into_owned();
             let v = texte.split_once("ReShade version '")?.1;
@@ -537,6 +569,19 @@ mod tests {
         let r = chercher_reshade(&bin).unwrap();
         assert_eq!(r.version.as_deref(), Some("6.7.3.2098"));
         assert_eq!(r.fichiers, ["ReShade.ini", "ReShade.log"]);
+        assert!(r.demarre && !r.effets && !r.prereglage);
+        let effets = bin.join("reshade-shaders/Shaders/SweetFX");
+        std::fs::create_dir_all(&effets).unwrap();
+        for e in EFFETS {
+            std::fs::write(effets.join(e), "").unwrap();
+        }
+        std::fs::write(
+            bin.join("ReShade.ini"),
+            "[GENERAL]\r\nPresetPath=.\\Copilote.ini\r\n",
+        )
+        .unwrap();
+        let r = chercher_reshade(&bin).unwrap();
+        assert!(r.effets && r.prereglage);
         assert!(prereglage().contains("[CAS.fx]\r\nContrast=0.000000\r\nSharpening=0.500000\r\n"));
     }
 

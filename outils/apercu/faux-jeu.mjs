@@ -153,7 +153,7 @@ function controle(cas, racine) {
   };
 }
 
-/** Écran Graphismes : `connu` (le PC et les bilans réels du 24 décembre), `inconnu` (jeu jamais lancé) ou `reshade`. Les essais et les minutes sont inventés. */
+/** Écran Graphismes : `connu` (le PC et les bilans réels du 24 décembre), `inconnu` (jeu jamais lancé), `reshade`, ou une autre machine, inventée : `amd`, `intel`, `portable`. Les essais et les minutes sont inventés. */
 function graphismes(cas, jeuOuvert) {
   const V = '5.0.205.51942', AVANT = '5.0.205.33738', H = 3_600_000, maintenant = Date.now();
   if (cas === 'inconnu') return { valeurs: {}, profil: 'b', jeuOuvert: false, peutRevenir: false, materiel: null, bilans: [], reshade: null, minutes: [], essais: [] };
@@ -162,11 +162,16 @@ function graphismes(cas, jeuOuvert) {
   const bilan = (tsMs, version, dureeS, imagesS, principalMs, carteMs, tranches) => ({ tsMs, version, images: Math.round(dureeS * imagesS), dureeS, imagesS, imageMs: 1000 / imagesS, principalMs, carteMs, tranches, memoireMaxMo: 30476 });
   const essai = (il, nom, imagesS, imagesSBas, vsync) => ({ tsMs: maintenant - il * H, versionJeu: V, donnees: { nom, imagesS, imagesSBas, ecart: 5.2, principalMs: 10.2, carteMs: 7.6, vramMo: 7400, serveurS: 28, lieu: 'New Babbage', secondes: 120, reglages: { ...valeurs, VSync: vsync } } });
   const minutes = (versionJeu, profil, lieu, n, imagesS, imagesSBas, carteMs) => Array.from({ length: n }, (_, i) => ({ tsMs: maintenant - H - i * 60_000, versionJeu, donnees: { imagesS, imagesSBas, principalMs: 10.4, renduMs: 6, carteMs, vramMo: 7400, vramBudgetMo: 11100, serveurS: 28, lieu, secondes: 60, profil } }));
+  const autre = {
+    amd: { carte: 'AMD Radeon RX 6700 XT', vramMo: 12272, pilote: '26.12.1', hz: 60, largeur: 1920, hauteur: 1080 },
+    intel: { carte: 'Intel(R) Arc(TM) B580 Graphics', vramMo: 12216, pilote: '32.0.101.8331', hz: 165 },
+    portable: { carte: 'Intel(R) UHD Graphics', vramMo: 128, meilleureCarte: 'NVIDIA GeForce RTX 4060 Laptop GPU', hz: 60, largeur: 1920, hauteur: 1080 },
+  }[cas];
   return {
     valeurs, profil: 'a', jeuOuvert, peutRevenir: true,
-    materiel: { processeur: 'Intel(R) Core(TM) i9-9900K CPU @ 3.60GHz', coeursLogiques: 16, memoireMo: 32684, carte: 'NVIDIA GeForce RTX 5070', vramMo: 11943, pilote: '621.47', vulkan: true, largeur: 2560, hauteur: 1440, hz: 144.001, modeFenetre: 'Borderless', rendu: [1707, 960], hdr: false, dlssDisponible: true, dlssDemarre: false },
-    bilans: [bilan(maintenant - 48 * H, V, 5210, 62.9, 10.1, 7.4, [72.2, 0.4, 27, 0.2, 0.1, 0.1, 0, 0, 0]), bilan(maintenant - 70 * H, AVANT, 3600, 58.4, 11.2, null, [60, 0.6, 38, 0.8, 0.4, 0.2, 0, 0, 0])],
-    reshade: cas === 'reshade' ? { version: '6.7.3.2098', fichiers: ['ReShade.ini', 'ReShade.log', 'reshade-shaders'] } : null,
+    materiel: { processeur: 'Intel(R) Core(TM) i9-9900K CPU @ 3.60GHz', coeursLogiques: 16, memoireMo: 32684, carte: 'NVIDIA GeForce RTX 5070', vramMo: 11943, pilote: '621.47', vulkan: true, largeur: 2560, hauteur: 1440, hz: 144.001, modeFenetre: 'Borderless', rendu: [1707, 960], hdr: false, dlssDisponible: !autre, dlssDemarre: false, ...autre },
+    bilans: autre ? [] : [bilan(maintenant - 48 * H, V, 5210, 62.9, 10.1, 7.4, [72.2, 0.4, 27, 0.2, 0.1, 0.1, 0, 0, 0]), bilan(maintenant - 70 * H, AVANT, 3600, 58.4, 11.2, null, [60, 0.6, 38, 0.8, 0.4, 0.2, 0, 0, 0])],
+    reshade: cas === 'reshade' ? { version: '6.7.3.2098', fichiers: ['ReShade.ini', 'ReShade.log', 'reshade-shaders'], demarre: true, effets: true, prereglage: false } : null,
     minutes: [...minutes(V, 'a', 'New Babbage', 34, 61.8, 48, 7.9), ...minutes(V, 'a', 'Daymar', 12, 74.2, 66, 7.1), ...minutes(AVANT, 'c', 'New Babbage', 22, 55.3, 41, 8.8)],
     essais: [essai(1, 'VSync coupée', 84.6, 71.2, 0), essai(2, 'Départ', 62.1, 48.3, 1)],
   };

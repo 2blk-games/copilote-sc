@@ -592,6 +592,11 @@
     "Règle la limite d'images (« Max Frame Rate ») sur la valeur conseillée ici.",
     "Dans le jeu, coupe VSync."
    ],
+   "etapes_ecran_fixe": [
+    "Dans les réglages de jeu de l'app NVIDIA, choisis Star Citizen, puis règle la limite d'images (« Max Frame Rate ») sur la valeur conseillée ici : un diviseur exact de la fréquence de ton écran.",
+    "Dans le jeu, garde VSync.",
+    "Fais un essai avant et après : la cadence doit être plus régulière, pas plus haute."
+   ],
    "pourquoi": "G-SYNC suit la cadence réelle au lieu de la faire tomber par paliers. La limite évite de charger le PC pour des images que l'écran ne montre pas.",
    "reserve": "CIG conseille plutôt de garder VSync avec l'écran à sa fréquence maximale. Sans G-SYNC, l'image peut se déchirer : dans ce cas, remets VSync.",
    "source": "https://www.blurbusters.com/gsync/gsync101-input-lag-tests-and-settings/14/",
@@ -609,10 +614,37 @@
     "Règle la limite d'images par seconde sur la valeur conseillée ici.",
     "Dans le jeu, coupe VSync."
    ],
+   "etapes_ecran_fixe": [
+    "Dans AMD Software, règle la limite d'images par seconde sur la valeur conseillée ici : un diviseur exact de la fréquence de ton écran.",
+    "Dans le jeu, garde VSync.",
+    "Fais un essai avant et après : la cadence doit être plus régulière, pas plus haute."
+   ],
    "pourquoi": "FreeSync suit la cadence réelle au lieu de la faire tomber par paliers.",
    "reserve": "CIG conseille plutôt de garder VSync. Sans FreeSync, l'image peut se déchirer : dans ce cas, remets VSync.",
    "source": "https://www.blurbusters.com/gsync/gsync101-input-lag-tests-and-settings/14/",
    "lu_le": "2026-12-26",
+   "confiance": "basse"
+  },
+  {
+   "id": "cadence-intel",
+   "nom": "Écran et cadence",
+   "marques": [
+    "intel"
+   ],
+   "etapes": [
+    "Active la synchro adaptative (« Adaptive Sync », FreeSync ou G-SYNC) dans le menu de ton écran, s'il la propose.",
+    "Dans le logiciel graphique d'Intel, laisse la synchro verticale sur le choix de l'application : c'est le jeu qui décide.",
+    "Fais un essai avec VSync, puis un sans, et garde le meilleur."
+   ],
+   "etapes_ecran_fixe": [
+    "Dans le jeu, garde VSync.",
+    "Dans le logiciel graphique d'Intel, laisse la synchro verticale sur le choix de l'application.",
+    "Si le jeu saute d'une cadence à l'autre, baisse quelques niveaux plutôt que de couper VSync."
+   ],
+   "pourquoi": "Sans synchro adaptative, VSync évite les images déchirées mais fait tomber la cadence par paliers.",
+   "reserve": "Nous n'avons pas trouvé de source sûre pour une limite d'images dans le pilote Intel : la valeur conseillée ici reste une indication.",
+   "source": "https://www.intel.com/content/www/us/en/support/articles/000095281.html",
+   "lu_le": "2026-12-27",
    "confiance": "basse"
   },
   {
@@ -628,6 +660,32 @@
    ],
    "pourquoi": "CIG conseille DLSS sur les cartes NVIDIA et CIG-TSR sur les autres.",
    "reserve": "L'app ne change pas ce réglage elle-même : le sens de ses valeurs n'est pas établi.",
+   "source": "https://robertsspaceindustries.com/spectrum/community/SC/forum/65292/thread/star-citizen-graphics-settings",
+   "lu_le": "2026-12-26",
+   "confiance": "haute",
+   "cartes": [
+    "RTX"
+   ]
+  },
+  {
+   "id": "agrandissement",
+   "nom": "Agrandissement du jeu (CIG-TSR)",
+   "marques": [
+    "nvidia",
+    "amd",
+    "intel",
+    "autre"
+   ],
+   "cartes": [
+    "^(?!.*NVIDIA.*RTX)"
+   ],
+   "etapes": [
+    "Dans le jeu : Options, Graphismes, « Upscaling Technique ».",
+    "Choisis CIG-TSR, puis « Upscaling » sur Quality.",
+    "Si ta carte graphique donne encore la cadence, descends d'un cran et refais un essai."
+   ],
+   "pourquoi": "Le jeu calcule une image plus petite puis l'agrandit : c'est ce qui soulage le plus la carte graphique. CIG conseille CIG-TSR sur les cartes sans DLSS.",
+   "reserve": "Si ton processeur donne la cadence, tu y gagneras peu.",
    "source": "https://robertsspaceindustries.com/spectrum/community/SC/forum/65292/thread/star-citizen-graphics-settings",
    "lu_le": "2026-12-26",
    "confiance": "haute"
@@ -647,7 +705,10 @@
    "reserve": "À couper si le jeu se comporte mal.",
    "source": "https://www.nvidia.com/en-us/geforce/news/dlss-4-5-super-resolution-available-now/",
    "lu_le": "2026-12-26",
-   "confiance": "moyenne"
+   "confiance": "moyenne",
+   "cartes": [
+    "RTX"
+   ]
   },
   {
    "id": "smooth-motion",
@@ -656,25 +717,70 @@
     "nvidia"
    ],
    "etapes": [
-    "Réservé aux cartes RTX 40 et 50.",
     "Dans les réglages de jeu de l'app NVIDIA, choisis Star Citizen.",
     "Active « Smooth Motion », puis relance le jeu."
    ],
-   "pourquoi": "Le pilote ajoute des images intermédiaires. Utile quand le processeur limite.",
+   "pourquoi": "Le pilote ajoute des images intermédiaires, sur les cartes RTX 40 et 50. Utile quand le processeur limite.",
    "reserve": "Ajoute un peu de délai aux commandes. CIG dit de couper ces options du pilote en cas de problème, et annonce sa propre génération d'images après Squadron 42.",
    "source": "https://robertsspaceindustries.com/spectrum/community/SC/forum/50259/thread/is-frame-generation-lossless-scaling-lsfg-vk-allow",
    "lu_le": "2026-12-26",
+   "confiance": "moyenne",
+   "cartes": [
+    "RTX [45]0\\d\\d"
+   ]
+  },
+  {
+   "id": "fluid-motion",
+   "nom": "AMD Fluid Motion Frames",
+   "marques": [
+    "amd"
+   ],
+   "cartes": [
+    "RX [79]\\d{3}",
+    "Radeon [78]\\d{2}M"
+   ],
+   "etapes": [
+    "Dans AMD Software, onglet des jeux, choisis Star Citizen.",
+    "Coupe la synchro verticale, là et dans le jeu.",
+    "Active « AMD Fluid Motion Frames », puis relance le jeu."
+   ],
+   "pourquoi": "Le pilote ajoute des images intermédiaires. AMD le donne compatible avec Vulkan et le plein écran sans bordure sur ces cartes.",
+   "reserve": "Ajoute un peu de délai aux commandes. Pas essayé par le Copilote avec Star Citizen : à couper au moindre souci.",
+   "source": "https://amd.com/en/products/software/adrenalin/afmf.html",
+   "lu_le": "2026-12-27",
+   "confiance": "moyenne"
+  },
+  {
+   "id": "fluid-motion-6000",
+   "nom": "AMD Fluid Motion Frames",
+   "marques": [
+    "amd"
+   ],
+   "cartes": [
+    "RX 6\\d{3}"
+   ],
+   "etapes": [
+    "Dans le jeu, passe en plein écran exclusif (« Fullscreen ») : sur ces cartes, AMD ne le permet pas sans bordure.",
+    "Dans AMD Software, onglet des jeux, choisis Star Citizen et coupe la synchro verticale, là et dans le jeu.",
+    "Active « AMD Fluid Motion Frames », puis relance le jeu."
+   ],
+   "pourquoi": "Le pilote ajoute des images intermédiaires. AMD le donne compatible avec Vulkan.",
+   "reserve": "En plein écran exclusif, passer du jeu au Copilote est plus lent. Pas essayé par le Copilote avec Star Citizen.",
+   "source": "https://amd.com/en/products/software/adrenalin/afmf.html",
+   "lu_le": "2026-12-27",
    "confiance": "moyenne"
   }
  ],
  "reshade": {
   "source": "https://robertsspaceindustries.com/spectrum/community/SC/forum/3/thread/reshade-in-4-10",
-  "lu_le": "2026-12-26",
+  "lu_le": "2026-12-27",
   "version_jeu": "4.10.0",
   "confiance": "basse",
-  "remarque": "Témoignages de joueurs sur la 4.10. Aucun essai confirmé en 5.0, aucun texte officiel de CIG qui autorise ReShade.",
+  "remarque": "Témoignages de joueurs sur la 4.10. Aucun essai confirmé en 5.0, aucun texte officiel de CIG qui autorise ReShade. Notes de la 6.9 lues sur https://reshade.me/releases/10394-6-9 : plusieurs corrections pour Vulkan, aucun témoignage avec Star Citizen.",
   "site": "https://reshade.me/",
   "version_conseillee": "6.7.3",
+  "telechargement": "https://reshade.me/downloads/ReShade_Setup_6.7.3.exe",
+  "version_du_site": "6.9.1",
   "versions_a_eviter": [
    "6.8.0"
   ],
