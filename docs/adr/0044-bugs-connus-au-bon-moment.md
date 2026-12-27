@@ -1,4 +1,4 @@
-# 0039 · Les bugs reconnus par CIG sont rappelés au moment où ils comptent
+# 0044 · Les bugs reconnus par CIG sont rappelés au moment où ils comptent
 
 Statut : acceptée (27 décembre 2026, Nate : lancer toutes les idées du tableau des nouveautés)
 

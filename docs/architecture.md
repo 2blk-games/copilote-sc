@@ -364,7 +364,7 @@ Les saisies (minuteurs, contrats, équipage, dépôts, notes, objectif, liste) s
 
 Minage › Radar traduit le nombre affiché par le scanner : chaque famille de roche a une signature, un groupe affiche la somme. Les valeurs sont lues dans les fichiers du jeu 5.0 (`atelier/minage/extraire_signatures.py`, `signatures.json`), jamais reprises d'une table de la communauté. Quand plusieurs réponses conviennent, elles sont classées par la zone du joueur et toutes montrées. La somme par groupe reste à confirmer en jeu.
 
-### Bugs du jeu (27 décembre 2026, ADR 0039)
+### Bugs du jeu (27 décembre 2026, ADR 0044)
 
 Les bugs reconnus par CIG sont dans `bugs-connus.json`. `packages/domaine/src/bugs.ts` dit lesquels concernent la situation, `traverseEtoile` et `detourEtoile` (`packages/carte`) repèrent un saut qui passe par l'étoile et l'étape qui l'évite. Chaque écran montre les siens, une bulle prévient une fois par partie pour les plus graves, et Paramètres › Bugs du jeu les liste tous.
 
