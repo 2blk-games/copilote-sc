@@ -195,7 +195,7 @@
     gamelog: [corps_recree, armure_portee, objet_en_main, objet_range]
     fichiers_locaux: [user/client/<n>/customcharacters/*.chf, hologrammes/index.json]
   tests: [crates/modele3d/src/personnage.rs, app/src-tauri/src/hologrammes.rs, packages/equipement/tests/tenue.test.ts]
-  notes: "ADR 0035. Couleurs vues en images avec un vrai personnage enregistré et sa tenue, exportés du jeu 5.0 par StarBreaker 0.4.0. À voir en jeu : la génération par l'app, le changement de personnage, et un personnage féminin (la pose est celle d'un homme)."
+  notes: "ADR 0035. Couleurs vues en images avec un vrai personnage enregistré et sa tenue, exportés du jeu 5.0 par StarBreaker 0.4.0. La génération d'une tenue par l'app est constatée sur un vrai PC (deux tenues, 24/12, version précédente). À voir en jeu : ces couleurs, le changement de personnage, et un personnage féminin (la pose est celle d'un homme)."
 - id: pied.tenue
   nom: Vraie tenue portée (hologramme, températures, radiations, protection) et alerte de climat
   cycle: experimental
