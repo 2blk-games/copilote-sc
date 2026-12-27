@@ -2,8 +2,8 @@
   // Propose la nouvelle version au lancement (ADR 0010). Rien ne s'installe sans le clic du joueur.
   import { onMount } from 'svelte';
   import { relaunch } from '@tauri-apps/plugin-process';
-  import { reglages } from '../lib/reglages.svelte';
   import { nomVersion } from '../lib/version';
+  import { reglages } from '../lib/reglages.svelte';
   import { majTrouvee, verifierMaj, version } from '../lib/version.svelte';
 
   let etape = $state<'propose' | 'telecharge' | 'erreur'>('propose');

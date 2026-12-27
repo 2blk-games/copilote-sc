@@ -21,6 +21,7 @@ mod secret;
 mod telephone_app;
 mod traduction;
 mod versions;
+mod versions_outils;
 mod visage;
 mod voix_app;
 
@@ -650,6 +651,7 @@ pub fn run() {
             lancement::lancement_manettes,
             lancement::lancement_jeu,
             lancement::lancement_ouvrir_lanceur,
+            versions_outils::versions_outils,
             telephone_app::telephone_etat,
             telephone_app::telephone_activer,
             telephone_app::telephone_actions,

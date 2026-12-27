@@ -32,7 +32,8 @@ TES DONNÉES
   repères. Le mot de passe de télémétrie va dans le coffre de Windows.
   Désinstaller l'app et effacer son dossier de données supprime tout.
 - Ce qui sort du PC : des demandes de données publiques (prix UEX, données
-  de jeu), la recherche d'une mise à jour sur GitHub, et, seulement sur ton
+  de jeu), la recherche d'une mise à jour sur GitHub (l'app, et tes outils
+  de joystick si tu en utilises), et, seulement sur ton
   clic, le téléchargement d'une traduction ou d'une voix. Si tu donnes ta
   propre clé pour l'assistant IA, tes questions vont au service choisi.
 - La webcam et le micro ne servent que si tu les allumes ; ni image ni son

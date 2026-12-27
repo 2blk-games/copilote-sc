@@ -261,7 +261,7 @@
   .lot { display: flex; align-items: center; gap: 12px; }
 
   .bandeau { display: flex; align-items: center; justify-content: space-between; gap: var(--e-4); padding: 9px 14px; border-radius: var(--r-grand); background: var(--c-attention-fond); box-shadow: inset 0 0 0 1px rgba(255, 195, 90, 0.4); color: var(--c-attention-texte); font-size: var(--t-petit); }
-  .bandeau.pose { background: var(--c-accent-fond); box-shadow: inset 0 0 0 1px rgba(127, 208, 255, 0.5); color: var(--c-accent-texte); }
+  .bandeau.pose { background: var(--c-accent-fond); box-shadow: inset 0 0 0 1px rgba(var(--rvb-accent), 0.5); color: var(--c-accent-texte); }
   .bandeau.fait { background: var(--c-ok-fond); box-shadow: inset 0 0 0 1px rgba(111, 227, 176, 0.45); color: var(--c-ok-texte); }
   .bandeau.erreur { background: var(--c-danger-fond); box-shadow: inset 0 0 0 1px rgba(255, 107, 132, 0.45); color: var(--c-danger-texte); }
   .bandeau strong { color: var(--c-texte-fort); }

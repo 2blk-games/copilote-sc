@@ -313,19 +313,19 @@
   .trace { display: block; width: 100%; height: 100%; overflow: visible; }
   .trace path { vector-effect: non-scaling-stroke; }
   .trace .repere { stroke: var(--c-trait); stroke-width: 1; stroke-dasharray: 2 4; }
-  .trace .aire { fill: rgba(127, 208, 255, 0.1); stroke: none; }
+  .trace .aire { fill: rgba(var(--rvb-accent), 0.1); stroke: none; }
   .trace .ligne { fill: none; stroke: var(--c-info); stroke-width: 1.75; stroke-linejoin: round; stroke-linecap: round; }
-  .point { position: absolute; right: 0; width: 9px; height: 9px; margin: -4.5px -4.5px 0 0; border-radius: 50%; background: var(--c-info); box-shadow: 0 0 0 3px rgba(127, 208, 255, 0.25); }
+  .point { position: absolute; right: 0; width: 9px; height: 9px; margin: -4.5px -4.5px 0 0; border-radius: 50%; background: var(--c-info); box-shadow: 0 0 0 3px rgba(var(--rvb-accent), 0.25); }
   .legende-trace { grid-column: 1 / -1; display: flex; justify-content: space-between; color: var(--c-texte-discret); font-size: 0.75rem; }
   .legende-trace b { font-weight: 500; color: var(--c-texte-doux); font-variant-numeric: tabular-nums; }
 
   /* La silhouette, debout sur son socle de projection. */
   .scene { position: relative; min-height: 380px; }
-  .scene::before { content: ''; position: absolute; inset: 4% -6% 0; background: radial-gradient(closest-side, rgba(127, 208, 255, 0.1), transparent 72%); pointer-events: none; }
+  .scene::before { content: ''; position: absolute; inset: 4% -6% 0; background: radial-gradient(closest-side, rgba(var(--rvb-accent), 0.1), transparent 72%); pointer-events: none; }
   .toile { position: absolute; inset: 0; }
   .toile.cache { opacity: 0; }
   .socle { position: absolute; left: 50%; bottom: 3%; width: min(78%, 300px); aspect-ratio: 3.4; transform: translateX(-50%); }
-  .socle { border-radius: 50%; border: 1px solid rgba(127, 208, 255, 0.45); background: radial-gradient(closest-side, rgba(127, 208, 255, 0.16), transparent 78%); }
+  .socle { border-radius: 50%; border: 1px solid rgba(var(--rvb-accent), 0.45); background: radial-gradient(closest-side, rgba(var(--rvb-accent), 0.16), transparent 78%); }
   .toile { cursor: grab; }
   .toile:active { cursor: grabbing; }
 

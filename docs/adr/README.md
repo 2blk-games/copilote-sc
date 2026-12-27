@@ -44,3 +44,5 @@ Modèle : Contexte, Décision, Conséquences, Statut (proposée, acceptée, remp
 | [0037](0037-version-de-test-et-version-publique.md) | Deux canaux de mise à jour pour une seule app : versions de test numérotées par la CI, version publique réservée à ce que Nate a confirmé ; une fiche par nouveauté | Acceptée |
 | [0038](0038-licence-et-notice-avant-installation.md) | Avant l'installation, une notice (ce que fait l'app, limites, données, contact) et la licence du SDK de Star Citizen ; le fichier est livré avec l'app | Acceptée |
 | [0039](0039-aide-au-pose-et-au-depart.md) | Se poser et partir : contact mesuré sur toutes les trames, hauteur du train apprise par vaisseau, liste de départ cochée par le jeu ; l'app montre la touche et n'actionne rien | Acceptée |
+| [0040](0040-versions-de-gremlin-et-de-hidhide.md) | Joystick Gremlin et HidHide : version installée, version publiée et avis tiré de nos notes ; un lien, jamais d'installation | Acceptée |
+| [0041](0041-couleur-selon-la-marque.md) | L'accent de l'app peut suivre la marque du vaisseau, coupé d'origine ; les couleurs d'état ne changent jamais | Acceptée |

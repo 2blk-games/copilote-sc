@@ -154,7 +154,7 @@
   .milieu { display: flex; flex-direction: column; align-items: center; gap: var(--e-1); position: sticky; top: 0; min-width: 0; }
   h2 { margin: 0; font-size: var(--t-mini); font-weight: 600; letter-spacing: var(--capitales); text-transform: uppercase; color: var(--c-texte-doux); }
   .dessin { width: 100%; aspect-ratio: 5 / 6; max-height: calc(100 * var(--vh, 1vh) - 250px); min-height: 380px;
-    background: radial-gradient(ellipse 60% 46% at 50% 56%, rgba(127, 208, 255, 0.1), transparent 70%); }
+    background: radial-gradient(ellipse 60% 46% at 50% 56%, rgba(var(--rvb-accent), 0.1), transparent 70%); }
   .aide { margin: 0; font-size: var(--t-mini); color: var(--c-texte-discret); text-align: center; }
   .aide.origine { opacity: 0.75; }
 
@@ -185,6 +185,6 @@
   .carte .ligne.touche .nom { color: var(--c-ok-texte); }
   .carte .ligne.cible { background: var(--c-accent-fond); }
   /* La ligne où poser la commande s'éclaire sans passer à l'aplat, réservé au bouton principal. */
-  .carte .ligne.cible:hover { background: rgba(127, 208, 255, 0.26); box-shadow: inset 0 0 0 1px var(--c-accent); }
+  .carte .ligne.cible:hover { background: rgba(var(--rvb-accent), 0.26); box-shadow: inset 0 0 0 1px var(--c-accent); }
   .carte .ligne.cible:hover .glyphe, .carte .ligne.cible:hover .nom { color: var(--c-texte-fort); }
 </style>

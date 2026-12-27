@@ -41,6 +41,8 @@ export interface Etape {
   delaiMs?: number;
   /** Ce que montre la fiche de l'étape choisie, sous ses gestes. `agir` exécute un geste du joueur puis relit l'étape. */
   panneau?: Component<{ agir: Agir }>;
+  /** Un mot de plus dans la liste, qui n'empêche pas l'étape d'être prête (« 16.2 disponible »). */
+  signal?: () => string | null;
 }
 
 export const messageDe = (e: unknown) => (e instanceof Error ? e.message : String(e));

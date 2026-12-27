@@ -12,6 +12,7 @@
   import ReglagesIa from '../composants/ReglagesIa.svelte';
   import { Onglets } from '@copilote/ui';
   import RaccourcisJeu from '../composants/RaccourcisJeu.svelte';
+  import CouleurApp from '../composants/CouleurApp.svelte';
   import PersonnageHologramme from '../composants/PersonnageHologramme.svelte';
   import BoutonsSticks from '../composants/BoutonsSticks.svelte';
   import { disponible, nav } from '../lib/navigation.svelte';
@@ -216,6 +217,7 @@
   <label class="case"><input type="checkbox" bind:checked={config.masquerCaptures} onchange={() => garder({ masquerCaptures: config.masquerCaptures })} /> Cacher les fenêtres de l'app des captures d'écran et du streaming</label>
   <p class="doux">Le masquage des captures s'applique aux fenêtres ouvertes ensuite.</p>
 </section>
+<CouleurApp />
 <PersonnageHologramme coupe={config.modelesSurDemande} />
 <section>
   <h2>HUD sur le jeu</h2>

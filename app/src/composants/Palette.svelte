@@ -446,7 +446,7 @@
   small { display: block; color: var(--c-texte-doux); font-size: var(--t-legende); }
   .valeur { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--c-accent-texte); white-space: nowrap; }
 
-  .ia { box-shadow: inset 0 0 0 1px rgba(127, 208, 255, 0.4); }
+  .ia { box-shadow: inset 0 0 0 1px rgba(var(--rvb-accent), 0.4); }
   .ia header { justify-content: flex-start; }
   .texte { margin-top: var(--e-2); max-width: 72ch; }
   .texte p { margin: 0 0 var(--e-2); }

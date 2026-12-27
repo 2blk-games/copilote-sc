@@ -5,6 +5,7 @@
   import { api } from '../lib/api';
   import { memeChemin } from './constats';
   import { lancement as l } from './etat.svelte';
+  import Version from './Version.svelte';
   import { messageDe, type Agir } from './sequence';
 
   let { agir }: { agir: Agir } = $props();
@@ -35,6 +36,7 @@
 </script>
 
 {#if g?.exe}
+  <Version outil="gremlin" {agir} />
   <ul>
     {#each g.profils as p (p.chemin)}
       {const choisi = $derived(memeChemin(p.chemin, g.choisi))}

@@ -36,6 +36,7 @@
   import { releverClimats } from './lib/tenue.svelte';
   import { partagerAvecTelephone } from './lib/telephone.svelte';
   import { appliquerHud } from './lib/hud-fenetre';
+  import { tenirCouleur } from './lib/couleurs.svelte';
   import { suivreBoutons } from './lib/boutons.svelte';
   import { suivreRaccourcis, type Recherche } from './lib/raccourcis.svelte';
   import { enregistrer as enregistrerReglages, reglages } from './lib/reglages.svelte';
@@ -67,6 +68,7 @@
     return () => window.removeEventListener('copilote:fiche', versFiche);
   });
   onMount(async () => {
+    tenirCouleur();
     await suivreEtat();
     if (principale) {
       void chargerVersion();
