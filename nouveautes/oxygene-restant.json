@@ -9,7 +9,7 @@
     "À la sortie suivante, « Réserve d'air » doit donner un temps proche de la première sortie.",
     "Dans Paramètres › Fonctions, décoche « Estimer le temps qu'il reste » : les temps doivent disparaître tout de suite."
   ],
-  "pr": 0,
+  "pr": 69,
   "idee": "oxygene-restant",
   "entre_le": "2026-12-27",
   "version_test": null,

@@ -9,7 +9,7 @@
     "Descends : la page À pied doit revenir.",
     "Si le nom est faux ou absent, ouvre le Journal, cherche la ligne « Véhicule au sol » et envoie ce qu'elle dit."
   ],
-  "pr": 0,
+  "pr": 69,
   "idee": "vehicules-au-sol",
   "entre_le": "2026-12-27",
   "version_test": null,
