@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Paramètres › Réglages : la couleur d'accent de l'app, d'origine, selon le vaisseau, ou fixe (ADR 0039).
+  // Paramètres › Réglages : la couleur d'accent de l'app, d'origine, selon le vaisseau, ou fixe (ADR 0041).
   import { accent } from '../lib/couleurs.svelte';
   import { GLACIER, MARQUES } from '../lib/couleurs';
   import { enregistrer, reglages } from '../lib/reglages.svelte';

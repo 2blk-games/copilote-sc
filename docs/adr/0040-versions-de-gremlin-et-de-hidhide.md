@@ -1,4 +1,4 @@
-# 0038 · L'app dit s'il vaut la peine de changer de version de Joystick Gremlin ou de HidHide, sans jamais l'installer
+# 0040 · L'app dit s'il vaut la peine de changer de version de Joystick Gremlin ou de HidHide, sans jamais l'installer
 
 Statut : acceptée (27 décembre 2026, idée du tableau de bord retenue par Nate, conception laissée à Claude)
 

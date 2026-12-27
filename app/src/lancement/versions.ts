@@ -1,4 +1,4 @@
-// Joystick Gremlin et HidHide sont-ils à jour, et est-ce le moment d'en changer (ADR 0038) ?
+// Joystick Gremlin et HidHide sont-ils à jour, et est-ce le moment d'en changer (ADR 0040) ?
 // Rien n'est lu sur le PC ni sur Internet ici : tout se teste.
 import connues from '../../../donnees/outils-joystick.json';
 import type { Publication } from '../lib/api';

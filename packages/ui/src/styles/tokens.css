@@ -30,7 +30,7 @@
   --c-texte-discret: #7a8cab;
 
   /* Tons : chaque ton a un trait (jauge, anneau), un texte et un fond.
-     Un seul accent à la fois, le bleu glacier d'origine (couleurs.ts peut en poser un autre, ADR 0039) ; vert, ambre et rouge ne servent qu'à dire un état. */
+     Un seul accent à la fois, le bleu glacier d'origine (couleurs.ts peut en poser un autre, ADR 0041) ; vert, ambre et rouge ne servent qu'à dire un état. */
   --rvb-accent: 127, 208, 255;   /* la même teinte en nombres, pour ses transparences : rgba(var(--rvb-accent), 0.2) */
   --c-accent: rgb(var(--rvb-accent)); /* glacier : l'élément actif, ce qu'on peut toucher */
   --c-accent-texte: #a9e0ff;

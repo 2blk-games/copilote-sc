@@ -413,7 +413,7 @@
   depend_de:
     donnees: [outils-joystick.json]
   tests: [app/tests/versionsOutils.test.ts, app/src-tauri/src/versions_outils.rs]
-  notes: "ADR 0038. Tests et images le 27/12. Le version.json de la R15 a été lu sur un vrai PC ; la sortie de HidHideCLI --version vient de son code source. À vérifier sous Windows : version de HidHide affichée, réponse de GitHub depuis l'app installée."
+  notes: "ADR 0040. Tests et images le 27/12. Le version.json de la R15 a été lu sur un vrai PC ; la sortie de HidHideCLI --version vient de son code source. À vérifier sous Windows : version de HidHide affichée, réponse de GitHub depuis l'app installée."
 - id: app.couleur_marque
   nom: Couleur d'accent selon la marque du vaisseau, coupée d'origine
   cycle: experimental
@@ -425,7 +425,7 @@
     telemetrie: [vehicle.state.name]
     donnees: [patchs/5.0.0/equipement.json]
   tests: [app/tests/couleurs.test.ts]
-  notes: "ADR 0039. Tests (chaque vaisseau du paquet a sa marque, contraste, écart avec les couleurs d'état) et images le 27/12. À vérifier en jeu : changement en montant dans un vaisseau et retour en descendant."
+  notes: "ADR 0041. Tests (chaque vaisseau du paquet a sa marque, contraste, écart avec les couleurs d'état) et images le 27/12. À vérifier en jeu : changement en montant dans un vaisseau et retour en descendant."
 - id: app.outils_du_joueur
   nom: Choix du premier démarrage (joysticks, webcam, voix) qui retire de l'app ce qui ne sert pas au joueur
   cycle: experimental

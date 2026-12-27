@@ -1,4 +1,4 @@
-# 0039 · La couleur d'accent peut suivre la marque du vaisseau
+# 0041 · La couleur d'accent peut suivre la marque du vaisseau
 
 Statut : acceptée (27 décembre 2026, idée du tableau de bord retenue par Nate, conception laissée à Claude)
 

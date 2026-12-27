@@ -1,4 +1,4 @@
-// L'accent de l'interface selon la marque du vaisseau (ADR 0039). Les teintes sont un choix du Copilote, pas
+// L'accent de l'interface selon la marque du vaisseau (ADR 0041). Les teintes sont un choix du Copilote, pas
 // celles du jeu : aucune couleur, aucun logo n'est repris de CIG. Chacune reste loin du vert, de l'ambre et
 // du rouge, qui disent un état, et se lit sur le verre comme sous un texte sombre (tests/couleurs.test.ts).
 

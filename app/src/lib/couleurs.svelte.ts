@@ -1,4 +1,4 @@
-// Pose l'accent choisi sur la fenêtre et le tient à jour quand le joueur change de vaisseau (ADR 0039).
+// Pose l'accent choisi sur la fenêtre et le tient à jour quand le joueur change de vaisseau (ADR 0041).
 import { teinte } from '../carte/teinte';
 import { accentVoulu, enRvb, GLACIER, MARQUES, variables } from './couleurs';
 import { etat } from './etat.svelte';

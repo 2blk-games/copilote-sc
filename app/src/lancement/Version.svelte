@@ -1,6 +1,6 @@
 <script lang="ts">
   // La version d'un outil de joystick : celle du PC, la dernière sortie, et comment passer de l'une à l'autre
-  // sans perdre son profil. Un avis et un lien : l'app n'installe rien (ADR 0038).
+  // sans perdre son profil. Un avis et un lien : l'app n'installe rien (ADR 0040).
   import { openUrl } from '@tauri-apps/plugin-opener';
   import { formatJour } from '@copilote/ui';
   import { api } from '../lib/api';

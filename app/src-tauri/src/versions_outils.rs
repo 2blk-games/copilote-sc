@@ -1,5 +1,5 @@
 //! Quelle version de Joystick Gremlin et de HidHide est installée, et quelle est la dernière publiée
-//! (ADR 0038). L'app donne un avis et un lien ; elle ne télécharge et n'installe rien.
+//! (ADR 0040). L'app donne un avis et un lien ; elle ne télécharge et n'installe rien.
 //!
 //! La dernière version se lit sur la page « Latest » de GitHub, jamais dans la liste des étiquettes du
 //! dépôt : HidHide y pose des numéros (1.6, 1.7) qu'il n'a jamais proposés au téléchargement.
