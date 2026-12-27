@@ -3,12 +3,14 @@
   import { onMount } from 'svelte';
   import { relaunch } from '@tauri-apps/plugin-process';
   import { reglages } from '../lib/reglages.svelte';
+  import { nomVersion } from '../lib/version';
   import { majTrouvee, verifierMaj, version } from '../lib/version.svelte';
 
   let etape = $state<'propose' | 'telecharge' | 'erreur'>('propose');
   let recu = $state(0);
   let total = $state(0);
   const maj = $derived(majTrouvee());
+  const retour = $derived(version.etat.genre === 'disponible' && !!version.etat.retour);
   const ferme = $derived(version.bulleFermee);
 
   onMount(() => {
@@ -38,14 +40,14 @@
 {#if maj && !ferme}
   <aside class="maj" role="status">
     {#if etape === 'propose'}
-      <p><strong>Version {maj.version} disponible</strong> <span>(tu as la {maj.currentVersion})</span></p>
+      <p><strong>{retour ? `Revenir à la version publique ${maj.version}` : `Version ${nomVersion(maj.version)} disponible`}</strong> <span>(tu as la {nomVersion(maj.currentVersion)})</span></p>
       {#if maj.body}<p class="notes">{maj.body}</p>{/if}
       <div class="boutons">
-        <button type="button" class="principal" onclick={installer}>Mettre à jour</button>
+        <button type="button" class="principal" onclick={installer}>{retour ? 'Revenir' : 'Mettre à jour'}</button>
         <button type="button" onclick={() => (version.bulleFermee = true)}>Plus tard</button>
       </div>
     {:else if etape === 'telecharge'}
-      <p><strong>Téléchargement de la {maj.version}</strong> {total ? pct + ' %' : ''}</p>
+      <p><strong>Téléchargement de la {nomVersion(maj.version)}</strong> {total ? pct + ' %' : ''}</p>
       <div class="c-barre" role="progressbar" aria-label="Téléchargement" aria-valuemin="0" aria-valuemax="100" aria-valuenow={pct} style:--p={pct}><i></i></div>
       <p class="notes">L'app se relance toute seule une fois installée.</p>
     {:else}

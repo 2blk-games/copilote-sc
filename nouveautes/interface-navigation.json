@@ -1,0 +1,16 @@
+{
+  "id": "interface-navigation",
+  "titre": "Retour en arrière et finitions",
+  "resume": "Le bouton de côté de la souris et Alt + flèche gauche reviennent à l'écran d'avant. L'app rouvre la vue que tu avais laissée.",
+  "etapes": [
+    "Passe par trois écrans, puis reviens avec le bouton de côté de la souris.",
+    "Ferme et rouvre l'app : la dernière vue de chaque écran doit être là."
+  ],
+  "pr": 56,
+  "idee": null,
+  "entre_le": "2026-12-27",
+  "version_test": null,
+  "publie_dans": "0.12.0",
+  "confirme_le": null,
+  "corriger": null
+}

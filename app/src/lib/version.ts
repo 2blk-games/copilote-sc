@@ -18,7 +18,8 @@ export type EtatMaj =
   | { genre: 'inconnu' }
   | { genre: 'verification' }
   | { genre: 'a_jour'; vuLe: number }
-  | { genre: 'disponible'; version: string }
+  /** `retour` : la version publique, demandée pour quitter les essais, peut être plus ancienne. */
+  | { genre: 'disponible'; version: string; retour?: boolean }
   | { genre: 'injoignable' };
 
 /** Lit ce que la compilation a écrit ; tout ce qui manque ou étonne donne une construction locale. */
@@ -29,6 +30,12 @@ export function lireConstruction(brut: unknown): Construction {
   const commit = typeof b.commit === 'string' && /^[0-9a-f]{7,40}$/i.test(b.commit) ? b.commit.slice(0, 7) : null;
   const date = typeof b.date === 'string' && !Number.isNaN(Date.parse(b.date)) ? b.date : null;
   return { canal, numero: Number.isInteger(numero) && numero > 0 ? numero : null, commit, date };
+}
+
+/** « 0.13.0-essai.310 » se lit « 0.13.0, essai 310 » ; un numéro public reste tel quel. */
+export function nomVersion(version: string): string {
+  const [base, essai] = version.split('-essai.');
+  return essai ? `${base}, essai ${essai}` : version;
 }
 
 /** « Version publiée », « Version d'essai n° 149 », « Compilée à la main ». */
@@ -50,9 +57,11 @@ export interface Resume {
 
 /** Ce que le menu montre en permanence. Une mise à jour disponible passe avant tout le reste. */
 export function resumer(version: string, c: Construction, etat: EtatMaj): Resume {
-  const numero = version ? `v${version}` : 'v ?';
-  const nom = `Copilote SC ${version || '?'}, ${nomCanal(c).toLowerCase()}`;
-  if (etat.genre === 'disponible') return { numero, mot: 'mise à jour', ton: 'accent', phrase: `${nom}. La version ${etat.version} est disponible.` };
+  // Le numéro d'essai se lit déjà dans le mot, juste dessous.
+  const base = version.split('-')[0];
+  const numero = base ? `v${base}` : 'v ?';
+  const nom = `Copilote SC ${base || '?'}, ${nomCanal(c).toLowerCase()}`;
+  if (etat.genre === 'disponible') return { numero, mot: 'mise à jour', ton: 'accent', phrase: `${nom}. La version ${nomVersion(etat.version)} est disponible.` };
   if (c.canal === 'essai') return { numero, mot: c.numero ? `essai ${c.numero}` : 'essai', ton: 'attention', phrase: `${nom}.` };
   if (c.canal === 'local') return { numero, mot: 'locale', ton: 'neutre', phrase: `${nom}.` };
   if (etat.genre === 'a_jour') return { numero, mot: 'à jour', ton: 'ok', phrase: `${nom}, à jour.` };
@@ -63,10 +72,10 @@ export function resumer(version: string, c: Construction, etat: EtatMaj): Resume
 export function phraseMaj(c: Construction, etat: EtatMaj): string {
   switch (etat.genre) {
     case 'verification': return "Recherche d'une nouvelle version…";
-    case 'disponible': return `La version ${etat.version} est disponible.`;
+    case 'disponible': return `La version ${nomVersion(etat.version)} est disponible.`;
     case 'injoignable': return 'Vérification impossible : pas de réponse de GitHub. Ton PC est peut-être hors ligne.';
     case 'a_jour':
-      return c.canal === 'publiee' ? 'Tu as la dernière version publiée.' : "Aucune version publiée n'est plus récente que celle-ci.";
+      return c.canal === 'publiee' ? 'Tu as la dernière version publiée.' : "Aucune version plus récente que celle-ci.";
     default: return 'Pas encore vérifié.';
   }
 }
