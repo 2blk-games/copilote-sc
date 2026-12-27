@@ -31,6 +31,7 @@
   import BulleControle from './composants/BulleControle.svelte';
   import AnnoncesMinuteurs from './composants/AnnoncesMinuteurs.svelte';
   import { ecouterMinuteurs } from './lib/session.svelte';
+  import { suivreHangars } from './lib/hangars.svelte';
   import { tenirGuidage } from './lib/guidage.svelte';
   import { tenirEntraide } from './lib/entraide.svelte';
   import { releverClimats } from './lib/tenue.svelte';
@@ -87,6 +88,7 @@
       void chargerVersion();
       demarrerVoix().then(demarrerCommandes).catch((e) => console.error('voix', e));
       ecouterMinuteurs();
+      suivreHangars();
       tenirGuidage();
       tenirEntraide();
       releverClimats();

@@ -62,7 +62,7 @@ const TOURNEE = [
   ['#/parametres', 'croisiere', { ia: 'avec', hud: 'complet' }],
 ];
 const HUDS = [['croisiere', {}], ['croisiere', { trajet: true }], ['croisiere', { entraide: true }], ['croisiere', { session: true }], ['quantum', { session: true }], ['combat', {}], ['missile', {}], ['pied', {}], ['vide', { session: true }], ['menu', { session: true }]];
-const PANNEAUX = ['situation', 'lieu', 'mission', 'gains', 'minuteurs', 'tournee', 'quantum', 'solde', 'vaisseau', 'coque', 'armes', 'defense', 'energie', 'commandes', 'journal', 'vol', 'pied', 'actions', 'minage', 'radar', 'hologramme', 'carte', 'commerce'];
+const PANNEAUX = ['situation', 'lieu', 'mission', 'gains', 'minuteurs', 'hangars', 'tournee', 'quantum', 'solde', 'vaisseau', 'coque', 'armes', 'defense', 'energie', 'commandes', 'journal', 'vol', 'pied', 'actions', 'minage', 'radar', 'hologramme', 'carte', 'commerce'];
 
 const { values: o } = parseArgs({ options: {
   scene: { type: 'string', default: 'croisiere' }, route: { type: 'string', default: '#/' }, taille: { type: 'string', default: '1600x900' },

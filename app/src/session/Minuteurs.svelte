@@ -1,7 +1,8 @@
 <script lang="ts">
-  // Minuteurs : raffinage en cours, vaisseau réclamé, rendez-vous. Le joueur recopie la durée
+  // Minuteurs : raffinage en cours, vaisseau réclamé, rendez-vous, et le cycle des hangars exécutifs. Le joueur recopie la durée
   // affichée par le jeu ; l'app compte, même fermée, et annonce la fin.
   import { Onglets, Tuile, formatDuree } from '@copilote/ui';
+  import Hangars from './Hangars.svelte';
   import { GENRES_MINUTEUR, creerMinuteur, etatMinuteur, lireDuree, trierMinuteurs, type GenreMinuteur, type Minuteur } from '@copilote/session';
   import { etat, horloge } from '../lib/etat.svelte';
   import { voix } from '../lib/voix-reglages.svelte';
@@ -73,6 +74,7 @@
     </span>
   </Tuile>
 
+  <div class="droite">
   <Tuile etiquette="En cours" icone="horloge" note={liste.length ? `${liste.length - finis} en cours${finis ? `, ${finis} fini${finis > 1 ? 's' : ''}` : ''}` : null}>
     {#snippet outils()}{#if finis}<button type="button" class="petit" onclick={viderFinis}>Retirer les finis</button>{/if}{/snippet}
     <ul>
@@ -83,6 +85,8 @@
       {/each}
     </ul>
   </Tuile>
+  <div class="hangars"><Hangars /></div>
+  </div>
 </div>
 
 {#snippet ligne(m: Minuteur, e: { restantS: number; part: number; fini: boolean })}
@@ -103,6 +107,8 @@
 
 <style>
   .grille { display: grid; grid-template-columns: minmax(360px, 460px) minmax(0, 1fr); gap: var(--e-3); align-items: start; }
+  .droite { display: flex; flex-direction: column; gap: var(--e-3); min-width: 0; }
+  .hangars { container-type: inline-size; }
   form { display: flex; flex-direction: column; gap: var(--e-3); }
   label { display: flex; flex-direction: column; gap: 4px; color: var(--c-texte-doux); font-size: var(--t-petit); }
   input[aria-invalid='true'] { box-shadow: inset 0 0 0 1.5px var(--c-attention); }
