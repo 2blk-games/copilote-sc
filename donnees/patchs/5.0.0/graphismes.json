@@ -702,9 +702,9 @@
     "Fais un essai avant et après : les modèles récents coûtent plus cher."
    ],
    "pourquoi": "Une image plus stable et plus nette pour la même résolution de calcul.",
-   "reserve": "À couper si le jeu se comporte mal.",
+   "reserve": "L'option peut manquer ou être grisée : le 27 décembre 2026, l'app NVIDIA 11.0.9 marquait Star Citizen comme non pris en charge sur le PC vérifié. Dans ce cas, passe ton chemin. À couper si le jeu se comporte mal.",
    "source": "https://www.nvidia.com/en-us/geforce/news/dlss-4-5-super-resolution-available-now/",
-   "lu_le": "2026-12-26",
+   "lu_le": "2026-12-27",
    "confiance": "moyenne",
    "cartes": [
     "RTX"
