@@ -23,9 +23,7 @@
 
   // Altitude : au-dessus du sol en grand ; au-delà de 10 km on passe en kilomètres.
   const longueur = (m: number) => (Math.abs(m) >= 10000 ? [nombre(m / 1000, Math.abs(m) >= 100000 ? 0 : 1), 'km'] : [formatNombre(m), 'm']);
-  // Loin de tout sol, le jeu envoie 0 au radar et aucune altitude : ce n'est pas « 0 m », c'est « rien dessous ».
-  const sansSol = $derived(!!v && v.altitudeRadarM === 0 && v.altitudeM == null && !v.atterri);
-  const sol = $derived(v ? longueur(v.altitudeRadarM) : null);
+  const sol = $derived(v?.altitudeRadarM != null ? longueur(v.altitudeRadarM) : null);
   const mer = $derived(v?.altitudeM != null ? longueur(v.altitudeM) : null);
 
   // Verticale : la barre part du milieu. L'échelle se tasse vers les grandes valeurs pour qu'une
@@ -85,8 +83,8 @@
 
     <div class="paire vario-large">
       <Tuile etiquette="Altitude" icone="altitude">
-        <span class="c-n2">{#if sansSol}—{:else}{sol?.[0]}<span class="c-unite">{sol?.[1]}</span>{/if}</span>
-        <span class="c-legende coupe" title={mer ? `Altitude de référence : ${mer[0]} ${mer[1]}` : undefined}>{sansSol ? 'aucun sol dessous' : 'au-dessus du sol'}</span>
+        <span class="c-n2">{#if sol}{sol[0]}<span class="c-unite">{sol[1]}</span>{:else}—{/if}</span>
+        <span class="c-legende coupe" title={mer ? `Altitude de référence : ${mer[0]} ${mer[1]}` : undefined}>{sol ? 'au-dessus du sol' : 'aucun sol dessous'}</span>
       </Tuile>
       <Tuile etiquette="Verticale" icone="verticale" note={pente}>
         <span class="c-n2">{v.vitesseVerticaleMs > 0.5 ? '+' : ''}{formatNombre(v.vitesseVerticaleMs)}<span class="c-unite">m/s</span></span>
@@ -129,11 +127,18 @@
 
     <div class="paire">
       <Tuile etiquette="Hydrogène" icone="hydrogene">
-        <div class="ligne">
-          <span class="c-n2">{pc(v.hydrogene)}<span class="c-unite">%</span></span>
-          <span class="c-mot c-ton-{reserve(v.hydrogene).ton}">{reserve(v.hydrogene).mot}</span>
-        </div>
-        <div class={['c-barre', reserve(v.hydrogene).ton]} role="meter" aria-label="Hydrogène" aria-valuemin="0" aria-valuemax="100" aria-valuenow={pc(v.hydrogene)} style:--p={pc(v.hydrogene)}><i></i></div>
+        {#if v.hydrogene != null}
+          <div class="ligne">
+            <span class="c-n2">{pc(v.hydrogene)}<span class="c-unite">%</span></span>
+            <span class="c-mot c-ton-{reserve(v.hydrogene).ton}">{reserve(v.hydrogene).mot}</span>
+          </div>
+          <div class={['c-barre', reserve(v.hydrogene).ton]} role="meter" aria-label="Hydrogène" aria-valuemin="0" aria-valuemax="100" aria-valuenow={pc(v.hydrogene)} style:--p={pc(v.hydrogene)}><i></i></div>
+        {:else}
+          <div class="ligne">
+            <span class="c-n2">—</span>
+            <span class="c-legende">moteurs coupés</span>
+          </div>
+        {/if}
       </Tuile>
       <Tuile etiquette="Quantique" icone="quantum">
         {#if v.quantumCarburant != null}

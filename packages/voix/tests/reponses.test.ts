@@ -33,6 +33,13 @@ describe('réponses', () => {
     expect(repondre('depart', e, autour)).toBe('À voir : moteurs éteints et hydrogène à trente pour cent. Tu peux dire : allume les moteurs.');
     expect(repondre('depart', etat({ vaisseau: vaisseau(), vol: { hydrogene: 1, quantumCarburant: 1 } }), autour)).toMatch(/^Tout est bon/);
   });
+  it('hydrogène inconnu, moteurs coupés : le dit, sans parler de réservoir vide', () => {
+    const v = vaisseau({ energie: { ...vaisseau().energie, moteurs: false } });
+    const e = etat({ vaisseau: v, vol: { hydrogene: null, quantumCarburant: 1 } });
+    expect(repondre('carburant', e, autour)).toBe('Hydrogène inconnu tant que les moteurs sont coupés, quantique cent pour cent.');
+    expect(repondre('depart', e, autour)).toBe('À voir : moteurs éteints. Tu peux dire : allume les moteurs.');
+    expect(repondre('vaisseau', e, autour)).not.toMatch(/hydrogène/i);
+  });
   it('sans donnée du jeu, un point de la liste reste inconnu', () => {
     expect(verifierDepart(etat({ vaisseau: { classe: 'X' } })).every((p) => p.bon === null)).toBe(true);
   });

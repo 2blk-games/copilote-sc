@@ -37,12 +37,12 @@
   cycle: experimental
   cree_pour: 5.0.0
   verifie_pour: 5.0.0
-  verifie_le: 2026-12-22
+  verifie_le: 2026-12-27
   verifie_par: [tests]
   depend_de:
     telemetrie: [actor.state.locomotion, actor.state.crew_role, actor.state.operator_mode, actor.vitals, actor.environment, vehicle.state.flight, vehicle.state.shields, vehicle.state.health, vehicle.state.power, vehicle.state.annunciators, vehicle.state.master_mode, game.state]
-  tests: [crates/telemetrie/src/demo.rs, packages/domaine/tests/declencheurs.test.ts, packages/domaine/tests/synthese.test.ts]
-  notes: "Refait le 22/12 dans l'identité Verrière (ADR 0011). Revérifié par tests (phrase d'état, conseil du copilote, boucliers coupés) et en images avec un état simulé (croisière, combat, saut, posé, à pied, sans jeu) ; à vérifier en jeu. La cargaison vient des règles Game.log de commerce, pas encore revues en 5.0."
+  tests: [crates/telemetrie/src/apercu.rs, crates/telemetrie/src/demo.rs, packages/domaine/tests/declencheurs.test.ts, packages/domaine/tests/synthese.test.ts]
+  notes: "Refait le 22/12 dans l'identité Verrière (ADR 0011). Revérifié par tests (phrase d'état, conseil du copilote, boucliers coupés) et en images avec un état simulé (croisière, combat, saut, posé, à pied, sans jeu) ; à vérifier en jeu. La cargaison vient des règles Game.log de commerce, pas encore revues en 5.0. Revérifié par tests le 27/12 : hydrogène inconnu moteurs coupés, voyant des propulseurs ignoré en saut, hauteur inconnue sans sol dessous (crates/telemetrie/src/apercu.rs). Constaté en jeu le 20/12 par verse-cockpit et corrigé aussi par Citizen Telemetry 2.7.0 ; tests sur des trames construites à la main, à vérifier en jeu."
 - id: vol.commandes_rapides
   nom: Commandes rapides de l'écran Vol (feux, train, VTOL, vol couplé, portes, verrou des portes, prêt au vol, leurres), interrupteurs d'énergie, et commande du joueur pour ce que le jeu n'ouvre pas aux applications
   cycle: experimental
@@ -184,6 +184,18 @@
     fichiers_locaux: [hologrammes/index.json]
   tests: [crates/modele3d/src/lib.rs, app/tests/zonesModele.test.ts, app/tests/etiquettes.test.ts]
   notes: "ADR 0033. Emplacements relevés dans les modèles exportés de l'Hermes, du Clipper, du Prospector et du Cutlass Black, vus en images. La télémétrie juge un système entier et ne donne pas de dégâts par endroit de la coque. À voir en jeu."
+- id: pied.personnage
+  nom: Personnage du joueur dans l'hologramme (visage, teint, yeux, cheveux, maquillage), choix du personnage et du casque
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-27
+  verifie_par: [tests]
+  depend_de:
+    gamelog: [corps_recree, armure_portee, objet_en_main, objet_range]
+    fichiers_locaux: [user/client/<n>/customcharacters/*.chf, hologrammes/index.json]
+  tests: [crates/modele3d/src/personnage.rs, app/src-tauri/src/hologrammes.rs, packages/equipement/tests/tenue.test.ts]
+  notes: "ADR 0035. Couleurs vues en images avec un vrai personnage enregistré et sa tenue, exportés du jeu 5.0 par StarBreaker 0.4.0. La génération d'une tenue par l'app est constatée sur un vrai PC (deux tenues, 24/12, version précédente). À voir en jeu : ces couleurs, le changement de personnage, et un personnage féminin (la pose est celle d'un homme)."
 - id: pied.tenue
   nom: Vraie tenue portée (hologramme, températures, radiations, protection) et alerte de climat
   cycle: experimental

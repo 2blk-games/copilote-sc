@@ -1,0 +1,18 @@
+{
+  "id": "personnage-du-joueur",
+  "titre": "Ton personnage dans l'hologramme",
+  "resume": "L'écran À pied montre le personnage que tu as enregistré dans l'éditeur du jeu, avec son teint, ses yeux, ses cheveux et sa barbe, habillé de l'armure que tu portes.",
+  "etapes": [
+    "Lance le jeu, entre dans une partie, puis ouvre Tableau de bord › À pied et attends une minute : ton personnage doit porter ton armure.",
+    "Si tu portes un casque, clique sur « Montrer le visage » sous le personnage et compare son visage et ses couleurs avec le tien en jeu.",
+    "Ferme et relance l'app : le casque doit être resté comme tu l'as laissé.",
+    "Dans l'éditeur de personnage du jeu, change une couleur et enregistre : l'hologramme doit suivre en une à deux minutes."
+  ],
+  "pr": 59,
+  "idee": null,
+  "entre_le": "2026-12-27",
+  "version_test": null,
+  "publie_dans": null,
+  "confirme_le": null,
+  "corriger": null
+}

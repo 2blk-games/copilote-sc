@@ -53,3 +53,36 @@ fn en_directx_la_carte_est_celle_qui_a_de_la_memoire() {
     assert_eq!(m.carte.as_deref(), Some("NVIDIA GeForce RTX 5070"));
     assert!(!m.vulkan && m.vram_mo == Some(11943));
 }
+
+/// Un portable à deux puces, monté à partir de l'extrait réel : aucun journal de ce genre n'est disponible.
+#[test]
+fn signale_un_jeu_lance_sur_la_petite_puce() {
+    let deux = JOURNAL
+        .replace("Microsoft Basic Render Driver", "Intel(R) UHD Graphics")
+        .replace("video memory: 0 MB", "video memory: 128 MB");
+    assert_eq!(lire(&deux).materiel.meilleure_carte, None);
+    let petite = deux.replace(
+        "Device (NVIDIA GeForce RTX 5070)",
+        "Device (Intel(R) UHD Graphics)",
+    );
+    let m = lire(&petite).materiel;
+    assert_eq!(m.carte.as_deref(), Some("Intel(R) UHD Graphics"));
+    assert_eq!(m.vram_mo, Some(128));
+    assert_eq!(
+        m.meilleure_carte.as_deref(),
+        Some("NVIDIA GeForce RTX 5070")
+    );
+}
+
+#[test]
+fn trouve_la_memoire_quand_vulkan_nomme_la_carte_autrement() {
+    let m = lire(&JOURNAL.replace(
+        "Device (NVIDIA GeForce RTX 5070)",
+        "Device (NVIDIA RTX 5070)",
+    ))
+    .materiel;
+    assert_eq!(
+        (m.carte.as_deref(), m.vram_mo),
+        (Some("NVIDIA RTX 5070"), Some(11943))
+    );
+}

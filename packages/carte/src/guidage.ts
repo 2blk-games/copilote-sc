@@ -51,7 +51,8 @@ export interface SignauxJeu {
 }
 
 /**
- * `viser` : étape à choisir dans la carte du jeu ; `regle` : le vaisseau la vise ; `voyage` : en saut vers elle ;
+ * `viser` : étape à choisir dans la carte du jeu ; `regle` : le vaisseau la vise ; `voyage` : en saut vers elle,
+ * ou vers un lieu que le jeu ne nomme pas (les stations, en 5.0) ;
  * `portail` : arrivé au portail, à traverser ; `arrive` : au bout.
  */
 export type PhaseGuidage = 'viser' | 'regle' | 'voyage' | 'portail' | 'arrive';
@@ -78,8 +79,9 @@ export function lireGuidage(plan: PlanGuidage, jeu: SignauxJeu): Guidage {
   const index = Math.min(trouve < 0 ? plan.index : trouve, plan.etapes.length - 1);
   const etape = plan.etapes[index], horsTrajet = trouve < 0;
   const destination = jeu.quantum?.destination ?? null, cle = aplatir(destination ?? '');
+  const enVoyage = jeu.quantum?.etat === 'voyage';
   const visee = !!cle && (etape.noms.includes(cle) || etape.autour.includes(cle));
   const surPlace = !horsTrajet && !(plan.dedans && !etape.puis) && jeu.chemin.some((n) => etape.noms.includes(aplatir(n)));
-  const phase: PhaseGuidage = surPlace ? (etape.puis ? 'portail' : 'arrive') : !visee ? 'viser' : jeu.quantum?.etat === 'voyage' ? 'voyage' : 'regle';
+  const phase: PhaseGuidage = surPlace ? (etape.puis ? 'portail' : 'arrive') : enVoyage && (visee || !cle) ? 'voyage' : visee ? 'regle' : 'viser';
   return { index, etape, phase, autre: cle && !visee ? destination : null, horsTrajet };
 }
