@@ -173,6 +173,13 @@ function graphismes(cas, jeuOuvert) {
 }
 
 /** Toutes les réponses pour une scène. `options` : maj (version proposée), assistant (premier lancement), sansModele, ia, session, hud. */
+/** Un fichier de réglages reçu : `moi` porte aussi le matériel et la flotte. */
+const partage = (pour) => ({ copilote: 'reglages', format: 1, pour: pour === 'moi' ? 'moi' : 'autre', version: '0.13.0', cree_le: '2026-12-26', choix: {
+  'reglages.horsMenu': ['plans', 'carte'], 'reglages.auto.maj': false, 'reglages.hud.actif': true, 'reglages.hud.ancre': 'bas-gauche', 'reglages.hud.marge': 48, favoris: ['v_toggle_landing_system'],
+  'reglages.raccourcis': { hud: 'F9' }, 'voix.active': true, 'voix.niveau': 'bavard', 'voix.volume': 0.55, 'trading.budget': 2_500_000, 'trading.zone': 2, 'reglage.de.demain': 1,
+  ...(pour === 'moi' ? { 'reglages.outils.webcam': false, 'lancement.lanceur': false, 'ia.plafondUsd': 12, 'plans.chasse': ['plan:a', 'plan:b'] } : {}),
+} });
+
 export function reponses(racine, scene, options = {}) {
   const maintenant = Date.now();
   const missions = JSON.parse(lire(racine, 'donnees/patchs/5.0.0/missions.json'));
@@ -227,6 +234,13 @@ export function reponses(racine, scene, options = {}) {
       comparer_fiches: { differents: [] }, lire_controle: controle(options.controle ?? 'rien', racine),
       lire_visage: { ...VISAGE, valeurs: { ...VISAGE.valeurs, ...FOIP[options.foip ?? 'active'] }, jeuOuvert: !vide }, enregistrer_visage: { ...VISAGE, valeurs: { ...VISAGE.valeurs, ...FOIP.active, FoIPCameraRotation: 0 }, peutRevenir: true }, revenir_visage: VISAGE,
       lire_traductions: { ...TRADUCTIONS, jeuOuvert: !vide && scene !== 'gamelog' }, installer_traduction: TRADUCTIONS, activer_traduction: TRADUCTIONS, desinstaller_traduction: { ...TRADUCTIONS, etat: { ...TRADUCTIONS.etat, installee: null, active: false } },
+      souci_contexte: {
+        jeu: '5.0.205.51942', dossierJeu: true, journal: true, starbreaker: true, vueWeb: '143.0.3650.96',
+        messages: [{ le: maintenant - 200_000, texte: 'modèle 3D non fabriqué : délai dépassé' }],
+        panne: options.souci === 'panne' ? { le: maintenant - 7_200_000, version: '0.12.0', texte: 'panicked at app/src-tauri/src/moteur.rs:120' } : null,
+      },
+      souci_oublier_panne: null, souci_copier: null, souci_enregistrer: 'C:\\Users\\joueur\\Documents\\copilote-souci-2026-12-27-14h20.txt',
+      reglages_enregistrer: true, reglages_ouvrir: options.partage === 'casse' ? 'bonjour' : JSON.stringify(partage(options.partage)),
       version_chercher: options.maj ? { rid: 7, currentVersion: '0.8.0', version: options.maj, date: null, body: 'Nouvel écran Plans et récompenses.\nÉcran Commandes : tes deux sticks dessinés.\nCorrections de l’écran Vol.', rawJson: {} } : null,
       'plugin:app|version': options.maj ? '0.8.0' : JSON.parse(lire(racine, 'app/package.json')).version,
       'plugin:dialog|open': null, 'plugin:opener|open_url': null, 'plugin:process|restart': null,
@@ -258,6 +272,8 @@ export function poserFauxTauri({ commandes, binaires, etiquette, stockage = {}, 
         if (!b) throw 'fichier absent';
         return Uint8Array.from(atob(b), (c) => c.charCodeAt(0)).buffer;
       }
+      // Le vrai nettoyage est dans le moteur, testé là-bas : ici, le texte revient tel quel.
+      if (commande === 'souci_nettoyer') return args.texte;
       if (commande === 'derniers_evenements') return structuredClone(commandes[commande].filter((e) => !args.genre || e.genre === args.genre).slice(0, args.n));
       if (commande === 'plugin:updater|download_and_install') {
         const canal = (message, index) => rappels.get(args.onEvent.id)?.({ message, index });

@@ -100,14 +100,14 @@ fn ouvrir_journal(p: &Partage) {
         .and_then(|_| Journal::ouvrir(&dossier.join("journal.sqlite")).map_err(|e| e.to_string()));
     match journal {
         Ok(j) => *p.journal.lock().unwrap() = Some(j),
-        Err(e) => eprintln!("journal indisponible dans {} : {e}", dossier.display()),
+        Err(e) => crate::signaler!("journal indisponible dans {} : {e}", dossier.display()),
     }
 }
 
 fn ecrire(p: &Partage, lot: &[NouvelEvenement]) {
     if let Some(j) = p.journal.lock().unwrap().as_mut() {
         if let Err(e) = j.ajouter(lot) {
-            eprintln!("écriture du journal : {e}");
+            crate::signaler!("écriture du journal : {e}");
         }
     }
 }
@@ -256,7 +256,7 @@ fn rattraper(p: &Partage) {
         return;
     };
     if let Err(e) = importer(p, Some(debut)) {
-        eprintln!("anciens journaux : {e}");
+        crate::signaler!("anciens journaux : {e}");
     }
 }
 

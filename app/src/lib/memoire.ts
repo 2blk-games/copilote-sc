@@ -1,10 +1,11 @@
 // Les choix du joueur, gardés en double (ADR 0036). La vue web range tout dans son stockage local, qu'elle
 // n'écrit sur le disque qu'au bout de quelques secondes : fermer l'app ou la mettre à jour juste après un
 // réglage pouvait le perdre. Chaque choix part donc aussi, tout de suite, dans `preferences.json`.
+import { noter as noterFait } from './boite-noire';
 import { invoke } from './pont';
 
-/** Ce qui se retrouve tout seul : prix et listes d'UEX, mot du HUD. Inutile de le garder deux fois. */
-const PASSAGERS = new Set(['copilote.data', 'copilote.hist', 'copilote.guid', 'copilote.ships', 'copilote.ships.at', 'copilote.voix.hud']);
+/** Ce qui se retrouve tout seul : prix et listes d'UEX, mot du HUD, moments d'un souci. Inutile de le garder deux fois. */
+const PASSAGERS = new Set(['copilote.data', 'copilote.hist', 'copilote.guid', 'copilote.ships', 'copilote.ships.at', 'copilote.voix.hud', 'copilote.soucis.v1']);
 export const aGarder = (cle: string) => cle.startsWith('copilote.') && !PASSAGERS.has(cle);
 
 export interface Reprise { rendre: [string, string][]; noter: [string, string][] }
@@ -16,7 +17,16 @@ export function reprendre(fichier: Record<string, string>, local: Record<string,
   };
 }
 
-const noter = (cle: string, valeur: string | null) => void invoke('garder_preference', { cle, valeur }).catch((e) => console.error('choix non gardé', cle, e));
+/** Les réglages dont le changement aide à comprendre un souci ; les carnets de la partie n'en sont pas. */
+const SUIVIS: Record<string, string> = { 'copilote.reglages.v1': 'fonctions et affichage', 'copilote.voix.v1': 'voix', 'copilote.lancement.v1': 'lancement' };
+
+let enRoute: Promise<unknown> = Promise.resolve();
+function noter(cle: string, valeur: string | null) {
+  const ecrit = invoke('garder_preference', { cle, valeur }).catch((e) => console.error('choix non gardé', cle, e));
+  enRoute = Promise.all([enRoute, ecrit]);
+}
+/** Attend que chaque choix soit sur le disque : à faire avant de relancer l'app. */
+export const memoireEcrite = () => enRoute;
 const DELAI_MS = 3000;
 
 /** À appeler avant de charger l'app : ses modules lisent leurs réglages dès leur chargement.
@@ -40,7 +50,7 @@ export async function brancherMemoire(rendre: boolean) {
   Storage.prototype.setItem = function (cle: string, valeur: string) {
     const change = this === localStorage && aGarder(cle) && this.getItem(cle) !== valeur;
     // Le fichier d'abord : un stockage local plein ne doit pas faire perdre le choix.
-    if (change) noter(cle, String(valeur));
+    if (change) { noter(cle, String(valeur)); if (SUIVIS[cle]) noterFait('reglage', SUIVIS[cle]); }
     setItem.call(this, cle, valeur);
   };
   Storage.prototype.removeItem = function (cle: string) {

@@ -104,7 +104,7 @@ pub fn lire_preuves(j: &Journal, version: &str) -> Preuves {
 pub fn garder_preuves(j: &Journal, version: &str, p: &Preuves) {
     let json = serde_json::to_string(p).expect("preuves sérialisables");
     if let Err(e) = j.ecrire_meta(&cle(version), &json) {
-        eprintln!("contrôle après patch : {e}");
+        crate::signaler!("contrôle après patch : {e}");
     }
 }
 
@@ -155,6 +155,12 @@ fn relever(j: &Journal, installe: Build, en_cours: bool) -> Result<Faits, journa
         vus,
         avant: avant.into_iter().map(|(genre, _)| genre).collect(),
     })
+}
+
+/// La version du jeu posée dans ce dossier.
+pub fn version_installee(dossier: &Path) -> Option<String> {
+    let json = std::fs::read_to_string(dossier.join("build_manifest.id")).ok()?;
+    lire_manifeste(&json).map(|b| b.version)
 }
 
 fn lire(p: &Partage) -> Result<Faits, String> {
