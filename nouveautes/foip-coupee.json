@@ -1,0 +1,17 @@
+{
+  "id": "foip-coupee",
+  "titre": "FOIP et suivi de la tête laissés comme tu les as mis",
+  "resume": "Le Copilote ne rallume plus la FOIP ni le suivi de la tête. Deux interrupteurs les activent ou les coupent.",
+  "etapes": [
+    "Coupe la FOIP dans Paramètres › Webcam et tête, jeu fermé.",
+    "Clique « Préparer et lancer » dans Lancement.",
+    "En jeu, la FOIP doit être restée coupée."
+  ],
+  "pr": 51,
+  "idee": null,
+  "entre_le": "2026-12-27",
+  "version_test": null,
+  "publie_dans": "0.12.0",
+  "confirme_le": null,
+  "corriger": null
+}

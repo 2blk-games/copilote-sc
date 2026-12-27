@@ -1,13 +1,5 @@
 # Journal des versions
 
-## À paraître
-
-Rien n'est encore validé en jeu pour cette version.
-
-- Ton personnage : l'hologramme À pied montre celui que tu as enregistré dans l'éditeur du jeu, avec son teint, ses yeux, ses cheveux, sa barbe, son maquillage et ses tatouages, habillé de l'armure que tu portes. Enregistre-le de nouveau dans le jeu et l'hologramme suit.
-- Ton personnage, au choix : « Montrer le visage » ôte le casque de l'hologramme seulement. Dans Paramètres, choisis un autre personnage enregistré ou celui du jeu. L'app retient ces choix.
-- Tant que le jeu n'a pas dit ce que tu portes, ton personnage apparaît en combinaison au lieu d'une armure d'exemple.
-
 ## 0.12.0 · Lancement en un clic, Graphismes, voix, entraide, téléphone, Trading suivi et Missions
 
 Validée pour le jeu : 5.0.0 par tests et en images. Presque rien n'a encore été essayé en jeu : dis ce qui cloche.

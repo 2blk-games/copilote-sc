@@ -1,0 +1,17 @@
+{
+  "id": "versions-test",
+  "titre": "Versions de test à part",
+  "resume": "Les nouveautés arrivent d'abord dans une version de test, reçue seulement par qui la demande. Les autres gardent la version publique, où n'entre que ce qui a été essayé et confirmé.",
+  "etapes": [
+    "Ouvre Paramètres › Versions : « Recevoir les versions de test » doit être coché.",
+    "Quand une bulle annonce une nouvelle version de test, clique « Mettre à jour » : l'app se relance dans le nouvel essai.",
+    "Clique « Revenir à la version publique », puis recoche la case pour reprendre les essais."
+  ],
+  "pr": null,
+  "idee": null,
+  "entre_le": "2026-12-27",
+  "version_test": null,
+  "publie_dans": null,
+  "confirme_le": null,
+  "corriger": null
+}

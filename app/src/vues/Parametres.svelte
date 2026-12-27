@@ -1,7 +1,7 @@
 <script lang="ts">
   // Paramètres, et assistant du premier lancement (même écran, guidé).
   import { onMount } from 'svelte';
-  import VersionApp from '../composants/VersionApp.svelte';
+  import Versions from './Versions.svelte';
   import { open } from '@tauri-apps/plugin-dialog';
   import { Alerte, Pastille } from '@copilote/ui';
   import { api, type Config, type InfoDossierJeu } from '../lib/api';
@@ -22,7 +22,7 @@
   import Voix from './Voix.svelte';
 
   let { assistant = false, ontermine }: { assistant?: boolean; ontermine: () => void } = $props();
-  const VUES = [{ id: 'reglages', nom: 'Réglages' }, { id: 'voix', nom: 'Voix' }, { id: 'visage', nom: 'Webcam et tête' }, { id: 'telephone', nom: 'Téléphone' }, { id: 'traduction', nom: 'Traduction du jeu' }, { id: 'controle', nom: 'Après une mise à jour' }];
+  const VUES = [{ id: 'reglages', nom: 'Réglages' }, { id: 'voix', nom: 'Voix' }, { id: 'visage', nom: 'Webcam et tête' }, { id: 'telephone', nom: 'Téléphone' }, { id: 'traduction', nom: 'Traduction du jeu' }, { id: 'controle', nom: 'Après une mise à jour' }, { id: 'versions', nom: 'Versions' }];
   const vues = $derived(VUES.filter((v) => disponible(v.id)));
   const vue = $derived(assistant ? 'reglages' : (vues.find((v) => v.id === nav.vues.parametres)?.id ?? 'reglages'));
 
@@ -119,6 +119,8 @@
   <Voix />
 {:else if vue === 'controle'}
   <Controle />
+{:else if vue === 'versions'}
+  <Versions />
 {:else}
 {#if assistant}
   <p class="intro">Trois réglages et c'est prêt. Rien ne quitte ton PC : l'app lit les fichiers du jeu et la télémétrie locale, et garde tout dans une base sur ton disque.</p>
@@ -184,7 +186,6 @@
 </div>
 <div>
 {#if !assistant}
-<VersionApp />
 <section>
   <h2>Ce que tu utilises</h2>
   {#each OUTILS as o (o.id)}

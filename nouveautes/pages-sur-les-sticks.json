@@ -1,0 +1,17 @@
+{
+  "id": "pages-sur-les-sticks",
+  "titre": "Pages du Copilote sur les boutons des sticks",
+  "resume": "Trading, Minage, Hangar, Plans, Missions et la Carte s'ouvrent sur le jeu depuis un bouton libre de tes sticks.",
+  "etapes": [
+    "Tiens Modif (sous ton petit doigt gauche) et appuie sur le bouton 17 du stick droit : Trading s'ouvre, le même geste le referme.",
+    "Modif + molette crantée doit faire défiler les pages.",
+    "Page ouverte, vérifie que le vaisseau répond encore à tes sticks."
+  ],
+  "pr": 53,
+  "idee": null,
+  "entre_le": "2026-12-27",
+  "version_test": null,
+  "publie_dans": "0.12.0",
+  "confirme_le": null,
+  "corriger": null
+}
