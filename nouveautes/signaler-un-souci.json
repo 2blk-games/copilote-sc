@@ -1,0 +1,18 @@
+{
+  "id": "signaler-un-souci",
+  "titre": "Signaler un souci",
+  "resume": "Quand quelque chose cloche, le Copilote prépare un petit fichier avec sa version, ses dernières minutes et ses erreurs, sans ton pseudo ni relevé du jeu. Tu le relis, puis tu décides à qui le donner.",
+  "etapes": [
+    "En jeu, appuie sur Alt + Arrêt défil : le jeu reste devant. Si ton HUD est allumé, il dit « Souci noté ».",
+    "Reviens au Copilote : une bulle « Souci noté » t'attend. Clique « Raconter ».",
+    "Écris une phrase, puis regarde le texte à droite : ton pseudo et ton nom Windows ne doivent pas y être.",
+    "Clique « Enregistrer le rapport » : le fichier s'ouvre dans le Bloc-notes et dit la même chose."
+  ],
+  "pr": null,
+  "idee": "signaler-un-souci",
+  "entre_le": "2026-12-27",
+  "version_test": null,
+  "publie_dans": null,
+  "confirme_le": null,
+  "corriger": null
+}

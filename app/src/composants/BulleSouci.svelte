@@ -9,7 +9,8 @@
   const heure = (t: number) => new Date(t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
   function raconter() {
     if (b?.genre === 'note') soucis.choisi = b.id;
-    fermerBulle();
+    // Une panne n'est oubliée qu'une fois le rapport fait : l'écran doit encore pouvoir la lire.
+    soucis.bulle = null;
     aller('souci');
   }
 </script>

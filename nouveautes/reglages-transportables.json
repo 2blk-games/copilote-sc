@@ -1,0 +1,19 @@
+{
+  "id": "reglages-transportables",
+  "titre": "Exporter et importer ses réglages",
+  "resume": "Tes réglages du Copilote tiennent dans un fichier, pour un autre PC ou pour un proche. À l'import, tu vois chaque changement avant d'accepter, et tu peux revenir en arrière.",
+  "etapes": [
+    "Ouvre Paramètres › Sauvegarde, choisis « Pour moi, sur un autre PC » et clique « Enregistrer le fichier ».",
+    "Change deux réglages, par exemple la place du HUD et un écran du menu dans Fonctions.",
+    "Reviens dans Sauvegarde, clique « Choisir un fichier » et prends le fichier : tes deux changements doivent être listés.",
+    "Clique « Appliquer et relancer le Copilote » : l'app se rouvre avec les réglages du fichier.",
+    "Dans Sauvegarde, « Remettre mes réglages d'avant et relancer » te rend les autres."
+  ],
+  "pr": null,
+  "idee": "reglages-transportables",
+  "entre_le": "2026-12-27",
+  "version_test": null,
+  "publie_dans": null,
+  "confirme_le": null,
+  "corriger": null
+}

@@ -61,8 +61,10 @@ export function oublierSouci(id: string) {
   garder();
 }
 
+export const oublierPanne = () => void api.souciOublierPanne().catch((e) => console.error('panne', e));
+
 export function fermerBulle() {
-  if (soucis.bulle?.genre === 'panne') void api.souciOublierPanne().catch((e) => console.error('panne', e));
+  if (soucis.bulle?.genre === 'panne') oublierPanne();
   soucis.bulle = null;
 }
 

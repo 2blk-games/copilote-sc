@@ -7,7 +7,7 @@
   import { nomRaccourci, toucheRaccourci } from '../lib/raccourcis';
   import { adresseSignalement, PARTIES, rediger, type Partie } from '../lib/rapport';
   import { reglages } from '../lib/reglages.svelte';
-  import { maintenant, oublierSouci, reunir, soucis, type Fond } from '../lib/souci.svelte';
+  import { maintenant, oublierPanne, oublierSouci, reunir, soucis, type Fond } from '../lib/souci.svelte';
 
   const present = maintenant();
   let recit = $state('');
@@ -50,8 +50,8 @@
       mot = { ton: 'danger', texte: String(e) };
     } finally { encours = false; }
   }
-  const enregistrer = () => faire(async () => { const f = await api.souciEnregistrer(brut!); return f && `Rapport enregistré : ${f}`; });
-  const copier = () => faire(async () => { await api.souciCopier(brut!); return 'Rapport copié.'; });
+  const enregistrer = () => faire(async () => { const f = await api.souciEnregistrer(brut!); if (f) oublierPanne(); return f && `Rapport enregistré : ${f}`; });
+  const copier = () => faire(async () => { await api.souciCopier(brut!); oublierPanne(); return 'Rapport copié.'; });
   const github = () => faire(async () => { await openUrl(adresseSignalement(fond!.version, await api.souciNettoyer(recit))); return null; });
 </script>
 
