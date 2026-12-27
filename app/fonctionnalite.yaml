@@ -403,6 +403,29 @@
     donnees: [commandes.json, suivi_visage.json]
   tests: [app/tests/lancement.test.ts, app/src-tauri/src/lancement.rs, app/src-tauri/src/hidhide.rs]
   notes: "ADR 0017 et 0036 : aucune étape n'écrit dans les fichiers du jeu, chacune peut être laissée de côté (tests et images le 27/12). Options de Joystick Gremlin (R14.3, R15, 16.2) et sortie de HidHideCLI relevées dans leur code source, pas sur un PC. Vu chez Nate le 23/12 (essai 167) : HidHide, vJoy, commandes et lanceur lus correctement ; faux « 2 sticks sur 3 » corrigé ensuite, revérifié par tests. À vérifier : ouverture de Gremlin par l'app et essai en bougeant les sticks."
+- id: lancement.versions_outils
+  nom: Version de Joystick Gremlin et de HidHide, et avis sur la suivante (un lien, jamais d'installation)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-27
+  verifie_par: [tests]
+  depend_de:
+    donnees: [outils-joystick.json]
+  tests: [app/tests/versionsOutils.test.ts, app/src-tauri/src/versions_outils.rs]
+  notes: "ADR 0038. Tests et images le 27/12. Le version.json de la R15 a été lu sur un vrai PC ; la sortie de HidHideCLI --version vient de son code source. À vérifier sous Windows : version de HidHide affichée, réponse de GitHub depuis l'app installée."
+- id: app.couleur_marque
+  nom: Couleur d'accent selon la marque du vaisseau, coupée d'origine
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-27
+  verifie_par: [tests]
+  depend_de:
+    telemetrie: [vehicle.state.name]
+    donnees: [patchs/5.0.0/equipement.json]
+  tests: [app/tests/couleurs.test.ts]
+  notes: "ADR 0039. Tests (chaque vaisseau du paquet a sa marque, contraste, écart avec les couleurs d'état) et images le 27/12. À vérifier en jeu : changement en montant dans un vaisseau et retour en descendant."
 - id: app.outils_du_joueur
   nom: Choix du premier démarrage (joysticks, webcam, voix) qui retire de l'app ce qui ne sert pas au joueur
   cycle: experimental

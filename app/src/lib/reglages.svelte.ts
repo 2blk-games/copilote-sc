@@ -28,10 +28,12 @@ export interface Reglages {
   /** Écrans retirés du menu. */
   horsMenu: string[];
   /** Ce que l'app fait d'elle-même, chacun débrayable. */
-  auto: { /** Chercher une nouvelle version à l'ouverture. */ maj: boolean; /** Se contrôler après une mise à jour du jeu. */ controle: boolean; /** Prendre les raccourcis clavier à Windows. */ raccourcis: boolean };
+  auto: { /** Chercher une nouvelle version à l'ouverture. */ maj: boolean; /** Se contrôler après une mise à jour du jeu. */ controle: boolean; /** Prendre les raccourcis clavier à Windows. */ raccourcis: boolean; /** Chercher les nouvelles versions de Joystick Gremlin et de HidHide. */ outils: boolean };
+  /** Couleur d'accent : `glacier` (d'origine), `vaisseau` (suit la marque du vaisseau), ou le code d'une marque, gardé tout le temps. */
+  couleur: string;
 }
 
-const DEFAUT: Reglages = { ongletAuto: true, masques: {}, hud: { actif: false, ancre: 'haut-droite', marge: 32, forme: 'complet' }, raccourcis: {}, boutons: DEFAUT_BOUTONS, outils: { sticks: null, webcam: null, voix: null }, horsMenu: [], auto: { maj: true, controle: true, raccourcis: true }, versionsTest: null };
+const DEFAUT: Reglages = { ongletAuto: true, masques: {}, hud: { actif: false, ancre: 'haut-droite', marge: 32, forme: 'complet' }, raccourcis: {}, boutons: DEFAUT_BOUTONS, outils: { sticks: null, webcam: null, voix: null }, horsMenu: [], auto: { maj: true, controle: true, raccourcis: true, outils: true }, couleur: 'glacier', versionsTest: null };
 
 function lire(): Reglages {
   try {

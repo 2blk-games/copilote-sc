@@ -161,7 +161,7 @@
   .totaux { display: flex; gap: var(--e-5); flex-wrap: wrap; padding: var(--e-2) 0; border-block: 1px solid var(--c-trait); }
   ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--e-2); }
   li { display: flex; flex-direction: column; gap: 4px; padding: 9px 11px; border-radius: var(--r-moyen); background: var(--c-voile); }
-  li.prochain { background: var(--c-accent-fond); box-shadow: inset 0 0 0 1px rgba(127, 208, 255, 0.45); }
+  li.prochain { background: var(--c-accent-fond); box-shadow: inset 0 0 0 1px rgba(var(--rvb-accent), 0.45); }
   .arret { display: flex; align-items: center; gap: var(--e-3); }
   .arret strong { color: var(--c-texte-fort); font-size: var(--t-titre); font-weight: 600; }
   .arret button { margin-left: auto; }

@@ -80,6 +80,7 @@
       {@render ligne('Raccourcis clavier pendant le jeu', 'Les touches se changent une par une dans Réglages.', reglages.auto.raccourcis, (oui) => { reglages.auto.raccourcis = oui; enregistrer(); void appliquerRaccourcis(); })}
       {#if utilise(reglages.outils, 'sticks')}
         {@render ligne('Pages sur les boutons des sticks', 'Le Copilote lit les boutons que ton jeu n\'utilise pas.', reglages.boutons.actif, (oui) => { reglages.boutons.actif = oui; enregistrer(); })}
+        {@render ligne('Suivre les versions de Joystick Gremlin et de HidHide', 'Une fois par jour, sur GitHub, quand tu ouvres Lancement. Un avis et un lien, rien ne s\'installe.', reglages.auto.outils, (oui) => { reglages.auto.outils = oui; enregistrer(); })}
       {/if}
       {#if config}
         {@render ligne('Fabriquer les modèles 3D', 'Une fois par vaisseau ou par tenue, en fond, à partir de ton jeu. Demande StarBreaker.', !config.modelesSurDemande, (oui) => regler({ modelesSurDemande: !oui }))}

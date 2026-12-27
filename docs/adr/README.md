@@ -41,3 +41,5 @@ Modèle : Contexte, Décision, Conséquences, Statut (proposée, acceptée, remp
 | [0034](0034-reperes-et-entraide-sans-serveur.md) | Repères et entraide : position exacte par /showlocation tapé par le joueur, rotation des astres défaite, partage par un code texte sans serveur ni télémétrie | Acceptée |
 | [0036](0036-tout-est-facultatif-et-retenu.md) | Chaque fonction, écran et étape de lancement se coupe ; choix gardés dans un fichier à part ; aucune écriture dans les fichiers du jeu sans un clic | Acceptée |
 | [0037](0037-version-de-test-et-version-publique.md) | Deux canaux de mise à jour pour une seule app : versions de test numérotées par la CI, version publique réservée à ce que Nate a confirmé ; une fiche par nouveauté | Acceptée |
+| [0038](0038-versions-de-gremlin-et-de-hidhide.md) | Joystick Gremlin et HidHide : version installée, version publiée et avis tiré de nos notes ; un lien, jamais d'installation | Acceptée |
+| [0039](0039-couleur-selon-la-marque.md) | L'accent de l'app peut suivre la marque du vaisseau, coupé d'origine ; les couleurs d'état ne changent jamais | Acceptée |

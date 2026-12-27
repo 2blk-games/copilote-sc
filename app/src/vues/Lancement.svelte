@@ -73,6 +73,7 @@
             <span class={['rond', tourne ? 'tourne' : c ? TONS[c.statut] : 'eteint']}>{#if c?.statut === 'pret' && !tourne}<Icone nom="fait" taille={14} />{:else if !tourne}{i + 1}{/if}</span>
             <span class="quoi">
               <b>{e.nom}</b>
+              {#if e.signal?.() && !saute}<span class="c-ton-accent signal">{e.signal()}</span>{/if}
               <span class="resume">{tourne ? 'Vérification…' : saute ? 'Laissée de côté' : (c?.resume ?? '')}</span>
             </span>
             <span class={['c-mot', c && !tourne ? `c-ton-${TONS[c.statut]}` : '']}>{c && !tourne ? MOTS[c.statut] : ''}</span>
@@ -145,7 +146,7 @@
   }
   .etape:hover { background: var(--plaque); box-shadow: inset 0 0 0 1px var(--c-trait-fort); }
   .etape.saute .quoi b { color: var(--c-texte-doux); font-weight: 500; }
-  .etape.choisie { background: linear-gradient(180deg, rgba(127, 208, 255, 0.16), rgba(127, 208, 255, 0.07)); box-shadow: inset 0 0 0 1.5px var(--c-accent); }
+  .etape.choisie { background: linear-gradient(180deg, rgba(var(--rvb-accent), 0.16), rgba(var(--rvb-accent), 0.07)); box-shadow: inset 0 0 0 1.5px var(--c-accent); }
   .quoi { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
   .quoi b { font-size: var(--t-titre); font-weight: 600; font-stretch: var(--etroit); color: var(--c-texte-fort); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .quoi .resume { color: var(--c-texte-doux); overflow-wrap: anywhere; }

@@ -408,9 +408,9 @@
 
 <style>
   /* Les couleurs de la carte, reprises de l'identité « Verrière » (les noms des variables datent de l'ancienne). */
-  .carte { --ivoire: #eaf2ff; --sourdine: #93a4bf; --laiton: #7fd0ff; --vdg: #7fd0ff; --lichen: #6fe3b0; --doux: cubic-bezier(0.2, 0.8, 0.2, 1);
+  .carte { --ivoire: #eaf2ff; --sourdine: #93a4bf; --laiton: var(--c-accent); --vdg: var(--c-accent); --lichen: #6fe3b0; --doux: cubic-bezier(0.2, 0.8, 0.2, 1);
     container-type: size; position: relative; width: 100%; height: 100%; overflow: hidden; color-scheme: dark; color: var(--ivoire);
-    background: radial-gradient(900px 620px at 12% -8%, rgba(127, 208, 255, 0.1), transparent 70%), #060a15;
+    background: radial-gradient(900px 620px at 12% -8%, rgba(var(--rvb-accent), 0.1), transparent 70%), #060a15;
     font: 400 16px/1.45 'Archivo Variable', system-ui, sans-serif; }
   .carte :global(*) { box-sizing: border-box; }
   .carte [hidden] { display: none; }
@@ -465,7 +465,7 @@
   .note { padding: 0 6px 8px; font-size: 15px; line-height: 1.35; color: var(--sourdine); }
   .resultats li button { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; column-gap: 12px; width: 100%; min-height: 54px; padding: 7px 10px; border: 0; border-radius: 6px; background: none; text-align: left; }
   .resultats li button:hover { background: rgba(140, 185, 255, 0.07); }
-  .resultats li button[aria-current='true'] { background: rgba(127, 208, 255, 0.15); }
+  .resultats li button[aria-current='true'] { background: rgba(var(--rvb-accent), 0.15); }
   .resultats svg { width: 20px; height: 20px; stroke-width: 1.1; color: var(--sourdine); }
   .resultats b { display: block; font-weight: 500; line-height: 1.2; }
   .resultats small { display: block; font-size: 14px; line-height: 1.25; color: var(--sourdine); }
@@ -498,7 +498,7 @@
   .ici { margin-top: 12px; color: var(--vdg); }
   .aller { display: block; width: 100%; min-height: 52px; margin-top: 18px; border: 0; border-radius: 8px; background: var(--laiton); color: #04121e; font-stretch: 84%; font-weight: 700; font-size: 20px; transition: background-color 0.2s; }
   .aller:hover { background: #a8e0ff; }
-  .aller.on { background: rgba(127, 208, 255, 0.16); color: var(--laiton); }
+  .aller.on { background: rgba(var(--rvb-accent), 0.16); color: var(--laiton); }
   .fiche > .lien { display: block; margin-top: 4px; }
   .texte { margin-top: 10px; color: #cfdbee; text-wrap: pretty; }
   .court { display: -webkit-box; -webkit-line-clamp: 4; line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
@@ -523,7 +523,7 @@
   .etapes small { display: block; margin-top: 2px; font-size: 14px; color: var(--sourdine); }
   .jeu { margin-top: 16px; padding: 14px 16px; border-radius: 6px; background: rgba(140, 185, 255, 0.05); font-size: 15.5px; line-height: 1.35; }
 
-  .voix { position: absolute; left: 24px; bottom: 24px; width: 336px; display: grid; grid-template-columns: 30px 1fr; gap: 4px 14px; padding: 16px 20px; border-radius: 8px; background: linear-gradient(180deg, #13304af2, #0e2238f2); box-shadow: inset 0 0 0 1px rgba(127, 208, 255, 0.28), 0 18px 40px rgba(0, 0, 0, 0.32); }
+  .voix { position: absolute; left: 24px; bottom: 24px; width: 336px; display: grid; grid-template-columns: 30px 1fr; gap: 4px 14px; padding: 16px 20px; border-radius: 8px; background: linear-gradient(180deg, #13304af2, #0e2238f2); box-shadow: inset 0 0 0 1px rgba(var(--rvb-accent), 0.28), 0 18px 40px rgba(0, 0, 0, 0.32); }
   .voix p { line-height: 1.4; }
   .voix button { grid-column: 2; justify-self: start; min-height: 36px; padding: 0; border: 0; background: none; color: var(--vdg); font-weight: 600; }
   .voix button:hover { color: #a8e0ff; }

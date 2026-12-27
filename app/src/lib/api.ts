@@ -104,6 +104,8 @@ export interface EtatCommandes {
 export interface ProfilGremlin { nom: string; chemin: string; modifieMs: number; sticks: string[]; modes: string[] }
 export interface EtatGremlin {
   exe: string | null;
+  /** null : illisible (avant la 14.3). */
+  version: string | null;
   lance: boolean;
   /** Dernier profil ouvert par Joystick Gremlin. */
   charge: string | null;
@@ -112,7 +114,9 @@ export interface EtatGremlin {
   profils: ProfilGremlin[];
 }
 export interface AppareilHid { cle: string; nom: string; vjoy: boolean; cache: boolean; visible: boolean | null }
-export interface EtatHidHide { installe: boolean; actif: boolean; inverse: boolean; applis: string[]; appareils: AppareilHid[]; erreur: string | null }
+/** Dernière version publiée d'un outil de joystick, lue sur GitHub. */
+export interface Publication { outil: string; etiquette: string; publieeLe: string }
+export interface EtatHidHide { installe: boolean; version: string | null; actif: boolean; inverse: boolean; applis: string[]; appareils: AppareilHid[]; erreur: string | null }
 export interface EtatJeu { lance: boolean; lanceur: string | null; lanceurOuvert: boolean; lanceurVisible: boolean }
 export interface Manette { index: number; vjoy: boolean; axes: number[]; boutons: number; chapeau: number }
 
@@ -296,6 +300,8 @@ export const api = {
   lancementManettes: (relire: boolean) => invoke<Manette[]>('lancement_manettes', { relire }),
   lancementJeu: () => invoke<EtatJeu>('lancement_jeu'),
   lancementOuvrirLanceur: () => invoke<void>('lancement_ouvrir_lanceur'),
+  /** Une demande à GitHub par outil ; rien du joueur n'est envoyé. */
+  versionsOutils: () => invoke<Publication[]>('versions_outils'),
   actionsJeu: () => invoke<ActionJeu[]>('actions_jeu'),
   /** Une action par appui du joueur, jamais automatiquement (licence du SDK). */
   declencherAction: (nom: string, maintienMs?: number) =>

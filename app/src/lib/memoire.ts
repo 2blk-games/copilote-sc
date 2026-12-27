@@ -4,7 +4,7 @@
 import { invoke } from './pont';
 
 /** Ce qui se retrouve tout seul : prix et listes d'UEX, mot du HUD. Inutile de le garder deux fois. */
-const PASSAGERS = new Set(['copilote.data', 'copilote.hist', 'copilote.guid', 'copilote.ships', 'copilote.ships.at', 'copilote.voix.hud']);
+const PASSAGERS = new Set(['copilote.data', 'copilote.hist', 'copilote.guid', 'copilote.ships', 'copilote.ships.at', 'copilote.voix.hud', 'copilote.outils.versions.v1']);
 export const aGarder = (cle: string) => cle.startsWith('copilote.') && !PASSAGERS.has(cle);
 
 export interface Reprise { rendre: [string, string][]; noter: [string, string][] }

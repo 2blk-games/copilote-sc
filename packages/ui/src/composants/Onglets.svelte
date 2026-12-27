@@ -56,7 +56,7 @@
   .segments button:last-child { border-radius: 0 var(--r-moyen) var(--r-moyen) 0; }
   .segments button:only-child { border-radius: var(--r-moyen); }
   .segments button:hover:not(.actif) { background: var(--c-voile); color: var(--c-texte-fort); }
-  .segments button.actif { position: relative; z-index: 1; background: linear-gradient(180deg, rgba(127, 208, 255, 0.07), rgba(127, 208, 255, 0.2)); box-shadow: inset 0 0 0 1px rgba(127, 208, 255, 0.5), inset 0 -2px 0 var(--c-accent); color: var(--c-texte-fort); font-weight: 600; }
+  .segments button.actif { position: relative; z-index: 1; background: linear-gradient(180deg, rgba(var(--rvb-accent), 0.07), rgba(var(--rvb-accent), 0.2)); box-shadow: inset 0 0 0 1px rgba(var(--rvb-accent), 0.5), inset 0 -2px 0 var(--c-accent); color: var(--c-texte-fort); font-weight: 600; }
 
   .onglets { flex-wrap: nowrap; align-self: stretch; }
   .onglets button {
@@ -73,6 +73,6 @@
     text-transform: uppercase;
   }
   .onglets button:hover:not(.actif) { background: transparent; box-shadow: none; color: var(--c-texte-fort); }
-  .onglets button.actif { color: var(--c-texte-fort); background: linear-gradient(180deg, rgba(127, 208, 255, 0), rgba(127, 208, 255, 0.14)); }
+  .onglets button.actif { color: var(--c-texte-fort); background: linear-gradient(180deg, rgba(var(--rvb-accent), 0), rgba(var(--rvb-accent), 0.14)); }
   .onglets button.actif::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--c-accent); box-shadow: 0 0 10px var(--c-accent); }
 </style>

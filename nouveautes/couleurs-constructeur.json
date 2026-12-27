@@ -1,0 +1,18 @@
+{
+  "id": "couleurs-constructeur",
+  "titre": "La couleur de l'app suit ton vaisseau",
+  "resume": "Le bleu de l'app peut prendre une teinte par marque de vaisseau. C'est coupé au départ, et tu peux aussi garder une couleur tout le temps. Les alertes gardent leurs couleurs.",
+  "etapes": [
+    "Dans Paramètres › Réglages, clique plusieurs couleurs sous « Couleur de l'app » : tout l'écran doit changer aussitôt.",
+    "Coche « Suivre la marque du vaisseau où je monte », puis monte dans un vaisseau en jeu : la couleur doit changer.",
+    "Descends du vaisseau : le bleu d'origine doit revenir après quelques secondes.",
+    "Si tu utilises le HUD ou le téléphone, vérifie qu'ils prennent la même couleur."
+  ],
+  "pr": null,
+  "idee": "couleurs-constructeur",
+  "entre_le": "2026-12-27",
+  "version_test": null,
+  "publie_dans": null,
+  "confirme_le": null,
+  "corriger": null
+}

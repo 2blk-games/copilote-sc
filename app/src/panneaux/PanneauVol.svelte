@@ -176,7 +176,7 @@
   .vario::after { content: ''; position: absolute; left: 50%; top: -3px; width: 1px; height: 11px; background: var(--c-texte-doux); }
   .vario i { position: absolute; top: 0; bottom: 0; border-radius: 3px; transition: width 250ms linear; }
   .vario i.monte { left: 50%; background: linear-gradient(90deg, rgba(111, 227, 176, 0.3), var(--c-ok)); }
-  .vario i.descend { right: 50%; background: linear-gradient(270deg, rgba(127, 208, 255, 0.3), var(--c-accent)); }
+  .vario i.descend { right: 50%; background: linear-gradient(270deg, rgba(var(--rvb-accent), 0.3), var(--c-accent)); }
 
   /* Ruban de cap */
   .cap { margin: 0 -6px; border-radius: var(--r-petit); background: var(--c-creux); overflow: hidden;
