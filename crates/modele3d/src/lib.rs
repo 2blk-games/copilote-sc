@@ -8,6 +8,7 @@
 use serde_json::{json, Value};
 
 mod habits;
+mod personnage;
 mod systemes;
 pub use habits::habiller;
 

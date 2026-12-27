@@ -1,7 +1,7 @@
 // La tenue portée, sur les vraies fiches du patch : une armure moyenne, un casque léger, une combinaison.
 import { describe, expect, it } from 'vitest';
 import type { PiecePortee } from '@copilote/domaine';
-import { alerteAvant, alerteSurPlace, bilanTenue, cleTenue, ficheDe, releverTemperature, verdict, type PaquetArmurerie, type PaquetClimats } from '../src';
+import { alerteAvant, alerteSurPlace, bilanTenue, cleTenue, ficheDe, piecesMontrees, releverTemperature, verdict, type PaquetArmurerie, type PaquetClimats } from '../src';
 import armurerieJson from '../../../donnees/patchs/5.0.0/armurerie.json';
 import climatsJson from '../../../donnees/patchs/5.0.0/climats.json';
 
@@ -21,6 +21,10 @@ describe('tenue portée', () => {
   it('retrouve la fiche d\'une couleur, et rien pour une classe inconnue', () => {
     expect(TENUE.every((p) => ficheDe(armurerie, p.classe))).toBe(true);
     expect(ficheDe(armurerie, 'nouvelle_armure_01')).toBeNull();
+    // Visage découvert : le casque sort de l'hologramme, pas du reste. Rien à montrer : une combinaison.
+    expect(cleTenue(piecesMontrees(TENUE, false))).toBe(cleTenue(TENUE));
+    expect(piecesMontrees(TENUE, true)).toEqual(TENUE.filter((p) => p.emplacement !== 'casque'));
+    expect(cleTenue(piecesMontrees(null, false))).toBe('rsi_odyssey_undersuit_01_01_01');
     expect(cleTenue(TENUE.slice(0, 2))).toBe('outlaw_legacy_armor_light_helmet_01_04_04+cds_combat_medium_core_04_01_01');
   });
   it('la plage est celle de la zone la plus fragile, ici la tête ; le sac ne compte pas', () => {

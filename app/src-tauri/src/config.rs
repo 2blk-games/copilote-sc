@@ -35,6 +35,11 @@ pub struct Config {
     /// Sticks que l'écran Lancement cache au jeu (`VID_xxxx&PID_xxxx`). None = ceux du profil
     /// Joystick Gremlin.
     pub sticks_caches: Option<Vec<String>>,
+    /// Le personnage de l'hologramme : un fichier de l'éditeur du jeu (`Moi.chf`), ou `jeu` pour celui que le
+    /// jeu donne. None = le dernier enregistré.
+    pub personnage: Option<String>,
+    /// L'hologramme montre le visage même quand le casque est mis.
+    pub visage_decouvert: bool,
 }
 
 impl Config {
