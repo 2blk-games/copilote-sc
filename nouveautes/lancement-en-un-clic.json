@@ -1,0 +1,17 @@
+{
+  "id": "lancement-en-un-clic",
+  "titre": "Lancement en un clic",
+  "resume": "« Préparer et lancer » vérifie tes sticks, HidHide, Joystick Gremlin, la webcam et le lien avec le jeu, puis ouvre le lanceur RSI.",
+  "etapes": [
+    "Ouvre l'écran Lancement et clique « Préparer et lancer ».",
+    "Le lanceur RSI doit s'ouvrir à la fin.",
+    "Dans le jeu, tes sticks doivent répondre avec le bon profil."
+  ],
+  "pr": 35,
+  "idee": null,
+  "entre_le": "2026-12-27",
+  "version_test": null,
+  "publie_dans": "0.12.0",
+  "confirme_le": null,
+  "corriger": null
+}

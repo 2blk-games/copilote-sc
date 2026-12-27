@@ -27,9 +27,11 @@ export interface Reglages {
   horsMenu: string[];
   /** Ce que l'app fait d'elle-même, chacun débrayable. */
   auto: { /** Chercher une nouvelle version à l'ouverture. */ maj: boolean; /** Se contrôler après une mise à jour du jeu. */ controle: boolean; /** Prendre les raccourcis clavier à Windows. */ raccourcis: boolean };
+  /** Recevoir les versions de test (ADR 0037). null = jamais choisi : oui dans une version de test, non sinon. */
+  versionsTest: boolean | null;
 }
 
-const DEFAUT: Reglages = { ongletAuto: true, masques: {}, hud: { actif: false, ancre: 'haut-droite', marge: 32, forme: 'complet' }, raccourcis: {}, boutons: DEFAUT_BOUTONS, outils: { sticks: null, webcam: null, voix: null }, horsMenu: [], auto: { maj: true, controle: true, raccourcis: true } };
+const DEFAUT: Reglages = { ongletAuto: true, masques: {}, hud: { actif: false, ancre: 'haut-droite', marge: 32, forme: 'complet' }, raccourcis: {}, boutons: DEFAUT_BOUTONS, outils: { sticks: null, webcam: null, voix: null }, horsMenu: [], auto: { maj: true, controle: true, raccourcis: true }, versionsTest: null };
 
 function lire(): Reglages {
   try {

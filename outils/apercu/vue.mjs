@@ -22,7 +22,7 @@ const VUES_PLANS = { plans: 'Plans', wikelo: 'Wikelo', chasse: 'Ma chasse', rang
 const VUES_HANGAR = { equipement: 'Équipement', armes: 'Armes', quantique: 'Quantique', comparer: 'Comparer', marche: 'Acheter, louer', flotte: 'Ma flotte', 'armes-pied': 'Armes à pied', armures: 'Armures', soins: 'Soins', vivres: 'Vivres' };
 const VUES_TRADING = { routes: 'Routes', livraisons: 'Livraisons', loi: 'Loi', journal: 'Carnet de ventes', doc: 'Méthode' };
 const VUES_MINAGE = { casse: 'Casse de roche', pied: 'À pied et au ROC' };
-const VUES_PARAMETRES = { reglages: 'Réglages', fonctions: 'Fonctions', voix: 'Voix', visage: 'Webcam et tête', telephone: 'Téléphone', traduction: 'Traduction du jeu', controle: 'Après une mise à jour' };
+const VUES_PARAMETRES = { reglages: 'Réglages', fonctions: 'Fonctions', voix: 'Voix', visage: 'Webcam et tête', telephone: 'Téléphone', traduction: 'Traduction du jeu', controle: 'Après une mise à jour', versions: 'Versions' };
 const VUES_GRAPHISMES = { reglages: 'Réglages', mesures: 'Mesures', outils: 'Aller plus loin' };
 const VUES_SESSION = { bilan: 'Bilan', partage: 'Partage', minuteurs: 'Minuteurs', tournee: 'Tournée', affaires: 'Mes affaires', entraide: 'Entraide', depart: 'Avant de partir', journal: 'Journal' };
 
@@ -59,6 +59,7 @@ const TOURNEE = [
   ['#/commandes', 'croisiere', { clic: ['Gauche', 'css=[data-commande="gachette"] .titre'] }],
   ['#/palette', 'croisiere'], ['#/palette', 'croisiere', { texte: 'daymar' }], ['#/palette', 'croisiere', { texte: 'où miner de la laranite' }],
   ...['sans', 'avec', 'erreur', 'plafond', 'lent'].map((ia) => ['#/palette', 'croisiere', { ia, texte: 'par où commencer le minage en solo ?', clic: ia === 'sans' || ia === 'plafond' ? [] : ["Demander à l'IA"] }]),
+  ['#/parametres/versions', 'vide'], ['#/parametres/versions', 'vide', { maj: '0.13.0-essai.320' }],
   ['#/parametres', 'croisiere', { ia: 'avec', hud: 'complet' }],
 ];
 const HUDS = [['croisiere', {}], ['croisiere', { trajet: true }], ['croisiere', { entraide: true }], ['croisiere', { session: true }], ['quantum', { session: true }], ['combat', {}], ['missile', {}], ['pied', {}], ['vide', { session: true }], ['menu', { session: true }]];

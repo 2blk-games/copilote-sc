@@ -1,0 +1,17 @@
+{
+  "id": "trading-suivi",
+  "titre": "Trading suivi et soute case par case",
+  "resume": "Une route se prend et se suit jusqu'à la vente. La soute se dessine avec les vraies caisses, et le carnet garde le prévu et l'obtenu.",
+  "etapes": [
+    "Dans Trading, prends une route et achète la cargaison.",
+    "La soute doit se dessiner avec les bonnes caisses.",
+    "Vends : le carnet doit montrer le gain obtenu à côté du gain prévu."
+  ],
+  "pr": 46,
+  "idee": null,
+  "entre_le": "2026-12-27",
+  "version_test": null,
+  "publie_dans": "0.12.0",
+  "confirme_le": null,
+  "corriger": null
+}

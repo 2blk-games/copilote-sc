@@ -16,13 +16,10 @@
 <section aria-label="Version de l'app">
   <h2>Version</h2>
   <p class="numero">
-    <span class="c-n2">{version.numero || '?'}</span>
+    <span class="c-n2">{version.numero.split('-')[0] || '?'}</span>
     <Pastille ton={c.canal === 'publiee' ? 'ok' : c.canal === 'essai' ? 'attention' : 'neutre'}>{nomCanal(c)}</Pastille>
   </p>
   {#if origine}<p class="doux">{origine}.</p>{/if}
-  {#if c.canal === 'essai'}
-    <p class="doux">Un installeur d'essai ne vient pas par la mise à jour automatique : pour en changer, installe le suivant par-dessus. Son numéro est celui de la préversion sur GitHub.</p>
-  {/if}
   <p class={{ etat: true, 'c-ton-accent': e.genre === 'disponible', 'c-ton-attention': e.genre === 'injoignable' }} role="status">
     {phraseMaj(c, e)}{#if e.genre === 'a_jour'}{' '}<span class="doux">Vérifié à {heure(e.vuLe)}.</span>{/if}
   </p>

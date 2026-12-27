@@ -231,7 +231,7 @@ Point d’attention : la page Subliminal du preset SOL-R 2 indique encore la ver
 
 ## Règles CIG à respecter
 
-Le SDK est sous la licence « Star Citizen Developer Terms » : usage gratuit et non commercial, ce qui colle à une app perso. Ses sections 4 et 5 deviennent des règles de conception ([LICENSE](https://github.com/cig-oss/starcitizen-sdk/blob/main/LICENSE)).
+Le SDK est sous la licence « Star Citizen Developer Terms » : usage gratuit et non commercial, ce qui colle à une app perso. Ses sections 4 et 5 deviennent des règles de conception ([LICENSE](https://github.com/cig-oss/starcitizen-sdk/blob/main/LICENSE)). Ses sections 1, 3 et 4 demandent aussi de joindre la licence à chaque exemplaire et de dire, avant l'installation, ce que fait l'app, ses limites, ses données et un contact : c'est la page montrée par l'installeur ([ADR 0038](adr/0038-licence-et-notice-avant-installation.md)).
 
 - **Le joueur déclenche chaque action.** Un bouton de l’app peut envoyer une action au jeu, mais une mise à jour automatique de l’affichage ne doit jamais en déclencher. Donc : aucune automatisation, aucune macro, aucun bot.
 - **La télémétrie reste sur ton PC.** Pas d’envoi vers un serveur, pas de base en ligne de type Supabase pour ces données. La base SQLite locale est conforme ; les appels sortants vers UEX ou le Wiki ne contiennent que des requêtes de prix et de données publiques.
@@ -510,6 +510,8 @@ Aussi consulté : [Quantum Wake](https://github.com/peans99/QuantumWake), README
 
 ### Mises à jour (v0.6, 22 décembre 2026)
 
-L'app se met à jour depuis les versions GitHub du dépôt (ADR 0010) : `tauri-plugin-updater` lit `releases/latest/download/latest.json` au lancement et propose la version, signée par la clé du dépôt. Un commit `[version]` publie ; `[installeur]` reste une préversion de test. Composant : `app/src/composants/MiseAJour.svelte` ; script de publication : `outils/versions/publier.ps1`.
+L'app se met à jour depuis les versions GitHub du dépôt (ADR 0010) : `tauri-plugin-updater` lit `releases/latest/download/latest.json` au lancement et propose la version, signée par la clé du dépôt. Un commit `[version]` publie ; `[installeur]` reste un installeur isolé. Composant : `app/src/composants/MiseAJour.svelte` ; script de publication : `outils/versions/publier.ps1`.
 
 L'app dit quelle version elle est (ADR 0021) : le numéro reste affiché en bas du menu avec son état (« à jour », « mise à jour », « essai 150 »), et Paramètres détaille l'origine. Le numéro vient de Tauri ; l'origine (version publiée ou installeur d'essai, numéro du passage de CI, commit, date) est écrite à la compilation par `vite.config.ts` à partir de `COPILOTE_CANAL`, posé par la CI. `app/src/lib/version.svelte.ts` porte l'état partagé par le menu, la bulle et Paramètres.
+
+Version de test et version publique (ADR 0037) : `[essai]` construit `<prochaine>-essai.<n>` et l'annonce sur l'adresse fixe `releases/download/canal-essai/latest.json`. `app/src-tauri/src/versions.rs` lit une adresse ou les deux selon le choix du joueur, rend la plus récente, et garde une copie des données au premier passage en test. Les fiches `nouveautes/*.json` sont écrites dans l'app à la compilation ; Paramètres › Versions (`app/src/vues/Versions.svelte`) liste ce qui reste à essayer.

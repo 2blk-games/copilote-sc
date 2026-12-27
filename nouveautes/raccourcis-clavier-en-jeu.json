@@ -1,0 +1,17 @@
+{
+  "id": "raccourcis-clavier-en-jeu",
+  "titre": "Raccourcis clavier pendant le jeu",
+  "resume": "Alt + Inser met le Copilote devant le jeu, Alt + Suppr affiche ou cache le HUD.",
+  "etapes": [
+    "En jeu, appuie sur Alt + Inser : le Copilote passe devant.",
+    "Appuie encore : tu reviens au jeu.",
+    "Appuie sur Alt + Suppr : le HUD apparaît."
+  ],
+  "pr": 48,
+  "idee": null,
+  "entre_le": "2026-12-27",
+  "version_test": null,
+  "publie_dans": "0.12.0",
+  "confirme_le": null,
+  "corriger": null
+}

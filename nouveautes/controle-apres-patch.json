@@ -1,0 +1,16 @@
+{
+  "id": "controle-apres-patch",
+  "titre": "Contrôle après une mise à jour du jeu",
+  "resume": "Après chaque mise à jour de Star Citizen, le Copilote vérifie seul que ses composants répondent encore.",
+  "etapes": [
+    "Ouvre Paramètres › Après une mise à jour et lis le résultat.",
+    "Joue une partie, puis regarde si la colonne « En jouant » s'est remplie."
+  ],
+  "pr": 42,
+  "idee": null,
+  "entre_le": "2026-12-27",
+  "version_test": null,
+  "publie_dans": "0.12.0",
+  "confirme_le": null,
+  "corriger": null
+}

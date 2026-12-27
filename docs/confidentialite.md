@@ -40,3 +40,7 @@ Copilote SC est une app personnelle et locale. Cette page dit ce qu'elle lit, ce
 ## Actions vers le jeu
 
 Désactivées par défaut. Une fois activées, une action n'est envoyée que sur un clic, une touche ou une phrase du joueur (bouton tenu, une action par phrase), sur le PC ou sur un téléphone relié, jamais automatiquement.
+
+## Contact
+
+Aide et questions de confidentialité : les signalements du dépôt, https://github.com/2blk-games/copilote-sc/issues. Ce texte est repris, en court, dans la page montrée avant l'installation (`app/src-tauri/licences/A-LIRE-ET-LICENCE.txt`, ADR 0038).
