@@ -12,6 +12,7 @@ mod hologrammes;
 mod hud;
 mod ia_app;
 mod lancement;
+mod memoire;
 mod modele_stick;
 mod moteur;
 mod position;
@@ -73,8 +74,15 @@ fn vue_config(p: &Partage) -> VueConfig {
 }
 
 #[tauri::command]
-fn enregistrer_config(app: tauri::AppHandle, p: Etat, config: Config) -> Result<(), String> {
+fn enregistrer_config(app: tauri::AppHandle, p: Etat, mut config: Config) -> Result<(), String> {
     let masquer_captures = config.masquer_captures;
+    {
+        // Le personnage se règle tout de suite, par `regler_personnage` : l'écran Paramètres, ouvert depuis
+        // un moment, n'y remet pas l'ancien choix.
+        let c = p.config.lock().unwrap();
+        config.personnage.clone_from(&c.personnage);
+        config.visage_decouvert = c.visage_decouvert;
+    }
     config
         .ecrire(&p.fichier_config)
         .map_err(|e| e.to_string())?;
@@ -180,6 +188,44 @@ async fn lire_scan() -> Result<Option<scanner::Scan>, String> {
 fn hologrammes_index(p: Etat) -> Option<serde_json::Value> {
     let f = p.dossier_donnees().join("hologrammes").join("index.json");
     serde_json::from_str(&std::fs::read_to_string(f).ok()?).ok()
+}
+
+/// Les personnages enregistrés dans l'éditeur du jeu, et celui que l'hologramme montre.
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct VuePersonnages {
+    liste: Vec<hologrammes::Personnage>,
+    /// Un fichier de la liste, `jeu`, ou null : le dernier enregistré.
+    choix: Option<String>,
+    visage_decouvert: bool,
+    /// Comparée à celle d'une tenue de l'index : différente, son modèle est à refaire.
+    empreinte: String,
+}
+
+#[tauri::command]
+fn personnages(p: Etat) -> VuePersonnages {
+    let c = p.config.lock().unwrap().clone();
+    let jeu = c.dossier_jeu.unwrap_or_default();
+    VuePersonnages {
+        empreinte: hologrammes::empreinte(&jeu, c.personnage.as_deref()),
+        liste: hologrammes::personnages(&jeu),
+        choix: c.personnage,
+        visage_decouvert: c.visage_decouvert,
+    }
+}
+
+/// Retient le personnage de l'hologramme. Le moteur refait le modèle en fond.
+#[tauri::command]
+fn regler_personnage(p: Etat, choix: Option<String>, visage_decouvert: bool) -> Result<(), String> {
+    let mut c = p.config.lock().unwrap();
+    let neuf = Config {
+        personnage: choix,
+        visage_decouvert,
+        ..c.clone()
+    };
+    neuf.ecrire(&p.fichier_config).map_err(|e| e.to_string())?;
+    *c = neuf;
+    Ok(())
 }
 
 /// Génère l'hologramme d'un objet du jeu (arme, armure, composant) à la demande du joueur, comme pour
@@ -539,6 +585,8 @@ pub fn run() {
             blessure_soignee,
             lire_config,
             enregistrer_config,
+            memoire::lire_preferences,
+            memoire::garder_preference,
             detecter_jeu,
             inspecter_dossier_jeu,
             activer_telemetrie_user_cfg,
@@ -581,6 +629,8 @@ pub fn run() {
             ecrire_profil_commandes,
             lire_scan,
             hologrammes_index,
+            personnages,
+            regler_personnage,
             generer_hologramme,
             hologramme,
             modele_stick::modele_stick_present,
@@ -647,6 +697,7 @@ pub fn run() {
             let dossier_conf = app.path().app_config_dir()?;
             let dossier_app = app.path().app_data_dir()?;
             let fichier_config = dossier_conf.join("config.json");
+            app.manage(memoire::Memoire::ouvrir(&dossier_conf));
             let config = Config::lire(&fichier_config);
             versions::garder_avant_essai(
                 &app.package_info().version.to_string(),
@@ -739,6 +790,7 @@ mod tests {
             "ia_demander",
             "ia_enregistrer_cle",
             "enregistrer_config",
+            "garder_preference",
             "ecrire_profil_commandes",
             "declencher_action",
             "copier_texte",

@@ -9,6 +9,7 @@
   import { lisible } from '../lib/journal';
   import { enregistrer, reglages } from '../lib/reglages.svelte';
   import { carnet, enregistrerCarnet, nouvelId } from '../lib/session.svelte';
+  import { commandesActives } from '../lib/voix-reglages.svelte';
   import { suivreTouches } from '../lib/touchesJeu.svelte';
 
   let { evenements }: { evenements: Ev[] } = $props();
@@ -73,7 +74,7 @@
           {const touche = $derived(p.bon === false ? toucheDepart(p.id) : null)}
           <li class={['vu', p.bon === null ? 'inconnu' : p.bon ? 'bon' : 'souci']}>
             <span class="etat" role="img" aria-label={p.bon === null ? 'Inconnu' : p.bon ? 'Bon' : 'À voir'}>{#if p.bon}<Icone nom="fait" />{:else if p.bon === false}<Icone nom="alerte" />{:else}–{/if}</span>
-            <span class="quoi">{titre(p)}{#if p.bon === null}<small>{p.attente ?? 'le jeu ne le dit pas pour ce vaisseau'}</small>{:else if p.bon === false && p.dire}<small>à la voix : « {p.dire} »</small>{/if}</span>
+            <span class="quoi">{titre(p)}{#if p.bon === null}<small>{p.attente ?? 'le jeu ne le dit pas pour ce vaisseau'}</small>{:else if p.bon === false && p.dire && commandesActives()}<small>à la voix : « {p.dire} »</small>{/if}</span>
             {#if touche}<kbd title={touche.long}>{touche.court}</kbd>{:else if p.bon === false && sansTouche(p.id)}<span class="c-legende" title="Tu peux en poser une dans les options du jeu, ou passer par le menu d'interaction">aucune touche posée</span>{/if}
           </li>
         {:else}

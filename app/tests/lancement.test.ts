@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import type { AppareilHid, EtatGremlin, EtatHidHide, Manette } from '../src/lib/api';
 import { constatCommandes, constatEssai, constatGremlin, constatHidHide, constatJeu, constatSticks, memeChemin, Mouvements, sticksACacher } from '../src/lancement/constats';
@@ -53,12 +54,12 @@ describe('séquence de lancement', () => {
     await derouler([etape('a', 1, 'pret'), e], { attendre, suivre: () => {} });
     expect(e.preparer).toHaveBeenCalledOnce();
   });
-  it('ne touche pas aux réglages du jeu sans clic', async () => {
-    const e = etape('visage', 60, 'a_faire', { surClicSeulement: true });
-    await derouler([e], { attendre, auto: true, suivre: () => {} });
-    expect(e.preparer).not.toHaveBeenCalled();
-    await derouler([e], { attendre, suivre: () => {} });
-    expect(e.preparer).toHaveBeenCalledOnce();
+  it('n\'écrit jamais dans les fichiers du jeu en préparant', async () => {
+    // Une étape qui règle le jeu l'offre en correction, jamais dans `preparer` : sinon chaque lancement déferait
+    // ce que le joueur a coupé dans le jeu (la FOIP le 26/12, puis la télémétrie).
+    const source = readFileSync(new URL('../src/lancement/etapes.ts', import.meta.url), 'utf8');
+    const prepare = [...source.matchAll(/preparer: (.*)/g)].map((m) => m[1]);
+    expect(prepare).toEqual(['() => l.masquer(true),', '() => l.ouvrirGremlin(),', '() => api.lancementOuvrirLanceur(),']);
   });
 });
 

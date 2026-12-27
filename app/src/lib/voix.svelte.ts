@@ -7,7 +7,7 @@ import { annonceDepart, suivreDepart } from './depart.svelte';
 import { etat, horloge } from './etat.svelte';
 import { ecouter } from './pont';
 import { PHRASES_FIXES, type Entendu } from './voix-execution';
-import { voix } from './voix-reglages.svelte';
+import { annoncesActives, commandesActives, voix } from './voix-reglages.svelte';
 
 export interface Appareil { id: string; nom: string }
 
@@ -35,8 +35,8 @@ export const ecran = $state({ ouvert: false });
 
 const modelePresent = (id: string) => !!moteur.vue?.moteur && !!moteur.vue.modeles.find((m) => m.id === id)?.present;
 const partie = $derived(etat.contexte !== null || etat.connexions?.telemetrie === 'connectee');
-const veutParler = $derived((voix.active || voix.commandes.actives) && voix.moteur === 'naturelle' && modelePresent('voix') && (partie || ecran.ouvert));
-const veutEcouter = $derived(modelePresent('ecoute') && ((voix.commandes.actives && partie) || ecran.ouvert));
+const veutParler = $derived((annoncesActives() || commandesActives()) && voix.moteur === 'naturelle' && modelePresent('voix') && (partie || ecran.ouvert));
+const veutEcouter = $derived(modelePresent('ecoute') && ((commandesActives() && partie) || ecran.ouvert));
 
 export async function relireVoix() {
   try {
@@ -151,7 +151,7 @@ const selon = (p: Phrase) => (voix.phrases === 'completes' ? p.complet : p.court
 /** Une annonce calculée ailleurs dans l'app (minuteur, essai de graphismes) : suit les réglages du joueur. */
 export function annoncer(id: string, phrase: string) {
   const a = TOUTES_ANNONCES.find((x) => x.id === id);
-  if (voix.active && (!a || seDit(a, voix))) dire(phrase);
+  if (annoncesActives() && (!a || seDit(a, voix))) dire(phrase);
 }
 
 // --- Écouter le jeu et le moteur ------------------------------------------------------------------
@@ -202,11 +202,11 @@ let relance = $state(0);
 function preparer() {
   if (!moteur.voixPrete) return;
   const textes = new Set<string>();
-  if (voix.commandes.actives) {
+  if (commandesActives()) {
     PHRASES_FIXES.forEach((p) => textes.add(p));
     if (voix.commandes.reponse === 'verifiee') COMMANDES.forEach((c) => c.fait && textes.add(c.fait));
   }
-  if (voix.active) for (const a of TOUTES_ANNONCES) if (seDit(a, voix)) phrasesToutesFaites(a).forEach((p) => textes.add(selon(p)));
+  if (annoncesActives()) for (const a of TOUTES_ANNONCES) if (seDit(a, voix)) phrasesToutesFaites(a).forEach((p) => textes.add(selon(p)));
   void ordre({ op: 'preparer', textes: [...textes], timbre: voix.timbre, vitesse: voix.vitesse });
 }
 
@@ -229,13 +229,13 @@ export async function demarrerVoix() {
       else if (moteur.ecoutePrete) { moteur.ecoutePrete = false; void ordre({ op: 'decharger', quoi: 'ecoute' }); }
     });
     $effect(() => {
-      void [voix.timbre, voix.vitesse, voix.phrases, voix.niveau, voix.active, voix.commandes.actives, voix.commandes.reponse, JSON.stringify(voix.choix)];
+      void [voix.timbre, voix.vitesse, voix.phrases, voix.niveau, annoncesActives(), commandesActives(), voix.commandes.reponse, JSON.stringify(voix.choix)];
       // Le temps que le joueur finisse de bouger son curseur.
       const t = setTimeout(preparer, 1500);
       return () => clearTimeout(t);
     });
     $effect(() => {
-      if (!voix.active) return;
+      if (!annoncesActives()) return;
       const dites = veilleur.relever($state.snapshot(etat) as typeof etat, horloge.maintenant, voix, [...annoncesTenue(), annonceDepart()]);
       // Un danger d'abord, puis une hauteur : ils coupent le reste, qui se dit ensuite.
       dites.sort((a, b) => Number(b.danger) - Number(a.danger) || Number(b.direct) - Number(a.direct));

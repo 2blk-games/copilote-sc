@@ -5,14 +5,13 @@ import { api } from './api';
 import { etat } from './etat.svelte';
 import { aller } from './navigation.svelte';
 import { ecouter } from './pont';
-import { raccourcisPoses } from './raccourcis';
-import { basculerHud } from './raccourcis.svelte';
+import { basculerHud, raccourcisVoulus } from './raccourcis.svelte';
 import { reglages } from './reglages.svelte';
 import { carnet } from './session.svelte';
 import { bip, chargerModele, dire, ecran, moteur, ordre, repeter, surEntendu, taire, veilleur } from './voix.svelte';
 import { comprendre, executer, reponse, type Entendu } from './voix-execution';
 import { direAuHud } from './voix-hud';
-import { enregistrerVoix, voix } from './voix-reglages.svelte';
+import { annoncesActives, commandesActives, enregistrerVoix, voix } from './voix-reglages.svelte';
 
 const ACTIONS: Record<string, string> = paquet.commandes;
 const mots = $derived(vocabulaire(voix.commandes.choix, voix.commandes.phrases));
@@ -128,7 +127,7 @@ function dansLApp(id: string) {
   if (id === 'hud') { void basculerHud(); return; }
   if (id === 'parle_moins' || id === 'parle_plus') {
     const i = NIVEAUX.indexOf(voix.niveau) + (id === 'parle_plus' ? 1 : -1);
-    if (!voix.active) { dire('Mes annonces sont coupées.'); return; }
+    if (!annoncesActives()) { dire('Mes annonces sont coupées.'); return; }
     if (i < 0) { dire('Je ne dis déjà que les dangers.'); return; }
     if (i > 2) { dire('Je dis déjà tout.'); return; }
     voix.niveau = NIVEAUX[i];
@@ -143,9 +142,9 @@ function dansLApp(id: string) {
 
 /** La touche du clavier, relue quand elle ou les raccourcis changent. */
 export async function reglerTouche() {
-  const touche = voix.commandes.actives ? voix.commandes.touche || null : null;
+  const touche = commandesActives() ? voix.commandes.touche || null : null;
   try {
-    await api.voixTouche(touche, raccourcisPoses(reglages.raccourcis).map((r) => r.touche));
+    await api.voixTouche(touche, raccourcisVoulus().map((r) => r.touche));
   } catch (e) {
     moteur.erreur = String(e);
   }
@@ -155,7 +154,7 @@ export async function reglerTouche() {
 export async function demarrerCommandes() {
   surEntendu((x) => void traiter(x), () => { if (ecoute.phase !== 'repos') ecoute.phase = 'calcul'; });
   await ecouter<{ id: string; bas: boolean }>('bouton-tenu', ({ id, bas }) => {
-    if (id !== 'parler' || !voix.commandes.actives) return;
+    if (id !== 'parler' || !commandesActives()) return;
     // Dans l'écran de réglage, avec le clavier : c'est un essai.
     if (bas) void commencer(ecran.ouvert && document.hasFocus());
     else void finir();
@@ -163,7 +162,7 @@ export async function demarrerCommandes() {
   $effect.root(() => {
     $effect(() => { if (moteur.micro && ecoute.phase === 'ouverture') ecoute.phase = 'ecoute'; });
     $effect(() => {
-      void [voix.commandes.actives, voix.commandes.touche, JSON.stringify(reglages.raccourcis)];
+      void [commandesActives(), voix.commandes.touche, JSON.stringify(raccourcisVoulus())];
       void reglerTouche();
     });
   });

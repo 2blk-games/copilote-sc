@@ -1,15 +1,15 @@
 <script lang="ts">
   // Prévient quand le jeu a été mis à jour, et quand quelque chose ne répond plus depuis (ADR 0025).
-  import { onMount } from 'svelte';
   import { controle } from '../lib/controle.svelte';
   import { aller, nav } from '../lib/navigation.svelte';
+  import { reglages } from '../lib/reglages.svelte';
   import { majTrouvee, version } from '../lib/version.svelte';
 
-  onMount(() => controle.guetter());
+  $effect(() => (reglages.auto.controle ? controle.guetter() : undefined));
   // Une seule bulle à la fois : la mise à jour du Copilote passe devant, elle peut être le remède.
   const occupee = $derived(!!majTrouvee() && !version.bulleFermee);
   const surPlace = $derived(nav.module === 'parametres' && nav.vues.parametres === 'controle');
-  const a = $derived(occupee || surPlace ? null : controle.annonce);
+  const a = $derived(occupee || surPlace || !reglages.auto.controle ? null : controle.annonce);
   function voir(cle: string) { controle.fermer(cle); aller('controle'); }
 </script>
 

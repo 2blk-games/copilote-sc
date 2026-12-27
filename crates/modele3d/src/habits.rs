@@ -16,6 +16,7 @@ use std::path::{Path, PathBuf};
 use image::{imageops, Rgb, RgbImage, RgbaImage};
 use serde_json::{json, Value};
 
+use crate::personnage::{self as corps, Couleur};
 use crate::{ecrire, Sortie, Source};
 
 /// Côté maximal d'une image fabriquée.
@@ -31,9 +32,34 @@ struct Atelier {
     /// Les images reprises telles quelles, partagées entre les pièces d'un même vêtement.
     deja: HashMap<String, usize>,
     lues: HashMap<String, RgbaImage>,
+    /// La couleur des mèches du personnage, pour l'ombre qu'elles laissent sur la peau.
+    chevelure: Option<Couleur>,
+    barbe: Option<Couleur>,
 }
 
-fn lineaire(x: u8) -> f32 {
+/// Les cheveux d'une matière : mélanine, teinte et teinture choisies par le joueur.
+fn pigments(m: &Value) -> corps::Cheveux {
+    let teinture = || {
+        Some(corps::Teinture {
+            quantite: nombre(m, "DyeAmount")?,
+            couleur: regle(m, "DyeColor")?,
+            variation: nombre(m, "DyePigmentVariation").unwrap_or(0.),
+            depart: nombre(m, "DyeShift").unwrap_or(0.),
+            fondu: nombre(m, "DyeFadeout").unwrap_or(0.),
+        })
+    };
+    let coloree = option(m, "HAIR_COAT") || !option(m, "NO_BAKED_DATA");
+    corps::Cheveux {
+        dose: nombre(m, "BaseMelanin").unwrap_or(0.8),
+        rousse: nombre(m, "BaseMelaninRedness").unwrap_or(0.),
+        variation: nombre(m, "BaseMelaninVariation").unwrap_or(0.),
+        teinte: regle(m, "BaseTintColor").unwrap_or([1.; 3]),
+        numerotes: option(m, "CARD_ID_MAP"),
+        teinture: coloree.then(teinture).flatten(),
+    }
+}
+
+pub(crate) fn lineaire(x: u8) -> f32 {
     let x = f32::from(x) / 255.;
     if x <= 0.040_45 {
         x / 12.92
@@ -86,6 +112,29 @@ fn reglage(liste: &Value, nom: &str) -> Option<f32> {
         .parse()
         .ok()
 }
+/// Un réglage du shader : un nombre, ou une couleur « r,g,b ».
+fn regle<const N: usize>(m: &Value, nom: &str) -> Option<[f32; N]> {
+    let v = m["authored_public_params"]
+        .as_array()?
+        .iter()
+        .find(|a| a["name"] == nom)?["value"]
+        .as_str()?;
+    let mut l = v.split(',').map(|x| x.trim().parse().ok());
+    let mut r = [0.; N];
+    for x in &mut r {
+        *x = l.next()??;
+    }
+    Some(r)
+}
+fn nombre(m: &Value, nom: &str) -> Option<f32> {
+    regle::<1>(m, nom).map(|[x]| x)
+}
+/// Une option du shader, cochée dans la matière.
+fn option(m: &Value, nom: &str) -> bool {
+    m["decoded_feature_flags"]["tokens"]
+        .as_array()
+        .is_some_and(|l| l.iter().any(|t| t == nom))
+}
 fn trois(v: &Value) -> [f32; 3] {
     std::array::from_fn(|i| v[i].as_f64().unwrap_or(1.) as f32)
 }
@@ -137,22 +186,210 @@ impl Atelier {
         Some(n)
     }
 
-    /// Les cheveux : une seule teinte, découpée par l'image des mèches.
-    fn meches(&mut self, chemin: &str, teinte: [f32; 3]) -> Option<usize> {
-        let cle = format!("{chemin}#{teinte:?}");
-        if let Some(i) = self.deja.get(&cle) {
-            return Some(*i);
+    /// Une image du jeu en couleurs linéaires ; `donnees` : elle porte des mesures, pas des couleurs.
+    fn carte(&mut self, m: &Value, slot: &str, donnees: bool) -> Option<image::Rgba32FImage> {
+        Some(corps::lire(self.lire(place(m, slot)?)?, donnees))
+    }
+
+    /// La peau : la photo du visage, au teint du joueur, avec ses taches, son tatouage et son maquillage.
+    fn peau(&mut self, m: &Value) -> Option<usize> {
+        let photo = self.carte(m, "TexSlot1", false)?;
+        let cases = |nom: &str| {
+            Some(corps::Cases {
+                nombre: [
+                    nombre(m, &format!("{nom}NumTilesU"))?,
+                    nombre(m, &format!("{nom}NumTilesV"))?,
+                ],
+                decalage: [
+                    nombre(m, &format!("{nom}OffsetU"))?,
+                    nombre(m, &format!("{nom}OffsetV"))?,
+                ],
+            })
+        };
+        let teint = option(m, "TONE_ADJUSTMENT")
+            .then(|| {
+                Some(corps::Teint {
+                    voulu: regle(m, "FinalSkinTone")?,
+                    photo: regle(m, "SourceAverageColor")?,
+                    detail: nombre(m, "SourceDetail")?,
+                })
+            })
+            .flatten();
+        let masque = self.carte(m, "TexSlot7", true);
+        let retouches = option(m, "CUSTOMISATION_ADVANCED");
+        let reglage_de = |nom: &str| nombre(m, nom).unwrap_or(0.);
+        let taches = corps::Taches([
+            [reglage_de("FrecklesOpacity"), reglage_de("FrecklesAmount")],
+            [reglage_de("SunSpotsOpacity"), reglage_de("SunSpotsAmount")],
+        ]);
+        // Sans l'une de ses deux images, une tache n'est pas dessinée.
+        let taches = (retouches && taches.visibles())
+            .then(|| {
+                Some((
+                    taches,
+                    self.carte(m, "TexSlot5", true)?,
+                    self.carte(m, "TexSlot10", true)?,
+                ))
+            })
+            .flatten();
+        let tatouage = retouches
+            .then(|| {
+                let t = corps::Tatouage {
+                    cases: cases("Tattoo")?,
+                    rotation: reglage_de("TattooHueRotation"),
+                    age: reglage_de("TattooAge"),
+                    miroir: reglage_de("TattooMirror") as i32,
+                };
+                Some((t, self.carte(m, "TexSlot9", false)?))
+            })
+            .flatten();
+        let mut maquillages = Vec::new();
+        for n in (1..=3).filter(|_| retouches) {
+            let nom = format!("Makeup{n}");
+            let couleur = |c: &str| regle::<3>(m, &format!("{nom}Diffuse{c}"));
+            let opacite = |c: &str| nombre(m, &format!("{nom}Opacity{c}"));
+            let (Some(cases), Some(motif)) = (
+                cases(&nom),
+                self.carte(m, &format!("TexSlot{}", 12 + n), true),
+            ) else {
+                continue;
+            };
+            let (Some(r), Some(g), Some(b)) = (couleur("R"), couleur("G"), couleur("B")) else {
+                continue;
+            };
+            maquillages.push((
+                corps::Maquillage {
+                    cases,
+                    creux: reglage_de(&format!("{nom}CavityWeight")),
+                    opacite: ["R", "G", "B"].map(|c| opacite(c).unwrap_or(1.)),
+                    couleurs: [r, g, b],
+                },
+                motif,
+            ));
         }
-        let [r, g, b] = teinte.map(srgb);
-        let mut i = self.lire(chemin)?.clone();
+        let creux = self.carte(m, "TexSlot4", false);
+        let (l, h) = photo.dimensions();
+        let peinte = RgbImage::from_fn(l, h, |x, y| {
+            let uv = [(x as f32 + 0.5) / l as f32, (y as f32 + 0.5) / h as f32];
+            let [r, v, b, _] = photo.get_pixel(x, y).0;
+            let mut c: Couleur = [r, v, b];
+            if let Some(t) = &teint {
+                c = t.poser(c, masque.as_ref().map_or([1.; 4], |m| corps::point(m, uv)));
+            }
+            if let Some((t, masque, numero)) = &taches {
+                c = t.poser(c, corps::point(masque, uv), corps::point(numero, uv));
+            }
+            if let Some((t, motif)) = &tatouage {
+                c = t.poser(c, uv, motif);
+            }
+            for (q, motif) in &maquillages {
+                let creux = creux.as_ref().map_or(1., |i| {
+                    let [r, v, b, _] = corps::point(i, uv);
+                    corps::luminance([r, v, b])
+                });
+                c = q.poser(c, uv, creux, motif);
+            }
+            Rgb(c.map(srgb))
+        });
+        self.jpeg(&peinte, 92)
+    }
+
+    fn oeil(&mut self, m: &Value) -> Option<usize> {
+        let couleur = regle(m, "IrisColor")?;
+        let oeil = self.carte(m, "TexSlot1", false)?;
+        let i = RgbImage::from_fn(oeil.width(), oeil.height(), |x, y| {
+            Rgb(corps::iris(oeil.get_pixel(x, y).0, couleur).map(srgb))
+        });
+        self.jpeg(&i, 95)
+    }
+
+    /// Les cheveux, la barbe et les sourcils : la couleur choisie, découpée par l'image des mèches.
+    /// `longueurs` : à quelle distance de la racine se trouve chaque sommet.
+    fn cheveux(&mut self, m: &Value, longueurs: &[f32]) -> Option<usize> {
+        if option(m, "HAIR_CAP") {
+            return self.crane(m);
+        }
+        let duvet = option(m, "HAIR_COAT");
+        let cheveux = pigments(m);
+        let teinture = cheveux.teinture;
+        // Un modèle n'a qu'une image par matière : la teinture y prend sa part moyenne sur toute la longueur.
+        let part = teinture.map_or(0., |t| match longueurs {
+            _ if duvet => t.part(0.015),
+            [] => t.part(1.),
+            l => l.iter().map(|x| t.part(*x)).sum::<f32>() / l.len() as f32,
+        });
+        let motif = self.carte(m, "TexSlot11", false);
+        let moyen = motif.as_ref().map_or([1.; 4], corps::moyenne);
+        let numeros = cheveux
+            .numerotes
+            .then(|| self.carte(m, "TexSlot4", true))
+            .flatten();
+        let numero_seul = if duvet { 0. } else { 0.5 };
+        // Les mèches n'ont que 256 numéros : leurs couleurs sont calculées d'avance.
+        let couleurs: Vec<[u8; 3]> = (0..=255)
+            .map(|n| {
+                let n = if numeros.is_some() {
+                    n as f32 / 255.
+                } else {
+                    numero_seul
+                };
+                cheveux.couleur(n, moyen, part).map(srgb)
+            })
+            .collect();
+        let gamma = 0.8 / nombre(m, "OpacityMapGamma").unwrap_or(1.).max(0.01);
+        let mut i = self.lire(place(m, "TexSlot1")?)?.clone();
+        let (l, h) = i.dimensions();
+        for (x, y, p) in i.enumerate_pixels_mut() {
+            let numero = numeros.as_ref().map_or(0., |n| {
+                corps::point(
+                    n,
+                    [(x as f32 + 0.5) / l as f32, (y as f32 + 0.5) / h as f32],
+                )[0]
+            });
+            let [r, v, b] = couleurs[usize::from(octet(numero))];
+            let trait_ = f32::from(p.0[0]) / 255.;
+            p.0 = [
+                r,
+                v,
+                b,
+                if duvet {
+                    octet(trait_.powf(gamma))
+                } else {
+                    p.0[0]
+                },
+            ];
+        }
+        self.png(&i)
+    }
+
+    /// L'ombre des cheveux sur le crâne ou de la barbe sur la joue. Son image est en gris : elle prend la couleur
+    /// des cheveux ou de la barbe, sauf si le joueur lui en a donné une.
+    fn crane(&mut self, m: &Value) -> Option<usize> {
+        let mut teinte = regle(m, "BaseTintColor").unwrap_or([1.; 3]);
+        if teinte.iter().all(|t| *t > 0.95) {
+            let barbe = m["submaterial_name"]
+                .as_str()
+                .is_some_and(|n| n.contains("facial"));
+            if let Some(c) = if barbe { self.barbe } else { self.chevelure } {
+                teinte = c;
+            }
+        }
+        let mut i = self.lire(place(m, "TexSlot1")?)?.clone();
+        if i.width() > COTE {
+            i = imageops::thumbnail(&i, COTE, COTE * i.height() / i.width());
+        }
         for p in i.pixels_mut() {
-            p.0 = [r, g, b, p.0[0]];
+            for (c, t) in p.0.iter_mut().zip(teinte) {
+                *c = srgb(lineaire(*c) * t);
+            }
         }
+        self.png(&i)
+    }
+
+    fn png(&mut self, i: &RgbaImage) -> Option<usize> {
         let mut o = Cursor::new(Vec::new());
         i.write_to(&mut o, image::ImageFormat::Png).ok()?;
-        let n = self.ranger(o.into_inner(), "image/png");
-        self.deja.insert(cle, n);
-        Some(n)
+        Some(self.ranger(o.into_inner(), "image/png"))
     }
 
     fn couche(&mut self, l: &Value, cote: u32) -> Couche {
@@ -234,7 +471,7 @@ impl Atelier {
     }
 
     /// Traduit la matière du jeu. None : on garde l'aplat d'origine.
-    fn matiere(&mut self, m: &Value) -> Option<Matiere> {
+    fn matiere(&mut self, m: &Value, longueurs: &[f32]) -> Option<Matiere> {
         let texture = |i: usize| json!({ "index": i });
         let mut r = json!({
             "doubleSided": m["alpha_config"]["two_sided"].as_bool().unwrap_or(false),
@@ -258,31 +495,31 @@ impl Atelier {
                 r["occlusionTexture"] = texture(surface);
             }
             "HumanSkin_V2" => {
-                r["pbrMetallicRoughness"]["baseColorTexture"] =
-                    texture(self.reprise(place(m, "TexSlot1"))?);
+                // Le visage et le corps portent les réglages du joueur ; des dents, par exemple, n'en ont pas.
+                let i = if option(m, "TONE_ADJUSTMENT") || option(m, "CUSTOMISATION_ADVANCED") {
+                    self.peau(m)
+                } else {
+                    self.reprise(place(m, "TexSlot1"))
+                };
+                r["pbrMetallicRoughness"]["baseColorTexture"] = texture(i?);
             }
             "Eye" => {
                 // Les voiles d'ombre et de larmes posés sur l'œil demandent le shader du jeu.
                 if m["submaterial_name"] != "shader_eyeInner" {
                     return Some(cachee);
                 }
-                r["pbrMetallicRoughness"]["baseColorTexture"] =
-                    texture(self.reprise(place(m, "TexSlot1"))?);
+                let i = self
+                    .oeil(m)
+                    .or_else(|| self.reprise(place(m, "TexSlot1")))?;
+                r["pbrMetallicRoughness"]["baseColorTexture"] = texture(i);
                 r["pbrMetallicRoughness"]["roughnessFactor"] = json!(0.2);
                 return Some(r);
             }
             "HairPBR" => {
-                let melanine = reglage(&m["authored_public_params"], "BaseMelanin").unwrap_or(0.8);
-                // Du blond clair au noir, selon la dose de mélanine.
-                let teinte = [0.55, 0.36, 0.17]
-                    .map(|c: f32| c * (1. - melanine.clamp(0., 1.)).powf(1.5) + 0.012);
-                let i = self.meches(place(m, "TexSlot1")?, teinte)?;
+                let i = self.cheveux(m, longueurs)?;
                 r["pbrMetallicRoughness"]["baseColorTexture"] = texture(i);
                 r["doubleSided"] = json!(true);
-                let peau = m["submaterial_name"]
-                    .as_str()
-                    .is_some_and(|n| n.contains("scalp"));
-                if peau {
+                if option(m, "HAIR_CAP") || option(m, "HAIR_COAT") {
                     r["alphaMode"] = json!("BLEND");
                 } else {
                     r["alphaMode"] = json!("MASK");
@@ -340,6 +577,44 @@ fn descriptions(dossier: &Path, profondeur: usize, d: &mut HashMap<String, Value
     }
 }
 
+/// La description d'une matière du modèle. Le visage change de fichier d'un export à l'autre : la fin du nom suffit.
+fn decrite<'a>(d: &'a HashMap<String, Value>, nom: &str) -> Option<&'a Value> {
+    let fin = nom.rfind("_mtl_").map_or("", |i| &nom[i..]);
+    d.get(nom).or_else(|| d.get(fin))
+}
+
+fn rouges(s: &Source, i: usize) -> Vec<f32> {
+    if let Some(l) = s.lecteur::<4>(i) {
+        (0..l.nombre).filter_map(|i| Some(l.lire(i)?[0])).collect()
+    } else if let Some(l) = s.lecteur::<3>(i) {
+        (0..l.nombre).filter_map(|i| Some(l.lire(i)?[0])).collect()
+    } else {
+        Vec::new()
+    }
+}
+
+/// La distance à la racine de chaque sommet, par matière : le jeu la range dans le rouge des sommets des cheveux.
+fn longueurs(s: &Source) -> HashMap<usize, Vec<f32>> {
+    let mut l: HashMap<usize, Vec<f32>> = HashMap::new();
+    for m in s.json["meshes"].as_array().into_iter().flatten() {
+        for p in m["primitives"].as_array().into_iter().flatten() {
+            let (Some(n), Some(c)) = (p["material"].as_u64(), p["attributes"]["COLOR_0"].as_u64())
+            else {
+                continue;
+            };
+            let cheveux = s.json["materials"][n as usize]["name"]
+                .as_str()
+                .is_some_and(|n| n.contains("hair") || n.contains("brows"));
+            if cheveux {
+                l.entry(n as usize)
+                    .or_default()
+                    .extend(rouges(s, c as usize));
+            }
+        }
+    }
+    l
+}
+
 /// Donne à une tenue (`armour export`, `.glb`) les textures de son paquet (`armour export --kind package`).
 pub fn habiller(octets: &[u8], paquet: &Path) -> Result<Vec<u8>, String> {
     let s = Source::lire(octets).ok_or("ce n'est pas un modèle .glb lisible")?;
@@ -348,6 +623,7 @@ pub fn habiller(octets: &[u8], paquet: &Path) -> Result<Vec<u8>, String> {
     if d.is_empty() {
         return Err("aucune matière dans le paquet".into());
     }
+    let longueurs = longueurs(&s);
     let mut json = s.json;
     let mut a = Atelier {
         racine: paquet.to_owned(),
@@ -359,18 +635,35 @@ pub fn habiller(octets: &[u8], paquet: &Path) -> Result<Vec<u8>, String> {
         images: Vec::new(),
         deja: HashMap::new(),
         lues: HashMap::new(),
+        chevelure: None,
+        barbe: None,
     };
     while !a.sortie.bin.len().is_multiple_of(4) {
         a.sortie.bin.push(0);
     }
-    let mut trouvees = 0;
-    for m in json["materials"].as_array_mut().into_iter().flatten() {
+    for m in json["materials"].as_array().into_iter().flatten() {
         let nom = m["name"].as_str().unwrap_or("").to_lowercase();
-        let fin = nom.rfind("_mtl_").map_or("", |i| &nom[i..]);
-        let Some(neuve) = d
-            .get(&nom)
-            .or_else(|| d.get(fin))
-            .and_then(|m| a.matiere(m))
+        let Some(m) = decrite(&d, &nom).filter(|m| option(m, "HAIR_CARDS")) else {
+            continue;
+        };
+        // La racine : ni la teinture des pointes ni l'écart d'une mèche à l'autre.
+        let racine = || Some(pigments(m).couleur(0.5, [1.; 4], 0.));
+        if nom.contains("facial_hair") {
+            a.barbe = a.barbe.or_else(racine);
+        } else if nom.contains("hair") {
+            a.chevelure = a.chevelure.or_else(racine);
+        }
+    }
+    let mut trouvees = 0;
+    for (n, m) in json["materials"]
+        .as_array_mut()
+        .into_iter()
+        .flatten()
+        .enumerate()
+    {
+        let nom = m["name"].as_str().unwrap_or("").to_lowercase();
+        let Some(neuve) = decrite(&d, &nom)
+            .and_then(|m| a.matiere(m, longueurs.get(&n).map_or(&[], Vec::as_slice)))
         else {
             continue;
         };

@@ -19,6 +19,13 @@ Constaté sur son PC (RTX 5070, i9-9900K, 1440p à 144 Hz) : le bilan du 24 déc
 
 Écartés : surcouche de mesure injectée dans le jeu, réglages changés pendant la partie, génération d'images par un outil tiers, mise en commun des mesures entre joueurs (interdite par le SDK, section 5).
 
+## Complément du 27 décembre 2026 (demande de Nate : tout paramétrable, rien d'obligatoire, rien de réécrit, choix gardés)
+
+- **Les aides suivent la carte, pas seulement sa marque.** Chaque aide de `graphismes.json` porte des motifs (`cartes`) : DLSS pour les RTX, Smooth Motion pour les RTX 40 et 50, Fluid Motion Frames selon la génération Radeon, CIG-TSR pour les autres, Intel compris. Un portable qui joue sur sa petite puce est signalé.
+- **Deux conseils de cadence.** Le joueur dit si son écran suit la cadence du jeu (G-SYNC, FreeSync). Sinon, VSync reste et la limite devient un diviseur exact de la fréquence de l'écran.
+- **Choix gardés, jamais imposés.** Le type d'écran, les conseils masqués et les réglages enregistrés depuis l'app restent sur le PC. Si le jeu ou une mise à jour les change, l'app le dit et propose de les reprendre ; elle ne réécrit rien d'elle-même.
+- **ReShade vérifié pas à pas.** L'app lit `ReShade.ini`, `ReShade.log` et le dossier des effets pour dire où en est l'installation. Elle cite la version essayée par des joueurs et celle du site, sans présenter la seconde comme sûre.
+
 ## Conséquences
 
 - À chaque mise à jour du jeu, `atelier/graphismes/comparer_sys_spec.py` dit quels niveaux ont changé dans les fichiers du jeu. Le contrôle après une mise à jour (ADR 0025) demande de rejouer dix minutes pour refaire les mesures.

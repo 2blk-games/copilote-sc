@@ -5,8 +5,8 @@
   import BoutonStick from '../composants/BoutonStick.svelte';
   import { api } from '../lib/api';
   import { reglages } from '../lib/reglages.svelte';
-  import { lireAppui, nomRaccourci, raccourcisPoses } from '../lib/raccourcis';
-  import { appliquerRaccourcis, suspendreRaccourcis } from '../lib/raccourcis.svelte';
+  import { lireAppui, nomRaccourci } from '../lib/raccourcis';
+  import { appliquerRaccourcis, raccourcisVoulus, suspendreRaccourcis } from '../lib/raccourcis.svelte';
   import { commencer, ecoute, finir, reglerTouche } from '../lib/voix-commandes.svelte';
   import { moteur } from '../lib/voix.svelte';
   import { enregistrerVoix, voix } from '../lib/voix-reglages.svelte';
@@ -39,7 +39,7 @@
     if ('refus' in lu) { message = lu.refus; return; }
     // Windows ne dit jamais que Pause est tenue : elle remonte aussitôt.
     if (/(^|\+)(Pause|ScrollLock)$/.test(lu.touche)) { message = 'Cette touche ne peut pas être tenue. Choisis-en une autre.'; return; }
-    if (raccourcisPoses(reglages.raccourcis).some((r) => r.touche === lu.touche)) { message = 'Déjà prise par un raccourci du Copilote.'; return; }
+    if (raccourcisVoulus().some((r) => r.touche === lu.touche)) { message = 'Déjà prise par un raccourci du Copilote.'; return; }
     poser(lu.touche);
   }
 

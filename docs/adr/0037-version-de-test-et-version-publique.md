@@ -14,7 +14,7 @@ Nate essaie l'app en jeu, et la partage avec des proches. Jusqu'ici un installeu
 - **Une fiche par nouveauté**, `nouveautes/<id>.json` : ce que ça change, comment l'essayer, la PR. Le statut se déduit : « à corriger » si `corriger` est rempli, « confirmé » si `confirme_le` est rempli, sinon « en test ». Le patch note des versions de test, la liste de Paramètres › Versions et la section du CHANGELOG en sortent (`outils/versions/nouveautes.mjs`).
 - **Rien de non confirmé ne devient public.** La CI refuse un commit `[version]` s'il porte une nouveauté non confirmée, sauf avec `[sans-essai]`, réservé à une demande expresse de Nate.
 - **Le retour de Nate se donne sur son tableau de bord**, hors de l'app ; le fil qui prépare la version suivante le recopie dans les fiches.
-- **Retour en arrière.** « Revenir à la version publique » installe la version publique même si elle est plus ancienne. Au premier passage du public au test, l'app copie `config.json`, le journal et les réglages de la vue web dans `%APPDATA%\fr.nathan2blk.copilote-sc\avant-essai`.
+- **Retour en arrière.** « Revenir à la version publique » installe la version publique même si elle est plus ancienne. Au premier passage du public au test, l'app copie `config.json`, `preferences.json`, le journal et les réglages de la vue web dans `%APPDATA%\fr.nathan2blk.copilote-sc\avant-essai`.
 
 ## Écarté
 
