@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import type { AppareilHid, EtatGremlin, EtatHidHide, Manette } from '../src/lib/api';
-import { constatCommandes, constatEssai, constatGremlin, constatHidHide, constatJeu, constatSticks, memeChemin, Mouvements, sticksACacher } from '../src/lancement/constats';
+import { constatCommandes, constatEssai, constatGremlin, constatHidHide, constatJeu, constatSticks, memeChemin, Mouvements, sticksACacher, suitDansHidHide } from '../src/lancement/constats';
 import { derouler, preparerEtape, type Constat, type Etape } from '../src/lancement/sequence';
 
 const EXE = 'D:\\Jeux\\Joystick\\joystick_gremlin.exe', A = 'D:\\p\\a.xml', B = 'D:\\p\\b.xml';
@@ -79,6 +79,12 @@ describe('constats', () => {
     expect(c({})).toBe('pret');
     expect(c({ actif: false })).toBe('a_faire');
     expect(c({ applis: [] })).toBe('a_faire');
+    // Nouvelle version dans un autre dossier : l'ancienne seule est autorisée.
+    const ancien = { applis: ['D:\\Jeux\\R15\\joystick_gremlin.exe'] };
+    expect(constatHidHide(hidhide(ancien), gremlin(), ['G', 'D'])).toMatchObject({ statut: 'a_faire', resume: 'Nouveau Joystick Gremlin à autoriser' });
+    expect(suitDansHidHide(hidhide(ancien), gremlin(), ['G', 'D'])).toBe(true);
+    // Rien ne suit tout seul si le joueur ne cachait pas ses sticks, ou n'avait autorisé aucun Gremlin.
+    for (const h of [{ ...ancien, actif: false }, { ...ancien, inverse: true }, { applis: [] }, {}]) expect(suitDansHidHide(hidhide(h), gremlin(), ['G', 'D'])).toBe(false);
     expect(c({ appareils: [app('G', 'a'), app('D', 'b', { cache: false })] })).toBe('a_faire');
     expect(c({ appareils: [app('G', 'a', { visible: true }), app('D', 'b')] })).toBe('attention');
     expect(c({ inverse: true })).toBe('attention');

@@ -3,7 +3,7 @@ import { open } from '@tauri-apps/plugin-dialog';
 import { api, type Config, type EtatGremlin, type EtatHidHide, type EtatJeu, type Manette, type Publication } from '../lib/api';
 import { modifierConfig } from '../lib/config';
 import { reglages } from '../lib/reglages.svelte';
-import { Mouvements, profilChoisi, sticksACacher } from './constats';
+import { Mouvements, profilChoisi, sticksACacher, suitDansHidHide } from './constats';
 import { avisVersion, type AvisVersion, type OutilSuivi } from './versions';
 
 const CLE = 'copilote.lancement.v1';
@@ -66,7 +66,20 @@ class Lancement {
   /** Le joueur montre où est un programme ; l'app le retient. */
   async choisirExe(titre: string, cle: 'gremlinExe' | 'lanceurRsi') {
     const f = await open({ title: titre, filters: [{ name: 'Programme', extensions: ['exe'] }] });
-    if (typeof f === 'string') await this.regler({ [cle]: f });
+    if (typeof f !== 'string') return false;
+    await this.regler({ [cle]: f });
+    return true;
+  }
+  /** Le joueur montre un autre Joystick Gremlin : tout ce qui visait l'ancien suit, sur ce même clic. */
+  async changerGremlin() {
+    const avant = this.gremlin;
+    if (!(await this.choisirExe('Joystick Gremlin', 'gremlinExe'))) return;
+    // L'ancien d'abord fermé : l'app retient celui qui est ouvert, et deux Gremlin se disputeraient les vJoy.
+    if (avant?.lance) await api.lancementFermerGremlin(false);
+    await this.lireGremlin();
+    const h = await this.lireHidHide();
+    if (suitDansHidHide(h, this.gremlin!, this.aCacher)) await this.masquer(true);
+    if (avant?.lance) await this.ouvrirGremlin();
   }
 
   /** L'avis sur la version d'un outil ; null s'il n'est pas installé, ou pas encore lu. */

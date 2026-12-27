@@ -60,7 +60,7 @@ const gremlin: Etape = {
     const c = constatGremlin(await l.lireGremlin(), l.gremlinARelancer);
     if (l.gremlin!.exe) void l.chercherVersions();
     if (l.gremlin!.exe || c.statut === 'absent') return c;
-    return { ...c, corrections: [{ nom: 'Choisir joystick_gremlin.exe', faire: () => l.choisirExe('Joystick Gremlin', 'gremlinExe') }] };
+    return { ...c, corrections: [{ nom: 'Choisir joystick_gremlin.exe', faire: () => l.changerGremlin() }] };
   },
   preparer: () => l.ouvrirGremlin(),
 };
@@ -127,7 +127,7 @@ const jeu: Etape = {
     if (!j.lance) l.jeuARelancer = false;
     const c = constatJeu(j, l.jeuARelancer);
     if (j.lanceurVisible && !j.lance) return { ...c, corrections: [{ nom: 'Remettre le lanceur devant', faire: () => api.lancementOuvrirLanceur() }] };
-    return c.statut === 'probleme' ? { ...c, corrections: [{ nom: 'Choisir RSI Launcher.exe', faire: () => l.choisirExe('Lanceur RSI', 'lanceurRsi') }] } : c;
+    return c.statut === 'probleme' ? { ...c, corrections: [{ nom: 'Choisir RSI Launcher.exe', faire: async () => { await l.choisirExe('Lanceur RSI', 'lanceurRsi'); } }] } : c;
   },
   preparer: () => api.lancementOuvrirLanceur(),
 };

@@ -42,6 +42,13 @@ export function sticksManquants(branches: string[], attendus: string[]): string[
   return attendus.filter((n) => !vus.includes(n.trim().toLowerCase()));
 }
 
+/** Tout est déjà caché et un autre Joystick Gremlin est autorisé : seul le programme a changé de place. */
+export function suitDansHidHide(h: EtatHidHide, g: EtatGremlin, cles: string[]): boolean {
+  const choisis = h.appareils.filter((a) => !a.vjoy && cles.includes(a.cle));
+  return h.installe && !h.erreur && !h.inverse && h.actif && !!g.exe && choisis.length > 0 && choisis.every((a) => a.cache)
+    && !h.applis.some((a) => memeChemin(a, g.exe)) && h.applis.some((a) => /[\\/]joystick_gremlin\.exe$/i.test(a));
+}
+
 export function constatHidHide(h: EtatHidHide, g: EtatGremlin, cles: string[]): Constat {
   if (!h.installe) return { statut: 'absent', resume: 'HidHide n\'est pas installé', detail: 'Sans lui, le jeu voit tes sticks en double : les vrais, et les vJoy remplis par Joystick Gremlin.' };
   if (h.erreur) return { statut: 'attention', resume: 'HidHide ne répond pas', detail: h.erreur };
@@ -51,6 +58,10 @@ export function constatHidHide(h: EtatHidHide, g: EtatGremlin, cles: string[]): 
   if (!choisis.length) return { statut: 'attention', resume: 'Aucun stick choisi', detail: 'Coche les sticks à cacher au jeu.' };
   const n = choisis.length;
   const gremlinVoit = h.applis.some((a) => memeChemin(a, g.exe));
+  if (suitDansHidHide(h, g, cles)) return {
+    statut: 'a_faire', resume: 'Nouveau Joystick Gremlin à autoriser',
+    detail: 'C\'est normal après un changement de version : le nouveau programme est dans un autre dossier, et HidHide n\'autorise encore que l\'ancien. « Régler cette étape » l\'autorise, sans toucher au reste.',
+  };
   if (!h.actif || !gremlinVoit || choisis.some((a) => !a.cache)) return {
     statut: 'a_faire',
     resume: h.actif && !gremlinVoit ? 'Joystick Gremlin n\'est pas autorisé à voir les sticks' : `Le jeu voit encore ${n > 1 ? 'tes vrais sticks' : 'ton vrai stick'}`,

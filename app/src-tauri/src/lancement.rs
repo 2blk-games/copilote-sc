@@ -141,9 +141,53 @@ fn chercher(dossier: &Path, nom: &str, profondeur: u32, reste: &mut u32) -> Opti
     None
 }
 
-/// Où est Joystick Gremlin : réglage, emplacement d'installation, à côté du profil, programme ouvert,
-/// puis programmes autorisés dans HidHide.
-fn trouver_exe(regle: Option<&Path>, profil: Option<&Path>, ouvert: bool) -> Option<PathBuf> {
+/// Le fichier d'un programme ouvert, d'après son numéro.
+#[cfg(windows)]
+fn fichier_du_programme(numero: u32) -> Option<PathBuf> {
+    use std::ffi::{c_void, OsString};
+    use std::os::windows::ffi::OsStringExt;
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn OpenProcess(acces: u32, herite: i32, numero: u32) -> *mut c_void;
+        fn QueryFullProcessImageNameW(
+            programme: *mut c_void,
+            drapeaux: u32,
+            nom: *mut u16,
+            taille: *mut u32,
+        ) -> i32;
+        fn CloseHandle(objet: *mut c_void) -> i32;
+    }
+    const LIRE_LE_NOM: u32 = 0x1000; // PROCESS_QUERY_LIMITED_INFORMATION
+    let mut nom = [0u16; 1024];
+    let mut taille = nom.len() as u32;
+    // SAFETY : le tampon et sa taille vont ensemble, et le programme ouvert est refermé.
+    let lu = unsafe {
+        let programme = OpenProcess(LIRE_LE_NOM, 0, numero);
+        if programme.is_null() {
+            return None;
+        }
+        let lu = QueryFullProcessImageNameW(programme, 0, nom.as_mut_ptr(), &mut taille);
+        CloseHandle(programme);
+        lu
+    };
+    (lu != 0).then(|| PathBuf::from(OsString::from_wide(&nom[..taille as usize])))
+}
+#[cfg(not(windows))]
+fn fichier_du_programme(_: u32) -> Option<PathBuf> {
+    None
+}
+
+/// Où est Joystick Gremlin : programme ouvert, réglage, emplacement d'installation, à côté du profil,
+/// puis programmes autorisés dans HidHide. Celui qui est ouvert passe devant le réglage : chaque version a
+/// son dossier, et le joueur qui en ouvre une nouvelle lui-même n'a pas à la montrer à l'app.
+fn trouver_exe(
+    regle: Option<&Path>,
+    profil: Option<&Path>,
+    ouvert: Option<PathBuf>,
+) -> Option<PathBuf> {
+    if let Some(p) = ouvert.filter(|p| est_exe(p, GREMLIN)) {
+        return Some(p);
+    }
     if let Some(p) = regle.filter(|p| est_exe(p, GREMLIN)) {
         return Some(p.to_path_buf());
     }
@@ -166,15 +210,6 @@ fn trouver_exe(regle: Option<&Path>, profil: Option<&Path>, ouvert: bool) -> Opt
                 .take(2)
                 .filter(|d| d.parent().is_some()) // jamais la racine d'un disque
                 .find_map(|d| chercher(d, GREMLIN, 2, &mut reste))
-        })
-        .or_else(|| {
-            let s = ouvert.then(|| {
-                sortie(
-                    "powershell.exe",
-                    &["-NoProfile", "-Command", "[Console]::OutputEncoding=[Text.Encoding]::UTF8; (Get-Process joystick_gremlin | Select-Object -First 1).Path"],
-                )
-            })??;
-            Some(PathBuf::from(s.trim())).filter(|p| est_exe(p, GREMLIN))
         })
         .or_else(|| {
             hidhide::lire()
@@ -293,9 +328,12 @@ fn etat_gremlin(p: &Partage) -> EtatGremlin {
     let choisi = profil_regle
         .filter(|f| f.is_file())
         .or_else(|| conf.dernier.clone());
-    let lance = Programmes::lire().ouvert(GREMLIN);
-    let exe = trouver_exe(exe_regle.as_deref(), choisi.as_deref(), lance);
-    if exe.is_some() && exe != exe_regle {
+    let numeros = Programmes::lire().numeros(GREMLIN);
+    let lance = !numeros.is_empty();
+    let ouvert = numeros.into_iter().find_map(fichier_du_programme);
+    let exe = trouver_exe(exe_regle.as_deref(), choisi.as_deref(), ouvert);
+    let deja = matches!((&exe, &exe_regle), (Some(a), Some(b)) if meme_chemin(a, b));
+    if exe.is_some() && !deja {
         // Trouvé une fois : on le retient, la recherche ne se refait pas à chaque lancement.
         let mut c = p.config.lock().unwrap();
         c.gremlin_exe = exe.clone();
@@ -362,17 +400,27 @@ fn fermer(forcer: bool) -> Result<(), String> {
     Err("Joystick Gremlin ne s'est pas fermé : il demande peut-être d'enregistrer une modification. Réponds dans sa fenêtre, ou ferme-le de force.".into())
 }
 
-fn trouver_lanceur(regle: Option<&Path>, dossier_jeu: Option<&Path>) -> Option<PathBuf> {
+fn trouver_lanceur(
+    regle: Option<&Path>,
+    dossier_jeu: Option<&Path>,
+    ouvert: Option<PathBuf>,
+) -> Option<PathBuf> {
     if let Some(p) = regle.filter(|p| est_exe(p, LANCEUR)) {
         return Some(p.to_path_buf());
     }
-    // …\Roberts Space Industries\StarCitizen\LIVE → …\Roberts Space Industries\RSI Launcher
-    let a_cote = dossier_jeu.and_then(|d| d.ancestors().nth(2).map(Path::to_path_buf));
+    if let Some(p) = ouvert.filter(|p| est_exe(p, LANCEUR)) {
+        return Some(p);
+    }
+    // …\Roberts Space Industries\StarCitizen\LIVE → …\Roberts Space Industries\RSI Launcher,
+    // ou le lanceur dans son propre dossier, à côté de « Roberts Space Industries ».
+    let a_cote = dossier_jeu
+        .into_iter()
+        .flat_map(|d| d.ancestors().skip(2).take(2))
+        .map(Path::to_path_buf);
     let installe =
         std::env::var_os("ProgramFiles").map(|d| PathBuf::from(d).join("Roberts Space Industries"));
-    [a_cote, installe]
-        .into_iter()
-        .flatten()
+    a_cote
+        .chain(installe)
         .map(|d| d.join("RSI Launcher").join(LANCEUR))
         .find(|p| p.is_file())
 }
@@ -383,11 +431,13 @@ fn etat_jeu(p: &Partage) -> EtatJeu {
         (c.lanceur_rsi.clone(), c.dossier_jeu.clone())
     };
     let programmes = Programmes::lire();
+    let numeros = programmes.numeros(LANCEUR);
+    let ouvert = numeros.iter().copied().find_map(fichier_du_programme);
     EtatJeu {
         lance: programmes.ouvert(JEU),
         lanceur_ouvert: programmes.ouvert(LANCEUR),
-        lanceur_visible: fenetres::trouver(&programmes.numeros(LANCEUR)).is_some(),
-        lanceur: trouver_lanceur(regle.as_deref(), dossier.as_deref()),
+        lanceur_visible: fenetres::trouver(&numeros).is_some(),
+        lanceur: trouver_lanceur(regle.as_deref(), dossier.as_deref(), ouvert),
     }
 }
 
@@ -755,7 +805,42 @@ mod tests {
         std::fs::create_dir_all(d.join("RSI Launcher")).unwrap();
         let exe = d.join("RSI Launcher").join(LANCEUR);
         std::fs::write(&exe, "").unwrap();
-        assert_eq!(trouver_lanceur(None, Some(&jeu)), Some(exe));
+        assert_eq!(trouver_lanceur(None, Some(&jeu), None), Some(exe));
+        std::fs::remove_dir_all(&d).unwrap();
+    }
+
+    #[test]
+    fn trouve_le_lanceur_hors_du_dossier_de_rsi() {
+        let d = dossier("lanceur-a-part");
+        let jeu = d
+            .join("Roberts Space Industries")
+            .join("StarCitizen")
+            .join("LIVE");
+        std::fs::create_dir_all(&jeu).unwrap();
+        std::fs::create_dir_all(d.join("RSI Launcher")).unwrap();
+        let exe = d.join("RSI Launcher").join(LANCEUR);
+        std::fs::write(&exe, "").unwrap();
+        assert_eq!(trouver_lanceur(None, Some(&jeu), None), Some(exe));
+        std::fs::remove_dir_all(&d).unwrap();
+    }
+
+    #[test]
+    fn le_gremlin_ouvert_passe_devant_le_reglage() {
+        let d = dossier("nouveau");
+        let [ancien, nouveau] = ["R15", "R16"].map(|v| {
+            let v = d.join(v);
+            std::fs::create_dir_all(&v).unwrap();
+            std::fs::write(v.join(GREMLIN), "").unwrap();
+            v.join(GREMLIN)
+        });
+        assert_eq!(
+            trouver_exe(Some(&ancien), None, Some(nouveau.clone())),
+            Some(nouveau)
+        );
+        assert_eq!(trouver_exe(Some(&ancien), None, None), Some(ancien.clone()));
+        // Un autre programme du même nom de processus, ou un chemin illisible, ne compte pas.
+        let autre = Some(d.join("autre.exe"));
+        assert_eq!(trouver_exe(Some(&ancien), None, autre), Some(ancien));
         std::fs::remove_dir_all(&d).unwrap();
     }
 }
