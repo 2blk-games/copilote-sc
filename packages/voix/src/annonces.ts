@@ -1,6 +1,6 @@
 // Ce que le Copilote dit de lui-même, à partir de l'état en direct. Rien n'est inventé : sans la
 // donnée du jeu, l'annonce se tait. Une annonce n'envoie jamais rien au jeu.
-import { boucliersCoupes, type EtatDirect } from '@copilote/domaine';
+import { boucliersCoupes, classeLit, NOMS_GRAVITES, NOMS_PARTIES, type EtatDirect } from '@copilote/domaine';
 import { duree, enLettres, montant } from './nombres';
 import type { Niveau, ReglagesVoix } from './reglages';
 
@@ -47,6 +47,13 @@ export const ANNONCES: Annonce[] = [
   { id: 'surchauffe', nom: 'Refroidissement en alerte', groupe: 'danger', niveau: 'normal', danger: true, exemple: p('Surchauffe.', 'Le refroidissement est en alerte.'), quand: (e) => si(e.alarmes?.cool === 'majeur', () => p('Surchauffe.', 'Le refroidissement est en alerte.')) },
   { id: 'oxygene', nom: 'Oxygène sous 25 %', groupe: 'danger', niveau: 'discret', danger: true, exemple: p('Oxygène bas.', 'Il te reste peu d\'oxygène.'), quand: (e) => si((e.pied?.oxygene ?? 1) < 0.25, () => p('Oxygène bas.', 'Il te reste peu d\'oxygène.')) },
   { id: 'sante', nom: 'Santé sous 30 %', groupe: 'danger', niveau: 'discret', danger: true, exemple: p('Santé basse.', 'Ta santé est basse, soigne-toi.'), quand: (e) => si((e.pied?.sante ?? 1) < 0.3, () => p('Santé basse.', 'Ta santé est basse, soigne-toi.')) },
+  { id: 'blessure', nom: 'Blessure : partie touchée et gravité', groupe: 'danger', niveau: 'normal', danger: true, exemple: p('Blessure modérée, bras gauche.', 'Blessure modérée, bras gauche. Il te faut un lit de classe deux.'),
+    passage: (a, e) => {
+      const b = [...(e.blessures ?? [])].sort((x, y) => y.gravite - x.gravite).find((n) => !(a.blessures ?? []).some((o) => o.partie === n.partie && o.gravite >= n.gravite));
+      if (!b) return null;
+      const ou = NOMS_PARTIES[b.partie].toLowerCase();
+      return p(`Blessure ${NOMS_GRAVITES[b.gravite]}, ${ou}.`, `Blessure ${NOMS_GRAVITES[b.gravite]}, ${ou}. Il te faut un lit de classe ${enLettres(classeLit(b))}.`);
+    } },
   { id: 'hydrogene', nom: 'Hydrogène sous 15 %', groupe: 'danger', niveau: 'discret', danger: true, exemple: p('Carburant bas.', 'Il reste peu d\'hydrogène.'), quand: (e) => si((e.vol?.hydrogene ?? 1) < 0.15, () => p('Carburant bas.', 'Il reste peu d\'hydrogène.')) },
   { id: 'crime', nom: 'Indice de criminalité en hausse', groupe: 'danger', niveau: 'discret', exemple: p('Tu es recherché, niveau deux.', 'Ton indice de criminalité passe à deux.'),
     passage: (a, e) => si(!!a.lieu && !!e.lieu && e.lieu.crimeStat > a.lieu.crimeStat, () => p(`Tu es recherché, niveau ${enLettres(e.lieu!.crimeStat)}.`, `Ton indice de criminalité passe à ${enLettres(e.lieu!.crimeStat)}.`)) },

@@ -333,7 +333,7 @@ Première version de la fenêtre HUD décrite plus haut : `app/src-tauri/src/hud
 ### Voix : annonces et commandes vocales (27 décembre 2026, ADR 0032)
 
 - **Demande de Nate** : des annonces et des commandes vocales, mais très personnalisables et jamais embêtantes. Tout est coupé d'origine et se règle dans Paramètres › Voix.
-- **Annonces** : 31, en trois niveaux (Discret, Normal, Bavard), chacune allumée ou coupée à la main. Un danger coupe la phrase en cours ; les autres attendent leur tour et se périment.
+- **Annonces** : 32, en trois niveaux (Discret, Normal, Bavard), chacune allumée ou coupée à la main. Un danger coupe la phrase en cours ; les autres attendent leur tour et se périment.
 - **Commandes** : questions au Copilote, pages de l'app et actions officielles du jeu. On tient un bouton de stick ou une touche (Inser), on parle, on relâche. Une phrase lance une action au plus. Le joueur peut ajouter ses propres phrases, et un banc d'essai montre ce qui a été compris sans rien envoyer.
 - **Code** : `packages/voix` (annonces, commandes, reconnaissance d'une phrase, réponses ; pur) ; `crates/voix` (modèles téléchargés sur un clic) ; `crates/voix-moteur` (programme à part : parole, écoute, son) ; `app/src-tauri/src/voix_app.rs` (moteur, touche tenue, droit d'envoi d'une phrase) ; `app/src/lib/voix*.svelte.ts` et `app/src/voix/`. Actions du jeu : `donnees/patchs/<version>/voix.json`.
 - **Construction** : la CI compile `voix-moteur` à part, puis le fait parler et se réécouter sous Windows avant de le joindre à l'installeur.
