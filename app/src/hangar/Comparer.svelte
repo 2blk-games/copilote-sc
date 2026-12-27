@@ -40,7 +40,7 @@
     <p class="c-vide">Choisis deux vaisseaux ou plus pour les voir côte à côte : armes, boucliers, blindage, vitesses, saut quantique, soute.</p>
   {:else}
     <Tuile etiquette="Côte à côte" icone="vaisseau" note={vaisseaux.length > 1 ? 'Équipement d\'origine' : 'Ajoute un second vaisseau pour comparer'} nue>
-      <div class="defile">
+      <div class="defile c-defile-bas">
         <table class="c-tableau" style="--colonnes:{vaisseaux.length}">
           <thead>
             <tr>

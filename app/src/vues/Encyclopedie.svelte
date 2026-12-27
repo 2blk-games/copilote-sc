@@ -102,7 +102,7 @@
         {#if cherchee.trim() || vue.genre}
           <p class="c-legende compte" role="status">{liste.length >= 400 ? 'Plus de 400 fiches, précise ta recherche' : `${liste.length.toLocaleString('fr-FR')} fiche${liste.length > 1 ? 's' : ''}`}</p>
         {/if}
-        <ul class="liste">
+        <ul class="liste c-defile">
           {#each liste.slice(0, limite) as f (f.id)}
             <li>
               <button type="button" class={{ ligne: true, choisie: f.id === fiche?.id }} aria-current={f.id === fiche?.id} onclick={() => ouvrir(f.id)}>

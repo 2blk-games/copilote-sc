@@ -15,9 +15,10 @@
   import Affaires from '../session/Affaires.svelte';
   import Depart from '../session/Depart.svelte';
   import Journal from './Journal.svelte';
-  import { nav } from '../lib/navigation.svelte';
+  import { nav, vueDe } from '../lib/navigation.svelte';
 
-  const vue = $derived(nav.vues.session ?? 'bilan');
+  const ONGLETS = ['bilan', 'partage', 'minuteurs', 'tournee', 'affaires', 'depart', 'journal'].map((id) => ({ id }));
+  const vue = $derived(vueDe('session', ONGLETS));
   let evenements = $state.raw<Ev[]>([]);
   /** Le journal n'est lu en entier que depuis cet instant ; null = rien ne manque. */
   let completDepuis = $state<number | null>(null);

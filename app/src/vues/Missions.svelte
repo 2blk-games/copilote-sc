@@ -66,7 +66,7 @@
         </select>
         {#if cherche}
           <p class="c-legende" role="status">{liste.length.toLocaleString('fr-FR')} mission{liste.length > 1 ? 's' : ''}</p>
-          <ul class="liste longue">
+          <ul class="liste longue c-defile">
             {#each liste.slice(0, limite) as m (m.id)}
               <li><button type="button" class={{ ligne: true, choisie: m.id === idPreparee }} aria-current={m.id === idPreparee} onclick={() => (vue.choisie = `contrat:${m.id}`)}>
                 <span class="noms"><b>{m.titre}</b><small>{m.resume}</small></span>

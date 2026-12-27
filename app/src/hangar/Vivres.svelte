@@ -45,7 +45,7 @@
 
 <div class="tableau">
 <Tuile etiquette="Vivres" icone="commerce" note={`${liste.length} sur ${paquet.vivres.length}`} nue>
-  <div class="defile">
+  <div class="defile c-defile-bas">
     <table class="c-tableau">
       <thead><tr><th>Produit</th><th class="jauge">Faim rendue</th><th class="jauge">Soif rendue</th><th>Effets</th><th class="nombre">Durée</th><th class="nombre">Prix</th></tr></thead>
       <tbody>

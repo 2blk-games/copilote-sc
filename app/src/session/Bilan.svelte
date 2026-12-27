@@ -110,7 +110,7 @@
   <div class="bas">
     <Tuile etiquette="Livre de comptes" icone="journal" note={b.mouvements.length ? `${b.mouvements.length} mouvement${b.mouvements.length > 1 ? 's' : ''}` : null} nue>
       {#if b.mouvements.length}
-        <div class="defile">
+        <div class="defile c-defile-bas">
           <table class="c-tableau">
             <thead><tr><th>Heure</th><th>Motif</th><th>Détail</th><th class="nombre">Montant</th><th class="nombre">Solde</th></tr></thead>
             <tbody>

@@ -41,7 +41,7 @@
       <button type="button" class={['petit', { actif: filtres.manquants }]} aria-pressed={filtres.manquants} onclick={() => (filtres.manquants = !filtres.manquants)}>Qui me manquent</button>
     </div>
     <p class="c-legende compte" role="status">{liste.length.toLocaleString('fr-FR')} plan{liste.length > 1 ? 's' : ''}</p>
-    <ul class="liste">
+    <ul class="liste c-defile">
       {#each liste.slice(0, limite) as p (p.id)}
         {const acces = $derived(accesPlan(d.cat, p.id, mesPlans.rangs))}
         {const mien = $derived(possede(p, joueur()))}

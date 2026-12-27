@@ -121,7 +121,7 @@
   </Tuile></div>
 
   <Tuile etiquette="Moteurs de cette taille" icone="quantum" note={`${possibles.length} moteur${possibles.length > 1 ? 's' : ''}`} nue>
-    <div class="defile">
+    <div class="defile c-defile-bas">
       <table class="c-tableau">
         <thead><tr><th>Moteur</th><th class="nombre">Vitesse</th><th class="nombre">Mise en route</th><th class="nombre">Repos</th><th class="nombre">Carburant</th><th class="nombre">Autonomie</th><th class="nombre">Ce trajet</th><th class="nombre">Carburant du trajet</th><th class="nombre">Prix</th><th></th></tr></thead>
         <tbody>

@@ -68,7 +68,9 @@
   </section>
 </div>
 
-<div class="pied">
+<!-- La barre ne suit l'écran que s'il y a des changements à enregistrer : sinon elle reste au bout de la page,
+     sans couvrir les réglages qu'on lit. -->
+<div class={['pied', { attente: nModifs > 0 }]}>
   <span>{nModifs ? `${nModifs} changement${nModifs > 1 ? 's' : ''} en attente` : 'Rien à enregistrer'}</span>
   {#if g.vue?.peutRevenir}<button type="button" disabled={g.occupe || g.vue.jeuOuvert} onclick={() => g.ecrire(api.revenirGraphismes, "Tes réglages d'avant le Copilote sont remis.")}>Remettre mes réglages d'avant</button>{/if}
   <button type="button" disabled={!nModifs || g.occupe} onclick={() => (g.valeurs = { ...g.enPlace })}>Annuler</button>
@@ -98,6 +100,8 @@
   .liste-choix small { margin-top: 4px; }
   label { display: flex; gap: var(--e-3); padding: var(--e-3) 0; cursor: pointer; border-bottom: 1px solid var(--c-trait); }
   label input { flex: none; margin-top: 3px; }
-  .pied { position: sticky; bottom: calc(var(--e-3) - var(--page-bas)); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--e-3); padding: var(--e-3) var(--e-5); border-radius: var(--r-grand); background: var(--c-opaque); box-shadow: var(--ombre-plaque); }
+  .pied { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--e-3); padding: var(--e-3) var(--e-5); border-radius: var(--r-grand); background: var(--plaque); box-shadow: inset 0 0 0 1px var(--c-trait); }
+  .pied.attente { position: sticky; bottom: calc(var(--e-3) - var(--page-bas)); z-index: 5; background: var(--c-opaque); box-shadow: inset 0 0 0 1px rgba(127, 208, 255, 0.45), 0 12px 40px rgb(0 0 0 / 45%); }
+  .pied.attente span { color: var(--c-accent-texte); font-weight: 600; }
   .pied span { margin-right: auto; color: var(--c-texte-doux); }
 </style>

@@ -190,6 +190,16 @@ Dans l'identité Verrière (ADR 0011), sans la changer :
 - **Nombres** : `formatNombre` écrit le vrai signe moins (U+2212) ; les champs de saisie relisent des montants positifs.
 - **Mouvement** : un fondu de 0,16 s à l'arrivée d'un écran, 0,2 s sur le téléphone, coupé si le système demande moins de mouvement. Rien d'autre ne bouge seul.
 
+Complétées le 27 décembre 2026 :
+
+- **Bouton second** : `button.second` (teinte glacier, cadre fin) pour une action qui compte sans être celle de l'écran. Au Trading, seul le départ du goût du risque choisi est plein ; les deux autres départs et « Prendre cette route » sont seconds.
+- **Sélection dans une liste** : une ligne choisie prend la teinte glacier et le voyant à gauche (`.ligne.choisie`, familles du Tableau › Actions) ; une carte choisie prend un cadre glacier. Jamais d'aplat.
+- **Liste qui défile** : classes `.c-defile`, `.c-defile-bas` (tableau à en-tête collé) et `.c-defile-ligne` (rangée qui défile de côté) dans `packages/ui/src/styles/base.css`. Le bord se fond là où il reste à lire, d'après la position de défilement (`animation-timeline: scroll()`), sans mouvement propre. À poser sur une zone sans cadre, jamais sur une vitre ni sur la page entière. Sur le téléphone, où les barres sont cachées, c'est le seul signe qu'une liste continue.
+- **Donnée absente dans un tableau** : un tiret en `.c-absent`, la phrase en bulle (`title`), jamais répétée à chaque ligne. Une valeur courte (rôle, genre, lieu) porte `.fixe` et ne se replie pas.
+- **Navigation** (`app/src/lib/navigation.svelte.ts`) : la vue ouverte de chaque module est gardée dans le stockage local (`copilote.nav.v1`) et relue par `vueDe`, qui écarte une vue disparue. L'écran d'ouverture reste le tableau de bord. Le fil des écrans visités (`app/src/lib/historique.ts`) sert le retour et l'avance : boutons de côté de la souris, Alt + flèche. Changer d'écran ou de vue ramène la page en haut.
+- **Onglets au clavier** : flèches gauche et droite, Début, Fin (`Onglets.svelte`) ; le choix suit le curseur.
+- **Barre d'enregistrement** : elle ne se colle au bas de l'écran que s'il y a des changements en attente (Graphismes).
+
 ## Module mappings HOSAS SOL-R 2
 
 Le module lit tes bindings réels, les montre sur tes deux SOL-R 2 modélisés en volume par l'app (ADR 0014 : on tourne le stick à la souris, chaque commande est une pièce cliquable) et propose des corrections, sans jamais écrire dans le jeu pendant qu’il tourne. Ton installation actuelle est la base : preset Subliminal « \[4.8.1\]\[LIVE\]\[ENH\] TM SOL-R 2 », Joystick Gremlin R15, vJoy 1 = stick gauche, vJoy 2 = stick droit.

@@ -28,7 +28,7 @@
     {#each DUREES as d (d.s)}<button type="button" onclick={() => demander({ genre: 'ajouter', nom: `Minuteur ${d.nom}`, dureeS: d.s })}><Icone nom="plus" taille={18} />{d.nom}</button>{/each}
   </div>
   {#if erreur}<p class="c-ton-attention" role="alert">{erreur}</p>{/if}
-  <ul class="t-defile">
+  <ul class="t-defile c-defile">
     {#each liste as { m, e } (m.id)}
       <li class={['t-bloc', { fini: e.fini }]}>
         <span class="nom">{m.nom || (m.genre === 'raffinage' ? 'Raffinage' : m.genre === 'vaisseau' ? 'Vaisseau' : 'Minuteur')}{#if m.lieu}<small>{m.lieu}</small>{/if}</span>

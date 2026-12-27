@@ -59,6 +59,9 @@ a:hover { color: var(--c-accent-texte); }
 :where(button.actif):not(:where(.carte *)) { background: var(--c-accent-fond); box-shadow: inset 0 0 0 1px var(--c-accent); color: var(--c-accent-texte); }
 :where(button.principal):not(:where(.carte *)) { background: var(--c-accent); box-shadow: none; color: var(--c-sur-accent); font-weight: 650; }
 :where(button.principal:hover:not(:disabled)):not(:where(.carte *)) { background: var(--c-accent-texte); box-shadow: none; }
+/* `.second` : une action qui compte sans être celle de l'écran (un seul aplat glacier par écran). */
+:where(button.second):not(:where(.carte *)) { background: var(--c-accent-fond); box-shadow: inset 0 0 0 1px rgba(127, 208, 255, 0.55); color: var(--c-accent-texte); font-weight: 600; }
+:where(button.second:hover:not(:disabled)):not(:where(.carte *)) { background: rgba(127, 208, 255, 0.22); box-shadow: inset 0 0 0 1px var(--c-accent); color: var(--c-texte-fort); }
 :where(button.danger):not(:where(.carte *)) { background: var(--c-danger-fond); box-shadow: inset 0 0 0 1px var(--c-danger); color: var(--c-texte-fort); }
 :where(button.petit):not(:where(.carte *)) { min-height: 32px; padding: 0 11px; font-size: var(--t-mini); }
 :where(button.lien):not(:where(.carte *)) { min-height: 0; padding: 2px 6px; background: none; box-shadow: none; color: var(--c-accent); text-decoration: underline; text-underline-offset: 3px; }
@@ -178,6 +181,10 @@ a:hover { color: var(--c-accent-texte); }
 .tuile.nue .c-tableau :is(th, td):first-child { padding-left: var(--tuile-bord, 16px); }
 .tuile.nue .c-tableau :is(th, td):last-child { padding-right: var(--tuile-bord, 16px); }
 .c-tableau .nombre { text-align: right; font-variant-numeric: tabular-nums; }
+/* Une valeur courte (rôle, genre, lieu) tient sur sa ligne : une case qui se replie hausse toute la rangée. */
+.c-tableau .fixe { white-space: nowrap; }
+/* Une donnée absente se dit d'un tiret discret, pas d'une phrase répétée à chaque ligne ; la phrase va en bulle. */
+.c-absent { color: var(--c-texte-discret); cursor: default; }
 
 /* Grille de tuiles : autant de colonnes que la largeur le permet. */
 .c-grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: var(--e-3); }
@@ -257,4 +264,26 @@ a:hover { color: var(--c-accent-texte); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* Liste qui défile : ses bords se fondent là où il reste quelque chose à lire, en haut comme en bas.
+   `.c-defile-bas` ne fond que le bas, pour un tableau dont l'en-tête reste collé en haut. Le fondu suit
+   la position de défilement, sans mouvement propre : il reste en place quand le mouvement est réduit.
+   À poser sur une zone sans cadre (une liste, un tableau dans sa tuile), jamais sur une vitre.
+   Sur le téléphone, où les barres de défilement sont cachées, c'est le seul signe qu'il reste à lire. */
+@property --c-fondu-haut { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --c-fondu-bas { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@keyframes c-defile {
+  from { --c-fondu-haut: 0px; --c-fondu-bas: 34px; }
+  5% { --c-fondu-haut: 34px; }
+  95% { --c-fondu-bas: 34px; }
+  to { --c-fondu-haut: 34px; --c-fondu-bas: 0px; }
+}
+@supports (animation-timeline: scroll()) {
+  .c-defile, .c-defile-bas { animation: c-defile linear both !important; animation-timeline: scroll(self block) !important; }
+  .c-defile { mask-image: linear-gradient(to bottom, transparent, #000 var(--c-fondu-haut), #000 calc(100% - var(--c-fondu-bas)), transparent); }
+  .c-defile-bas { mask-image: linear-gradient(to bottom, #000 calc(100% - var(--c-fondu-bas)), transparent); }
+  /* `.c-defile-ligne` : la même chose pour une rangée qui défile de côté (les familles d'actions du téléphone). */
+  .c-defile-ligne { animation: c-defile linear both !important; animation-timeline: scroll(self inline) !important;
+    mask-image: linear-gradient(to right, transparent, #000 var(--c-fondu-haut), #000 calc(100% - var(--c-fondu-bas)), transparent); }
 }

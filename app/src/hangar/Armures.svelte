@@ -84,7 +84,7 @@
 
 <div class="tableau">
 <Tuile etiquette="Armures" icone="coque" note={`${liste.length} ensemble${liste.length > 1 ? 's' : ''}${dehors !== null ? ` qui tiennent ${temp(dehors)}` : ''}`} nue>
-  <div class="defile">
+  <div class="defile c-defile-bas">
     <table class="c-tableau">
       <thead><tr><th>Ensemble</th><th>Classe</th><th>Pièces</th><th class="nombre">Froid supporté</th><th class="nombre">Chaleur supportée</th><th class="nombre">Dégâts en moins</th><th class="nombre">Rangement</th><th class="nombre">Prix dès</th><th></th></tr></thead>
       <tbody>
