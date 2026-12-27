@@ -80,7 +80,7 @@ jobs:
       - name: Télécharger les voix par le code de l'app, parler puis se réécouter
         shell: bash
         run: |
-          cargo run -p voix --example telecharger -- voix-modeles > modeles.txt
+          cargo run --release -p voix --example telecharger -- voix-modeles > modeles.txt
           mapfile -t dossiers < <(tr -d '\r' < modeles.txt)
           target-voix/release/voix-moteur.exe --essai "${dossiers[0]}" "${dossiers[1]}"
       - name: Pare-feu de Windows et liaison du téléphone
