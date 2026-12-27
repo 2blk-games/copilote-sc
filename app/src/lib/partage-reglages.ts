@@ -101,6 +101,7 @@ export const CHAMPS: Champ[] = [
   champ('bugs.actif', 'fonctions', 'Bugs connus du jeu sur les écrans', OUI_NON),
   champ('bugs.prevenir', 'fonctions', 'Prévenir quand un bug connu te concerne', OUI_NON),
   champ('bugs.enLigne', 'fonctions', 'Relire la liste des bugs une fois par jour', OUI_NON),
+  champ('config.sansBoiteNoire', 'fonctions', 'Ne pas garder la dernière minute avant une perte', OUI_NON),
   champ('config.modelesSurDemande', 'fonctions', 'Modèles 3D seulement sur demande', OUI_NON),
 
   champ('reglages.hud.actif', 'affichage', 'HUD sur le jeu', OUI_NON),

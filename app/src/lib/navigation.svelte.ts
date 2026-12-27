@@ -53,6 +53,8 @@ export function revenir(sens: -1 | 1) {
 
 const RACCOURCIS: Record<string, [string, string]> = {
   journal: ['session', 'journal'],
+  pertes: ['session', 'pertes'],
+  historique: ['session', 'historique'],
   traduction: ['parametres', 'traduction'],
   visage: ['parametres', 'visage'],
   telephone: ['parametres', 'telephone'],

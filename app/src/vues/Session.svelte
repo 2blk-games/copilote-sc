@@ -19,10 +19,12 @@
   import Affaires from '../session/Affaires.svelte';
   import Entraide from '../session/Entraide.svelte';
   import Depart from '../session/Depart.svelte';
+  import Historique from '../session/Historique.svelte';
+  import Pertes from '../session/Pertes.svelte';
   import Journal from './Journal.svelte';
   import { nav, vueDe } from '../lib/navigation.svelte';
 
-  const ONGLETS = ['bilan', 'partage', 'minuteurs', 'tournee', 'affaires', 'entraide', 'depart', 'journal'].map((id) => ({ id }));
+  const ONGLETS = ['bilan', 'historique', 'pertes', 'partage', 'minuteurs', 'tournee', 'affaires', 'entraide', 'depart', 'journal'].map((id) => ({ id }));
   const vue = $derived(vueDe('session', ONGLETS));
   let evenements = $state.raw<Ev[]>([]);
   /** Le journal n'est lu en entier que depuis cet instant ; null = rien ne manque. */
@@ -31,6 +33,8 @@
   const enCoursDeJeu = $derived(enPartie(etat.contexte, etat.connexions.telemetrie, dernier, horloge.maintenant));
   const sessions = $derived<SessionJeu[]>(decouperSessions(evenements, { enCours: enCoursDeJeu, completDepuis }));
   let erreur = $state('');
+  /** Une partie ouverte depuis l'historique, souvent plus ancienne que celles du bilan. */
+  let regardee = $state.raw<SessionJeu | null>(null);
 
   /** Le moteur rend au plus 2 000 événements par lecture. */
   const LOT = 2000;
@@ -66,6 +70,8 @@
   const reperes = $derived(actifs().length);
   const onglets = $derived([
     { id: 'bilan', nom: 'Bilan' },
+    { id: 'historique', nom: 'Historique' },
+    { id: 'pertes', nom: 'Pertes' },
     { id: 'partage', nom: 'Partage' },
     { id: 'minuteurs', nom: enCours ? `Minuteurs (${enCours})` : 'Minuteurs' },
     { id: 'tournee', nom: aLivrer ? `Tournée (${aLivrer})` : 'Tournée' },
@@ -79,11 +85,13 @@
 <div class="ecran">
   <header>
     <h1>Session</h1>
-    <Onglets nom="Vues" choix={onglets} actif={vue} onchoisir={(id: string) => (nav.vues.session = id)} />
+    <Onglets nom="Vues" choix={onglets} actif={vue} onchoisir={(id: string) => { regardee = null; nav.vues.session = id; }} />
   </header>
   <BugsConnus ecran="session" />
   <div class="corps">
-    {#if vue === 'bilan'}<Bilan {sessions} {erreur} />
+    {#if vue === 'bilan'}<Bilan {sessions} {erreur} bind:regardee />
+    {:else if vue === 'historique'}<Historique onouvrir={(s) => { regardee = s; nav.vues.session = 'bilan'; }} />
+    {:else if vue === 'pertes'}<Pertes />
     {:else if vue === 'partage'}<Partage {sessions} />
     {:else if vue === 'minuteurs'}<Minuteurs />
     {:else if vue === 'tournee'}<Tournee />

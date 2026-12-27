@@ -1,0 +1,12 @@
+{
+  "name": "@copilote/pertes",
+  "version": "0.1.0",
+  "private": true,
+  "description": "La dernière minute avant une perte : relire les relevés, dire ce qui s'est passé. TypeScript pur.",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": { "test": "vitest run", "typecheck": "tsc --noEmit" },
+  "devDependencies": { "typescript": "^5.9.3", "vitest": "~4.0.18" }
+}

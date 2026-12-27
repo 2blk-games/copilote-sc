@@ -7,6 +7,7 @@ macro_rules! signaler {
 }
 
 mod attributs;
+mod boite_noire;
 mod boutons;
 mod commandes;
 mod config;
@@ -322,6 +323,27 @@ async fn derniers_evenements(
     .map_err(|e| e.to_string())?
 }
 
+/// De quoi couvrir des années de jeu sans risquer la mémoire.
+const MAX_HISTORIQUE: usize = 200_000;
+
+/// Tous les événements de ces genres depuis un instant, dans l'ordre (écran Historique).
+#[tauri::command]
+async fn historique_evenements(
+    p: Etat<'_>,
+    genres: Vec<String>,
+    depuis_ms: i64,
+) -> Result<Vec<journal::Evenement>, String> {
+    let p = Arc::clone(&p);
+    tauri::async_runtime::spawn_blocking(move || {
+        let j = p.journal.lock().unwrap();
+        let j = j.as_ref().ok_or("journal indisponible")?;
+        j.depuis(&genres, depuis_ms, MAX_HISTORIQUE)
+            .map_err(|e| e.to_string())
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 struct StatsJournal {
@@ -584,6 +606,9 @@ fn commande_permise(fenetre: &str, commande: &str) -> bool {
                         | "poser_sur_le_jeu"
                         | "suivre_position"
                         | "lire_position"
+                        | "annoter_perte"
+                        | "effacer_perte"
+                        | "garder_minute"
                 )
         }
     }
@@ -603,6 +628,12 @@ pub fn run() {
             activer_telemetrie_user_cfg,
             enregistrer_mot_de_passe,
             derniers_evenements,
+            historique_evenements,
+            boite_noire::lire_pertes,
+            boite_noire::lire_perte,
+            boite_noire::annoter_perte,
+            boite_noire::effacer_perte,
+            boite_noire::garder_minute,
             stats_journal,
             importer_historique,
             ouvrir_fenetre,
@@ -742,6 +773,7 @@ pub fn run() {
                 tele: Mutex::new(None),
                 demo: Default::default(),
                 mesures: Default::default(),
+                boite_noire: Default::default(),
                 derniere_action: Mutex::new(std::collections::HashMap::new()),
                 commandes: tx,
             });
@@ -781,6 +813,7 @@ mod tests {
             tele: Mutex::new(None),
             demo: Default::default(),
             mesures: Default::default(),
+            boite_noire: Default::default(),
             derniere_action: Mutex::new(std::collections::HashMap::new()),
             commandes: tx,
         }
@@ -833,6 +866,7 @@ mod tests {
         assert!(!commande_permise("f-ecran", "ia_demander"));
         assert!(!commande_permise("f-ecran", "lancement_ouvrir_gremlin"));
         assert!(!commande_permise("f-ecran", "enregistrer_visage"));
+        assert!(!commande_permise("f-ecran", "effacer_perte"));
         assert!(!commande_permise("f-ecran", "enregistrer_graphismes"));
         assert!(!commande_permise("f-ecran", "telephone_inviter"));
         assert!(!commande_permise("f-ecran", "voix_action"));

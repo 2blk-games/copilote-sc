@@ -1,5 +1,7 @@
 // Les commandes du moteur Rust (app/src-tauri/src/lib.rs), typées.
 import type { Bilan, Essai, Gardee, Materiel, Mesure, Minute } from '@copilote/graphismes';
+import type { Film, Resume } from '@copilote/pertes';
+import type { Ev } from '@copilote/session';
 import { invoke } from './pont';
 import type { ContexteSouci } from './rapport';
 import type { ActionJeu, EvenementJournal, PartieCorps } from '@copilote/domaine';
@@ -22,6 +24,8 @@ export interface Config {
   sticksCaches?: string[] | null;
   /** Ne plus fabriquer les modèles 3D tout seul (vaisseau, armure). */
   modelesSurDemande?: boolean;
+  /** Ne plus garder la dernière minute avant une perte (ADR 0045). */
+  sansBoiteNoire?: boolean;
 }
 
 export interface VueConfig {
@@ -271,6 +275,15 @@ export const api = {
   derniersEvenements: (n: number, genre?: string) =>
     invoke<EvenementJournal[]>('derniers_evenements', { n, genre: genre ?? null }),
   statsJournal: () => invoke<{ total: number; parGenre: [string, number][]; fichier: string }>('stats_journal'),
+  /** Tous les événements de ces genres depuis cet instant, du plus ancien au plus récent. */
+  historiqueEvenements: (genres: string[], depuisMs = 0) => invoke<Ev[]>('historique_evenements', { genres, depuisMs }),
+  /** Les dernières minutes gardées, sans leurs relevés ; la clé d'un film est l'heure de la perte. */
+  lirePertes: () => invoke<Gardee<Resume>[]>('lire_pertes'),
+  lirePerte: (tsMs: number) => invoke<Gardee<Film> | null>('lire_perte', { tsMs }),
+  annoterPerte: (tsMs: number, note: string, epingle: boolean) => invoke<void>('annoter_perte', { tsMs, note, epingle }),
+  effacerPerte: (tsMs: number) => invoke<void>('effacer_perte', { tsMs }),
+  /** Garde la minute qui vient de passer et rend sa clé. */
+  garderMinute: () => invoke<number>('garder_minute'),
   importerHistorique: () => invoke<{ fichiers: number; evenements: number }>('importer_historique'),
   /** `ecran` (2e écran complet) ou `panneau-<id>`. */
   ouvrirFenetre: (vue: string) => invoke<void>('ouvrir_fenetre', { vue }),

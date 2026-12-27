@@ -1,5 +1,6 @@
 // Le faux moteur Tauri : une réponse plausible à chaque commande appelée par l'app (app/src/lib/api.ts),
 // aux événements et aux plugins. `reponses()` prépare les données côté Node, `poserFauxTauri()` tourne dans la page.
+import { historique, pertes } from './historique.mjs';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { CLE_TENUE, SCENES, carnet, entraide, evenements, trajet } from './scenes.mjs';
@@ -225,6 +226,8 @@ export function reponses(racine, scene, options = {}) {
       inspecter_dossier_jeu: { valide: true, gameLog: true, version: '5.0.0', sauvegardes: 42, motDePasseTrouve: true, telemetrieUserCfg: true, actionsAutorisees: true },
       derniers_evenements: vide ? [] : journal,
       stats_journal: vide ? { total: 0, parGenre: [], fichier: 'C:\\Users\\joueur\\AppData\\Local\\CopiloteSC\\journal.sqlite' } : { total: 18_432, parGenre, fichier: 'C:\\Users\\joueur\\AppData\\Local\\CopiloteSC\\journal.sqlite' },
+      historique_evenements: vide ? [] : [...historique(maintenant), ...journal.map((e) => ({ ...e, id: e.id + 1e6 }))].sort((a, b) => a.ts_ms - b.ts_ms),
+      lire_pertes: vide ? [] : pertes(maintenant), lire_perte: null, annoter_perte: null, effacer_perte: null, garder_minute: maintenant - 25 * 60_000,
       importer_historique: { fichiers: 12, evenements: 3480 },
       lire_scan: null, regler_hud: null, regler_raccourcis: options.touchePrise ? [{ id: 'hud', raison: 'prise' }] : [], revenir_au_jeu: null, regler_boutons: null, poser_sur_le_jeu: null, 'plugin:event|emit_to': null, ...assistantIa(options.ia ?? 'sans'),
       hologrammes_index: options.sansModele ? null : { version_jeu: '5.0.0', tenues: options.tenue ? [{ cle: options.visage ? CLE_TENUE.split('+').slice(1).join('+') : CLE_TENUE, fichier: 'tenue-apercu.glb', rendu: 4, personnage: 'Moi.chf@1' }] : [], vaisseaux: { rsi_hermes: { nom: 'RSI Hermes', fichier: 'rsi_hermes.glb', genre: 'vaisseau', rendu: 3 }, misc_prospector: { nom: 'MISC Prospector', fichier: 'misc_prospector.glb', genre: 'vaisseau' } } },
@@ -281,6 +284,10 @@ export function poserFauxTauri({ commandes, binaires, etiquette, stockage = {}, 
         if (!b) throw 'fichier absent';
         return Uint8Array.from(atob(b), (c) => c.charCodeAt(0)).buffer;
       }
+      if (commande === 'historique_evenements') return structuredClone(commandes[commande].filter((e) => args.genres.includes(e.genre) && e.ts_ms >= args.depuisMs));
+      if (commande === 'lire_perte') return structuredClone(commandes.lire_pertes.find((p) => p.tsMs === args.tsMs) ?? null);
+      if (commande === 'effacer_perte') commandes.lire_pertes = commandes.lire_pertes.filter((p) => p.tsMs !== args.tsMs);
+      if (commande === 'annoter_perte') { const p = commandes.lire_pertes.find((x) => x.tsMs === args.tsMs); if (p) Object.assign(p.donnees, { note: args.note, epingle: args.epingle }); }
       // Le vrai nettoyage est dans le moteur, testé là-bas : ici, le texte revient tel quel.
       if (commande === 'souci_nettoyer') return args.texte;
       if (commande === 'derniers_evenements') return structuredClone(commandes[commande].filter((e) => !args.genre || e.genre === args.genre).slice(0, args.n));

@@ -49,3 +49,4 @@ Modèle : Contexte, Décision, Conséquences, Statut (proposée, acceptée, remp
 | [0042](0042-signaler-un-souci.md) | Signaler un souci : dernières minutes de l'app gardées en mémoire, rapport nettoyé et relu par le joueur, qui décide seul d'en faire quelque chose ; aucun relevé du jeu | Acceptée |
 | [0043](0043-reglages-dans-un-fichier.md) | Réglages dans un fichier : liste blanche, pour soi ou pour un proche, chaque changement montré avant d'accepter, retour en arrière | Acceptée |
 | [0044](0044-bugs-connus-au-bon-moment.md) | Les bugs reconnus par CIG sont rappelés au moment où ils comptent (vaisseau, lieu, mission, route par l'étoile), masquables un par un, avec une liste relue en ligne une fois par jour | Acceptée |
+| [0045](0045-derniere-minute-avant-une-perte.md) | La dernière minute avant une perte vit en mémoire et ne s'écrit que sur une perte ou à la demande ; des faits mesurés, jamais un coupable ; tout reste sur le PC | Acceptée |

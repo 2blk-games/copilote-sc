@@ -28,8 +28,10 @@ TES DONNÉES
 - La télémétrie reste sur ton PC, et sur le téléphone que tu relies toi-même
   par le réseau local. Rien n'est envoyé à l'auteur, rien n'est mis en commun
   entre joueurs, aucune publicité, aucun suivi.
-- L'app garde sur ton PC un journal de tes parties, tes réglages et tes
-  repères. Le mot de passe de télémétrie va dans le coffre de Windows.
+- L'app garde sur ton PC un journal de tes parties, tes réglages, tes
+  repères et la dernière minute de télémétrie avant chaque perte ou mort
+  (30 au plus, et celles que tu gardes ; cela se coupe dans Paramètres,
+  Fonctions). Le mot de passe de télémétrie va dans le coffre de Windows.
   Désinstaller l'app et effacer son dossier de données supprime tout.
 - Ce qui sort du PC : des demandes de données publiques (prix UEX, données
   de jeu), la recherche d'une mise à jour sur GitHub (l'app, et tes outils

@@ -37,6 +37,7 @@
   import { suivreHangars } from './lib/hangars.svelte';
   import { tenirGuidage } from './lib/guidage.svelte';
   import { tenirEntraide } from './lib/entraide.svelte';
+  import { ecouterPertes } from './lib/pertes.svelte';
   import { releverClimats } from './lib/tenue.svelte';
   import { partagerAvecTelephone } from './lib/telephone.svelte';
   import { appliquerHud } from './lib/hud-fenetre';
@@ -85,6 +86,7 @@
       suivreDecollage();
       tenirGuidage();
       tenirEntraide();
+      ecouterPertes().catch((e) => console.error('pertes', e));
       releverClimats();
       partagerAvecTelephone();
       appliquerHud().catch((e) => {

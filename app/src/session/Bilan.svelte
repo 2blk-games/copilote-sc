@@ -7,15 +7,16 @@
   import { etat, horloge } from '../lib/etat.svelte';
   import { carnet, enregistrerCarnet } from '../lib/session.svelte';
 
-  let { sessions, erreur }: { sessions: SessionJeu[]; erreur: string } = $props();
+  let { sessions, erreur, regardee = $bindable(null) }: { sessions: SessionJeu[]; erreur: string; /** Une partie à montrer, venue de l'historique. */ regardee?: SessionJeu | null } = $props();
 
   /** Début de la session regardée ; null = la dernière. */
   let choisie = $state<number | null>(null);
   let copie = $state(false);
 
   // Les sessions qui ont au moins un événement utile, de la plus récente à la plus ancienne.
-  const liste = $derived([...sessions].reverse().filter((s) => s.evenements.length > 1).slice(0, 12));
-  const session = $derived(liste.find((s) => s.debut === choisie) ?? liste[0] ?? null);
+  const recentes = $derived([...sessions].reverse().filter((s) => s.evenements.length > 1).slice(0, 12));
+  const liste = $derived(regardee ? [...recentes.filter((s) => s.debut !== regardee!.debut), regardee].sort((a, b) => b.debut - a.debut) : recentes);
+  const session = $derived(regardee ?? liste.find((s) => s.debut === choisie) ?? liste[0] ?? null);
   const courante = $derived(!!session && session.fin === null);
   const b = $derived(session ? bilan(session, horloge.maintenant) : null);
   // Sans changement de solde dans le journal (mode démo, télémétrie coupée), il reste l'écart vu en direct.
@@ -74,7 +75,7 @@
   <div class="haut">
     <label class="choix">
       <span class="c-legende">Session</span>
-      <select value={session?.debut} onchange={(e) => (choisie = Number(e.currentTarget.value))} aria-label="Session à regarder">
+      <select value={session?.debut} onchange={(e) => { choisie = Number(e.currentTarget.value); regardee = null; }} aria-label="Session à regarder">
         {#each liste as s (s.debut)}
           <option value={s.debut}>{jour(s.debut)} à {heure(s.debut)}{s.fin === null ? ' · en cours' : ''}</option>
         {/each}
