@@ -587,7 +587,8 @@
     "nvidia"
    ],
    "etapes": [
-    "Dans les réglages d'écran de l'app NVIDIA, active G-SYNC si ton écran le propose.",
+    "Active « Adaptive-Sync » ou FreeSync dans le menu de l'écran sur lequel tu joues, puis règle-le à sa fréquence maximale dans Windows (Paramètres, Système, Affichage, Affichage avancé).",
+    "Dans les réglages d'écran de l'app NVIDIA, choisis ce même écran et active G-SYNC, aussi pour les jeux en fenêtre : le jeu tourne souvent sans bordure.",
     "Dans ses réglages de jeu, choisis Star Citizen, puis active la synchro verticale (« Vertical sync »).",
     "Règle la limite d'images (« Max Frame Rate ») sur la valeur conseillée ici.",
     "Dans le jeu, coupe VSync."
@@ -610,7 +611,8 @@
     "amd"
    ],
    "etapes": [
-    "Dans AMD Software, active FreeSync si ton écran le propose.",
+    "Active FreeSync dans le menu de l'écran sur lequel tu joues, puis règle-le à sa fréquence maximale dans Windows (Paramètres, Système, Affichage, Affichage avancé).",
+    "Dans AMD Software, active FreeSync pour ce même écran.",
     "Règle la limite d'images par seconde sur la valeur conseillée ici.",
     "Dans le jeu, coupe VSync."
    ],
