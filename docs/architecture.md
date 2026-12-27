@@ -320,6 +320,15 @@ Première version de la fenêtre HUD décrite plus haut : `app/src-tauri/src/hud
 - **En jeu** : la page se pose sur le jeu sans lui prendre le clavier ; le même bouton la referme. Si la fenêtre du 2e écran est ouverte, elle change d'écran et le jeu n'est pas couvert (Trading, Minage, Carte, tableau de bord). Chaque appui est noté au journal (genre `raccourci`, par `stick`).
 - **Limites** : Windows n'accepte qu'un abonné Raw Input aux manettes par programme, donc une seule lecture pour toute l'app. À confirmer dans Star Citizen : la lecture quand le jeu est devant, et le pilotage qui continue sous la page.
 
+### Voix : annonces et commandes vocales (27 décembre 2026, ADR 0032)
+
+- **Demande de Nate** : des annonces et des commandes vocales, mais très personnalisables et jamais embêtantes. Tout est coupé d'origine et se règle dans Paramètres › Voix.
+- **Annonces** : 31, en trois niveaux (Discret, Normal, Bavard), chacune allumée ou coupée à la main. Un danger coupe la phrase en cours ; les autres attendent leur tour et se périment.
+- **Commandes** : questions au Copilote, pages de l'app et actions officielles du jeu. On tient un bouton de stick ou une touche (Inser), on parle, on relâche. Une phrase lance une action au plus. Le joueur peut ajouter ses propres phrases, et un banc d'essai montre ce qui a été compris sans rien envoyer.
+- **Code** : `packages/voix` (annonces, commandes, reconnaissance d'une phrase, réponses ; pur) ; `crates/voix` (modèles téléchargés sur un clic) ; `crates/voix-moteur` (programme à part : parole, écoute, son) ; `app/src-tauri/src/voix_app.rs` (moteur, touche tenue, droit d'envoi d'une phrase) ; `app/src/lib/voix*.svelte.ts` et `app/src/voix/`. Actions du jeu : `donnees/patchs/<version>/voix.json`.
+- **Construction** : la CI compile `voix-moteur` à part, puis le fait parler et se réécouter sous Windows avant de le joindre à l'installeur.
+- **Limites** : reconnaissance mesurée sur des voix de synthèse seulement ; ni la voix de Nate ni le jeu n'ont encore été essayés.
+
 ### Écran Session (23 décembre 2026)
 
 Un écran pour ce qui entoure la partie, quel que soit le métier : `packages/session` (calculs, TypeScript pur) et `app/src/vues/Session.svelte` avec ses six vues dans `app/src/session/`.
@@ -387,6 +396,8 @@ copilote-sc/
 │  ├─ fichiers-jeu/          ← actionmaps, layouts, attributes.xml, user.cfg
 │  ├─ journal/               ← base SQLite, événements, vues des trackers
 │  ├─ modele3d/              ← allège un modèle 3D exporté du jeu, habille une tenue de ses textures (ADR 0029)
+│  ├─ voix/                  ← modèles de voix téléchargés sur un clic (ADR 0032)
+│  ├─ voix-moteur/           ← programme à part qui parle et écoute (ADR 0032)
 │  ├─ telephone/             ← panneau servi à un téléphone sur le réseau local (ADR 0020)
 │  └─ sources/               ← clients UEX, Wiki… avec cache et limites de débit
 ├─ packages/                ← TypeScript testé seul, sans interface sauf ui/
@@ -395,6 +406,7 @@ copilote-sc/
 │  ├─ minage/
 │  ├─ carte/                 ← atlas, recherche de lieux, trajet par les portails
 │  ├─ missions/
+│  ├─ voix/                  ← annonces, commandes vocales, reconnaissance d'une phrase
 │  ├─ bindings/              ← modèle des actions, conflits, diff
 │  └─ ui/                    ← design tokens et composants Svelte partagés (second écran, HUD), seule exception « avec interface »
 ├─ donnees/

@@ -78,16 +78,16 @@
     telemetrie: [sc.game.telemetry.v1]
   tests: [crates/telemetrie/src/demo.rs]
 - id: alertes.vocales
-  nom: Alarmes du vaisseau, alerte missile sobre et alertes vocales en français
+  nom: Alarmes du vaisseau et alerte missile sobre, dites à voix haute par voix.annonces
   cycle: experimental
   cree_pour: 5.0.0
   verifie_pour: 5.0.0
-  verifie_le: 2026-12-21
+  verifie_le: 2026-12-27
   verifie_par: [tests]
   depend_de:
     telemetrie: [vehicle.state.annunciators, vehicle.state.shields, vehicle.state.health, actor.vitals, vehicle.state.flight.instruments.hydrogen_fuel]
   tests: [crates/telemetrie/src/demo.rs]
-  notes: "Voix de Windows (fr-FR) à vérifier sur le PC."
+  notes: "Les phrases sont passées dans packages/voix le 27/12/2026 (ADR 0032), revérifiées par tests."
 - id: minage.casse
   nom: Écran Minage et panneau « Casse de roche » (vaisseau reconnu, équipement par vaisseau, verdict et gaz)
   cycle: experimental
@@ -440,3 +440,15 @@
     donnees: [patchs/5.0.0/commandes.json]
   tests: [app/tests/boutons.test.ts, app/src-tauri/src/boutons.rs, crates/raccourcis/src/manettes.rs, crates/raccourcis/examples/faux_jeu.rs]
   notes: "ADR 0031. Vérifié le 27/12/2026 sur un vrai profil Joystick Gremlin R15 pour deux SOL-R 2 et son actionmaps.xml : les douze boutons d'origine sont émis et libres. Sur le même PC, Windows montre bien vJoy 1 (128 boutons) et vJoy 2 (127) à un programme ordinaire. Écrans et effets vus dans l'aperçu. À vérifier en jeu : lecture quand Star Citizen est devant, page posée sur le jeu en Plein écran, sticks toujours actifs, fermeture par le même bouton."
+- id: app.voix
+  nom: Écran Voix, moteur vocal à part, micro ouvert par un bouton ou une touche tenus, envoi d'une seule action par phrase
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-27
+  verifie_par: [tests]
+  depend_de:
+    telemetrie: [TriggerGameAction]
+    donnees: [patchs/5.0.0/voix.json]
+  tests: [app/tests/voix.test.ts, app/src-tauri/src/voix_app.rs, crates/voix/src/lib.rs, crates/voix-moteur/src/main.rs, crates/raccourcis/src/lib.rs]
+  notes: "ADR 0032. Écrans vus dans l'aperçu. Moteur essayé avec un faux micro et une vraie phrase sous Linux ; la CI le fait parler et se réécouter sous Windows. À vérifier avec le joueur : son micro, sa voix, la touche tenue quand Star Citizen est devant, l'effet de chaque action."

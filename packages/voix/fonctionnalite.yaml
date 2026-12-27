@@ -1,0 +1,24 @@
+- id: voix.annonces
+  nom: Annonces du Copilote (dangers, vol, trajet, mission, séance), trois niveaux et choix une par une
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-27
+  verifie_par: [tests]
+  depend_de:
+    telemetrie: [vehicle.state.annunciators, vehicle.state.shields, vehicle.state.health, vehicle.state.flight, vehicle.state.quantum_travel, actor.vitals, actor.state.tracked_contract, actor.state.location]
+    gamelog: [quantum_route, quantum_arrivee, mission_terminee, objectif_nouveau]
+  tests: [packages/voix/tests/annonces.test.ts]
+  notes: "Vérifié par tests sur des états construits à la main. À vérifier en jeu : le bon moment et le nombre d'annonces à chaque niveau."
+- id: voix.commandes
+  nom: Commandes vocales (reconnaître une phrase, refuser dans le doute, répondre selon l'effet vu)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-27
+  verifie_par: [tests]
+  depend_de:
+    telemetrie: [ListTriggerableActions, TriggerGameAction, vehicle.state.flight, vehicle.state.power, vehicle.state.doors, vehicle.state.lights_enabled]
+    donnees: [patchs/5.0.0/voix.json, patchs/5.0.0/actions-telemetrie.json]
+  tests: [packages/voix/tests/reconnaitre.test.ts, packages/voix/tests/reponses.test.ts]
+  notes: "Actions comparées à la liste donnée par le jeu. Phrases essayées sur 900 enregistrements de voix de synthèse (mesures dans l'ADR 0032), jamais sur une vraie voix. À vérifier en jeu : l'effet de chaque action."
