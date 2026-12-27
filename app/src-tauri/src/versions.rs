@@ -133,7 +133,12 @@ pub fn garder_avant_essai(
             }
             std::fs::create_dir_all(&vers)?;
             let journal = ["journal.sqlite", "journal.sqlite-wal"].map(|n| donnees.join(n));
-            for f in std::iter::once(fichier_config.to_path_buf()).chain(journal) {
+            // Les choix du joueur (ADR 0036) sont à côté de la configuration.
+            let reglages = [
+                fichier_config.to_path_buf(),
+                fichier_config.with_file_name("preferences.json"),
+            ];
+            for f in reglages.into_iter().chain(journal) {
                 if f.is_file() {
                     std::fs::copy(&f, vers.join(f.file_name().expect("fichier nommé")))?;
                 }
@@ -200,6 +205,7 @@ mod tests {
         let conf = d.join("config.json");
         let journal = donnees.join("journal.sqlite");
         std::fs::write(&conf, "{}").unwrap();
+        std::fs::write(d.join("preferences.json"), "{}").unwrap();
         std::fs::write(&journal, "public").unwrap();
         std::fs::write(web.join("000003.log"), "carnet").unwrap();
         let config = Config {
@@ -213,6 +219,7 @@ mod tests {
         passer("0.13.0-essai.310");
         assert_eq!(std::fs::read_to_string(&copie).unwrap(), "public");
         assert!(app.join("avant-essai/config.json").is_file());
+        assert!(app.join("avant-essai/preferences.json").is_file());
         assert!(app.join("avant-essai/vue-web/000003.log").is_file());
         // D'un essai à l'autre, la copie d'avant les essais reste.
         std::fs::write(&journal, "essai").unwrap();

@@ -1,0 +1,18 @@
+{
+  "id": "tout-facultatif",
+  "titre": "Tout est facultatif et retenu",
+  "resume": "Paramètres › Fonctions permet de couper joystick, webcam, voix, écrans du menu et automatismes. L'app retient tes choix, et « Préparer et lancer » n'écrit plus rien dans les fichiers du jeu.",
+  "etapes": [
+    "Ouvre Paramètres › Fonctions, coupe un écran du menu et une fonction, puis ferme et rouvre l'app : ils doivent rester coupés.",
+    "Vérifie que tes réglages d'avant la mise à jour (voix, raccourcis, tableau de bord) sont toujours là.",
+    "Dans Lancement, choisis « Ne plus faire cette étape » sur une étape, puis clique « Préparer et lancer » : elle doit rester de côté.",
+    "Change un réglage dans le jeu, ferme-le, relance par le Copilote : ton réglage ne doit pas avoir bougé."
+  ],
+  "pr": 60,
+  "idee": null,
+  "entre_le": "2026-12-27",
+  "version_test": null,
+  "publie_dans": null,
+  "confirme_le": null,
+  "corriger": null
+}
