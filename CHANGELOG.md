@@ -2,11 +2,7 @@
 
 ## À paraître
 
-- Tout est facultatif : Paramètres › Fonctions réunit ce que tu utilises (joystick, webcam, voix), les écrans du menu et ce que le Copilote fait tout seul. Coupe ce qui ne te sert pas, tes réglages restent si tu reviens dessus.
-- Tes choix sont gardés dans un fichier à part, écrit à chaque changement. Les réglages de l'app s'enregistrent seuls : plus de bouton Enregistrer.
-- Lancement : « Préparer et lancer » n'écrit plus rien dans les fichiers du jeu. Si la télémétrie est coupée, tu choisis de l'activer ou de jouer sans. Une étape qui ne te sert pas se laisse de côté, pour de bon.
-- Premier démarrage : la voix se choisit comme le joystick et la webcam. Choisie, elle annonce peu et le micro reste fermé.
-- Sur un autre PC : le jeu est cherché sur tous les lecteurs et dans le journal du lanceur RSI, et les données vont dans le dossier de l'app.
+Rien n'est encore validé en jeu pour cette version.
 
 ## 0.12.0 · Lancement en un clic, Graphismes, voix, entraide, téléphone, Trading suivi et Missions
 
