@@ -43,8 +43,9 @@
           <ol>
             <li><span>Garde ton profil de côté.</span> {#if profil}<button type="button" class="petit" onclick={copierProfil}>Copier mon profil</button>{/if}{#if copie}<span class="c-legende" role="status">{copie}</span>{/if}</li>
             <li><span>Décompresse la {a.derniere} dans un dossier neuf, sans effacer l'ancien.</span> <button type="button" class="petit" onclick={() => openUrl(fiche.page)}>Page de téléchargement</button></li>
-            <li><span>Montre au Copilote le nouveau programme. Pour revenir en arrière, remontre-lui l'ancien.</span> <button type="button" class="petit" onclick={() => agir(() => l.choisirExe('Joystick Gremlin', 'gremlinExe'))}>Choisir le programme</button></li>
+            <li><span>Montre au Copilote le nouveau programme : il l'autorise dans HidHide si tes sticks y sont cachés, et rouvre Gremlin s'il était ouvert.</span> <button type="button" class="petit" onclick={() => agir(() => l.changerGremlin())}>Choisir le programme</button></li>
           </ol>
+          <p class="c-legende">Tant que ce n'est pas fait, HidHide cache tes sticks au nouveau Gremlin et le jeu ne reçoit rien. Pour revenir en arrière, remontre au Copilote l'ancien programme.</p>
         {:else}
           <p>HidHide est un pilote de Windows : son installeur peut demander de redémarrer le PC. <button type="button" class="petit" onclick={() => openUrl(fiche.page)}>Page de téléchargement</button></p>
         {/if}

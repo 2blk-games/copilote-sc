@@ -97,7 +97,7 @@ function lancement(setup) {
   const pret = setup === 'pret', sans = setup === 'sans';
   const profil = (nom, jours) => ({ nom, chemin: `${dossier}${nom}.xml`, modifieMs: Date.now() - jours * 86_400_000, sticks: ['Sol-R [L] Flightstick', 'Sol-R [R] Flightstick'], modes: ['SCM Mode', 'Modifier', 'Nav Mode', 'Auxiliary Mode'] });
   const hidhide = (cache) => sans ? { installe: false, version: null, actif: false, inverse: false, applis: [], appareils: [], erreur: null } : {
-    installe: true, version: '1.5.230.0', actif: cache, inverse: false, applis: cache ? [exe] : [], erreur: null,
+    installe: true, version: '1.5.230.0', actif: cache, inverse: false, applis: cache ? [setup === 'nouveau' ? exe.replace('Joystick Gremlin', 'R15') : exe] : [], erreur: null,
     appareils: [
       { cle: 'VID_044F&PID_0001', nom: 'Sol-R [L] Flightstick', vjoy: false, cache, visible: !cache }, { cle: 'VID_044F&PID_0002', nom: 'Sol-R [R] Flightstick', vjoy: false, cache, visible: !cache },
       { cle: 'VID_1234&PID_BEAD', nom: 'vJoy - Virtual Joystick', vjoy: true, cache: false, visible: true },
@@ -106,7 +106,7 @@ function lancement(setup) {
   const gremlin = (lance) => ({ exe: sans ? null : exe, version: sans ? null : pret ? '16.2.0' : '15.0.0', lance, charge: sans ? null : `${dossier}SOL-R 2 Nate.xml`, choisi: sans ? null : `${dossier}SOL-R 2 Nate.xml`, profils: sans ? [] : [profil('SOL-R 2 Nate', 3), profil('SOL-R 2 minage', 21)] });
   const axes = [32767, 32767, 32767, 32767, 32767, 0];
   return {
-    lancement_gremlin: gremlin(pret || setup === 'double'), lancement_hidhide: hidhide(pret), lancement_masquer: hidhide(true),
+    lancement_gremlin: gremlin(pret || setup === 'double'), lancement_hidhide: hidhide(pret || setup === 'nouveau'), lancement_masquer: hidhide(true),
     lancement_manettes: sans ? [] : [0, 1].map((index) => ({ index, vjoy: true, axes, boutons: 0, chapeau: 65535 })),
     lancement_jeu: { lance: false, lanceur: sans ? null : 'C:\\Program Files\\Roberts Space Industries\\RSI Launcher\\RSI Launcher.exe', lanceurOuvert: pret, lanceurVisible: pret },
     lancement_ouvrir_gremlin: null, lancement_fermer_gremlin: null, lancement_copier_profil: `${dossier}copie.xml`, lancement_ouvrir_lanceur: null,

@@ -5,6 +5,7 @@
   "etapes": [
     "Ouvre Lancement, puis clique « Joystick Gremlin » : ta version doit s'afficher (15.0.0 si tu n'as rien changé), avec l'avis sur la suivante.",
     "Clique « HidHide » : sa version doit s'afficher aussi.",
+    "Après un changement de Joystick Gremlin, montre-le avec « Choisir le programme » : HidHide doit rester « Prêt », sans rien régler à la main.",
     "Clique « Ne plus me parler de la… » : le signal sous l'étape doit disparaître et ne pas revenir en rouvrant l'app.",
     "Si tu veux ne plus chercher du tout, coupe « Suivre les versions de Joystick Gremlin et de HidHide » dans Paramètres › Fonctions."
   ],

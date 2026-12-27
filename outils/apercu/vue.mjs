@@ -51,7 +51,7 @@ const TOURNEE = [
   ['#/trading/livraisons', 'croisiere'], ['#/trading/livraisons', 'croisiere', { texte: 'teasa', clic: ['css=.champ .liste button'] }],
   ['#/trading/livraisons', 'croisiere', { texte: 'everus', clic: ['css=.champ .liste button', 'Là où je suis'] }], ['#/trading/livraisons', 'croisiere', { texte: 'zzzz' }],
   ...['journal', 'doc'].map((v) => [`#/trading/${v}`, 'croisiere']), ['#/minage/pied', 'croisiere'], ['#/minage/radar', 'minage', { texte: '7170' }], ['#/minage/radar', 'croisiere'],
-  ['#/lancement', 'vide'], ...['a-faire', 'double', 'sans'].map((setup) => ['#/lancement', 'vide', { setup }]), ['#/lancement', 'vide', { outils: 'aucun' }], ['#/', 'vide', { outils: 'question' }],
+  ['#/lancement', 'vide'], ...['a-faire', 'double', 'sans', 'nouveau'].map((setup) => ['#/lancement', 'vide', { setup }]), ['#/lancement', 'vide', { outils: 'aucun' }], ['#/', 'vide', { outils: 'question' }],
   ...['eteint', 'code', 'secours', 'bloque', 'relie'].map((telephone) => ['#/parametres/telephone', 'vide', { telephone }]),
   ['#/session/journal', 'vide'], ['#/parametres/visage', 'vide'], ['#/parametres/visage', 'croisiere'], ['#/parametres/visage', 'vide', { clic: ['Corriger', 'Allumer la webcam'] }], ['#/parametres/traduction', 'vide'], ['#/parametres/traduction', 'croisiere'],
   ...['coupee', 'annonces', 'telechargement', 'prete'].map((voix) => ['#/parametres/voix', 'croisiere', { voix, clic: voix === 'telechargement' ? ['css=.offre button'] : voix === 'prete' ? ['Tiens et parle', 'css=details:first-of-type summary'] : [] }]), ['#/parametres/voix', 'croisiere', { voix: 'prete', phrase: 'Coupe les moteurs.', clic: ['Tiens et parle'] }],
