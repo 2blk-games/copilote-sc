@@ -262,7 +262,7 @@
     text-align: left; font-weight: 400; font-size: var(--t-petit); color: var(--c-texte);
   }
   .astre:hover { background: var(--plaque); box-shadow: inset 0 0 0 1px var(--c-trait-fort); }
-  .astre.choisie { background: linear-gradient(180deg, rgba(127, 208, 255, 0.16), rgba(127, 208, 255, 0.07)); box-shadow: inset 0 0 0 1.5px var(--c-accent); }
+  .astre.choisie { background: linear-gradient(180deg, rgba(var(--rvb-accent), 0.16), rgba(var(--rvb-accent), 0.07)); box-shadow: inset 0 0 0 1.5px var(--c-accent); }
   .rang { font-size: var(--t-fort); font-weight: 600; font-stretch: var(--etroit); color: var(--c-texte-discret); text-align: center; font-variant-numeric: tabular-nums; }
   .choisie .rang { color: var(--c-accent); }
   .quoi { min-width: 0; display: flex; flex-direction: column; gap: 3px; }

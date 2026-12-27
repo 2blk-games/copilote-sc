@@ -1,6 +1,7 @@
 <script lang="ts">
   // Écran Hangar : l'équipement de combat d'un vaisseau (celui du jeu, puis le tien), le comparateur d'armes, le comparateur de vaisseaux,
   // le voyage quantique, ce qui s'achète et se loue, ta flotte, et l'équipement à pied (armes, armures, soins, vivres). Les chiffres viennent des fiches du jeu du patch ; rien n'est réglé dans le jeu depuis ici.
+  import BugsConnus from '../composants/BugsConnus.svelte';
   import { onMount, untrack } from 'svelte';
   import { Onglets, formatJour } from '@copilote/ui';
   import { nav } from '../lib/navigation.svelte';
@@ -62,6 +63,7 @@
     <EtatPrix />
     </div>
   </header>
+  <BugsConnus ecran="hangar" />
   <div class="corps">
     {#if regard.vue === 'marche'}<AcheterLouer ars={hangar.arsenal} />
     {:else if regard.vue === 'soins'}

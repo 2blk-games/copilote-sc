@@ -156,7 +156,7 @@
 
   .haut { flex: none; display: flex; align-items: center; gap: var(--e-3); height: 52px; padding: 0 16px 0 6px; border-bottom: 1px solid var(--c-trait); background: rgba(8, 14, 27, 0.55); white-space: nowrap; }
   .marque { display: grid; place-items: center; padding: 0 6px 0 8px; }
-  .raison { display: inline-flex; align-items: center; gap: 7px; height: 26px; padding: 0 10px; border-radius: var(--r-petit); box-shadow: inset 0 0 0 1px rgba(127, 208, 255, 0.4); background: var(--c-accent-fond); color: var(--c-accent-texte); font-size: var(--t-mini); overflow: hidden; text-overflow: ellipsis; }
+  .raison { display: inline-flex; align-items: center; gap: 7px; height: 26px; padding: 0 10px; border-radius: var(--r-petit); box-shadow: inset 0 0 0 1px rgba(var(--rvb-accent), 0.4); background: var(--c-accent-fond); color: var(--c-accent-texte); font-size: var(--t-mini); overflow: hidden; text-overflow: ellipsis; }
   .droite { margin-left: auto; display: flex; align-items: center; gap: var(--e-2); }
   .vitaux { display: inline-flex; align-items: center; gap: 12px; margin-right: 6px; font-size: var(--t-legende); font-variant-numeric: tabular-nums; color: var(--c-texte); }
   .vitaux span { display: inline-flex; align-items: center; gap: 5px; }

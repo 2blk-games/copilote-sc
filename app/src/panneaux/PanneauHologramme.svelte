@@ -290,14 +290,14 @@
   .toile:active { cursor: grabbing; }
   .toile.cache { visibility: hidden; }
   .rappels { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-  .rappels line { stroke: rgba(127, 208, 255, 0.4); stroke-width: 1; }
+  .rappels line { stroke: rgba(var(--rvb-accent), 0.4); stroke-width: 1; }
   .rappels circle { fill: var(--c-accent); }
   .rappels line.attention { stroke: rgba(255, 195, 90, 0.75); }
   .rappels circle.attention { fill: var(--c-attention); }
   .rappels line.danger { stroke: rgba(255, 107, 132, 0.8); }
   .rappels circle.danger { fill: var(--c-danger); }
-  .face { position: absolute; width: 112px; display: flex; flex-direction: column; gap: 2px; padding-left: 9px; border-left: 2px solid rgba(127, 208, 255, 0.5); background: linear-gradient(90deg, rgba(6, 10, 21, 0.72), transparent); pointer-events: none; }
-  .face.gauche { padding: 0 9px 0 0; border-left: 0; border-right: 2px solid rgba(127, 208, 255, 0.5); background: linear-gradient(270deg, rgba(6, 10, 21, 0.72), transparent); text-align: right; align-items: flex-end; }
+  .face { position: absolute; width: 112px; display: flex; flex-direction: column; gap: 2px; padding-left: 9px; border-left: 2px solid rgba(var(--rvb-accent), 0.5); background: linear-gradient(90deg, rgba(6, 10, 21, 0.72), transparent); pointer-events: none; }
+  .face.gauche { padding: 0 9px 0 0; border-left: 0; border-right: 2px solid rgba(var(--rvb-accent), 0.5); background: linear-gradient(270deg, rgba(6, 10, 21, 0.72), transparent); text-align: right; align-items: flex-end; }
   .face.neutre { border-color: var(--c-trait-fort, rgba(140, 185, 255, 0.3)); }
   .rappels line.neutre { stroke: rgba(140, 185, 255, 0.25); }
   .rappels circle.neutre { fill: var(--c-texte-discret); }
@@ -314,7 +314,7 @@
   .panne.attention span { color: var(--c-attention); }
   .panne.danger span { color: var(--c-danger); }
 
-  .bandeau { position: absolute; left: 50%; top: 6px; transform: translateX(-50%); width: min(560px, 92%); min-height: 52px; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0 12px; padding: 8px 16px; border-radius: var(--r-grand); border: 1px solid rgba(127, 208, 255, 0.5); background: rgba(10, 24, 44, 0.9); color: var(--c-accent); }
+  .bandeau { position: absolute; left: 50%; top: 6px; transform: translateX(-50%); width: min(560px, 92%); min-height: 52px; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0 12px; padding: 8px 16px; border-radius: var(--r-grand); border: 1px solid rgba(var(--rvb-accent), 0.5); background: rgba(10, 24, 44, 0.9); color: var(--c-accent); }
   .bandeau > div:first-of-type { display: flex; flex-direction: column; min-width: 0; }
   .bandeau b { font-size: var(--t-corps); font-weight: 600; color: var(--c-texte-fort); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .bandeau span { font-size: var(--t-mini); color: var(--c-texte-doux); }
@@ -327,7 +327,7 @@
   .vide b { font-size: var(--t-fort); font-stretch: var(--etroit); font-weight: 600; color: var(--c-texte-fort); }
   .vide > span:not(.c-n1):not(.c-mot) { max-width: 46ch; font-size: var(--t-petit); }
   .generation { display: inline-flex; align-items: center; gap: 10px; margin-top: var(--e-2); font-size: var(--t-corps) !important; color: var(--c-accent-texte) !important; }
-  .generation i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(127, 208, 255, 0.3); border-top-color: var(--c-accent); animation: tourne 900ms linear infinite; }
+  .generation i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(var(--rvb-accent), 0.3); border-top-color: var(--c-accent); animation: tourne 900ms linear infinite; }
   @keyframes tourne { to { transform: rotate(360deg); } }
 
   .conseil { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 0 14px; min-height: 62px; padding: 8px 18px 8px 16px; border-radius: var(--r-grand); border: 1px solid var(--c-trait); border-left: 3px solid var(--c-accent); background: linear-gradient(90deg, rgba(22, 36, 62, 0.9), rgba(12, 21, 38, 0.72)); color: var(--c-accent); }

@@ -150,12 +150,12 @@ pub fn garder_avant_essai(
             Ok(())
         };
         if let Err(e) = faire() {
-            eprintln!("copie avant la version de test : {e}");
+            crate::signaler!("copie avant la version de test : {e}");
         }
     }
     let _ = std::fs::create_dir_all(dossier_app);
     if let Err(e) = std::fs::write(&temoin, version) {
-        eprintln!("version installée non notée : {e}");
+        crate::signaler!("version installée non notée : {e}");
     }
 }
 

@@ -1,11 +1,21 @@
 <script lang="ts">
-  // La bulle qui dit qu'un minuteur est arrivé à sa fin. Elle reste jusqu'à ce qu'on la ferme.
+  // Les bulles du bas : un minuteur arrivé à sa fin, une dernière minute gardée. Elles restent jusqu'à ce qu'on les ferme.
   import { Icone } from '@copilote/ui';
+  import { ouvrirPerte, pertes } from '../lib/pertes.svelte';
   import { annonces, fermerAnnonce } from '../lib/session.svelte';
 </script>
 
-{#if annonces.liste.length}
+{#if annonces.liste.length || pertes.neuve}
   <aside class="annonces" role="status" aria-live="polite">
+    {#if pertes.neuve}
+      {const ts = pertes.neuve}
+      <div class="annonce">
+        <Icone nom="alerte" />
+        <span>Ta dernière minute est gardée.</span>
+        <button type="button" class="petit" onclick={() => ouvrirPerte(ts)}>Revoir</button>
+        <button type="button" class="petit" onclick={() => (pertes.neuve = null)}>Fermer</button>
+      </div>
+    {/if}
     {#each annonces.liste as a (a.id)}
       <div class="annonce">
         <Icone nom="horloge" />

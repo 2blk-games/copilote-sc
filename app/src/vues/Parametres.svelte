@@ -7,11 +7,13 @@
   import { api, type Config, type InfoDossierJeu } from '../lib/api';
   import { etat } from '../lib/etat.svelte';
   import { reglages, enregistrer as enregistrerReglages } from '../lib/reglages.svelte';
+  import { ETATS_LIENS } from '../lib/liens';
   import { modifierConfig } from '../lib/config';
   import { ANCRES_HUD, appliquerHud } from '../lib/hud-fenetre';
   import ReglagesIa from '../composants/ReglagesIa.svelte';
   import { Onglets } from '@copilote/ui';
   import RaccourcisJeu from '../composants/RaccourcisJeu.svelte';
+  import CouleurApp from '../composants/CouleurApp.svelte';
   import PersonnageHologramme from '../composants/PersonnageHologramme.svelte';
   import BoutonsSticks from '../composants/BoutonsSticks.svelte';
   import { disponible, nav } from '../lib/navigation.svelte';
@@ -20,10 +22,13 @@
   import Telephone from './Telephone.svelte';
   import Controle from './Controle.svelte';
   import Voix from './Voix.svelte';
+  import BugsDuJeu from './BugsDuJeu.svelte';
+  import Sauvegarde from './Sauvegarde.svelte';
+  import Souci from './Souci.svelte';
   import Fonctions from './Fonctions.svelte';
 
   let { assistant = false, ontermine }: { assistant?: boolean; ontermine: () => void } = $props();
-  const VUES = [{ id: 'reglages', nom: 'Réglages' }, { id: 'fonctions', nom: 'Fonctions' }, { id: 'voix', nom: 'Voix' }, { id: 'visage', nom: 'Webcam et tête' }, { id: 'telephone', nom: 'Téléphone' }, { id: 'traduction', nom: 'Traduction du jeu' }, { id: 'controle', nom: 'Après une mise à jour' }, { id: 'versions', nom: 'Versions' }];
+  const VUES = [{ id: 'reglages', nom: 'Réglages' }, { id: 'fonctions', nom: 'Fonctions' }, { id: 'voix', nom: 'Voix' }, { id: 'visage', nom: 'Webcam et tête' }, { id: 'telephone', nom: 'Téléphone' }, { id: 'traduction', nom: 'Traduction du jeu' }, { id: 'controle', nom: 'Après une mise à jour' }, { id: 'bugs', nom: 'Bugs du jeu' }, { id: 'versions', nom: 'Versions' }, { id: 'sauvegarde', nom: 'Sauvegarde' }, { id: 'souci', nom: 'Un souci' }];
   const vues = $derived(VUES.filter((v) => disponible(v.id)));
   const vue = $derived(assistant ? 'reglages' : (vues.find((v) => v.id === nav.vues.parametres)?.id ?? 'reglages'));
 
@@ -143,8 +148,14 @@
   <Fonctions />
 {:else if vue === 'controle'}
   <Controle />
+{:else if vue === 'bugs'}
+  <BugsDuJeu />
 {:else if vue === 'versions'}
   <Versions />
+{:else if vue === 'sauvegarde'}
+  <Sauvegarde />
+{:else if vue === 'souci'}
+  <Souci />
 {:else}
 {#if assistant}
   <p class="intro">Trois réglages, tous facultatifs, et c'est prêt. Rien ne quitte ton PC : l'app lit les fichiers du jeu et la télémétrie locale, et garde tout dans une base sur ton disque.</p>
@@ -181,7 +192,7 @@
     <div class="pastilles">
       <Pastille ton={info.telemetrieUserCfg ? 'ok' : 'neutre'}>{info.telemetrieUserCfg ? 'Activée dans user.cfg' : 'Pas dans user.cfg'}</Pastille>
       <Pastille ton={info.motDePasseTrouve ? 'ok' : 'neutre'}>{info.motDePasseTrouve ? 'Mot de passe lu dans le profil du jeu' : 'Mot de passe pas encore créé par le jeu'}</Pastille>
-      <Pastille ton={etat.connexions.telemetrie === 'connectee' ? 'ok' : 'neutre'}>Connexion : {({ inactive: 'coupée', connexion: 'en attente du jeu', connectee: 'connectée', refusee: 'mot de passe refusé', deconnectee: 'jeu fermé' })[etat.connexions.telemetrie]}</Pastille>
+      <Pastille ton={etat.connexions.telemetrie === 'connectee' ? 'ok' : 'neutre'}>Connexion : {ETATS_LIENS.telemetrie[etat.connexions.telemetrie]}</Pastille>
     </div>
     {#if !info.telemetrieUserCfg}
       <p><button type="button" onclick={activerUserCfg}>L'activer pour moi dans user.cfg</button> <span class="doux">(ou coche l'option dans le menu du jeu)</span></p>
@@ -212,14 +223,15 @@
 {#if !assistant}
 <section>
   <h2>Affichage</h2>
-  <label class="case"><input type="checkbox" bind:checked={config.demo} onchange={() => garder({ demo: config.demo })} /> Mode démo : une partie simulée de 3 minutes en boucle (rien n'est écrit dans le journal)</label>
+  <label class="case"><input type="checkbox" bind:checked={config.demo} onchange={() => garder({ demo: config.demo })} /> Mode démo : une partie simulée de 3 minutes et demie en boucle (rien n'est écrit dans le journal)</label>
   <label class="case"><input type="checkbox" bind:checked={config.masquerCaptures} onchange={() => garder({ masquerCaptures: config.masquerCaptures })} /> Cacher les fenêtres de l'app des captures d'écran et du streaming</label>
   <p class="doux">Le masquage des captures s'applique aux fenêtres ouvertes ensuite.</p>
 </section>
+<CouleurApp />
 <PersonnageHologramme coupe={config.modelesSurDemande} />
 <section>
   <h2>HUD sur le jeu</h2>
-  <p class="doux">Un petit cadre posé par-dessus le jeu, dans un coin de ton écran principal : temps de saut quantique, objectif de la mission, zone, alertes, minuteur et prochain arrêt de ta tournée. Il laisse passer la souris, ne prend jamais le clavier, et disparaît au menu.</p>
+  <p class="doux">Un petit cadre posé par-dessus le jeu, dans un coin de ton écran principal : temps de saut quantique, objectif de la mission, zone, alertes, hauteur en te posant, oublis avant de décoller, minuteur et prochain arrêt de ta tournée. Il laisse passer la souris, ne prend jamais le clavier, et disparaît au menu.</p>
   <label class="case"><input type="checkbox" bind:checked={reglages.hud.actif} onchange={reglerHud} /> Afficher le HUD sur le jeu</label>
   {#if reglages.hud.actif}
     <div class="voix">
@@ -231,6 +243,8 @@
         <select bind:value={reglages.hud.forme} onchange={reglerHud}><option value="complet">Un cadre de quelques lignes</option><option value="bande">Une seule ligne</option></select>
       </label>
     </div>
+    <label class="case"><input type="checkbox" checked={reglages.hud.approche !== false} onchange={(ev) => { reglages.hud.approche = ev.currentTarget.checked; enregistrerReglages(); }} /> En te posant : la hauteur, la descente, le train et la douceur du posé</label>
+    <label class="case"><input type="checkbox" checked={reglages.hud.depart !== false} onchange={(ev) => { reglages.hud.depart = ev.currentTarget.checked; enregistrerReglages(); }} /> Avant de décoller : ce que tu as oublié (la liste se règle dans Session › Avant de partir)</label>
   {/if}
   {#if erreurHud}<p class="c-ton-danger" role="alert">{erreurHud}</p>{/if}
   <p class="doux">Rien n'est injecté dans le jeu : c'est une fenêtre de Windows comme une autre. Si tu ne la vois pas en « Plein écran », passe le jeu en « Fenêtré sans bordure » dans ses options graphiques.</p>

@@ -1,6 +1,7 @@
 <script lang="ts">
   // Graphismes (ADR 0030) : ce que le PC peut tenir, des réglages appliqués sur un clic, et des mesures pour
   // savoir s'ils servent. Rien n'est écrit sans clic, et seulement jeu fermé.
+  import BugsConnus from '../composants/BugsConnus.svelte';
   import { onMount } from 'svelte';
   import { Alerte, Onglets } from '@copilote/ui';
   import { changements } from '@copilote/graphismes';
@@ -28,6 +29,7 @@
     <h1>Graphismes</h1>
     <Onglets nom="Vues" choix={VUES} actif={vue} onchoisir={(id: string) => (nav.vues.graphismes = id)} />
   </header>
+  <BugsConnus ecran="graphismes" />
   {#if g.erreur}<Alerte ton="danger">{g.erreur}</Alerte>{/if}
   {#if g.message}<Alerte ton="accent">{g.message}</Alerte>{/if}
   {#if g.vue}

@@ -1,6 +1,13 @@
 //! Copilote SC : démarrage de l'app, fenêtres et commandes appelées par l'interface.
 
+/// Garde un ennui du moteur pour le rapport de souci, et l'écrit sur la console (voir `souci::noter`).
+#[macro_export]
+macro_rules! signaler {
+    ($($x:tt)*) => { $crate::souci::noter(format!($($x)*)) };
+}
+
 mod attributs;
+mod boite_noire;
 mod boutons;
 mod commandes;
 mod config;
@@ -17,10 +24,13 @@ mod modele_stick;
 mod moteur;
 mod position;
 mod raccourcis;
+mod reglages_fichier;
 mod secret;
+mod souci;
 mod telephone_app;
 mod traduction;
 mod versions;
+mod versions_outils;
 mod visage;
 mod voix_app;
 
@@ -313,6 +323,27 @@ async fn derniers_evenements(
     .map_err(|e| e.to_string())?
 }
 
+/// De quoi couvrir des années de jeu sans risquer la mémoire.
+const MAX_HISTORIQUE: usize = 200_000;
+
+/// Tous les événements de ces genres depuis un instant, dans l'ordre (écran Historique).
+#[tauri::command]
+async fn historique_evenements(
+    p: Etat<'_>,
+    genres: Vec<String>,
+    depuis_ms: i64,
+) -> Result<Vec<journal::Evenement>, String> {
+    let p = Arc::clone(&p);
+    tauri::async_runtime::spawn_blocking(move || {
+        let j = p.journal.lock().unwrap();
+        let j = j.as_ref().ok_or("journal indisponible")?;
+        j.depuis(&genres, depuis_ms, MAX_HISTORIQUE)
+            .map_err(|e| e.to_string())
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 struct StatsJournal {
@@ -562,6 +593,8 @@ fn commande_permise(fenetre: &str, commande: &str) -> bool {
                 && !commande.starts_with("telephone_")
                 && !commande.starts_with("voix_")
                 && !commande.starts_with("version_")
+                && !commande.starts_with("souci_")
+                && !commande.starts_with("reglages_")
                 && !commande.ends_with("_visage")
                 && !commande.ends_with("_graphismes")
                 && !matches!(
@@ -573,6 +606,9 @@ fn commande_permise(fenetre: &str, commande: &str) -> bool {
                         | "poser_sur_le_jeu"
                         | "suivre_position"
                         | "lire_position"
+                        | "annoter_perte"
+                        | "effacer_perte"
+                        | "garder_minute"
                 )
         }
     }
@@ -592,6 +628,12 @@ pub fn run() {
             activer_telemetrie_user_cfg,
             enregistrer_mot_de_passe,
             derniers_evenements,
+            historique_evenements,
+            boite_noire::lire_pertes,
+            boite_noire::lire_perte,
+            boite_noire::annoter_perte,
+            boite_noire::effacer_perte,
+            boite_noire::garder_minute,
             stats_journal,
             importer_historique,
             ouvrir_fenetre,
@@ -650,6 +692,7 @@ pub fn run() {
             lancement::lancement_manettes,
             lancement::lancement_jeu,
             lancement::lancement_ouvrir_lanceur,
+            versions_outils::versions_outils,
             telephone_app::telephone_etat,
             telephone_app::telephone_activer,
             telephone_app::telephone_actions,
@@ -669,6 +712,13 @@ pub fn run() {
             voix_app::voix_touche,
             versions::version_chercher,
             versions::version_publique,
+            souci::souci_contexte,
+            souci::souci_oublier_panne,
+            souci::souci_nettoyer,
+            souci::souci_copier,
+            souci::souci_enregistrer,
+            reglages_fichier::reglages_enregistrer,
+            reglages_fichier::reglages_ouvrir,
         ]);
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
@@ -698,6 +748,10 @@ pub fn run() {
             let dossier_app = app.path().app_data_dir()?;
             let fichier_config = dossier_conf.join("config.json");
             app.manage(memoire::Memoire::ouvrir(&dossier_conf));
+            app.manage(souci::surveiller(
+                &dossier_app,
+                app.package_info().version.to_string(),
+            ));
             let config = Config::lire(&fichier_config);
             versions::garder_avant_essai(
                 &app.package_info().version.to_string(),
@@ -719,6 +773,7 @@ pub fn run() {
                 tele: Mutex::new(None),
                 demo: Default::default(),
                 mesures: Default::default(),
+                boite_noire: Default::default(),
                 derniere_action: Mutex::new(std::collections::HashMap::new()),
                 commandes: tx,
             });
@@ -758,6 +813,7 @@ mod tests {
             tele: Mutex::new(None),
             demo: Default::default(),
             mesures: Default::default(),
+            boite_noire: Default::default(),
             derniere_action: Mutex::new(std::collections::HashMap::new()),
             commandes: tx,
         }
@@ -810,10 +866,13 @@ mod tests {
         assert!(!commande_permise("f-ecran", "ia_demander"));
         assert!(!commande_permise("f-ecran", "lancement_ouvrir_gremlin"));
         assert!(!commande_permise("f-ecran", "enregistrer_visage"));
+        assert!(!commande_permise("f-ecran", "effacer_perte"));
         assert!(!commande_permise("f-ecran", "enregistrer_graphismes"));
         assert!(!commande_permise("f-ecran", "telephone_inviter"));
         assert!(!commande_permise("f-ecran", "voix_action"));
         assert!(!commande_permise("f-ecran", "version_chercher"));
+        assert!(!commande_permise("f-ecran", "souci_enregistrer"));
+        assert!(!commande_permise("f-ecran", "reglages_ouvrir"));
         assert!(!commande_permise("f-ecran", "regler_raccourcis"));
         assert!(!commande_permise("f-ecran", "regler_boutons"));
         assert!(commande_permise("f-ecran", "fenetre_focusable"));

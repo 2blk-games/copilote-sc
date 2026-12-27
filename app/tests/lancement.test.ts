@@ -6,10 +6,10 @@ import { derouler, preparerEtape, type Constat, type Etape } from '../src/lancem
 
 const EXE = 'D:\\Jeux\\Joystick\\joystick_gremlin.exe', A = 'D:\\p\\a.xml', B = 'D:\\p\\b.xml';
 const profil = (chemin: string) => ({ nom: 'x', chemin, modifieMs: 0, sticks: ['Stick [L]', 'Stick [R]'], modes: ['SCM'] });
-const gremlin = (p: Partial<EtatGremlin> = {}): EtatGremlin => ({ exe: EXE, lance: true, charge: A, choisi: A, profils: [profil(A), profil(B)], ...p });
+const gremlin = (p: Partial<EtatGremlin> = {}): EtatGremlin => ({ exe: EXE, version: '15.0.0', lance: true, charge: A, choisi: A, profils: [profil(A), profil(B)], ...p });
 const app = (cle: string, nom: string, p: Partial<AppareilHid> = {}): AppareilHid => ({ cle, nom, vjoy: false, cache: true, visible: false, ...p });
 const VJOY = app('VID_1234&PID_BEAD', 'vJoy', { vjoy: true, cache: false, visible: true });
-const hidhide = (p: Partial<EtatHidHide> = {}): EtatHidHide => ({ installe: true, actif: true, inverse: false, applis: [EXE.toUpperCase()], erreur: null, appareils: [app('G', 'Stick [L]'), app('D', 'Stick [R]'), VJOY], ...p });
+const hidhide = (p: Partial<EtatHidHide> = {}): EtatHidHide => ({ installe: true, version: '1.5.230.0', actif: true, inverse: false, applis: [EXE.toUpperCase()], erreur: null, appareils: [app('G', 'Stick [L]'), app('D', 'Stick [R]'), VJOY], ...p });
 
 describe('séquence de lancement', () => {
   /** Une étape factice qui passe à « prêt » après `apres` relectures suivant sa préparation. */

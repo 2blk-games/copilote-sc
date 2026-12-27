@@ -1,0 +1,17 @@
+{
+  "id": "derniere-minute",
+  "titre": "Revoir la dernière minute avant une perte",
+  "resume": "Vaisseau perdu ou mort : le Copilote garde la minute d'avant et te la rejoue, avec ce qui a lâché en premier. Tout reste sur ton PC.",
+  "etapes": [
+    "Ouvre Session › Pertes, clique « Voir un exemple » puis « Lire », et déplace la tête de lecture à la souris.",
+    "En jeu, télémétrie allumée, clique « Garder la minute passée » après quelques manœuvres : la vitesse et les boucliers correspondent-ils à ce que tu as fait ?",
+    "À ta prochaine perte ou mort, clique « Revoir » dans la bulle : est-ce bien ce qui s'est passé, et l'heure est-elle juste ?"
+  ],
+  "pr": 67,
+  "idee": "derniere-minute",
+  "entre_le": "2026-12-27",
+  "version_test": null,
+  "publie_dans": null,
+  "confirme_le": null,
+  "corriger": null
+}

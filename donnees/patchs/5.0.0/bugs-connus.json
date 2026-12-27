@@ -1,0 +1,621 @@
+{
+ "version_jeu": "5.0.0",
+ "lu_le": "2026-12-27T14:30:00Z",
+ "source": "cig-bugs-connus",
+ "confiance": "haute",
+ "remarque": "Bugs que CIG reconnaît sur sa page d'aide, résumés avec nos mots. `page_du` : dernière mise à jour de la page. Un bug réglé reçoit `corrige_le` et sort des avertissements. Vaisseaux antigravité, de récupération et stations des imprimantes : précisés par nous, la page ne les nomme pas. Relu chaque vendredi par la veille.",
+ "page_du": "2026-12-21T20:30:00Z",
+ "url": "https://support.robertsspaceindustries.com/hc/en-us/articles/360056254754-Star-Citizen-Alpha-5-0-Known-Issues",
+ "bugs": [
+  {
+   "id": "trop-lourd",
+   "theme": "vaisseau",
+   "titre": "Vaisseau annoncé trop lourd à tort",
+   "quoi": "Le vaisseau affiche « too heavy » et peine à voler alors que sa charge est normale.",
+   "parade": "Coupe toute son alimentation, puis rallume-la.",
+   "ecrans": [
+    "hangar"
+   ]
+  },
+  {
+   "id": "gravlev-monte",
+   "theme": "vaisseau",
+   "titre": "La moto antigravité monte quand tu en descends",
+   "quoi": "Un véhicule antigravité peut s'élever tout seul après ta sortie.",
+   "parade": "Coupe les moteurs avant de descendre.",
+   "ecrans": [
+    "hangar"
+   ],
+   "quand": {
+    "vaisseaux": [
+     "DRAK_Dragonfly",
+     "XIAN_Nox",
+     "CNOU_HoverQuad",
+     "MRAI_Pulse",
+     "ORIG_X1"
+    ]
+   },
+   "prevenir": true,
+   "court": "Coupe les moteurs avant de descendre, sinon la moto s'envole."
+  },
+  {
+   "id": "route-etoile",
+   "theme": "trajet",
+   "titre": "Une route quantique peut traverser l'étoile",
+   "quoi": "Le jeu accepte des routes qui passent dans l'étoile du système : le vaisseau y est détruit.",
+   "parade": "Regarde la ligne de la route avant de sauter. Si elle touche l'étoile, passe par une étape sur le côté.",
+   "ecrans": [
+    "carte"
+   ],
+   "quand": {
+    "moment": "etoile"
+   },
+   "prevenir": true,
+   "court": "Attention, cette route passe tout près de l'étoile."
+  },
+  {
+   "id": "marqueurs-orbite",
+   "theme": "trajet",
+   "titre": "Impossible de sauter vers les marqueurs d'orbite",
+   "quoi": "Le moteur quantique ne se calibre pas sur les marqueurs d'orbite (OM).",
+   "parade": "Pas de parade connue : vise un autre lieu, sans passer par l'étoile.",
+   "ecrans": [
+    "carte"
+   ]
+  },
+  {
+   "id": "energie-oubliee",
+   "theme": "vaisseau",
+   "titre": "La répartition d'énergie n'est pas retenue",
+   "quoi": "Le vaisseau peut ressortir avec d'autres réglages d'énergie que les tiens.",
+   "parade": "Vérifie la répartition avant chaque décollage.",
+   "ecrans": [
+    "hangar"
+   ]
+  },
+  {
+   "id": "grille-vehicule",
+   "theme": "vaisseau",
+   "titre": "Grille de cargaison décalée sur des véhicules au sol",
+   "quoi": "Les caisses ne se posent pas là où la grille les montre.",
+   "parade": "Pas de parade connue.",
+   "ecrans": [
+    "trading"
+   ]
+  },
+  {
+   "id": "chasseurs-amarres",
+   "theme": "vaisseau",
+   "titre": "Les vaisseaux amarrés disparaissent après une nuit à bord",
+   "quoi": "Se déconnecter dans un lit de l'Idris, du Polaris ou du Tyilui fait disparaître les vaisseaux amarrés dedans.",
+   "parade": "Pas de parade connue : range-les ailleurs avant de te coucher.",
+   "ecrans": [
+    "hangar"
+   ],
+   "quand": {
+    "vaisseaux": [
+     "AEGS_Idris",
+     "RSI_Polaris",
+     "GAMA_Tyilui"
+    ]
+   },
+   "prevenir": true,
+   "court": "Ne te couche pas ici avec un vaisseau amarré, il disparaîtrait."
+  },
+  {
+   "id": "interdiction-absente",
+   "theme": "vaisseau",
+   "titre": "Brouilleur et piège quantiques absents après un saut",
+   "quoi": "Les commandes d'interdiction quantique disparaissent après un voyage quantique.",
+   "parade": "Lance la préparation d'un autre saut avant de les activer.",
+   "ecrans": [
+    "hangar"
+   ],
+   "quand": {
+    "vaisseaux": [
+     "RSI_Mantis",
+     "DRAK_Cutlass_Blue"
+    ]
+   }
+  },
+  {
+   "id": "interdiction-inerte",
+   "theme": "vaisseau",
+   "titre": "L'interdiction quantique ne s'active pas",
+   "quoi": "Le dispositif d'interdiction quantique peut refuser de s'allumer.",
+   "parade": "Pas de parade connue.",
+   "ecrans": [
+    "hangar"
+   ],
+   "quand": {
+    "vaisseaux": [
+     "RSI_Mantis"
+    ]
+   }
+  },
+  {
+   "id": "locations-absentes",
+   "theme": "vaisseau",
+   "titre": "Vaisseaux loués absents du terminal",
+   "quoi": "Un vaisseau loué peut ne pas apparaître au terminal.",
+   "parade": "CIG conseille de redémarrer ta box et de vider le cache DNS de Windows.",
+   "ecrans": [
+    "hangar"
+   ]
+  },
+  {
+   "id": "radar-module-drake",
+   "theme": "vaisseau",
+   "titre": "Radar muet sur le module de commandement Drake",
+   "quoi": "Le radar du Drake Command Module peut ne plus rien montrer.",
+   "parade": "Désamarre le module, puis réamarre-le.",
+   "ecrans": [
+    "hangar"
+   ],
+   "quand": {
+    "vaisseaux": [
+     "DRAK_Command_Module",
+     "DRAK_Caterpillar",
+     "DRAK_Ironclad"
+    ]
+   }
+  },
+  {
+   "id": "son-recuperation",
+   "theme": "vaisseau",
+   "titre": "Le bruit de la récupération tourne en boucle",
+   "quoi": "Le son du laser de récupération peut ne plus s'arrêter.",
+   "parade": "Relance le jeu.",
+   "ecrans": [
+    "hangar"
+   ],
+   "quand": {
+    "vaisseaux": [
+     "DRAK_Vulture",
+     "AEGS_Reclaimer",
+     "RSI_Salvation",
+     "MISC_Fortune",
+     "ARGO_MOTH"
+    ]
+   }
+  },
+  {
+   "id": "incendie-refroidissement",
+   "theme": "vaisseau",
+   "titre": "Refroidisseurs qui prennent feu",
+   "quoi": "Les refroidisseurs du Corsair et de l'Asgard peuvent prendre feu sans raison.",
+   "parade": "Pas de parade connue : garde un extincteur à portée et surveille l'alarme de refroidissement.",
+   "ecrans": [
+    "hangar"
+   ],
+   "quand": {
+    "vaisseaux": [
+     "DRAK_Corsair",
+     "ANVL_Asgard"
+    ]
+   },
+   "prevenir": true,
+   "court": "Sur ce vaisseau, les refroidisseurs peuvent prendre feu tout seuls."
+  },
+  {
+   "id": "incendie-quantique",
+   "theme": "vaisseau",
+   "titre": "Moteur quantique qui prend feu",
+   "quoi": "Le moteur quantique du Cutter peut prendre feu sans raison.",
+   "parade": "Pas de parade connue : garde un extincteur à portée.",
+   "ecrans": [
+    "hangar"
+   ],
+   "quand": {
+    "vaisseaux": [
+     "DRAK_Cutter"
+    ]
+   },
+   "prevenir": true,
+   "court": "Sur ce vaisseau, le moteur quantique peut prendre feu tout seul."
+  },
+  {
+   "id": "boucliers-idris",
+   "theme": "vaisseau",
+   "titre": "Les boucliers de l'Idris-P laissent passer les lasers",
+   "quoi": "Les armes laser traversent les boucliers de l'Idris-P, sauf les répéteurs Panther.",
+   "parade": "Pas de parade connue : ne compte pas sur les boucliers.",
+   "ecrans": [
+    "hangar"
+   ],
+   "quand": {
+    "vaisseaux": [
+     "AEGS_Idris_P"
+    ]
+   },
+   "prevenir": true,
+   "court": "Les boucliers de cet Idris n'arrêtent pas les lasers."
+  },
+  {
+   "id": "nommer-vaisseau",
+   "theme": "vaisseau",
+   "titre": "Nommer un vaisseau efface son équipement",
+   "quoi": "Donner un nom à un vaisseau supprime les pièces que tu y as montées.",
+   "parade": "Démonte tout ce qui n'est pas d'origine avant de le nommer.",
+   "ecrans": [
+    "hangar"
+   ]
+  },
+  {
+   "id": "terminal-sans-livrer",
+   "theme": "lieu",
+   "titre": "Terminal sans l'option « Deliver »",
+   "quoi": "À Levski et à Checkmate, certains terminaux de vaisseaux n'offrent pas de livrer le vaisseau.",
+   "parade": "Relance le jeu, ou sors ton vaisseau ailleurs.",
+   "ecrans": [
+    "hangar",
+    "carte"
+   ],
+   "quand": {
+    "lieux": [
+     "Levski",
+     "Checkmate"
+    ]
+   }
+  },
+  {
+   "id": "area18-repositionnement",
+   "theme": "lieu",
+   "titre": "Ranger son vaisseau à Area18 te bloque",
+   "quoi": "Ranger un vaisseau depuis le terminal d'un hangar d'Area18 peut te laisser sur « Repositioning Player ».",
+   "parade": "Retourne au menu principal et reviens en jeu. Mieux : range-le depuis un terminal hors du hangar.",
+   "ecrans": [
+    "hangar",
+    "carte"
+   ],
+   "quand": {
+    "lieux": [
+     "Area18"
+    ]
+   },
+   "prevenir": true,
+   "court": "À Area dix-huit, ranger ton vaisseau depuis le hangar peut te bloquer."
+  },
+  {
+   "id": "tram-lorville",
+   "theme": "lieu",
+   "titre": "Le tram de Lorville éjecte des passagers",
+   "quoi": "Entre Metro Centre et Teasa, le tram peut projeter les joueurs dehors.",
+   "parade": "Éloigne-toi des portes dès que tu es monté.",
+   "ecrans": [
+    "carte"
+   ],
+   "quand": {
+    "lieux": [
+     "Lorville"
+    ]
+   },
+   "prevenir": true,
+   "court": "Dans le tram de Lorville, reste loin des portes."
+  },
+  {
+   "id": "hangar-levski",
+   "theme": "lieu",
+   "titre": "Invités envoyés sous la station à Levski",
+   "quoi": "Quand le propriétaire d'un hangar de Levski s'en va, ses invités passent sous la station.",
+   "parade": "Pars avant le propriétaire du hangar.",
+   "ecrans": [
+    "carte"
+   ],
+   "quand": {
+    "lieux": [
+     "Levski"
+    ]
+   },
+   "prevenir": true,
+   "court": "À Levski, quitte le hangar avant son propriétaire."
+  },
+  {
+   "id": "imprimantes-cartes",
+   "theme": "lieu",
+   "titre": "Imprimantes de cartes bloquées à 00:00",
+   "quoi": "Le compte à rebours des imprimantes de cartes d'accès peut rester à zéro.",
+   "parade": "Ferme le jeu avec Alt+F4, puis reconnecte-toi.",
+   "ecrans": [
+    "session"
+   ],
+   "quand": {
+    "lieux": [
+     "Checkmate",
+     "Orbituary",
+     "Ruin Station"
+    ]
+   }
+  },
+  {
+   "id": "peine-klescher",
+   "theme": "lieu",
+   "titre": "La peine de Klescher repart à zéro",
+   "quoi": "Mourir ou se déconnecter peut remettre la peine à son début.",
+   "parade": "Évite toute nouvelle faute, ou reste déconnecté jusqu'à la fin de la peine.",
+   "ecrans": [
+    "carte"
+   ],
+   "quand": {
+    "lieux": [
+     "Klescher"
+    ]
+   },
+   "prevenir": true,
+   "court": "À Klescher, mourir ou te déconnecter peut relancer ta peine."
+  },
+  {
+   "id": "hangars-muets",
+   "theme": "lieu",
+   "titre": "Aucun son dans certains hangars",
+   "quoi": "Les hangars qui ne sont pas personnels n'ont pas de son.",
+   "parade": "Pas de parade connue."
+  },
+  {
+   "id": "services-absents",
+   "theme": "lieu",
+   "titre": "Réparer, ravitailler ou réarmer absents en station",
+   "quoi": "Les options de service peuvent manquer une fois posé.",
+   "parade": "Attends que les portes du hangar se ferment, puis rouvre le mobiGlas.",
+   "ecrans": [
+    "hangar"
+   ],
+   "quand": {
+    "moment": "pose"
+   }
+  },
+  {
+   "id": "services-en-retard",
+   "theme": "lieu",
+   "titre": "L'app des services d'atterrissage ne se met pas à jour",
+   "quoi": "Après l'atterrissage, l'app du mobiGlas peut rester sur l'ancien état.",
+   "parade": "Attends quelques minutes, puis ferme et rouvre l'app.",
+   "ecrans": [
+    "hangar"
+   ],
+   "quand": {
+    "moment": "pose"
+   }
+  },
+  {
+   "id": "combinaison-bloquee",
+   "theme": "objet",
+   "titre": "Combinaison ou vêtement impossible à retirer",
+   "quoi": "Une combinaison ou un vêtement peut rester collé au personnage.",
+   "parade": "Essaie un vêtement dans une boutique, quitte vers le menu principal, puis reviens.",
+   "ecrans": [
+    "hangar"
+   ]
+  },
+  {
+   "id": "presentoir-bosco",
+   "theme": "objet",
+   "titre": "Présentoir d'armes Bosco tout gris",
+   "quoi": "Le présentoir s'affiche sans sa texture.",
+   "parade": "CIG annonce une correction dans une prochaine version."
+  },
+  {
+   "id": "objets-en-main",
+   "theme": "objet",
+   "titre": "Objets tenus perdus à la déconnexion",
+   "quoi": "Se déconnecter ailleurs que dans sa résidence principale peut faire perdre ce que tu tiens en main.",
+   "parade": "Range tout dans l'inventaire avant de quitter. Au retour, regarde près du lit.",
+   "ecrans": [
+    "session"
+   ]
+  },
+  {
+   "id": "objets-fabriques",
+   "theme": "objet",
+   "titre": "Bonus des objets fabriqués invisibles",
+   "quoi": "L'inventaire ne montre pas les meilleures valeurs d'un objet fabriqué.",
+   "parade": "Équipe l'objet et lis sa description.",
+   "ecrans": [
+    "plans"
+   ]
+  },
+  {
+   "id": "objets-achetes-manquants",
+   "theme": "objet",
+   "titre": "Objets du compte manquants",
+   "quoi": "Des peintures, modules ou équipements achetés sur le site peuvent manquer en jeu.",
+   "parade": "Lance une réparation du personnage sur le site, puis ne touche pas au compte pendant une heure.",
+   "ecrans": [
+    "hangar"
+   ]
+  },
+  {
+   "id": "gadget-minage-eva",
+   "theme": "minage",
+   "titre": "Gadgets de minage impossibles à poser en apesanteur",
+   "quoi": "On ne peut pas fixer un gadget de minage sur une roche en sortie dans le vide.",
+   "parade": "Pas de parade connue : compte sans gadget sur les astéroïdes.",
+   "ecrans": [
+    "minage"
+   ]
+  },
+  {
+   "id": "objets-apres-patch",
+   "theme": "objet",
+   "titre": "Objets disparus après une mise à jour",
+   "quoi": "Une partie de l'inventaire peut manquer après un patch.",
+   "parade": "Signale-le sur l'Issue Council."
+  },
+  {
+   "id": "echange-armure",
+   "theme": "objet",
+   "titre": "Objets perdus en changeant d'armure par le pillage",
+   "quoi": "Avec un inventaire plein, échanger une armure depuis la fenêtre de pillage peut effacer des objets.",
+   "parade": "Garde de la place dans l'inventaire avant l'échange.",
+   "ecrans": [
+    "hangar"
+   ]
+  },
+  {
+   "id": "app-biens",
+   "theme": "objet",
+   "titre": "L'app « Assets » du mobiGlas charge sans fin",
+   "quoi": "La liste de tes biens peut ne jamais s'afficher.",
+   "parade": "Pas de parade connue."
+  },
+  {
+   "id": "accessoires-laches",
+   "theme": "objet",
+   "titre": "Accessoires d'arme lâchés inutilisables",
+   "quoi": "Un accessoire d'arme posé au sol ne peut plus être ramassé.",
+   "parade": "Ne le lâche pas : range-le dans l'inventaire.",
+   "ecrans": [
+    "hangar"
+   ]
+  },
+  {
+   "id": "historique-missions",
+   "theme": "mission",
+   "titre": "Historique des missions vide",
+   "quoi": "L'historique est vide après une reconnexion.",
+   "parade": "Rien à faire : les missions finies comptent bien.",
+   "ecrans": [
+    "missions"
+   ]
+  },
+  {
+   "id": "occupants-illegaux",
+   "theme": "mission",
+   "titre": "« Evict Illegal Occupants » : les cibles n'apparaissent pas",
+   "quoi": "Les personnages à éliminer peuvent ne pas apparaître dans les avant-postes abandonnés.",
+   "parade": "Pas de parade connue : prends un autre contrat.",
+   "ecrans": [
+    "missions"
+   ],
+   "quand": {
+    "missions": {
+     "titres": [
+      "Evict Illegal Occupants"
+     ],
+     "cles": [
+      "hurston_basesweep_title_001",
+      "hurston_UGF_eliminateall_title_001"
+     ]
+    }
+   },
+   "prevenir": true,
+   "court": "Les cibles de cette mission peuvent ne pas apparaître."
+  },
+  {
+   "id": "intrusion-souterraine",
+   "theme": "mission",
+   "titre": "Pas d'avertissement d'intrusion dans les sites souterrains",
+   "quoi": "Une fois la mission rendue, le site te traite en intrus sans prévenir.",
+   "parade": "Sors vite dès que la mission est finie.",
+   "ecrans": [
+    "missions"
+   ]
+  },
+  {
+   "id": "raid-orison",
+   "theme": "mission",
+   "titre": "« Repel Raid on Orison » : les cibles n'apparaissent pas",
+   "quoi": "La mission ne peut pas se finir, et l'abandonner coûte de la réputation auprès de Crusader Security.",
+   "parade": "Ne l'accepte pas.",
+   "ecrans": [
+    "missions"
+   ],
+   "quand": {
+    "missions": {
+     "titres": [
+      "Repel Raid on Orison"
+     ],
+     "cles": [
+      "crusader_platform_EliminateAll_title_001"
+     ]
+    }
+   },
+   "prevenir": true,
+   "court": "Les cibles de cette mission n'apparaissent pas toujours."
+  },
+  {
+   "id": "arena-vehicule",
+   "theme": "arena",
+   "titre": "Arena Commander : pas de réapparition après un véhicule au sol",
+   "quoi": "Mourir à pied après être sorti d'un véhicule empêche de réapparaître.",
+   "parade": "Quitte la partie et relances-en une."
+  },
+  {
+   "id": "arena-options",
+   "theme": "arena",
+   "titre": "Arena Commander : options d'équipement absentes",
+   "quoi": "Des choix manquent, dont les lames de vol.",
+   "parade": "CIG annonce une correction."
+  },
+  {
+   "id": "vulkan",
+   "theme": "technique",
+   "titre": "Chute d'images par seconde avec Vulkan",
+   "quoi": "Le jeu peut tomber à une dizaine d'images par seconde sous Vulkan.",
+   "parade": "Baisse la résolution, mets le pilote à jour, ou repasse à DirectX.",
+   "ecrans": [
+    "graphismes"
+   ]
+  },
+  {
+   "id": "carte-saccades",
+   "theme": "technique",
+   "titre": "Saccades en ouvrant la carte du jeu",
+   "quoi": "Ouvrir ou fermer la carte fait chuter les images par seconde.",
+   "parade": "Pas de parade connue : évite de l'ouvrir en plein vol serré.",
+   "ecrans": [
+    "graphismes"
+   ]
+  },
+  {
+   "id": "choix-systeme-vide",
+   "theme": "technique",
+   "titre": "Menu « Select System » vide",
+   "quoi": "Aucun système n'est proposé à l'entrée en jeu.",
+   "parade": "Ferme le jeu et le lanceur, attends un peu, relance. Vérifie l'antivirus et le VPN.",
+   "ecrans": [
+    "lancement"
+   ]
+  },
+  {
+   "id": "erreur-403",
+   "theme": "technique",
+   "titre": "Erreur 403 à la connexion",
+   "quoi": "Le lanceur ou le jeu refuse la connexion.",
+   "parade": "Coupe le VPN ou change de serveur VPN.",
+   "ecrans": [
+    "lancement"
+   ]
+  },
+  {
+   "id": "erreurs-connexion",
+   "theme": "technique",
+   "titre": "Erreurs 19k, 30k, 60k et chargement sans fin",
+   "quoi": "Le jeu n'arrive pas à entrer en partie.",
+   "parade": "Attends un peu, vérifie l'heure de Windows et les fichiers du jeu, puis une réparation du personnage. Évite de te déconnecter à bord d'un vaisseau.",
+   "ecrans": [
+    "lancement"
+   ]
+  },
+  {
+   "id": "erreur-41070",
+   "theme": "technique",
+   "titre": "Erreur 41070",
+   "quoi": "Plus fréquente depuis les derniers correctifs.",
+   "parade": "CIG lui consacre un article d'aide.",
+   "ecrans": [
+    "lancement"
+   ]
+  },
+  {
+   "id": "reconnexion-serveur",
+   "theme": "technique",
+   "titre": "Reconnexion bloquée après la chute d'un serveur",
+   "quoi": "Le jeu peut ne pas réussir à revenir en partie.",
+   "parade": "Ferme complètement le jeu et relance-le.",
+   "ecrans": [
+    "lancement"
+   ]
+  }
+ ]
+}

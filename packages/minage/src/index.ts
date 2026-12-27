@@ -203,3 +203,4 @@ export function masseMax(p: PaquetMinage, tetes: Tete[], resistance: number, gad
 }
 export * from './gisements';
 export * from './recolte';
+export * from './signatures';

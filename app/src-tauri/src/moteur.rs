@@ -3,7 +3,8 @@
 //!
 //! Budget : un réveil toutes les 250 ms (4 par seconde au plus), le Game.log lu une fois sur
 //! deux, et l'interface n'est prévenue que si l'état a changé. La télémétrie arrive à 20 Hz
-//! mais on ne regarde que la dernière trame à chaque réveil.
+//! mais on ne regarde que la dernière trame à chaque réveil ; seul [`SuiviSol`] les lit toutes, dans
+//! sa propre tâche, parce qu'un posé se joue en moins de 250 ms.
 
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
@@ -13,9 +14,10 @@ use gamelog::{LigneLue, Suiveur};
 use journal::{Journal, NouvelEvenement};
 use serde_json::json;
 use tauri::{AppHandle, Emitter};
-use telemetrie::{Apercu, EtatConnexion, Mesure, SuiviAutonomie};
+use telemetrie::{Apercu, EtatConnexion, Mesure, Pose, SuiviAutonomie, SuiviSol};
 use tokio::sync::mpsc;
 
+use crate::boite_noire::{self, BoiteNoire, Perte};
 use crate::config::{dossier_donnees_defaut, Config};
 use crate::controle::{self, Preuves};
 use crate::etat::{EtatDirect, Fusion};
@@ -23,6 +25,8 @@ use crate::graphismes::{self, Releveur};
 use crate::secret;
 
 pub const EVENEMENT_ETAT: &str = "etat-direct";
+/// Un film de la dernière minute vient d'être gardé.
+const EVENEMENT_PERTE: &str = "perte-gardee";
 const REVEIL: Duration = Duration::from_millis(250);
 
 /// Tours sans changement avant de générer le modèle d'une tenue : 3 s.
@@ -67,6 +71,8 @@ pub struct Partage {
     pub demo: std::sync::atomic::AtomicBool,
     /// Performances du jeu, seconde par seconde, sur les dernières minutes.
     pub mesures: Mutex<Releveur>,
+    /// Les deux dernières minutes de la partie, pour revoir une perte.
+    pub boite_noire: Mutex<BoiteNoire>,
     /// Heure du dernier envoi de chaque action (limite de 200 ms).
     pub derniere_action: Mutex<std::collections::HashMap<String, std::time::Instant>>,
     pub commandes: mpsc::UnboundedSender<Commande>,
@@ -102,14 +108,14 @@ fn ouvrir_journal(p: &Partage) {
         .and_then(|_| Journal::ouvrir(&dossier.join("journal.sqlite")).map_err(|e| e.to_string()));
     match journal {
         Ok(j) => *p.journal.lock().unwrap() = Some(j),
-        Err(e) => eprintln!("journal indisponible dans {} : {e}", dossier.display()),
+        Err(e) => crate::signaler!("journal indisponible dans {} : {e}", dossier.display()),
     }
 }
 
 fn ecrire(p: &Partage, lot: &[NouvelEvenement]) {
     if let Some(j) = p.journal.lock().unwrap().as_mut() {
         if let Err(e) = j.ajouter(lot) {
-            eprintln!("écriture du journal : {e}");
+            crate::signaler!("écriture du journal : {e}");
         }
     }
 }
@@ -161,7 +167,7 @@ fn lire_sorties(p: &Partage) -> Vec<u32> {
 fn garder_sorties(p: &Partage, sorties: &[u32]) {
     if let Some(j) = p.journal.lock().unwrap().as_ref() {
         if let Err(e) = j.ecrire_meta(META_SORTIES, &json!(sorties).to_string()) {
-            eprintln!("durée de la réserve d'air : {e}");
+            crate::signaler!("durée de la réserve d'air : {e}");
         }
     }
 }
@@ -273,6 +279,77 @@ fn suivre_saut(
     })
 }
 
+/// Un tronçon passé aux commandes d'un vaisseau, pour l'historique du joueur.
+struct Pilotage {
+    debut_ms: i64,
+    vu_ms: i64,
+    classe: String,
+    nom: String,
+}
+
+/// Un long vol se note par tronçons : si l'app se ferme en plein vol, on n'en perd qu'un.
+const TRONCON_MS: i64 = 10 * 60_000;
+/// Plus court, ce n'est pas du vol : le joueur traverse le siège.
+const PILOTAGE_MIN_MS: i64 = 5_000;
+
+/// Suit le temps passé aux commandes ; rend l'événement `pilotage` à la fin de chaque tronçon.
+fn suivre_pilotage(
+    en_cours: &mut Option<Pilotage>,
+    a: Option<&Apercu>,
+    ts_ms: i64,
+    version: Option<&str>,
+) -> Option<NouvelEvenement> {
+    let vaisseau = a
+        .filter(|a| a.en_jeu && a.contexte == Some("pilote"))
+        .and_then(|a| a.vaisseau.as_ref());
+    let fini = match (en_cours.as_mut(), vaisseau) {
+        // Un trou dans les réveils (PC en veille) n'est pas du temps de vol.
+        (Some(p), Some(v)) if p.classe == v.classe && ts_ms - p.vu_ms < 10_000 => {
+            p.vu_ms = ts_ms;
+            ts_ms - p.debut_ms >= TRONCON_MS
+        }
+        (Some(_), _) => true,
+        (None, _) => false,
+    };
+    let clos = if fini { en_cours.take() } else { None };
+    if en_cours.is_none() {
+        *en_cours = vaisseau.map(|v| Pilotage {
+            debut_ms: ts_ms,
+            vu_ms: ts_ms,
+            classe: v.classe.clone(),
+            nom: v.nom.clone(),
+        });
+    }
+    let p = clos.filter(|p| p.vu_ms - p.debut_ms >= PILOTAGE_MIN_MS)?;
+    Some(NouvelEvenement {
+        ts_ms: p.vu_ms,
+        source: "telemetrie".into(),
+        genre: "pilotage".into(),
+        version_jeu: version.map(str::to_owned),
+        donnees: json!({
+            "vaisseau": p.classe,
+            "nom": p.nom,
+            "duree_s": (p.vu_ms - p.debut_ms) / 1000,
+        }),
+    })
+}
+
+/// Une perte pour le journal : l'historique la compte, qu'il y ait un film ou non.
+fn evenement_perte(p: &Perte, version: Option<&str>) -> NouvelEvenement {
+    NouvelEvenement {
+        ts_ms: p.ts_ms,
+        source: "telemetrie".into(),
+        genre: "perte".into(),
+        version_jeu: version.map(str::to_owned),
+        donnees: json!({
+            "quoi": p.marque,
+            "vaisseau": p.vaisseau.as_ref().map(|v| &v.0),
+            "nom": p.vaisseau.as_ref().map(|v| &v.1),
+            "lieu": p.lieu.last(),
+        }),
+    }
+}
+
 /// Lit les anciennes parties (`logbackups`) que cette version ne connaît pas encore, en remontant
 /// jusqu'au premier événement du journal. Une partie jouée app fermée, ou lue avec d'anciennes
 /// règles, se complète ainsi toute seule. Plus loin dans le passé, c'est le bouton « importer ».
@@ -287,7 +364,7 @@ fn rattraper(p: &Partage) {
         return;
     };
     if let Err(e) = importer(p, Some(debut)) {
-        eprintln!("anciens journaux : {e}");
+        crate::signaler!("anciens journaux : {e}");
     }
 }
 
@@ -355,6 +432,46 @@ pub fn importer(p: &Partage, depuis: Option<i64>) -> Result<BilanImport, String>
     Ok(bilan)
 }
 
+/// Les hauteurs posées mesurées pendant les parties passées, par classe de vaisseau.
+fn suivi_sol(p: &Partage) -> SuiviSol {
+    let mut passes = p
+        .journal
+        .lock()
+        .unwrap()
+        .as_ref()
+        .and_then(|j| j.derniers(300, Some("pose")).ok())
+        .unwrap_or_default();
+    // Le plus récent parle en dernier.
+    passes.sort_by_key(|e| e.ts_ms);
+    SuiviSol::avec_repos(passes.iter().filter_map(|e| {
+        let d = &e.donnees;
+        Some((
+            d["classe"].as_str()?.to_owned(),
+            d["repos_m"].as_f64()? as f32,
+        ))
+    }))
+}
+
+/// Un posé, pour le journal, avec le lieu où il a eu lieu.
+fn evenement_pose(p: &Pose, lieu: Option<&str>, version: Option<&str>) -> NouvelEvenement {
+    NouvelEvenement {
+        ts_ms: p.le,
+        source: "telemetrie".into(),
+        genre: "pose".into(),
+        version_jeu: version.map(str::to_owned),
+        // Au dixième : un f32 passé tel quel s'écrirait 1.2000000476837158.
+        donnees: json!({
+            "vaisseau": p.nom, "classe": p.classe, "lieu": lieu, "rebonds": p.rebonds,
+            "descente_ms": net(p.descente_ms), "derive_ms": net(p.derive_ms),
+            "coque_perdue": net(p.coque_perdue), "repos_m": p.repos_m.map(net),
+        }),
+    }
+}
+
+fn net(x: f32) -> f64 {
+    (f64::from(x) * 100.0).round() / 100.0
+}
+
 fn ecrit_apres(fichier: &std::path::Path, ts_ms: i64) -> bool {
     std::fs::metadata(fichier)
         .and_then(|m| m.modified())
@@ -395,6 +512,22 @@ pub async fn boucle(app: AppHandle, p: Arc<Partage>, mut rx: mpsc::UnboundedRece
             fusion.statut_tele = EtatConnexion::Connexion;
         }
         *p.tele.lock().unwrap() = tele.as_ref().map(|(_, r)| r.clone());
+        // En démo, rien ne vient des parties passées et rien n'est gardé.
+        let sol = Arc::new(Mutex::new(if config.demo {
+            SuiviSol::default()
+        } else {
+            suivi_sol(&p)
+        }));
+        let ecoute_sol = tele.as_ref().map(|(_, r)| {
+            let (sol, mut trames) = (Arc::clone(&sol), r.frames.clone());
+            tauri::async_runtime::spawn(async move {
+                while trames.changed().await.is_ok() {
+                    if let Some(t) = trames.borrow_and_update().as_ref() {
+                        sol.lock().unwrap().absorber(t, maintenant_ms());
+                    }
+                }
+            })
+        });
 
         let mut dernier_apercu: Option<Apercu> = None;
         let mut saut: Option<Saut> = None;
@@ -406,6 +539,8 @@ pub async fn boucle(app: AppHandle, p: Arc<Partage>, mut rx: mpsc::UnboundedRece
                 lire_sorties(&p)
             })
         });
+        let mut pilotage: Option<Pilotage> = None;
+        *p.boite_noire.lock().unwrap() = BoiteNoire::default();
         // Ce que la télémétrie a déjà prouvé, et pour quelle version du jeu.
         let mut preuves: Option<(String, Preuves)> = None;
         let mut dernier_emis: Option<EtatDirect> = None;
@@ -436,6 +571,14 @@ pub async fn boucle(app: AppHandle, p: Arc<Partage>, mut rx: mpsc::UnboundedRece
                             for l in &lignes {
                                 let garder = fusion.a_journaliser(l);
                                 fusion.appliquer_ligne(l);
+                                if tele.is_some() && matches!(l.evenement, gamelog::Evenement::Mort)
+                                {
+                                    let mut b = p.boite_noire.lock().unwrap();
+                                    let perte = b.mort_du_journal(l.ts_ms, maintenant_ms());
+                                    lot.extend(
+                                        perte.map(|p| evenement_perte(&p, fusion.version())),
+                                    );
+                                }
                                 if garder {
                                     lot.push(evenement_journal(l, fusion.version()));
                                 }
@@ -492,6 +635,13 @@ pub async fn boucle(app: AppHandle, p: Arc<Partage>, mut rx: mpsc::UnboundedRece
                             evenement: gamelog::Evenement::Blessure { partie, gravite },
                         });
                     }
+                }
+                // Toutes les trames d'un vrai jeu entre deux réveils, pour que le posé se mesure pareil.
+                for k in 1..=5 {
+                    let x = t_demo + (t - t_demo) * f64::from(k) / 5.0;
+                    let ts = maintenant_ms() - ((t - x) * 1000.0) as i64;
+                    let trame = telemetrie::demo::trame(x, tour);
+                    sol.lock().unwrap().absorber(&trame, ts);
                 }
                 t_demo = t;
                 let trame = telemetrie::demo::trame(t, tour);
@@ -552,6 +702,43 @@ pub async fn boucle(app: AppHandle, p: Arc<Partage>, mut rx: mpsc::UnboundedRece
                     fusion.appliquer_tele(apercu.clone());
                     dernier_apercu = apercu;
                 }
+                // Boîte noire : un relevé à chaque réveil, même quand rien ne change.
+                let maintenant = maintenant_ms();
+                let vie = *r.life.borrow();
+                let (mut lot, film) = {
+                    let mut b = p.boite_noire.lock().unwrap();
+                    let morte = b.mort_annoncee(
+                        vie.seq,
+                        vie.last == Some(sc_telemetry_client::LifeEvent::Died),
+                    );
+                    let pertes = b.noter(maintenant, dernier_apercu.as_ref(), morte);
+                    let lot: Vec<_> = pertes
+                        .iter()
+                        .map(|p| evenement_perte(p, fusion.version()))
+                        .collect();
+                    (lot, b.film_pret(maintenant))
+                };
+                lot.extend(suivre_pilotage(
+                    &mut pilotage,
+                    dernier_apercu.as_ref(),
+                    maintenant,
+                    fusion.version(),
+                ));
+                ecrire(&p, &lot);
+                if let Some(film) = film.filter(|_| !config.sans_boite_noire) {
+                    let annonce = json!({ "tsMs": film.ts_ms, "genre": film.genre });
+                    let ecrit = p
+                        .journal
+                        .lock()
+                        .unwrap()
+                        .as_ref()
+                        .map(|j| boite_noire::ecrire_film(j, film, fusion.version()));
+                    match ecrit {
+                        Some(Ok(())) => drop(app.emit(EVENEMENT_PERTE, annonce)),
+                        Some(Err(e)) => crate::signaler!("film de la perte : {e}"),
+                        None => {}
+                    }
+                }
                 // Le jeu envoie ses performances une fois par seconde.
                 if tour.is_multiple_of(4) {
                     let mesure = r.frames.borrow().as_ref().and_then(Mesure::depuis_trame);
@@ -578,6 +765,20 @@ pub async fn boucle(app: AppHandle, p: Arc<Partage>, mut rx: mpsc::UnboundedRece
                 }
             }
 
+            {
+                let mut s = sol.lock().unwrap();
+                fusion.approche = s.approche();
+                if let Some(pose) = s.prendre_pose() {
+                    if !config.demo {
+                        let lieu = dernier_apercu
+                            .as_ref()
+                            .and_then(|a| a.lieu.as_ref()?.chemin.last());
+                        let e = evenement_pose(&pose, lieu.map(String::as_str), fusion.version());
+                        ecrire(&p, &[e]);
+                    }
+                    fusion.dernier_pose = Some(pose);
+                }
+            }
             let etat = fusion.etat();
             // Hologramme : à la montée dans un vaisseau sans modèle, on le génère en fond.
             let classe = etat
@@ -640,6 +841,9 @@ pub async fn boucle(app: AppHandle, p: Arc<Partage>, mut rx: mpsc::UnboundedRece
         if let Some((tache, _)) = tele.take() {
             tache.abort();
         }
+        if let Some(tache) = ecoute_sol {
+            tache.abort();
+        }
     }
 }
 
@@ -647,6 +851,27 @@ pub async fn boucle(app: AppHandle, p: Arc<Partage>, mut rx: mpsc::UnboundedRece
 mod tests {
     use super::*;
     use telemetrie::{Lieu, Quantum};
+
+    #[test]
+    fn un_pose_s_ecrit_au_journal_avec_des_nombres_nets() {
+        let p = Pose {
+            le: 5,
+            nom: "RSI Hermes".into(),
+            classe: "RSI_Hermes".into(),
+            descente_ms: 1.2,
+            derive_ms: 0.4,
+            rebonds: 1,
+            coque_perdue: 0.07,
+            repos_m: Some(4.5),
+        };
+        let e = evenement_pose(&p, Some("Lorville"), Some("5.0.0"));
+        assert_eq!((e.genre.as_str(), e.ts_ms), ("pose", 5));
+        assert_eq!(
+            e.donnees,
+            json!({"vaisseau": "RSI Hermes", "classe": "RSI_Hermes", "lieu": "Lorville", "rebonds": 1,
+                "descente_ms": 1.2, "derive_ms": 0.4, "coque_perdue": 0.07, "repos_m": 4.5})
+        );
+    }
 
     fn apercu(en_jeu: bool, solde: i64, quantum: &'static str) -> Apercu {
         Apercu {
@@ -682,6 +907,56 @@ mod tests {
         assert!(evenements_tele(Some(&jeu), &jeu, None).is_empty());
         let v = evenements_tele(Some(&jeu), &apercu(true, 993, "pret"), None);
         assert_eq!(v[0].donnees, json!({ "aUEC": 993, "ecart": -7 }));
+    }
+
+    #[test]
+    fn le_temps_aux_commandes_se_note_par_troncons() {
+        let a = |classe: &str, contexte| Apercu {
+            contexte: Some(contexte),
+            vaisseau: Some(telemetrie::Vaisseau {
+                nom: classe.into(),
+                classe: classe.into(),
+                constructeur: String::new(),
+                coque: None,
+                boucliers: None,
+                energie: None,
+                mode_maitre: None,
+                lumieres: false,
+                portes: None,
+            }),
+            ..apercu(true, 1, "pret")
+        };
+        let (hermes, clipper) = (a("RSI_Hermes", "pilote"), a("DRAK_Clipper", "pilote"));
+        let mut p = None;
+        let mut jouer = |de: i64, a: i64, x: Option<&Apercu>| {
+            (de..a)
+                .filter_map(|s| suivre_pilotage(&mut p, x, s * 1000, None))
+                .map(|e| {
+                    let d = |c: &str| e.donnees[c].clone();
+                    (d("vaisseau"), d("duree_s"))
+                })
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(
+            jouer(0, 700, Some(&hermes)),
+            [(json!("RSI_Hermes"), json!(600))]
+        );
+        // Changer de vaisseau ferme le tronçon ; passer trois secondes dans un siège ne compte pas.
+        assert_eq!(
+            jouer(700, 703, Some(&clipper)),
+            [(json!("RSI_Hermes"), json!(99))]
+        );
+        assert!(jouer(703, 710, Some(&a("DRAK_Clipper", "tourelle"))).is_empty());
+        jouer(800, 900, Some(&clipper));
+        // PC en veille une heure, puis jeu fermé.
+        assert_eq!(
+            jouer(4500, 4520, Some(&clipper)),
+            [(json!("DRAK_Clipper"), json!(99))]
+        );
+        assert_eq!(
+            jouer(4520, 4530, None),
+            [(json!("DRAK_Clipper"), json!(19))]
+        );
     }
 
     #[test]

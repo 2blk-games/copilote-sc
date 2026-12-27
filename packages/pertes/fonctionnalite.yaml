@@ -1,0 +1,12 @@
+- id: pertes.derniere_minute
+  nom: Dernière minute avant une perte (enregistrement en mémoire, relecture, ce qui s'est passé)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-27
+  verifie_par: [tests]
+  depend_de:
+    telemetrie: [vehicle.state.health, vehicle.state.shields, vehicle.state.flight, vehicle.state.annunciators, vehicle.state.countermeasures, actor.vitals, actor.environment, actor.events.life]
+    gamelog: [mort]
+  tests: [packages/pertes/tests/pertes.test.ts, app/src-tauri/src/boite_noire.rs]
+  notes: "Testé sur des relevés inventés, pas encore sur une vraie perte. À vérifier en jeu : la coque passe par zéro à la destruction, l'heure de la mort, l'éjection."

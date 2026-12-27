@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { EtatDirect } from '@copilote/domaine';
-import { COMMANDES, duree, enLettres, heure, montant, pourCent, repondre, verifierDepart } from '../src/index';
+import { verifierDepart, type EtatDirect } from '@copilote/domaine';
+import { COMMANDES, duree, enLettres, heure, montant, pourCent, repondre } from '../src/index';
 
 const autour = { maintenant: new Date(2026, 11, 27, 18, 5).getTime(), minuteurs: [], phrases: 'courtes' as const };
 const etat = (p: object = {}) => ({ contexte: 'pilote', menuOuvert: false, contrats: [], ...p }) as unknown as EtatDirect;

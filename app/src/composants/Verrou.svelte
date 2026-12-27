@@ -37,7 +37,7 @@
 
 <style>
   .verrou { position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 9px; padding: 0 16px 0 13px; font-weight: 600; user-select: none; touch-action: none; white-space: nowrap; }
-  .verrou::before { content: ''; position: absolute; inset: 0; width: calc(var(--p) * 100%); background: rgba(127, 208, 255, 0.3); }
+  .verrou::before { content: ''; position: absolute; inset: 0; width: calc(var(--p) * 100%); background: rgba(var(--rvb-accent), 0.3); }
   .verrou > :global(*) { position: relative; }
   .verrou.court { min-height: 24px; padding: 0 8px 0 6px; gap: 5px; border-radius: var(--r-petit); font-size: var(--t-mini); font-weight: 500; color: var(--c-texte-doux); }
   .verrou.ouvert { background: var(--c-ok-fond); box-shadow: inset 0 0 0 1px rgba(111, 227, 176, 0.55); color: var(--c-ok-texte); }

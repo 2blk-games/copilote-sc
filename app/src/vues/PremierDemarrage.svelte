@@ -3,11 +3,14 @@
   // Les cases sont cochées d'avance d'après ce qui est installé ; rien n'est retenu avant « Continuer ».
   import { onMount } from 'svelte';
   import { Icone } from '@copilote/ui';
+  import ImportReglages from '../composants/ImportReglages.svelte';
   import { api } from '../lib/api';
   import { indices, OUTILS, proposer, type Outil } from '../lib/outils';
   import { enregistrer, reglages } from '../lib/reglages.svelte';
   import { enregistrerVoix, voix } from '../lib/voix-reglages.svelte';
 
+  /** Un fichier de réglages est ouvert : ses changements prennent la place des questions. */
+  let importe = $state(false);
   let { ontermine }: { ontermine: () => void } = $props();
 
   let choix = $state<Record<Outil, boolean>>({ sticks: reglages.outils.sticks ?? false, webcam: reglages.outils.webcam ?? false, voix: reglages.outils.voix ?? (voix.active || voix.commandes.actives) });
@@ -45,9 +48,15 @@
 <div class="page">
   <div class="bloc">
     <header>
-      <h1>Qu'est-ce que tu utilises pour jouer ?</h1>
-      <p>Le Copilote n'affiche que ce qui te sert. Tu pourras changer d'avis dans Paramètres › Fonctions.</p>
+      {#if importe}
+        <h1>Reprendre ces réglages ?</h1>
+        <p>Voici ce qui change. Décoche ce que tu ne veux pas.</p>
+      {:else}
+        <h1>Qu'est-ce que tu utilises pour jouer ?</h1>
+        <p>Le Copilote n'affiche que ce qui te sert. Tu pourras changer d'avis dans Paramètres › Fonctions.</p>
+      {/if}
     </header>
+    {#if !importe}
     <div class="cartes">
       {#each OUTILS as o (o.id)}
         <label class={{ choisie: choix[o.id] }}>
@@ -59,9 +68,13 @@
         </label>
       {/each}
     </div>
-    <footer>
-      <button type="button" class="principal" onclick={continuer}>Continuer</button>
-      {#if !choix.sticks && !choix.webcam && !choix.voix}<span>Rien de tout cela ? Continue sans rien cocher.</span>{/if}
+    {/if}
+    <footer class={{ importe }}>
+      {#if !importe}
+        <button type="button" class="principal" onclick={continuer}>Continuer</button>
+        {#if !choix.sticks && !choix.webcam && !choix.voix}<span>Rien de tout cela ? Continue sans rien cocher.</span>{/if}
+      {/if}
+      <div class="fichier"><ImportReglages bind:ouvert={importe} libelle="J'ai un fichier de réglages" /></div>
     </footer>
   </div>
 </div>
@@ -83,5 +96,7 @@
   .texte { line-height: 1.5; }
   .vu { min-height: 1.4em; font-size: var(--t-petit); color: var(--c-texte-doux); }
   footer { display: flex; align-items: center; gap: var(--e-5); flex-wrap: wrap; color: var(--c-texte-doux); }
+  .fichier { margin-left: auto; }
+  .importe .fichier { flex: 1; margin: 0; padding: var(--e-5); border-radius: var(--r-grand); background: var(--plaque); color: var(--c-texte); }
   .principal { min-height: 52px; padding: 0 36px; font-size: var(--t-corps); }
 </style>

@@ -1,5 +1,6 @@
 // Le faux moteur Tauri : une réponse plausible à chaque commande appelée par l'app (app/src/lib/api.ts),
 // aux événements et aux plugins. `reponses()` prépare les données côté Node, `poserFauxTauri()` tourne dans la page.
+import { historique, pertes } from './historique.mjs';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { CLE_TENUE, SCENES, carnet, entraide, evenements, trajet } from './scenes.mjs';
@@ -95,20 +96,22 @@ function lancement(setup) {
   const exe = 'D:\\Jeux\\Joystick\\Joystick Gremlin\\joystick_gremlin.exe', dossier = 'D:\\Jeux\\Joystick\\Preset SOL-R 2\\';
   const pret = setup === 'pret', sans = setup === 'sans';
   const profil = (nom, jours) => ({ nom, chemin: `${dossier}${nom}.xml`, modifieMs: Date.now() - jours * 86_400_000, sticks: ['Sol-R [L] Flightstick', 'Sol-R [R] Flightstick'], modes: ['SCM Mode', 'Modifier', 'Nav Mode', 'Auxiliary Mode'] });
-  const hidhide = (cache) => sans ? { installe: false, actif: false, inverse: false, applis: [], appareils: [], erreur: null } : {
-    installe: true, actif: cache, inverse: false, applis: cache ? [exe] : [], erreur: null,
+  const hidhide = (cache) => sans ? { installe: false, version: null, actif: false, inverse: false, applis: [], appareils: [], erreur: null } : {
+    installe: true, version: '1.5.230.0', actif: cache, inverse: false, applis: cache ? [exe] : [], erreur: null,
     appareils: [
       { cle: 'VID_044F&PID_0001', nom: 'Sol-R [L] Flightstick', vjoy: false, cache, visible: !cache }, { cle: 'VID_044F&PID_0002', nom: 'Sol-R [R] Flightstick', vjoy: false, cache, visible: !cache },
       { cle: 'VID_1234&PID_BEAD', nom: 'vJoy - Virtual Joystick', vjoy: true, cache: false, visible: true },
     ],
   };
-  const gremlin = (lance) => ({ exe: sans ? null : exe, lance, charge: sans ? null : `${dossier}SOL-R 2 Nate.xml`, choisi: sans ? null : `${dossier}SOL-R 2 Nate.xml`, profils: sans ? [] : [profil('SOL-R 2 Nate', 3), profil('SOL-R 2 minage', 21)] });
+  const gremlin = (lance) => ({ exe: sans ? null : exe, version: sans ? null : pret ? '16.2.0' : '15.0.0', lance, charge: sans ? null : `${dossier}SOL-R 2 Nate.xml`, choisi: sans ? null : `${dossier}SOL-R 2 Nate.xml`, profils: sans ? [] : [profil('SOL-R 2 Nate', 3), profil('SOL-R 2 minage', 21)] });
   const axes = [32767, 32767, 32767, 32767, 32767, 0];
   return {
     lancement_gremlin: gremlin(pret || setup === 'double'), lancement_hidhide: hidhide(pret), lancement_masquer: hidhide(true),
     lancement_manettes: sans ? [] : [0, 1].map((index) => ({ index, vjoy: true, axes, boutons: 0, chapeau: 65535 })),
     lancement_jeu: { lance: false, lanceur: sans ? null : 'C:\\Program Files\\Roberts Space Industries\\RSI Launcher\\RSI Launcher.exe', lanceurOuvert: pret, lanceurVisible: pret },
     lancement_ouvrir_gremlin: null, lancement_fermer_gremlin: null, lancement_copier_profil: `${dossier}copie.xml`, lancement_ouvrir_lanceur: null,
+    // Relevé le 27/12/2026 : la 16.2 de Gremlin ; la 1.5.230 de HidHide est toujours la dernière proposée.
+    versions_outils: [{ outil: 'gremlin', etiquette: 'Release_16.2', publieeLe: '2026-11-16T10:00:00Z' }, { outil: 'hidhide', etiquette: 'v1.5.230.0', publieeLe: '2024-05-12T10:00:00Z' }],
   };
 }
 
@@ -178,6 +181,13 @@ function graphismes(cas, jeuOuvert) {
 }
 
 /** Toutes les réponses pour une scène. `options` : maj (version proposée), assistant (premier lancement), sansModele, ia, session, hud. */
+/** Un fichier de réglages reçu : `moi` porte aussi le matériel et la flotte. */
+const partage = (pour) => ({ copilote: 'reglages', format: 1, pour: pour === 'moi' ? 'moi' : 'autre', version: '0.13.0', cree_le: '2026-12-26', choix: {
+  'reglages.horsMenu': ['plans', 'carte'], 'reglages.auto.maj': false, 'reglages.hud.actif': true, 'reglages.hud.ancre': 'bas-gauche', 'reglages.hud.marge': 48, favoris: ['v_toggle_landing_system'],
+  'reglages.raccourcis': { hud: 'F9' }, 'voix.active': true, 'voix.niveau': 'bavard', 'voix.volume': 0.55, 'trading.budget': 2_500_000, 'trading.zone': 2, 'reglage.de.demain': 1,
+  ...(pour === 'moi' ? { 'reglages.outils.webcam': false, 'lancement.lanceur': false, 'ia.plafondUsd': 12, 'plans.chasse': ['plan:a', 'plan:b'] } : {}),
+} });
+
 export function reponses(racine, scene, options = {}) {
   const maintenant = Date.now();
   const missions = JSON.parse(lire(racine, 'donnees/patchs/5.0.0/missions.json'));
@@ -199,6 +209,7 @@ export function reponses(racine, scene, options = {}) {
       ...(options.trajet ? { 'copilote.trajet.v1': JSON.stringify({ plan: trajet(), arriveLe: null, poseLe: maintenant }) } : {}),
       ...(parole.reglages ? { 'copilote.voix.v1': JSON.stringify(parole.reglages) } : {}),
       'copilote.reglages.v1': JSON.stringify({
+        ...(options.couleur ? { couleur: options.couleur } : {}),
         ...(options.hud ? { hud: { actif: true, ancre: 'haut-droite', marge: 32, forme: options.hud } } : {}),
         ...(options.outils === 'question' ? {} : { outils: { sticks: !['aucun', 'webcam'].includes(options.outils), webcam: !['aucun', 'sticks'].includes(options.outils), voix: options.outils !== 'aucun' } }),
       }),
@@ -215,6 +226,8 @@ export function reponses(racine, scene, options = {}) {
       inspecter_dossier_jeu: { valide: true, gameLog: true, version: '5.0.0', sauvegardes: 42, motDePasseTrouve: true, telemetrieUserCfg: true, actionsAutorisees: true },
       derniers_evenements: vide ? [] : journal,
       stats_journal: vide ? { total: 0, parGenre: [], fichier: 'C:\\Users\\joueur\\AppData\\Local\\CopiloteSC\\journal.sqlite' } : { total: 18_432, parGenre, fichier: 'C:\\Users\\joueur\\AppData\\Local\\CopiloteSC\\journal.sqlite' },
+      historique_evenements: vide ? [] : [...historique(maintenant), ...journal.map((e) => ({ ...e, id: e.id + 1e6 }))].sort((a, b) => a.ts_ms - b.ts_ms),
+      lire_pertes: vide ? [] : pertes(maintenant), lire_perte: null, annoter_perte: null, effacer_perte: null, garder_minute: maintenant - 25 * 60_000,
       importer_historique: { fichiers: 12, evenements: 3480 },
       lire_scan: null, regler_hud: null, regler_raccourcis: options.touchePrise ? [{ id: 'hud', raison: 'prise' }] : [], revenir_au_jeu: null, regler_boutons: null, poser_sur_le_jeu: null, 'plugin:event|emit_to': null, ...assistantIa(options.ia ?? 'sans'),
       hologrammes_index: options.sansModele ? null : { version_jeu: '5.0.0', tenues: options.tenue ? [{ cle: options.visage ? CLE_TENUE.split('+').slice(1).join('+') : CLE_TENUE, fichier: 'tenue-apercu.glb', rendu: 4, personnage: 'Moi.chf@1' }] : [], vaisseaux: { rsi_hermes: { nom: 'RSI Hermes', fichier: 'rsi_hermes.glb', genre: 'vaisseau', rendu: 3 }, misc_prospector: { nom: 'MISC Prospector', fichier: 'misc_prospector.glb', genre: 'vaisseau' } } },
@@ -233,6 +246,13 @@ export function reponses(racine, scene, options = {}) {
       comparer_fiches: { differents: [] }, lire_controle: controle(options.controle ?? 'rien', racine),
       lire_visage: { ...VISAGE, valeurs: { ...VISAGE.valeurs, ...FOIP[options.foip ?? 'active'] }, jeuOuvert: !vide }, enregistrer_visage: { ...VISAGE, valeurs: { ...VISAGE.valeurs, ...FOIP.active, FoIPCameraRotation: 0 }, peutRevenir: true }, revenir_visage: VISAGE,
       lire_traductions: { ...TRADUCTIONS, jeuOuvert: !vide && scene !== 'gamelog' }, installer_traduction: TRADUCTIONS, activer_traduction: TRADUCTIONS, desinstaller_traduction: { ...TRADUCTIONS, etat: { ...TRADUCTIONS.etat, installee: null, active: false } },
+      souci_contexte: {
+        jeu: '5.0.205.51942', dossierJeu: true, journal: true, starbreaker: true, vueWeb: '143.0.3650.96',
+        messages: [{ le: maintenant - 200_000, texte: 'modèle 3D non fabriqué : délai dépassé' }],
+        panne: options.souci === 'panne' ? { le: maintenant - 7_200_000, version: '0.12.0', texte: 'panicked at app/src-tauri/src/moteur.rs:120' } : null,
+      },
+      souci_oublier_panne: null, souci_copier: null, souci_enregistrer: 'C:\\Users\\joueur\\Documents\\copilote-souci-2026-12-27-14h20.txt',
+      reglages_enregistrer: true, reglages_ouvrir: options.partage === 'casse' ? 'bonjour' : JSON.stringify(partage(options.partage)),
       version_chercher: options.maj ? { rid: 7, currentVersion: '0.8.0', version: options.maj, date: null, body: 'Nouvel écran Plans et récompenses.\nÉcran Commandes : tes deux sticks dessinés.\nCorrections de l’écran Vol.', rawJson: {} } : null,
       'plugin:app|version': options.maj ? '0.8.0' : JSON.parse(lire(racine, 'app/package.json')).version,
       'plugin:dialog|open': null, 'plugin:opener|open_url': null, 'plugin:process|restart': null,
@@ -264,6 +284,12 @@ export function poserFauxTauri({ commandes, binaires, etiquette, stockage = {}, 
         if (!b) throw 'fichier absent';
         return Uint8Array.from(atob(b), (c) => c.charCodeAt(0)).buffer;
       }
+      if (commande === 'historique_evenements') return structuredClone(commandes[commande].filter((e) => args.genres.includes(e.genre) && e.ts_ms >= args.depuisMs));
+      if (commande === 'lire_perte') return structuredClone(commandes.lire_pertes.find((p) => p.tsMs === args.tsMs) ?? null);
+      if (commande === 'effacer_perte') commandes.lire_pertes = commandes.lire_pertes.filter((p) => p.tsMs !== args.tsMs);
+      if (commande === 'annoter_perte') { const p = commandes.lire_pertes.find((x) => x.tsMs === args.tsMs); if (p) Object.assign(p.donnees, { note: args.note, epingle: args.epingle }); }
+      // Le vrai nettoyage est dans le moteur, testé là-bas : ici, le texte revient tel quel.
+      if (commande === 'souci_nettoyer') return args.texte;
       if (commande === 'derniers_evenements') return structuredClone(commandes[commande].filter((e) => !args.genre || e.genre === args.genre).slice(0, args.n));
       if (commande === 'plugin:updater|download_and_install') {
         const canal = (message, index) => rappels.get(args.onEvent.id)?.({ message, index });

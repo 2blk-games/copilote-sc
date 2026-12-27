@@ -1,6 +1,7 @@
 // Les alertes que le HUD écrit sur le jeu : les mêmes conditions que les annonces de la voix, qu'elle parle ou non.
 import type { EtatDirect } from '@copilote/domaine';
 import { ANNONCES, fiche } from '@copilote/voix';
+import { reglages } from './reglages.svelte';
 import { alerteTenue } from './tenue.svelte';
 
 export interface AlerteHud { id: string; phrase: string; condition: (e: EtatDirect) => boolean }
@@ -25,4 +26,5 @@ export const ALERTES_HUD: AlerteHud[] = [
   { id: 'tenue', phrase: texte('tenue'), condition: () => annoncesTenue()[0].vrai },
   { id: 'tenue_avant', phrase: texte('tenue_avant'), condition: () => annoncesTenue()[1].vrai },
   deLaVoix('hydrogene'),
+  ...['train_oublie', 'trop_vite'].map((id) => deLaVoix(id)).map((a) => ({ ...a, condition: (e: EtatDirect) => reglages.hud.approche !== false && a.condition(e) })),
 ];

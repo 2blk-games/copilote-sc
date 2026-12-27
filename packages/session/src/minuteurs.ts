@@ -21,6 +21,8 @@ export interface Minuteur {
   fin: number;
   /** La fin a déjà été annoncée (voix, voyant). */
   annonce: boolean;
+  /** La phrase à dire à la fin, quand l'app a posé elle-même le minuteur. */
+  phrase?: string;
 }
 
 /**
@@ -87,6 +89,7 @@ export const aAnnoncer = (liste: Minuteur[], maintenant: number) => liste.filter
 
 /** La phrase dite à la fin d'un minuteur. */
 export function phraseFin(m: Minuteur): string {
+  if (m.phrase) return m.phrase;
   const quoi = m.nom || GENRES_MINUTEUR.find((g) => g.id === m.genre)?.nom || 'Minuteur';
   if (m.genre === 'raffinage') return `Raffinage terminé${m.lieu ? ' à ' + m.lieu : ''}${m.nom ? ' : ' + m.nom : ''}`;
   if (m.genre === 'vaisseau') return `${m.nom || 'Ton vaisseau'} est prêt${m.lieu ? ' à ' + m.lieu : ''}`;

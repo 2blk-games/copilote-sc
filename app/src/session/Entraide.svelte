@@ -17,6 +17,7 @@
   import { astreEntier } from '../lib/monde';
   import { distanceRepere } from '../lib/reperes';
   import { aller } from '../lib/navigation.svelte';
+  import { ouvrirPerte, perteVers, relirePertes } from '../lib/pertes.svelte';
 
   type Mode = 'endroit' | 'secours' | 'danger' | 'code';
   const MODES: { id: Mode; nom: string }[] = [
@@ -35,7 +36,7 @@
   let danger = $state<GenreDanger>('interdiction');
   let nom = $state(''), note = $state(''), code = $state('');
 
-  onMount(() => { chargerMonde().catch((e) => dire(`Carte illisible : ${e}`, true)); });
+  onMount(() => { relirePertes().catch(() => {}); chargerMonde().catch((e) => dire(`Carte illisible : ${e}`, true)); });
   function dire(texte: string, rate = false) { message = texte; erreur = rate; }
 
   const pret = $derived(mondePret() !== null);
@@ -101,6 +102,8 @@
     const t = retourVers(r), ou = mondePret()?.corps.find((c) => c.id === r.ancre.corps)?.nom ?? `Espace de ${r.ancre.systeme[0].toUpperCase()}${r.ancre.systeme.slice(1)}`;
     return t ? `${ou}, à ${distanceRepere(t.sol?.distance ?? t.distance)}` : ou;
   }
+  /** Le film de cette mort, s'il a été gardé. */
+  const film = $derived(repere?.type === 'mort' && !repere.recu ? perteVers(repere.creeLe) : null);
   const virage = $derived(retour?.marche?.virage ?? null);
   const suivi = $derived(!!repere && entraide.guide === repere.id);
   const denivele = (m: number) => (Math.abs(m) < 100 ? 'même altitude' : `${distanceRepere(m)} plus ${m > 0 ? 'haut' : 'bas'}`);
@@ -215,6 +218,7 @@
         <div class="pied">
           <button type="button" class={suivi ? 'second' : 'principal'} onclick={() => guider(suivi ? null : repere.id)} disabled={astreEntier(repere.ancre)}>{suivi ? 'Arrêter le suivi' : 'M\'y guider'}</button>
           {#if !repere.approximatif}<button type="button" onclick={() => copier(repere)}>Copier pour Discord</button>{/if}
+          {#if film}<button type="button" onclick={() => ouvrirPerte(film.tsMs)}>Revoir la dernière minute</button>{/if}
           {#if repere.ancre.corps}<button type="button" onclick={() => voirSurCarte(repere)}>Voir sur la carte</button>{/if}
           <button type="button" class="effacer" onclick={() => { retirer(repere.id); dire('Repère effacé.'); }}>Effacer</button>
         </div>

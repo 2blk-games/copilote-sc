@@ -60,8 +60,8 @@ a:hover { color: var(--c-accent-texte); }
 :where(button.principal):not(:where(.carte *)) { background: var(--c-accent); box-shadow: none; color: var(--c-sur-accent); font-weight: 650; }
 :where(button.principal:hover:not(:disabled)):not(:where(.carte *)) { background: var(--c-accent-texte); box-shadow: none; }
 /* `.second` : une action qui compte sans être celle de l'écran (un seul aplat glacier par écran). */
-:where(button.second):not(:where(.carte *)) { background: var(--c-accent-fond); box-shadow: inset 0 0 0 1px rgba(127, 208, 255, 0.55); color: var(--c-accent-texte); font-weight: 600; }
-:where(button.second:hover:not(:disabled)):not(:where(.carte *)) { background: rgba(127, 208, 255, 0.22); box-shadow: inset 0 0 0 1px var(--c-accent); color: var(--c-texte-fort); }
+:where(button.second):not(:where(.carte *)) { background: var(--c-accent-fond); box-shadow: inset 0 0 0 1px rgba(var(--rvb-accent), 0.55); color: var(--c-accent-texte); font-weight: 600; }
+:where(button.second:hover:not(:disabled)):not(:where(.carte *)) { background: rgba(var(--rvb-accent), 0.22); box-shadow: inset 0 0 0 1px var(--c-accent); color: var(--c-texte-fort); }
 :where(button.danger):not(:where(.carte *)) { background: var(--c-danger-fond); box-shadow: inset 0 0 0 1px var(--c-danger); color: var(--c-texte-fort); }
 :where(button.petit):not(:where(.carte *)) { min-height: 32px; padding: 0 11px; font-size: var(--t-mini); }
 :where(button.lien):not(:where(.carte *)) { min-height: 0; padding: 2px 6px; background: none; box-shadow: none; color: var(--c-accent); text-decoration: underline; text-underline-offset: 3px; }
@@ -85,7 +85,7 @@ a:hover { color: var(--c-accent-texte); }
   appearance: none;
   padding-right: 38px;
   cursor: pointer;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%237fd0ff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 7 7l5.5-5.5'/%3E%3C/svg%3E");
+  background-image: var(--chevron);
   background-repeat: no-repeat;
   background-position: right 13px center;
 }
@@ -132,7 +132,7 @@ a:hover { color: var(--c-accent-texte); }
 :where(input[type='range']):not(:where(.carte *))::-webkit-slider-runnable-track {
   height: 5px;
   border-radius: 3px;
-  background: linear-gradient(90deg, rgba(127, 208, 255, 0.35), var(--c-accent) calc(var(--p) * 1%), rgba(140, 185, 255, 0.13) calc(var(--p) * 1%));
+  background: linear-gradient(90deg, rgba(var(--rvb-accent), 0.35), var(--c-accent) calc(var(--p) * 1%), rgba(140, 185, 255, 0.13) calc(var(--p) * 1%));
 }
 :where(input[type='range']):not(:where(.carte *))::-webkit-slider-thumb {
   appearance: none;
@@ -141,10 +141,10 @@ a:hover { color: var(--c-accent-texte); }
   margin-top: -7.5px;
   border-radius: 2px;
   background: var(--c-texte-fort);
-  box-shadow: 0 0 0 4px rgba(127, 208, 255, 0.2);
+  box-shadow: 0 0 0 4px rgba(var(--rvb-accent), 0.2);
   transition: box-shadow 160ms;
 }
-:where(input[type='range']:hover):not(:where(.carte *))::-webkit-slider-thumb { box-shadow: 0 0 0 6px rgba(127, 208, 255, 0.3); }
+:where(input[type='range']:hover):not(:where(.carte *))::-webkit-slider-thumb { box-shadow: 0 0 0 6px rgba(var(--rvb-accent), 0.3); }
 
 /* Dépliant : le triangle natif laisse la place à un chevron qui tourne. */
 :where(summary):not(:where(.carte *)) { cursor: pointer; list-style: none; display: flex; align-items: center; gap: var(--e-2); color: var(--c-texte-doux); }
@@ -228,7 +228,7 @@ a:hover { color: var(--c-accent-texte); }
   min-height: 0;
   padding: 9px 11px;
   border-radius: var(--r-moyen);
-  background: rgba(127, 208, 255, 0.05);
+  background: rgba(var(--rvb-accent), 0.05);
   box-shadow: inset 0 0 0 1px var(--c-trait);
   color: var(--c-texte-fort);
   text-align: left;
@@ -239,7 +239,7 @@ a:hover { color: var(--c-accent-texte); }
 .c-bascule.allume svg { color: var(--c-ok); }
 .c-bascule.alerte { background: var(--c-attention-fond); box-shadow: inset 0 0 0 1px rgba(255, 195, 90, 0.5); }
 .c-bascule.alerte svg { color: var(--c-attention); }
-:where(button.c-bascule:hover:not(:disabled)):not(:where(.carte *)) { background: rgba(127, 208, 255, 0.12); }
+:where(button.c-bascule:hover:not(:disabled)):not(:where(.carte *)) { background: rgba(var(--rvb-accent), 0.12); }
 :where(button.c-bascule:disabled):not(:where(.carte *)) { opacity: 1; cursor: default; }
 .c-inter { position: relative; display: inline-block; vertical-align: middle; flex: none; width: 30px; height: 16px; border-radius: 8px; background: rgba(140, 185, 255, 0.2); transition: background 200ms; }
 .c-inter::after { content: ''; position: absolute; left: 2px; top: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--c-texte); transition: transform 200ms, background 200ms; }
@@ -247,7 +247,7 @@ a:hover { color: var(--c-accent-texte); }
 .allume > .c-inter::after, .c-inter.allume::after { transform: translateX(14px); background: var(--c-ok); }
 /* Étiquette au cadre fin (mode, portes, train). */
 .c-etiq { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px; border-radius: var(--r-petit); box-shadow: inset 0 0 0 1px var(--c-trait); font-size: var(--t-mini); color: var(--c-texte); white-space: nowrap; }
-.c-etiq.actif { box-shadow: inset 0 0 0 1px rgba(127, 208, 255, 0.5); background: var(--c-accent-fond); color: var(--c-accent-texte); }
+.c-etiq.actif { box-shadow: inset 0 0 0 1px rgba(var(--rvb-accent), 0.5); background: var(--c-accent-fond); color: var(--c-accent-texte); }
 .c-etiq.attention { box-shadow: inset 0 0 0 1px rgba(255, 195, 90, 0.5); background: var(--c-attention-fond); color: var(--c-attention-texte); }
 .c-vide { color: var(--c-texte-discret); font-size: var(--t-petit); }
 /* Un écran qui n'a encore rien à montrer : la phrase se tient au milieu de la place libre, sans carte

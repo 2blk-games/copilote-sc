@@ -4,6 +4,7 @@
   import { onMount } from 'svelte';
   import { lancement } from '../lancement/etat.svelte';
   import { api, type Config } from '../lib/api';
+  import { enregistrerBugs, reglagesBugs } from '../lib/bugs.svelte';
   import { modifierConfig } from '../lib/config';
   import { RETIRABLES } from '../lib/modules';
   import { aller, disponible } from '../lib/navigation.svelte';
@@ -80,14 +81,18 @@
       {@render ligne('Raccourcis clavier pendant le jeu', 'Les touches se changent une par une dans Réglages.', reglages.auto.raccourcis, (oui) => { reglages.auto.raccourcis = oui; enregistrer(); void appliquerRaccourcis(); })}
       {#if utilise(reglages.outils, 'sticks')}
         {@render ligne('Pages sur les boutons des sticks', 'Le Copilote lit les boutons que ton jeu n\'utilise pas.', reglages.boutons.actif, (oui) => { reglages.boutons.actif = oui; enregistrer(); })}
+        {@render ligne('Suivre les versions de Joystick Gremlin et de HidHide', 'Une fois par jour, sur GitHub, quand tu ouvres Lancement. Un avis et un lien, rien ne s\'installe.', reglages.auto.outils, (oui) => { reglages.auto.outils = oui; enregistrer(); })}
       {/if}
       {#if config}
         {@render ligne('Fabriquer les modèles 3D', 'Une fois par vaisseau ou par tenue, en fond, à partir de ton jeu. Demande StarBreaker.', !config.modelesSurDemande, (oui) => regler({ modelesSurDemande: !oui }))}
+        {@render ligne('Garder la dernière minute avant une perte', 'Vaisseau perdu ou mort : tu la revois dans Session › Pertes. Elle reste sur ton PC, les 30 dernières.', !config.sansBoiteNoire, (oui) => regler({ sansBoiteNoire: !oui }))}
       {/if}
       {#if config}
         {@render ligne('Estimer le temps qu\'il reste', 'Oxygène, faim et soif, sur les écrans, le HUD, le téléphone et à la voix.', !config.sansAutonomie, (oui) => regler({ sansAutonomie: !oui }))}
       {/if}
       {@render ligne('Tout préparer à l\'ouverture', 'Déroule l\'écran Lancement dès que tu ouvres le Copilote.', lancement.reglages.auto, (oui) => { lancement.reglages.auto = oui; lancement.garderReglages(); })}
+      {@render ligne('Prévenir des bugs connus du jeu', 'Quand ton vaisseau, ton lieu, ta mission ou ton trajet est touché. Le détail est dans l\'onglet Bugs du jeu.', reglagesBugs.actif && reglagesBugs.prevenir, (oui) => { reglagesBugs.prevenir = oui; if (oui) reglagesBugs.actif = true; enregistrerBugs(); })}
+      {@render ligne('Relire la liste de ces bugs', 'Une fois par jour, sur GitHub. Rien n\'est envoyé.', reglagesBugs.enLigne, (oui) => { reglagesBugs.enLigne = oui; enregistrerBugs(); })}
       {@render ligne('Se contrôler après une mise à jour du jeu', 'Te prévient si quelque chose ne répond plus.', reglages.auto.controle, (oui) => { reglages.auto.controle = oui; enregistrer(); })}
       {@render ligne('Chercher une nouvelle version du Copilote', 'À l\'ouverture, sur GitHub. Rien ne s\'installe sans ton clic.', reglages.auto.maj, (oui) => { reglages.auto.maj = oui; enregistrer(); })}
     </section>

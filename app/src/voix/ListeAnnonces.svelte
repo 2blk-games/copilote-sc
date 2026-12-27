@@ -1,6 +1,7 @@
 <script lang="ts">
   // Chaque annonce, une à une : le niveau de bavardage propose, le joueur dispose.
   import { Icone, Tuile } from '@copilote/ui';
+  import { PALIERS_POSSIBLES } from '@copilote/domaine';
   import { GROUPES_ANNONCES, seDit, TOUTES_ANNONCES } from '@copilote/voix';
   import { dire } from '../lib/voix.svelte';
   import { enregistrerVoix, voix } from '../lib/voix-reglages.svelte';
@@ -13,6 +14,11 @@
     const { [id]: _, ...reste } = voix.choix;
     // Revenu à ce que dit le niveau : ce n'est plus un choix à part.
     voix.choix = seDit(a, { niveau: voix.niveau, choix: {} }) === allumee ? reste : { ...reste, [id]: allumee };
+    enregistrerVoix();
+  }
+
+  function basculerPalier(m: number) {
+    voix.paliers = PALIERS_POSSIBLES.filter((p) => (p === m ? !voix.paliers.includes(p) : voix.paliers.includes(p)));
     enregistrerVoix();
   }
 </script>
@@ -29,6 +35,11 @@
               <span class="quoi">{a.nom}{#if a.id in voix.choix}<i title="Réglée à la main">•</i>{/if}<small>« {phrase(a)} »</small></span></label>
             <button type="button" class="ecouter" aria-label="Écouter « {phrase(a)} »" title="Écouter" onclick={() => dire(phrase(a), { urgent: true })}><Icone nom="capteurs" /></button>
           </li>
+          {#if a.id === 'hauteur' && seDit(a, voix)}
+            <li class="paliers" role="group" aria-label="Hauteurs annoncées">
+              {#each PALIERS_POSSIBLES as m (m)}<label><input type="checkbox" checked={voix.paliers.includes(m)} onchange={() => basculerPalier(m)} />{m} m</label>{/each}
+            </li>
+          {/if}
         {/each}
       </ul>
     </details>
@@ -46,6 +57,8 @@
   label { flex: 1; display: flex; align-items: center; gap: var(--e-3); min-width: 0; cursor: pointer; }
   .quoi { display: flex; flex-direction: column; min-width: 0; }
   .quoi small { color: var(--c-texte-doux); font-size: var(--t-legende); }
+  .paliers { flex-wrap: wrap; gap: var(--e-1) var(--e-4); padding-left: 30px; }
+  .paliers label { flex: none; gap: var(--e-2); min-height: 32px; font-variant-numeric: tabular-nums; }
   i { position: absolute; margin-left: -0.7em; color: var(--c-accent); font-style: normal; }
   .ecouter { min-width: var(--cible); padding: 0; background: none; box-shadow: none; color: var(--c-texte-doux); }
   .ecouter:hover { color: var(--c-accent); }

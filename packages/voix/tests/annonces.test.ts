@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { EtatDirect } from '@copilote/domaine';
-import { ANNONCES, REGLAGES_VOIX, seDit, TOUTES_ANNONCES, Veilleur, type Niveau } from '../src/index';
+import { ANNONCES, lireReglages, phraseDepart, REGLAGES_VOIX, seDit, TOUTES_ANNONCES, Veilleur, type Niveau } from '../src/index';
 
 type Partie = Record<string, unknown>;
 const etat = (p: Partie = {}) => ({ contexte: 'pilote', menuOuvert: false, contrats: [], ...p }) as unknown as EtatDirect;
@@ -114,5 +114,40 @@ describe('annonces', () => {
     const v = new Veilleur();
     expect(v.relever(etat(), T, regle('discret'), [{ id: 'tenue', vrai: true }]).map((d) => d.id)).toEqual(['tenue']);
     expect(v.relever(etat(), T + 1, regle('discret'), [{ id: 'tenue', vrai: true }])).toEqual([]);
+  });
+
+  const sol = (hauteurM: number, descenteMs = 3, v: Partie = {}, x: Partie = {}) =>
+    etat({ vaisseau: vaisseau(), vol: vol({ train: 'sorti', vitesseMs: 10, ...v }), approche: { hauteurM, descenteMs, reposConnu: true }, ...x });
+  it('compte les hauteurs en se posant, sans attendre la pause entre deux annonces', () => {
+    const v = new Veilleur(), r = regle('normal', { ecart: 30 });
+    const dit = [120, 95, 48, 19, 9].flatMap((h, i) => v.relever(sol(h), T + i * 1000, r));
+    expect(dit.map((d) => d.phrase.court)).toEqual(['Cent.', 'Cinquante.', 'Vingt.', 'Dix.']);
+    expect(dit.every((d) => d.direct && !d.danger)).toBe(true);
+    expect(new Veilleur().relever(sol(120), T, regle('discret'))).toEqual([]);
+  });
+  it('un danger fait taire la hauteur du même instant', () => {
+    const v = new Veilleur();
+    v.relever(sol(60, 3), T, regle('normal'));
+    expect(v.relever(sol(48, 14), T + 250, regle('normal')).map((d) => d.id)).toEqual(['trop_vite']);
+  });
+  it('rappelle le train avant le ventre, même en discret', () => {
+    expect(new Veilleur().relever(sol(30, 3, { train: 'rentre' }), T, regle('discret')).map((d) => d.id)).toEqual(['train_oublie']);
+  });
+  it('dit la douceur d\'un nouveau posé, une fois', () => {
+    const v = new Veilleur(), pose = { le: T, nom: 'X', classe: 'X', descenteMs: 1.2, deriveMs: 0, rebonds: 0, coquePerdue: 0, reposM: 4 };
+    v.relever(sol(2), T, regle('normal'));
+    const e = etat({ vaisseau: vaisseau(), vol: vol({ train: 'sorti', atterri: true }), dernierPose: pose });
+    expect(v.relever(e, T + 2000, regle('normal')).find((d) => d.id === 'douceur')?.phrase).toEqual({ court: 'En douceur.', complet: 'En douceur. Un virgule deux mètre par seconde.' });
+    expect(v.relever(e, T + 3000, regle('normal'))).toEqual([]);
+  });
+  it('dit ce qui manque avant de partir, sans tout réciter', () => {
+    const s = (souci: string, part?: number) => ({ id: 'portes' as const, nom: '', bon: false, souci, part });
+    expect(phraseDepart([s('portes ouvertes'), s('hydrogène', 0.3)])).toEqual({ court: 'Portes ouvertes et hydrogène à trente pour cent.', complet: 'Avant de partir : portes ouvertes et hydrogène à trente pour cent.' });
+    expect(phraseDepart([s('a'), s('b'), s('c'), s('d'), s('e')]).court).toBe('A, b, c et deux autres points.');
+  });
+  it('relit les hauteurs choisies, sans garder une valeur inconnue', () => {
+    expect(lireReglages({ paliers: [10, 7, 50] }).paliers).toEqual([50, 10]);
+    expect(lireReglages({ paliers: [] }).paliers).toEqual([]);
+    expect(lireReglages({}).paliers).toEqual([100, 50, 20, 10]);
   });
 });

@@ -117,6 +117,32 @@ export interface Vol {
   croisiere: boolean;
 }
 
+/** La descente en cours, quand le joueur pilote près du sol. */
+export interface Approche {
+  /** Mètres sous le train si `reposConnu`, sinon la hauteur telle que le jeu la donne (prise plus haut sur le vaisseau). */
+  hauteurM: number;
+  /** Mètres par seconde vers le bas ; négatif en montant. */
+  descenteMs: number;
+  /** Ce vaisseau a déjà été vu posé : on sait où est son train. */
+  reposConnu: boolean;
+}
+
+/** Un posé, mesuré au contact. */
+export interface Pose {
+  /** ms depuis l'époque Unix. */
+  le: number;
+  nom: string;
+  classe: string;
+  /** Le contact le plus dur s'il y a eu des rebonds. */
+  descenteMs: number;
+  /** Vitesse sur le côté ou vers l'avant. */
+  deriveMs: number;
+  rebonds: number;
+  /** Part de coque perdue, de 0 à 1. */
+  coquePerdue: number;
+  reposM: number | null;
+}
+
 /** Systèmes allumés ou éteints (la télémétrie ne donne pas la répartition d'énergie). */
 export interface Energie {
   centrales: boolean;
@@ -205,6 +231,10 @@ export interface EtatDirect {
   /** Les blessures en cours ; la télémétrie ne les donne pas, seulement la santé globale. */
   blessures: Blessure[];
   vol: Vol | null;
+  /** Hauteur sous le train et vitesse de descente, près du sol et aux commandes seulement. */
+  approche: Approche | null;
+  /** Le dernier posé de la partie. */
+  dernierPose: Pose | null;
   alarmes: Alarmes | null;
   armes: Armes | null;
   /** Le jeu accepte des actions (« Game Telemetry Actions »), ou mode démo. */
@@ -239,6 +269,8 @@ export const ETAT_VIDE: EtatDirect = {
   tenue: null,
   blessures: [],
   vol: null,
+  approche: null,
+  dernierPose: null,
   alarmes: null,
   armes: null,
   actionsDisponibles: false,

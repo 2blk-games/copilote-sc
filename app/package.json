@@ -19,6 +19,7 @@
     "@copilote/encyclopedie": "*",
     "@copilote/entraide": "*",
     "@copilote/minage": "*",
+    "@copilote/pertes": "*",
     "@copilote/missions": "*",
     "@copilote/equipement": "*",
     "@copilote/session": "*",

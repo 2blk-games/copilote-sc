@@ -1,7 +1,10 @@
 // L'état de l'écran Lancement : ce que les étapes ont lu en dernier, partagé avec leurs panneaux.
-import { api, type Config, type EtatGremlin, type EtatHidHide, type EtatJeu, type Manette } from '../lib/api';
+import { open } from '@tauri-apps/plugin-dialog';
+import { api, type Config, type EtatGremlin, type EtatHidHide, type EtatJeu, type Manette, type Publication } from '../lib/api';
 import { modifierConfig } from '../lib/config';
+import { reglages } from '../lib/reglages.svelte';
 import { Mouvements, profilChoisi, sticksACacher } from './constats';
+import { avisVersion, type AvisVersion, type OutilSuivi } from './versions';
 
 const CLE = 'copilote.lancement.v1';
 interface Reglages {
@@ -13,9 +16,18 @@ interface Reglages {
   ignores: string[];
   /** Étapes que le joueur ne veut plus : ni vérifiées ni préparées. */
   sautees: string[];
+  /** Version de chaque outil dont le joueur ne veut plus entendre parler ; la suivante sera annoncée. */
+  versionsTues: Partial<Record<OutilSuivi, string>>;
+}
+/** Dernières versions des outils, demandées une fois par jour au plus. */
+const CLE_VERSIONS = 'copilote.outils.versions.v1';
+const JOUR_MS = 86_400_000;
+interface Publiees { le: number; liste: Publication[] }
+function lirePubliees(): Publiees {
+  try { return { le: 0, liste: [], ...JSON.parse(localStorage.getItem(CLE_VERSIONS) ?? '{}') }; } catch { return { le: 0, liste: [] }; }
 }
 function lireReglages(): Reglages {
-  const defaut = { auto: false, lanceur: true, ignores: [], sautees: [] };
+  const defaut = { auto: false, lanceur: true, ignores: [], sautees: [], versionsTues: {} };
   try { return { ...defaut, ...JSON.parse(localStorage.getItem(CLE) ?? '{}') }; } catch { return defaut; }
 }
 
@@ -30,6 +42,9 @@ class Lancement {
   /** Gremlin est ouvert sans pouvoir servir (profil à l'arrêt, sticks perdus) ; le jeu a ouvert les sticks trop tôt. */
   gremlinARelancer = false;
   jeuARelancer = false;
+  publiees = $state.raw<Publiees>(lirePubliees());
+  /** `attente` : demande en cours ; `echec` : GitHub n'a pas répondu. */
+  demandeVersions = $state<'repos' | 'attente' | 'echec'>('repos');
   #mouvements = new Mouvements();
 
   profil = $derived(this.gremlin ? profilChoisi(this.gremlin) : null);
@@ -46,6 +61,46 @@ class Lancement {
   async lireConfig() { return (this.config = (await api.lireConfig()).config); }
   async regler(partiel: Partial<Config>) {
     this.config = await modifierConfig(partiel);
+  }
+
+  /** Le joueur montre où est un programme ; l'app le retient. */
+  async choisirExe(titre: string, cle: 'gremlinExe' | 'lanceurRsi') {
+    const f = await open({ title: titre, filters: [{ name: 'Programme', extensions: ['exe'] }] });
+    if (typeof f === 'string') await this.regler({ [cle]: f });
+  }
+
+  /** L'avis sur la version d'un outil ; null s'il n'est pas installé, ou pas encore lu. */
+  avis(outil: OutilSuivi): AvisVersion | null {
+    const present = outil === 'gremlin' ? this.gremlin?.exe : this.hidhide?.installe;
+    if (!present) return null;
+    return avisVersion(outil, this[outil]?.version, this.publiees.liste.find((p) => p.outil === outil), Date.now());
+  }
+  /** Le numéro à signaler dans la liste des étapes : une version qui a fait ses preuves, et que le joueur n'a pas écartée. */
+  aSignaler(outil: OutilSuivi): string | null {
+    const a = reglages.auto.outils ? this.avis(outil) : null;
+    return a?.etat === 'nouvelle' && this.reglages.versionsTues[outil] !== a.derniere ? a.derniere : null;
+  }
+  taire(outil: OutilSuivi, version: string | null) {
+    const { [outil]: _, ...reste } = this.reglages.versionsTues;
+    this.reglages.versionsTues = version ? { ...reste, [outil]: version } : reste;
+    this.garderReglages();
+  }
+  /** Demande les dernières versions. Sans `force` : une fois par jour, et seulement si le joueur l'accepte. */
+  async chercherVersions(force = false) {
+    if (this.demandeVersions === 'attente') return;
+    if (!force && (!reglages.auto.outils || this.demandeVersions === 'echec' || Math.abs(Date.now() - this.publiees.le) < JOUR_MS)) return;
+    this.demandeVersions = 'attente';
+    try {
+      const recues = await api.versionsOutils();
+      // Un outil resté sans réponse garde ce qu'on savait de lui.
+      const liste = [...this.publiees.liste.filter((p) => !recues.some((r) => r.outil === p.outil)), ...recues];
+      this.publiees = { le: Date.now(), liste };
+      localStorage.setItem(CLE_VERSIONS, JSON.stringify(this.publiees));
+      this.demandeVersions = 'repos';
+    } catch (e) {
+      console.info('versions des outils', e);
+      this.demandeVersions = 'echec';
+    }
   }
 
   async lireGremlin() { return (this.gremlin = await api.lancementGremlin()); }

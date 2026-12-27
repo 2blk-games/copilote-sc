@@ -1,0 +1,20 @@
+{
+  "id": "aide-atterrissage",
+  "titre": "Une voix pour se poser",
+  "resume": "Train sorti, le Copilote annonce la hauteur, prévient si tu descends trop vite ou si le train est rentré, puis dit si le posé était doux. La hauteur et la note s'affichent aussi sur le HUD.",
+  "etapes": [
+    "Dans Paramètres › Voix, allume « Le Copilote parle », puis ouvre « Décoller et se poser » et clique le bouton d'écoute de chaque annonce.",
+    "Pose-toi une première fois, train sorti : le Copilote apprend la hauteur du train de ce vaisseau.",
+    "Décolle, remonte au-dessus de 100 m et repose-toi : il doit dire cent, cinquante, vingt, dix au bon moment, puis « En douceur » ou une autre note.",
+    "Redescends lentement sous 60 m, train rentré : il doit dire « Sors le train ! ».",
+    "Regarde Session › Avant de partir : tes posés sont listés avec leur vitesse au contact.",
+    "Trop bavard ou trop tard ? Change les hauteurs annoncées dans Paramètres › Voix."
+  ],
+  "pr": 63,
+  "idee": "aide-atterrissage",
+  "entre_le": "2026-12-27",
+  "version_test": null,
+  "publie_dans": null,
+  "confirme_le": null,
+  "corriger": null
+}

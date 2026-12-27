@@ -7,6 +7,7 @@ import type { RecolteIci } from '../lib/recolte-sol';
 import type { TenueTelephone } from '../lib/telephone.svelte';
 import type { Pont } from '../lib/pont';
 import { guidage } from '../lib/guidage.svelte';
+import { poserAccent } from '../lib/couleurs.svelte';
 import { canal, directe, joindre } from './canal';
 
 /** `ouverture` : on demande au PC ; `inconnu` : pas (ou plus) appairé ; `relie` ; `perdu` : le PC ne répond plus. */
@@ -60,6 +61,8 @@ function recevoir(nom: string, donnees: any) {
     carnet.fiches = donnees.fiches ?? [];
     carnet.tenue = donnees.tenue ?? null;
     carnet.recolte = donnees.recolte ?? null;
+    // La couleur choisie sur le PC ; un PC d'avant cette option n'en envoie pas.
+    poserAccent(donnees.accent ?? null);
   }
   for (const f of abonnes.get(nom) ?? []) f(donnees as never);
 }

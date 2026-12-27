@@ -1,7 +1,7 @@
-// Ce que la fenêtre HUD montre de l'écoute. Elle est à part : le stockage local fait passer le mot.
+// Ce que la fenêtre HUD montre de l'écoute, et qu'un souci vient d'être noté. Elle est à part : le stockage local fait passer le mot.
 const CLE = 'copilote.voix.hud';
 
-export interface MotVoix { sorte: 'ecoute' | 'compris' | 'refus'; texte?: string; t: number }
+export interface MotVoix { sorte: 'ecoute' | 'compris' | 'refus' | 'souci'; texte?: string; t: number }
 
 export function direAuHud(sorte: MotVoix['sorte'] | null, texte?: string) {
   if (sorte) localStorage.setItem(CLE, JSON.stringify({ sorte, texte, t: Date.now() } satisfies MotVoix));
@@ -19,5 +19,6 @@ export function suivreMotVoix(recu: (m: MotVoix | null) => void) {
 export function ligneVoix(m: MotVoix | null, maintenant: number): { cle: string; texte: string } | null {
   if (!m || maintenant - m.t > (m.sorte === 'ecoute' ? 14_000 : 3500)) return null;
   if (m.sorte === 'ecoute') return { cle: 'Micro', texte: 'je t\'écoute' };
+  if (m.sorte === 'souci') return { cle: 'Souci', texte: 'noté, à raconter plus tard' };
   return { cle: m.sorte === 'compris' ? 'Compris' : 'Pas compris', texte: m.texte ?? '' };
 }

@@ -4,6 +4,7 @@
 import { untrack } from 'svelte';
 import { creerMinuteur } from '@copilote/session';
 import { api } from './api';
+import { accent } from './couleurs.svelte';
 import { etat } from './etat.svelte';
 import { guidage } from './guidage.svelte';
 import { bilanRoche } from './minage-bilan';
@@ -70,7 +71,7 @@ export function partagerAvecTelephone() {
     const tenue = $derived(tenueTelephone());
     $effect(() => { if (etat.vehiculeSol?.minage) api.telephoneEtat().then((v) => { if (v.actif) preparerRecolte(); }).catch(() => {}); });
     const recolte = $derived(maRecolte());
-    $effect(() => { api.telephoneCarnet({ fiches, minuteurs: $state.snapshot(carnet.minuteurs), favoris: $state.snapshot(favoris), roche, trajet: $state.snapshot(guidage.plan), arriveLe: guidage.arriveLe, tenue, recolte }).catch(() => {}); });
+    $effect(() => { api.telephoneCarnet({ fiches, minuteurs: $state.snapshot(carnet.minuteurs), favoris: $state.snapshot(favoris), roche, trajet: $state.snapshot(guidage.plan), arriveLe: guidage.arriveLe, tenue, recolte, accent: accent.code }).catch(() => {}); });
   });
   ecouter<DemandeMinuteur>('telephone-minuteur', (d) => appliquerMinuteur(d));
 }
