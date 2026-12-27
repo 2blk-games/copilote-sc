@@ -22,9 +22,11 @@ export interface Reglages {
   boutons: ReglageBoutons;
   /** Ce que le joueur utilise (joysticks, webcam) : le reste de l'app s'y adapte. */
   outils: Outils;
+  /** Recevoir les versions de test (ADR 0037). null = jamais choisi : oui dans une version de test, non sinon. */
+  versionsTest: boolean | null;
 }
 
-const DEFAUT: Reglages = { ongletAuto: true, masques: {}, hud: { actif: false, ancre: 'haut-droite', marge: 32, forme: 'complet' }, raccourcis: {}, boutons: DEFAUT_BOUTONS, outils: { sticks: null, webcam: null } };
+const DEFAUT: Reglages = { ongletAuto: true, masques: {}, hud: { actif: false, ancre: 'haut-droite', marge: 32, forme: 'complet' }, raccourcis: {}, boutons: DEFAUT_BOUTONS, outils: { sticks: null, webcam: null }, versionsTest: null };
 
 function lire(): Reglages {
   try {

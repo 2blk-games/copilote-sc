@@ -1,0 +1,17 @@
+{
+  "id": "entraide-reperes",
+  "titre": "Entraide : repères et appels à l'aide",
+  "resume": "Garde l'endroit exact où tu laisses un vaisseau ou une cargaison, et laisse le Copilote t'y ramener. Un appel à l'aide se partage par un code sur Discord.",
+  "etapes": [
+    "Pose-toi sur une planète et tape /showlocation dans le chat du jeu.",
+    "Dans Session › Entraide, garde cet endroit comme repère.",
+    "Éloigne-toi, puis suis la distance et le sens affichés pour y revenir."
+  ],
+  "pr": 57,
+  "idee": null,
+  "entre_le": "2026-12-27",
+  "version_test": null,
+  "publie_dans": "0.12.0",
+  "confirme_le": null,
+  "corriger": null
+}

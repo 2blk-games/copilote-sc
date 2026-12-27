@@ -1,11 +1,5 @@
 # Journal des versions
 
-## À paraître
-
-Rien n'est encore validé en jeu pour cette version.
-
-- Installation : avant d'installer, une page dit ce que fait le Copilote, ses limites, ce qu'il garde de tes données et où demander de l'aide, suivie de la licence du SDK de Star Citizen. Le même texte est posé dans le dossier de l'app.
-
 ## 0.12.0 · Lancement en un clic, Graphismes, voix, entraide, téléphone, Trading suivi et Missions
 
 Validée pour le jeu : 5.0.0 par tests et en images. Presque rien n'a encore été essayé en jeu : dis ce qui cloche.

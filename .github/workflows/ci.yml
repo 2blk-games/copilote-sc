@@ -1,5 +1,8 @@
 # Tests Rust et TypeScript sur Linux, puis l'installeur Windows (NSIS).
-# Un commit dont le message contient « [installeur] » publie aussi l'installeur en préversion GitHub.
+# Dans le message du commit de tête (ADR 0037) :
+#   [essai]      version de test, proposée par l'app à qui les reçoit
+#   [installeur] installeur isolé en préversion, que l'app ne propose pas
+#   [version]    version publique, pour tout le monde ; refusée s'il reste du non confirmé, sauf avec [sans-essai]
 name: CI
 
 on:
@@ -32,6 +35,13 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Fiches des nouveautés
+        run: node outils/versions/nouveautes.mjs verifier
+      - name: Tout est confirmé avant une version publique
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[version]')
+        env:
+          SANS_ESSAI: ${{ contains(github.event.head_commit.message, '[sans-essai]') && '--sans-essai' || '' }}
+        run: node outils/versions/nouveautes.mjs controler $SANS_ESSAI
       - name: Interface (svelte-check) et paquets TypeScript (Vitest)
         run: |
           npm run check
@@ -87,6 +97,17 @@ jobs:
         run: cargo test -p telephone -- --include-ignored
       - name: Raccourcis pendant un jeu qui coupe ceux de Windows
         run: cargo run -p raccourcis --example faux_jeu
+      - name: Numéro et patch note de la version de test
+        id: essai
+        if: ${{ !contains(github.event.head_commit.message, '[version]') }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # Au-dessus de la version publique, et chaque nouveauté garde l'essai où elle est entrée.
+          PUBLIQUE=$(gh api 'repos/${{ github.repository }}/releases/latest' --jq '.tag_name | ltrimstr("v")')
+          gh release download canal-essai --repo '${{ github.repository }}' --pattern nouveautes.json --output precedent.json || echo "Premier essai."
+          node outils/versions/nouveautes.mjs essai --numero ${{ github.run_number }} --publique "$PUBLIQUE" --precedent precedent.json --sortie essai
       - name: Compiler l'app et l'installeur
         shell: bash
         env:
@@ -97,11 +118,14 @@ jobs:
           COPILOTE_CANAL: ${{ contains(github.event.head_commit.message, '[version]') && 'publiee' || 'essai' }}
         run: |
           VOIX='{"bundle":{"externalBin":["binaries/voix-moteur"]}}'
+          # Le numéro d'une version de test ne vit que dans la CI : rien à monter dans le dépôt.
+          NUMERO='{}'
+          if [ -f essai/tauri.json ]; then NUMERO=$(cat essai/tauri.json); fi
           if [ -n "$TAURI_SIGNING_PRIVATE_KEY" ]; then
-            npm run tauri -w app -- build --bundles nsis --config "$VOIX"
+            npm run tauri -w app -- build --bundles nsis --config "$VOIX" --config "$NUMERO"
           else
             echo "Pas de clé de signature : installeur sans fichiers de mise à jour."
-            npm run tauri -w app -- build --bundles nsis --config "$VOIX" --config '{"bundle":{"createUpdaterArtifacts":false}}'
+            npm run tauri -w app -- build --bundles nsis --config "$VOIX" --config "$NUMERO" --config '{"bundle":{"createUpdaterArtifacts":false}}'
           fi
           # Sans le moteur, l'écran Voix n'aurait que la voix de Windows.
           7z l target/release/bundle/nsis/*.exe | grep voix-moteur.exe
@@ -111,7 +135,7 @@ jobs:
           path: target/release/bundle/nsis/*.exe
           if-no-files-found: error
       - name: Publier en préversion
-        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[installeur]')
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[installeur]') && !contains(github.event.head_commit.message, '[essai]')
         uses: softprops/action-gh-release@v2
         with:
           tag_name: preversion-${{ github.run_number }}
@@ -122,6 +146,38 @@ jobs:
           body: |
             Installeur de test de Copilote SC, construit depuis ${{ github.sha }} (branche ${{ github.ref_name }}).
             Préversion : pas encore signée, Windows SmartScreen demandera « Informations complémentaires › Exécuter quand même ».
+      - name: Préparer la version de test
+        id: canal
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[essai]') && !contains(github.event.head_commit.message, '[version]')
+        shell: pwsh
+        run: ./outils/versions/publier.ps1 -Depot '${{ github.repository }}' -Version '${{ steps.essai.outputs.version }}' -Etiquette 'preversion-${{ github.run_number }}' -Notes essai/bulle.txt
+      - name: Publier la version de test
+        if: steps.canal.outcome == 'success'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: preversion-${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          name: Version de test ${{ steps.essai.outputs.version }}
+          prerelease: true
+          make_latest: false
+          files: |
+            versions/*.exe
+            versions/*.sig
+          body_path: essai/note.md
+      - name: L'annoncer aux apps qui reçoivent les versions de test
+        if: steps.canal.outcome == 'success'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: canal-essai
+          target_commitish: ${{ github.sha }}
+          name: Canal des versions de test
+          prerelease: true
+          make_latest: false
+          files: |
+            versions/latest.json
+            essai/nouveautes.json
+          body: |
+            Adresse fixe lue par l'app de ceux qui reçoivent les versions de test. Rien à installer ici : en ce moment, la version de test est la ${{ steps.essai.outputs.version }} (preversion-${{ github.run_number }}).
       - name: Préparer la version pour la mise à jour automatique
         id: version
         if: github.event_name == 'push' && contains(github.event.head_commit.message, '[version]')

@@ -19,6 +19,7 @@ mod raccourcis;
 mod secret;
 mod telephone_app;
 mod traduction;
+mod versions;
 mod visage;
 mod voix_app;
 
@@ -514,6 +515,7 @@ fn commande_permise(fenetre: &str, commande: &str) -> bool {
                 && !commande.starts_with("lancement_")
                 && !commande.starts_with("telephone_")
                 && !commande.starts_with("voix_")
+                && !commande.starts_with("version_")
                 && !commande.ends_with("_visage")
                 && !commande.ends_with("_graphismes")
                 && !matches!(
@@ -615,6 +617,8 @@ pub fn run() {
             voix_app::voix_action,
             voix_app::voix_noter,
             voix_app::voix_touche,
+            versions::version_chercher,
+            versions::version_publique,
         ]);
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
@@ -644,6 +648,16 @@ pub fn run() {
             let dossier_app = app.path().app_data_dir()?;
             let fichier_config = dossier_conf.join("config.json");
             let config = Config::lire(&fichier_config);
+            versions::garder_avant_essai(
+                &app.package_info().version.to_string(),
+                &fichier_config,
+                &config,
+                &dossier_app,
+                app.path()
+                    .app_local_data_dir()
+                    .ok()
+                    .map(|d| d.join(r"EBWebView\Default\Local Storage\leveldb")),
+            );
             let (tx, rx) = mpsc::unbounded_channel();
             let partage = Arc::new(Partage {
                 config: Mutex::new(config),
@@ -747,6 +761,7 @@ mod tests {
         assert!(!commande_permise("f-ecran", "enregistrer_graphismes"));
         assert!(!commande_permise("f-ecran", "telephone_inviter"));
         assert!(!commande_permise("f-ecran", "voix_action"));
+        assert!(!commande_permise("f-ecran", "version_chercher"));
         assert!(!commande_permise("f-ecran", "regler_raccourcis"));
         assert!(!commande_permise("f-ecran", "regler_boutons"));
         assert!(commande_permise("f-ecran", "fenetre_focusable"));

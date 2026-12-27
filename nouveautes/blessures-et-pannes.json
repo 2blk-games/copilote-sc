@@ -1,0 +1,16 @@
+{
+  "id": "blessures-et-pannes",
+  "titre": "Blessures et pannes à leur place",
+  "resume": "La partie du corps blessée s'allume sur ton personnage avec la classe de lit médical à trouver. Un système en panne s'allume à sa place sur le vaisseau.",
+  "etapes": [
+    "À ta prochaine blessure, regarde l'écran À pied : la bonne partie doit être allumée.",
+    "Avec un vaisseau abîmé, regarde l'écran Vol : le système en panne doit s'allumer."
+  ],
+  "pr": 54,
+  "idee": null,
+  "entre_le": "2026-12-27",
+  "version_test": null,
+  "publie_dans": "0.12.0",
+  "confirme_le": null,
+  "corriger": null
+}

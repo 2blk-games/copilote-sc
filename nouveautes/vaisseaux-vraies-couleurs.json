@@ -1,0 +1,17 @@
+{
+  "id": "vaisseaux-vraies-couleurs",
+  "titre": "Vaisseaux et tenue en vraies couleurs",
+  "resume": "L'écran Vol montre ton vaisseau avec sa peinture, et l'écran À pied ton personnage avec l'armure que tu portes. Changer d'écran ne doit plus figer l'app.",
+  "etapes": [
+    "Monte dans l'Hermes et ouvre l'écran Vol : ses textures doivent être bonnes.",
+    "Change une pièce d'armure : le personnage doit suivre.",
+    "Passe vite d'un écran à l'autre : rien ne doit se figer."
+  ],
+  "pr": 50,
+  "idee": null,
+  "entre_le": "2026-12-27",
+  "version_test": null,
+  "publie_dans": "0.12.0",
+  "confirme_le": null,
+  "corriger": null
+}
