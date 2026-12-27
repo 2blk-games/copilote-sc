@@ -9,7 +9,7 @@
     "Clique « Appliquer et relancer le Copilote » : l'app se rouvre avec les réglages du fichier.",
     "Dans Sauvegarde, « Remettre mes réglages d'avant et relancer » te rend les autres."
   ],
-  "pr": null,
+  "pr": 65,
   "idee": "reglages-transportables",
   "entre_le": "2026-12-27",
   "version_test": null,
