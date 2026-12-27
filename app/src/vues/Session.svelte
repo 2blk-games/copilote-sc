@@ -7,6 +7,8 @@
   import { decouperSessions, dernierEvenement, enPartie, fusionner, lectureComplete, type Ev, type SessionJeu } from '@copilote/session';
   import { api } from '../lib/api';
   import { etat, horloge } from '../lib/etat.svelte';
+  import { soucisDepart } from '@copilote/domaine';
+  import { pointsDepart } from '../lib/depart.svelte';
   import { carnet } from '../lib/session.svelte';
   import { actifs } from '../lib/entraide.svelte';
   import Bilan from '../session/Bilan.svelte';
@@ -57,7 +59,9 @@
 
   const enCours = $derived(carnet.minuteurs.filter((m) => m.fin > horloge.maintenant).length);
   const aLivrer = $derived(carnet.contrats.reduce((n, c) => n + c.lots.filter((l) => !l.livre).length, 0));
-  const aFaire = $derived(carnet.depart.filter((p) => !p.fait).length);
+  // Compte ce que le jeu voit de travers sur un vaisseau posé, et la liste du joueur une fois entamée.
+  const siens = $derived(carnet.depart.filter((p) => !p.fait).length);
+  const aFaire = $derived((etat.contexte === 'pilote' && etat.vol?.atterri ? soucisDepart(pointsDepart()).length : 0) + (siens < carnet.depart.length ? siens : 0));
   const reperes = $derived(actifs().length);
   const onglets = $derived([
     { id: 'bilan', nom: 'Bilan' },
@@ -66,7 +70,7 @@
     { id: 'tournee', nom: aLivrer ? `Tournée (${aLivrer})` : 'Tournée' },
     { id: 'affaires', nom: 'Mes affaires' },
     { id: 'entraide', nom: reperes ? `Entraide (${reperes})` : 'Entraide' },
-    { id: 'depart', nom: aFaire && aFaire < carnet.depart.length ? `Avant de partir (${aFaire})` : 'Avant de partir' },
+    { id: 'depart', nom: aFaire ? `Avant de partir (${aFaire})` : 'Avant de partir' },
     { id: 'journal', nom: 'Journal' },
   ]);
 </script>
@@ -84,7 +88,7 @@
     {:else if vue === 'affaires'}<Affaires {evenements} />
     {:else if vue === 'entraide'}<Entraide />
     {:else if vue === 'journal'}<Journal />
-    {:else}<Depart />{/if}
+    {:else}<Depart {evenements} />{/if}
   </div>
 </div>
 

@@ -1,9 +1,10 @@
-//! Mode démo : une partie simulée qui tourne en boucle (2 minutes), pour essayer l'app sans le jeu.
+//! Mode démo : une partie simulée qui tourne en boucle (2 min 30), pour essayer l'app sans le jeu.
 //! Les trames ont exactement la forme de la vraie télémétrie, donc tout le reste de l'app
 //! (aperçu, journal, écrans) fonctionne comme en direct.
 //!
-//! Déroulé : 0-30 s à pied à Lorville ; 30-95 s aux commandes d'un Hermes (décollage, saut
-//! quantum vers ArcCorp, combat avec missile à 75 s, minage de 86 à 94 s) ; 95-120 s à pied à Area18, mission rendue.
+//! Déroulé : 0-30 s à pied à Lorville ; 30-125 s aux commandes d'un Hermes (préparation, décollage à 37 s,
+//! saut quantum vers ArcCorp, combat avec missile à 75 s, minage de 86 à 94 s, descente dès 96 s, posé à
+//! 120 s) ; 125-150 s à pied à Area18, mission rendue.
 
 use sc_telemetry_proto::v1::{
     vehicle_annunciator::AnnunciatorState as V, ActorContract, ActorCrewRole, ActorEnvironment,
@@ -18,7 +19,27 @@ use sc_telemetry_proto::v1::{
 
 use crate::ActionJeu;
 
-pub const DUREE_S: f64 = 120.0;
+pub const DUREE_S: f64 = 150.0;
+/// Le vaisseau est posé, le joueur en descend.
+const ARRIVEE: f64 = 125.0;
+/// Hauteur que le vaisseau simulé lit une fois posé, comme en jeu : elle n'est pas prise sous le train.
+const REPOS_M: f32 = 4.5;
+
+/// La descente simulée : hauteur sous le train et vitesse vers le bas.
+fn descente(t: f64) -> (f32, f32) {
+    let vers = |de: f32, a: f32, debut: f64, fin: f64| {
+        (
+            de + (a - de) * lisse(t, debut, fin),
+            (de - a) / (fin - debut) as f32,
+        )
+    };
+    match t {
+        t if t < 107.0 => vers(96.0, 30.0, 96.0, 107.0),
+        t if t < 115.0 => vers(30.0, 6.0, 107.0, 115.0),
+        t if t < 120.0 => vers(6.0, 0.0, 115.0, 120.0),
+        _ => (0.0, 0.0),
+    }
+}
 
 fn nom(n: &str) -> LocationName {
     LocationName {
@@ -41,8 +62,8 @@ fn lisse(t: f64, debut: f64, fin: f64) -> f32 {
 /// La trame simulée à l'instant `t` (secondes depuis le début de la démo).
 pub fn trame(t: f64, sequence: u64) -> TelemetryStreamResponse {
     let t = t.rem_euclid(DUREE_S);
-    let aux_commandes = (30.0..95.0).contains(&t);
-    let arrive = t >= 95.0;
+    let aux_commandes = (30.0..ARRIVEE).contains(&t);
+    let arrive = t >= ARRIVEE;
     let combat = (70.0..85.0).contains(&t);
     let missile = (74.0..78.0).contains(&t);
     let minage = (86.0..94.0).contains(&t);
@@ -64,10 +85,10 @@ pub fn trame(t: f64, sequence: u64) -> TelemetryStreamResponse {
     } else {
         "Hurston Dynamics"
     };
-    let armistice = !(38.0..97.0).contains(&t);
-    let solde = if t >= 100.0 { 1_284_500 } else { 1_250_000 } - if t >= 20.0 { 2_400 } else { 0 };
+    let armistice = !(38.0..115.0).contains(&t);
+    let solde = if t >= 130.0 { 1_284_500 } else { 1_250_000 } - if t >= 20.0 { 2_400 } else { 0 };
 
-    let suivi = t < 100.0;
+    let suivi = t < 130.0;
     let contrat = suivi.then(|| ActorContract {
         revision: if t < 60.0 { 1 } else { 2 },
         details: Some(ContractDetails {
@@ -146,10 +167,14 @@ pub fn trame(t: f64, sequence: u64) -> TelemetryStreamResponse {
     let vehicule = aux_commandes.then(|| {
         let qt = (45.0..60.0).contains(&t);
         let alignement = (40.0..45.0).contains(&t);
+        let descend = t >= 96.0;
+        let (sous_train, chute) = descente(t);
         let vitesse = if qt {
             0.0
-        } else if t < 38.0 {
-            lisse(t, 30.0, 38.0) * 120.0
+        } else if descend {
+            chute
+        } else if t < 40.0 {
+            lisse(t, 37.0, 40.0) * 120.0
         } else {
             220.0 + 30.0 * ((t * 0.7).sin() as f32)
         };
@@ -167,8 +192,8 @@ pub fn trame(t: f64, sequence: u64) -> TelemetryStreamResponse {
                 r#type: 1,
                 lights_enabled: true,
                 doors: Some(VehicleDoorState {
-                    open_state: if t < 10.0 { 1 } else { 2 },
-                    lock_state: if t < 10.0 { 1 } else { 2 },
+                    open_state: if t < 34.0 { 1 } else { 2 },
+                    lock_state: if t < 34.0 { 1 } else { 2 },
                 }),
                 annunciators: Some(VehicleAnnunciator {
                     pwr: ann(false),
@@ -187,15 +212,17 @@ pub fn trame(t: f64, sequence: u64) -> TelemetryStreamResponse {
                     cool: ann((80.0..88.0).contains(&t)),
                     qdrv: ann(false),
                     radr: ann(false),
-                    prox: ann(t < 33.0),
+                    prox: ann(false),
                     hit: ann((76.0..80.0).contains(&t)),
                     misl: ann(missile),
                 }),
                 flight: Some(VehicleFlight {
                     state: Some(VehicleFlightState {
-                        is_landed: t < 31.0,
-                        gear: Some(if t < 34.0 {
+                        is_landed: !(37.0..120.0).contains(&t),
+                        gear: Some(if !(40.0..105.0).contains(&t) {
                             VehicleComponentDeploymentState::Deployed
+                        } else if t >= 103.0 {
+                            VehicleComponentDeploymentState::Deploying
                         } else {
                             VehicleComponentDeploymentState::Retracted
                         } as i32),
@@ -215,7 +242,12 @@ pub fn trame(t: f64, sequence: u64) -> TelemetryStreamResponse {
                     }),
                     instruments: Some(VehicleFlightInstruments {
                         speed: vitesse,
-                        hydrogen_fuel: 0.92 - lisse(t, 30.0, 95.0) * 0.2,
+                        hydrogen_fuel: if t < 32.0 {
+                            // Moteurs coupés, le jeu ne donne pas le réservoir.
+                            0.0
+                        } else {
+                            0.92 - lisse(t, 37.0, 95.0) * 0.2
+                        },
                         quantum_fuel: Some(if t < 60.0 {
                             0.98 - lisse(t, 45.0, 60.0) * 0.3
                         } else {
@@ -231,13 +263,21 @@ pub fn trame(t: f64, sequence: u64) -> TelemetryStreamResponse {
                             reserves: if missile { 0.4 } else { 1.0 },
                             critical: false,
                         }),
-                        altitude: (t < 45.0).then(|| lisse(t, 31.0, 44.0) * 18_000.0),
-                        radar_altitude: if t < 45.0 {
-                            lisse(t, 31.0, 44.0) * 17_500.0
+                        altitude: if descend {
+                            Some(sous_train + 120.0)
+                        } else {
+                            (t < 45.0).then(|| lisse(t, 37.0, 44.0) * 18_000.0)
+                        },
+                        radar_altitude: if descend {
+                            REPOS_M + sous_train
+                        } else if t < 45.0 {
+                            REPOS_M + lisse(t, 37.0, 44.0) * 17_500.0
                         } else {
                             0.0
                         },
-                        vertical_speed_indicator: if (31.0..44.0).contains(&t) {
+                        vertical_speed_indicator: if descend {
+                            -chute
+                        } else if (37.0..44.0).contains(&t) {
                             85.0
                         } else {
                             0.0
@@ -248,14 +288,14 @@ pub fn trame(t: f64, sequence: u64) -> TelemetryStreamResponse {
                 }),
                 power: Some(VehiclePowerState {
                     powerplants: true,
-                    engines: true,
+                    engines: t >= 32.0,
                     weapons: t >= 65.0,
                     coolers: true,
                     life_support: true,
                     gravity_generators: true,
                     sensors: true,
-                    shield_generators: true,
-                    shield_emitters: true,
+                    shield_generators: t >= 35.0,
+                    shield_emitters: t >= 35.0,
                 }),
                 shields: Some(VehicleShields {
                     level: faces.iter().sum::<f32>() / 4.0,
@@ -402,7 +442,7 @@ pub fn actions() -> Vec<ActionJeu> {
     .collect()
 }
 
-/// Transactions simulées du Game.log : achat de cargaison à 35 s, vente à 100 s.
+/// Transactions simulées du Game.log : achat de cargaison à 35 s, vente à 130 s.
 /// Rend la ligne quand `t` vient de passer l'instant (entre deux réveils du moteur).
 pub fn commerce(avant: f64, maintenant: f64) -> Option<(bool, f64)> {
     let (a, m) = (avant.rem_euclid(DUREE_S), maintenant.rem_euclid(DUREE_S));
@@ -415,7 +455,7 @@ pub fn commerce(avant: f64, maintenant: f64) -> Option<(bool, f64)> {
     };
     if passe(35.0) {
         Some((true, 96.0))
-    } else if passe(100.0) {
+    } else if passe(130.0) {
         Some((false, 96.0))
     } else {
         None
@@ -464,14 +504,28 @@ mod tests {
         );
         assert_eq!(a.vaisseau.as_ref().unwrap().mode_maitre, Some("scm"));
 
-        let a = apercu(110.0);
+        let a = apercu(140.0);
         assert_eq!(a.contexte, Some("pied"));
         assert!(a.mission.is_none());
         assert_eq!(
             a.lieu.unwrap().chemin.last().map(String::as_str),
             Some("Area18")
         );
-        assert!(apercu(110.0).solde > apercu(10.0).solde);
+        assert!(apercu(140.0).solde > apercu(10.0).solde);
+    }
+
+    #[test]
+    fn la_demo_se_pose_en_douceur() {
+        let mut s = crate::SuiviSol::default();
+        let poses: Vec<_> = (0..(DUREE_S * 20.0) as i64)
+            .filter_map(|k| {
+                s.absorber(&trame(k as f64 / 20.0, 1), k * 50);
+                s.prendre_pose()
+            })
+            .collect();
+        assert_eq!(poses.len(), 1);
+        assert_eq!((poses[0].descente_ms, poses[0].rebonds), (1.2, 0));
+        assert_eq!(poses[0].repos_m, Some(REPOS_M));
     }
 
     #[test]

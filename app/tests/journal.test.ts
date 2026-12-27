@@ -12,6 +12,9 @@ describe('journal en français', () => {
     expect(detailJournal({ genre: 'lieu', donnees: { chemin: ['Stanton', 'Hurston', 'Lorville'] } })).toBe('Lorville, Hurston, Stanton');
     expect(detailJournal({ genre: 'achat_marchandise', donnees: { boutique: 'TDD_Area18', total: 31500, guid: 'x', quantite_scu: 96 } })).toBe('96 SCU, 31\u202f500 aUEC, TDD Area18');
   });
+  it('raconte un posé', () => {
+    expect(detailJournal({ genre: 'pose', donnees: { vaisseau: 'RSI Hermes', classe: 'RSI_Hermes', lieu: 'Lorville', rebonds: 0, descente_ms: 1.2, derive_ms: 0.4, coque_perdue: 0, repos_m: 4.5 } })).toBe('en douceur, 1,2 m/s, RSI Hermes, Lorville');
+  });
   it('tait les identifiants', () => {
     expect(detailJournal({ genre: 'contrat_accepte', donnees: { mission_id: '00000000-0000-4000-8000-0000000000a1', titre: 'Cease and Desist' } })).toBe('Cease and Desist');
     expect(detailJournal({ genre: 'mission_suivie', donnees: { titre: null } })).toBe('Plus aucune mission suivie');

@@ -4,7 +4,7 @@
   // quantique. Tout vient de `etat.vol` ; rien n'est affiché que la télémétrie ne donne pas.
   import { untrack } from 'svelte';
   import { Tuile, formatNombre } from '@copilote/ui';
-  import { tonNiveau } from '@copilote/domaine';
+  import { noterPose, NOTES_POSE, tonNiveau } from '@copilote/domaine';
   import { etat } from '../lib/etat.svelte';
 
   const v = $derived(etat.vol);
@@ -23,7 +23,10 @@
 
   // Altitude : au-dessus du sol en grand ; au-delà de 10 km on passe en kilomètres.
   const longueur = (m: number) => (Math.abs(m) >= 10000 ? [nombre(m / 1000, Math.abs(m) >= 100000 ? 0 : 1), 'km'] : [formatNombre(m), 'm']);
-  const sol = $derived(v?.altitudeRadarM != null ? longueur(v.altitudeRadarM) : null);
+  const pres = $derived(etat.approche?.reposConnu ? etat.approche : null);
+  const sol = $derived(pres ? longueur(Math.round(pres.hauteurM)) : v?.altitudeRadarM != null ? longueur(v.altitudeRadarM) : null);
+  const pose = $derived(v?.atterri ? etat.dernierPose : null);
+  const repere = $derived(v?.atterri ? (pose ? `posé, ${NOTES_POSE[noterPose(pose)].nom.toLowerCase()}` : 'posé') : pres ? 'sous le train' : sol ? 'au-dessus du sol' : 'aucun sol dessous');
   const mer = $derived(v?.altitudeM != null ? longueur(v.altitudeM) : null);
 
   // Verticale : la barre part du milieu. L'échelle se tasse vers les grandes valeurs pour qu'une
@@ -84,7 +87,7 @@
     <div class="paire vario-large">
       <Tuile etiquette="Altitude" icone="altitude">
         <span class="c-n2">{#if sol}{sol[0]}<span class="c-unite">{sol[1]}</span>{:else}—{/if}</span>
-        <span class="c-legende coupe" title={mer ? `Altitude de référence : ${mer[0]} ${mer[1]}` : undefined}>{sol ? 'au-dessus du sol' : 'aucun sol dessous'}</span>
+        <span class="c-legende coupe" title={mer ? `Altitude de référence : ${mer[0]} ${mer[1]}` : undefined}>{repere}</span>
       </Tuile>
       <Tuile etiquette="Verticale" icone="verticale" note={pente}>
         <span class="c-n2">{v.vitesseVerticaleMs > 0.5 ? '+' : ''}{formatNombre(v.vitesseVerticaleMs)}<span class="c-unite">m/s</span></span>
