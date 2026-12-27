@@ -92,6 +92,55 @@ pub fn voix_etat(p: Appli, v: EtatVoix) -> VueVoix {
     }
 }
 
+/// Réglages du jeu pour la voix de l'ordinateur de bord ; `None` = absent, donc à sa valeur d'origine.
+#[derive(Debug, Default, PartialEq, Serialize)]
+pub struct VoixVaisseau {
+    verbosite: Option<f64>,
+    volume: Option<f64>,
+}
+
+fn voix_du_vaisseau(xml: &str) -> Result<VoixVaisseau, String> {
+    #[derive(Deserialize)]
+    struct Reglage {
+        attribut: String,
+    }
+    #[derive(Deserialize)]
+    struct Reglages {
+        verbosite: Reglage,
+        volume: Reglage,
+    }
+    #[derive(Deserialize)]
+    struct Paquet {
+        reglages: Reglages,
+    }
+    static NOMS: LazyLock<Reglages> = LazyLock::new(|| {
+        serde_json::from_str::<Paquet>(include_str!(
+            "../../../donnees/patchs/5.0.0/ordinateur-de-bord.json"
+        ))
+        .expect("ordinateur-de-bord.json illisible")
+        .reglages
+    });
+    let (verbosite, volume) = (&NOMS.verbosite.attribut, &NOMS.volume.attribut);
+    let lus = crate::attributs::lire(xml, |n| n == verbosite || n == volume)?;
+    let nombre = |nom: &String| lus.get(nom)?.parse().ok();
+    Ok(VoixVaisseau {
+        verbosite: nombre(verbosite),
+        volume: nombre(volume),
+    })
+}
+
+/// Lit ces deux réglages, sans jamais les écrire : le Copilote laisse au vaisseau ce qu'il dit déjà.
+#[tauri::command]
+pub async fn voix_vaisseau(p: Appli<'_>) -> Result<VoixVaisseau, String> {
+    let p = Arc::clone(&p);
+    tauri::async_runtime::spawn_blocking(move || {
+        // La copie des réglages d'avant ne sert qu'à qui écrit : ce nom ne crée aucun fichier.
+        voix_du_vaisseau(&crate::attributs::Fichier::du_joueur(&p, "voix-vaisseau")?.xml()?)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
 /// Télécharge un modèle. Appelée seulement par le bouton « Télécharger » des réglages de la voix.
 #[tauri::command]
 pub async fn voix_telecharger(
@@ -390,6 +439,21 @@ mod tests {
         let mut vieux = Some(t);
         assert!(!prendre_droit(&mut vieux, t + DROIT));
         assert!(!prendre_droit(&mut vieux, t));
+    }
+
+    #[test]
+    fn lit_la_voix_du_vaisseau_et_rien_d_autre() {
+        let xml = |a: &str| format!("<Attributes Version=\"35\">{a}</Attributes>");
+        let lu = voix_du_vaisseau(&xml(
+            "<Attr name=\"AudioShipComputerSpeechVolume\" value=\"0.4\"/><Attr name=\"AudioShipComputerVerbosityPreset\" value=\"1\"/><Attr name=\"GameTelemetryPassphrase\" value=\"secret\"/>",
+        ));
+        let attendu = VoixVaisseau {
+            verbosite: Some(1.0),
+            volume: Some(0.4),
+        };
+        assert_eq!(lu.unwrap(), attendu);
+        assert_eq!(voix_du_vaisseau(&xml("")).unwrap(), VoixVaisseau::default());
+        assert!(voix_du_vaisseau("illisible").is_err());
     }
 
     #[test]

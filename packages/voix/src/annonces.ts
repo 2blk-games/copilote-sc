@@ -155,11 +155,17 @@ export const phrasesToutesFaites = (a: FicheAnnonce): Phrase[] => [a.exemple, ..
 export const fiche = (id: string) => TOUTES_ANNONCES.find((a) => a.id === id);
 
 const RANG: Record<Niveau, number> = { discret: 0, normal: 1, bavard: 2 };
-/** Cette annonce se dit-elle, avec ces réglages ? */
-export const seDit = (a: Pick<Annonce, 'id' | 'niveau'>, r: Pick<ReglagesVoix, 'choix' | 'niveau'>) => r.choix[a.id] ?? RANG[a.niveau] <= RANG[r.niveau];
+/** Ce que l'ordinateur de bord du vaisseau dit déjà : identifiants d'annonces, lus dans le paquet du patch. */
+export type Doublons = ReadonlySet<string>;
+const AUCUN_DOUBLON: Doublons = new Set();
+/** L'annonce se tait parce que le vaisseau la dit déjà. */
+export const laisseAuVaisseau = (id: string, r: Pick<ReglagesVoix, 'laisserParlerVaisseau'>, doublons: Doublons) => r.laisserParlerVaisseau && doublons.has(id);
+/** Cette annonce se dit-elle, avec ces réglages ? Un choix à la main passe avant tout le reste. */
+export const seDit = (a: Pick<Annonce, 'id' | 'niveau'>, r: Pick<ReglagesVoix, 'choix' | 'niveau' | 'laisserParlerVaisseau'>, doublons: Doublons = AUCUN_DOUBLON) =>
+  r.choix[a.id] ?? (RANG[a.niveau] <= RANG[r.niveau] && !laisseAuVaisseau(a.id, r, doublons));
 
 export interface Dite { id: string; danger: boolean; direct: boolean; phrase: Phrase }
-type Reglages = Pick<ReglagesVoix, 'choix' | 'niveau' | 'ecart' | 'calmeEnCombat' | 'paliers'>;
+type Reglages = Pick<ReglagesVoix, 'choix' | 'niveau' | 'laisserParlerVaisseau' | 'ecart' | 'calmeEnCombat' | 'paliers'>;
 
 /** Le jeu tourne et le personnage est là : ni au menu, ni pendant un chargement. */
 export const enJeu = (e: Pick<EtatDirect, 'contexte' | 'menuOuvert'>) => e.contexte !== null && !e.menuOuvert;
@@ -180,12 +186,14 @@ export class Veilleur {
   private derniereCalme = -Infinity;
   private dernierDanger = -Infinity;
   private paliers = new SuiviPaliers();
+  private doublons = AUCUN_DOUBLON;
 
   /** Le joueur vient de le demander à la voix : la réponse suffit, l'annonce se tait un moment. */
   taire(id: string, jusqua: number) { this.muettes.set(id, jusqua); }
 
   /** `e` : une copie figée de l'état, car l'app modifie le sien sur place d'une trame à l'autre. */
-  relever(e: EtatDirect, t: number, r: Reglages, autres: { id: string; vrai: boolean; phrase?: Phrase }[] = []): Dite[] {
+  relever(e: EtatDirect, t: number, r: Reglages, autres: { id: string; vrai: boolean; phrase?: Phrase }[] = [], doublons: Doublons = AUCUN_DOUBLON): Dite[] {
+    this.doublons = doublons;
     if (!enJeu(e)) {
       this.avant = null;
       this.actives.clear();
@@ -220,7 +228,7 @@ export class Veilleur {
   }
 
   private garder(dites: Dite[], a: FicheAnnonce, phrase: Phrase, t: number, r: Reglages) {
-    if (!seDit(a, r) || (this.muettes.get(a.id) ?? 0) > t) return;
+    if (!seDit(a, r, this.doublons) || (this.muettes.get(a.id) ?? 0) > t) return;
     if (a.danger) this.dernierDanger = t;
     else if (a.direct) { if (t - this.dernierDanger < DUREE_DANGER_MS) return; }
     else {

@@ -1,0 +1,18 @@
+{
+  "id": "vaisseau-parle-deja",
+  "titre": "Le Copilote ne répète plus ton vaisseau",
+  "resume": "Train, posé et décollage, carburant, boucliers tombés : ton vaisseau le dit déjà, alors le Copilote se tait. Il garde le reste, et reprend la main si tu fais taire le vaisseau dans le jeu.",
+  "etapes": [
+    "Dans Paramètres › Voix, regarde « Ne pas répéter ce que dit déjà le vaisseau » : la case est cochée, avec la liste de ce qui se tait.",
+    "En jeu, sors puis rentre le train : seul le vaisseau doit parler.",
+    "Dis « Sors le train » : tu dois entendre le vaisseau et un petit son, pas de phrase du Copilote.",
+    "Dans les options audio du jeu, mets « Verbosité de l'ordinateur du vaisseau » sur Faible, puis rouvre Paramètres › Voix : le Copilote doit dire qu'il ne laisse plus que les boucliers au vaisseau."
+  ],
+  "pr": null,
+  "idee": null,
+  "entre_le": "2026-12-27",
+  "version_test": null,
+  "publie_dans": null,
+  "confirme_le": null,
+  "corriger": null
+}

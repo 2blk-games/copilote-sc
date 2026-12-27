@@ -91,14 +91,14 @@ export async function executer(c: CommandeVocale, o: Outils, verifier: boolean):
   return 'sans_effet';
 }
 
-/** Ce que le Copilote répond : une phrase, un bip, ou rien. Un échec se dit toujours, sauf en « aucune ». */
-export function reponse(c: CommandeVocale, suite: Suite, mode: ReglagesVoix['commandes']['reponse']): { dire?: string; bip?: 'compris' | 'refus' } {
+/** Ce que le Copilote répond : une phrase, un bip, ou rien. Un échec se dit toujours, sauf en « aucune ». Un effet que le vaisseau annonce lui-même ne prend qu'un bip. */
+export function reponse(c: CommandeVocale, suite: Suite, mode: ReglagesVoix['commandes']['reponse'], vaisseauLeDit = false): { dire?: string; bip?: 'compris' | 'refus' } {
   if (mode === 'aucune') return {};
   const echec: Partial<Record<Suite, string>> = {
     pas_en_jeu: 'Je ne vois pas le jeu.', indisponible: 'Pas possible ici.', refusee: 'Le jeu n\'a pas voulu.', sans_effet: 'Pas de réaction du vaisseau.', deja: 'C\'est déjà fait.',
   };
   if (echec[suite]) return mode === 'bip' ? { bip: suite === 'deja' ? 'compris' : 'refus' } : { dire: echec[suite] };
-  if (mode === 'verifiee' && suite === 'faite' && c.fait) return { dire: c.fait };
+  if (mode === 'verifiee' && suite === 'faite' && c.fait) return vaisseauLeDit ? { bip: 'compris' } : { dire: c.fait };
   if (mode === 'courte') return { dire: 'Reçu.' };
   return { bip: 'compris' };
 }

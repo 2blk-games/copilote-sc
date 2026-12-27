@@ -1,0 +1,31 @@
+{
+ "version_jeu": "5.0.0",
+ "lu_le": "2026-12-27",
+ "source": "fichiers-jeu-local",
+ "confiance": "moyenne",
+ "remarque": "Ce que l'ordinateur de bord du vaisseau dit à voix haute, client 5.0.205.51942. Annonces : libs/foundry/records/audio/shipcomputers/cockpitresponses/cockpitresponses.default.json ; niveaux : presets/shipcomputerpresetlist.default.json ; voix par fabricant : manufacturerdefinitions/*.json (16 fabricants) ; réglages : Data/Libs/Config/Profiles/default/attributes.xml. Seules sont listées les annonces qui ont une voix chez les 16 fabricants, un déclencheur clair, et une annonce du Copilote en face. Sûr : la liste, les niveaux, les noms des réglages. Déduit : le sens des valeurs 0 à 4 (ordre des niveaux) et les seuils de carburant. Rien n'a été écouté en jeu.",
+ "reglages": {
+  "verbosite": { "attribut": "AudioShipComputerVerbosityPreset", "nom_jeu": "Verbosité de l'ordinateur du vaisseau", "defaut": 3, "niveaux": ["OFF", "Faible", "Moyenne", "Élevée", "Maximale"] },
+  "volume": { "attribut": "AudioShipComputerSpeechVolume", "nom_jeu": "Volume de l'ordinateur du vaisseau", "defaut": 1 }
+ },
+ "annonces": [
+  { "evenements": ["ShieldsDown"], "niveau": 1, "copilote": "boucliers" },
+  { "evenements": ["LandingGearsDeployed", "LandingGearsRetracted"], "niveau": 2, "copilote": "train" },
+  { "evenements": ["HydrogenFuelBelowThreshold"], "niveau": 2, "seuils": [1, 0.75, 0.5, 0.25, 0.1, 0], "copilote": "hydrogene" },
+  { "evenements": ["QuantumFuelBelowThreshold"], "niveau": 2, "seuils": [1, 0.75, 0.5, 0.25, 0.1, 0], "copilote": "quantum_bas" },
+  { "evenements": ["LandingComplete", "LandingTakeoff"], "niveau": 3, "copilote": "pose" }
+ ],
+ "gardees": {
+  "missile": "EnemyMissileLocked et EnemyMissileLocking n'ont qu'un son, sans voix.",
+  "coque": "HullCritical existe, mais son seuil n'est pas dans les fichiers : un danger ne se tait pas sur un doute.",
+  "surchauffe": "Overheating existe, mais sa condition n'est pas dans les fichiers : un danger ne se tait pas sur un doute.",
+  "saut_parti": "QuantumDriveEngaged ne donne pas la durée du saut.",
+  "saut_arrive": "QuantumDriveArrived n'a qu'un son, sans voix.",
+  "poste": "MiningModeEnabled n'a de voix que chez ARGO, GRIN et MISC ; les autres modes n'en ont pas.",
+  "train_oublie": "Aucune annonce du vaisseau pour un train oublié près du sol.",
+  "mode": "Aucune annonce du vaisseau pour les modes navigation et combat.",
+  "couple": "Aucune annonce du vaisseau pour le vol couplé ou découplé.",
+  "portes": "Aucune annonce du vaisseau pour les portes.",
+  "oxygene": "Aucune annonce du vaisseau pour l'oxygène."
+ }
+}

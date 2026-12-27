@@ -82,6 +82,9 @@ describe('envoyer une action', () => {
 describe('répondre', () => {
   it('suit le choix du joueur', () => {
     expect(reponse(sortir, 'faite', 'verifiee')).toEqual({ dire: 'Train sorti.' });
+    // Le vaisseau annonce déjà son train : un petit son suffit, mais un échec se dit.
+    expect(reponse(sortir, 'faite', 'verifiee', true)).toEqual({ bip: 'compris' });
+    expect(reponse(sortir, 'sans_effet', 'verifiee', true)).toEqual({ dire: 'Pas de réaction du vaisseau.' });
     expect(reponse(sortir, 'envoyee', 'verifiee')).toEqual({ bip: 'compris' });
     expect(reponse(sortir, 'envoyee', 'courte')).toEqual({ dire: 'Reçu.' });
     expect(reponse(sortir, 'sans_effet', 'bip')).toEqual({ bip: 'refus' });

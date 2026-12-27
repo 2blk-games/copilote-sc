@@ -16,6 +16,8 @@ export interface ReglagesVoix {
   niveau: Niveau;
   /** Annonces allumées ou coupées à la main, par-dessus le niveau. */
   choix: Record<string, boolean>;
+  /** Ne pas répéter ce que l'ordinateur de bord du vaisseau dit déjà. */
+  laisserParlerVaisseau: boolean;
   phrases: 'courtes' | 'completes';
   moteur: 'windows' | 'naturelle';
   /** Nom de la voix de Windows ; null = la première en français. */
@@ -49,7 +51,7 @@ export interface ReglagesVoix {
 }
 
 export const REGLAGES_VOIX: ReglagesVoix = {
-  active: false, niveau: 'normal', choix: {}, phrases: 'courtes', moteur: 'windows', voixWindows: null, timbre: 0, vitesse: 1.05, volume: 1, sortie: null, ecart: 0, calmeEnCombat: true, paliers: PALIERS,
+  active: false, niveau: 'normal', choix: {}, laisserParlerVaisseau: true, phrases: 'courtes', moteur: 'windows', voixWindows: null, timbre: 0, vitesse: 1.05, volume: 1, sortie: null, ecart: 0, calmeEnCombat: true, paliers: PALIERS,
   commandes: { actives: false, touche: 'Insert', micro: null, certitude: 'normale', reponse: 'verifiee', bip: true, choix: {}, phrases: {} },
 };
 

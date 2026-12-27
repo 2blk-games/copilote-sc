@@ -138,7 +138,7 @@ function voix(cas) {
     reglages: cas === 'coupee' ? null : { active: true, niveau: 'normal', moteur: cas === 'annonces' ? 'windows' : 'naturelle', choix: { argent: true }, commandes: { actives: la, phrases: la ? { train_sortir: ['pattes dehors'] } : {} } },
     commandes: {
       voix_etat: { moteur: true, telechargement: null, modeles: [{ id: 'voix', taille: 128_774_318, present: la }, { id: 'ecoute', taille: 488_140_948, present: la }] },
-      voix_telecharger: null, voix_annuler_telechargement: null, voix_supprimer: null, voix_arreter: null, voix_ordre: null, voix_action: 'ok', voix_noter: null, voix_touche: null,
+      voix_vaisseau: { verbosite: null, volume: 1 }, voix_telecharger: null, voix_annuler_telechargement: null, voix_supprimer: null, voix_arreter: null, voix_ordre: null, voix_action: 'ok', voix_noter: null, voix_touche: null,
     },
   };
 }

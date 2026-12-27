@@ -1,6 +1,7 @@
 // La voix du Copilote (ADR 0032) : le moteur à part, ce qui se dit et comment. Rien ne part sur Internet.
 // Seule la fenêtre principale parle et écoute (sinon chaque fenêtre détachée répéterait).
-import { COMMANDES, phrasesToutesFaites, seDit, TOUTES_ANNONCES, Veilleur, type Phrase } from '@copilote/voix';
+import { annonceSeDit, doublonsDuVaisseau, relireVaisseau } from './ordinateur-de-bord.svelte';
+import { COMMANDES, phrasesToutesFaites, TOUTES_ANNONCES, Veilleur, type Phrase } from '@copilote/voix';
 import { api, type VueVoix } from './api';
 import { annoncesTenue } from './alertes-hud.svelte';
 import { annonceDepart, suivreDepart } from './depart.svelte';
@@ -153,7 +154,7 @@ const selon = (p: Phrase) => (voix.phrases === 'completes' ? p.complet : p.court
 /** Une annonce calculée ailleurs dans l'app (minuteur, essai de graphismes) : suit les réglages du joueur. */
 export function annoncer(id: string, phrase: string) {
   const a = TOUTES_ANNONCES.find((x) => x.id === id);
-  if (annoncesActives() && (!a || seDit(a, voix))) dire(phrase);
+  if (annoncesActives() && (!a || annonceSeDit(a))) dire(phrase);
 }
 
 // --- Écouter le jeu et le moteur ------------------------------------------------------------------
@@ -221,7 +222,7 @@ function preparer() {
     PHRASES_FIXES.forEach((p) => textes.add(p));
     if (voix.commandes.reponse === 'verifiee') COMMANDES.forEach((c) => c.fait && textes.add(c.fait));
   }
-  if (annoncesActives()) for (const a of TOUTES_ANNONCES) if (seDit(a, voix)) phrasesToutesFaites(a).forEach((p) => textes.add(selon(p)));
+  if (annoncesActives()) for (const a of TOUTES_ANNONCES) if (annonceSeDit(a)) phrasesToutesFaites(a).forEach((p) => textes.add(selon(p)));
   void ordre({ op: 'preparer', textes: [...textes], timbre: voix.timbre, vitesse: voix.vitesse });
 }
 
@@ -232,6 +233,7 @@ export async function demarrerVoix() {
   await relireVoix();
   $effect.root(() => {
     suivreDepart();
+    $effect(() => { if (partie || ecran.ouvert) void relireVaisseau(); });
     // Un modèle prend de la mémoire : il n'est ouvert que s'il sert, et refermé ensuite.
     $effect(() => {
       void relance;
@@ -251,7 +253,7 @@ export async function demarrerVoix() {
     });
     $effect(() => {
       if (!annoncesActives()) return;
-      const dites = veilleur.relever($state.snapshot(etat) as typeof etat, horloge.maintenant, voix, [...annoncesTenue(), annonceDepart()]);
+      const dites = veilleur.relever($state.snapshot(etat) as typeof etat, horloge.maintenant, voix, [...annoncesTenue(), annonceDepart()], doublonsDuVaisseau());
       // Un danger d'abord, puis une hauteur : ils coupent le reste, qui se dit ensuite.
       dites.sort((a, b) => Number(b.danger) - Number(a.danger) || Number(b.direct) - Number(a.direct));
       dites.forEach((d, i) => {

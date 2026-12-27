@@ -2,7 +2,8 @@
   // Chaque annonce, une à une : le niveau de bavardage propose, le joueur dispose.
   import { Icone, Tuile } from '@copilote/ui';
   import { PALIERS_POSSIBLES } from '@copilote/domaine';
-  import { GROUPES_ANNONCES, seDit, TOUTES_ANNONCES } from '@copilote/voix';
+  import { GROUPES_ANNONCES, TOUTES_ANNONCES } from '@copilote/voix';
+  import { annonceSeDit, vaisseauLeDit } from '../lib/ordinateur-de-bord.svelte';
   import { dire } from '../lib/voix.svelte';
   import { enregistrerVoix, voix } from '../lib/voix-reglages.svelte';
 
@@ -12,8 +13,8 @@
   function regler(id: string, allumee: boolean) {
     const a = TOUTES_ANNONCES.find((x) => x.id === id)!;
     const { [id]: _, ...reste } = voix.choix;
-    // Revenu à ce que dit le niveau : ce n'est plus un choix à part.
-    voix.choix = seDit(a, { niveau: voix.niveau, choix: {} }) === allumee ? reste : { ...reste, [id]: allumee };
+    // Revenu à ce que donnent les réglages généraux : ce n'est plus un choix à part.
+    voix.choix = annonceSeDit(a, {}) === allumee ? reste : { ...reste, [id]: allumee };
     enregistrerVoix();
   }
 
@@ -27,15 +28,15 @@
   {#each GROUPES_ANNONCES as g (g.id)}
     {const siennes = $derived(TOUTES_ANNONCES.filter((a) => a.groupe === g.id))}
     <details>
-      <summary><b>{g.nom}</b> <span>{siennes.filter((a) => seDit(a, voix)).length} sur {siennes.length}</span></summary>
+      <summary><b>{g.nom}</b> <span>{siennes.filter((a) => annonceSeDit(a)).length} sur {siennes.length}</span></summary>
       <ul>
         {#each siennes as a (a.id)}
           <li>
-            <label><input type="checkbox" checked={seDit(a, voix)} onchange={(e) => regler(a.id, e.currentTarget.checked)} />
-              <span class="quoi">{a.nom}{#if a.id in voix.choix}<i title="Réglée à la main">•</i>{/if}<small>« {phrase(a)} »</small></span></label>
+            <label><input type="checkbox" checked={annonceSeDit(a)} onchange={(e) => regler(a.id, e.currentTarget.checked)} />
+              <span class="quoi">{a.nom}{#if a.id in voix.choix}<i title="Réglée à la main">•</i>{/if}<small>« {phrase(a)} »{#if vaisseauLeDit(a.id)}, le vaisseau le dit déjà{/if}</small></span></label>
             <button type="button" class="ecouter" aria-label="Écouter « {phrase(a)} »" title="Écouter" onclick={() => dire(phrase(a), { urgent: true })}><Icone nom="capteurs" /></button>
           </li>
-          {#if a.id === 'hauteur' && seDit(a, voix)}
+          {#if a.id === 'hauteur' && annonceSeDit(a)}
             <li class="paliers" role="group" aria-label="Hauteurs annoncées">
               {#each PALIERS_POSSIBLES as m (m)}<label><input type="checkbox" checked={voix.paliers.includes(m)} onchange={() => basculerPalier(m)} />{m} m</label>{/each}
             </li>
@@ -44,7 +45,7 @@
       </ul>
     </details>
   {/each}
-  {#if changees}<p><button type="button" class="lien" onclick={() => { voix.choix = {}; enregistrerVoix(); }}>Tout remettre selon le bavardage</button></p>{/if}
+  {#if changees}<p><button type="button" class="lien" onclick={() => { voix.choix = {}; enregistrerVoix(); }}>Tout remettre d'origine</button></p>{/if}
 </Tuile>
 
 <style>

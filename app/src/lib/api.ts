@@ -2,6 +2,7 @@
 import type { Bilan, Essai, Gardee, Materiel, Mesure, Minute } from '@copilote/graphismes';
 import type { Film, Resume } from '@copilote/pertes';
 import type { Ev } from '@copilote/session';
+import type { VoixVaisseau } from '@copilote/voix';
 import { invoke } from './pont';
 import type { ContexteSouci } from './rapport';
 import type { ActionJeu, EvenementJournal, PartieCorps } from '@copilote/domaine';
@@ -311,6 +312,8 @@ export const api = {
     invoke<{ id: string; raison: 'prise' | 'refusee' }[]>('regler_raccourcis', { raccourcis }),
   /** La voix (app/src-tauri/src/voix_app.rs, ADR 0032). */
   voixEtat: () => invoke<VueVoix>('voix_etat'),
+  /** Réglages du jeu pour la voix du vaisseau, lus seulement. */
+  voixVaisseau: () => invoke<VoixVaisseau>('voix_vaisseau'),
   voixTelecharger: (id: string) => invoke<void>('voix_telecharger', { id }),
   voixAnnulerTelechargement: () => invoke<void>('voix_annuler_telechargement'),
   voixSupprimer: (id: string) => invoke<void>('voix_supprimer', { id }),
