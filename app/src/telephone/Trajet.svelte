@@ -34,7 +34,7 @@
 {/if}
 
 <style>
-  .trajet { display: flex; align-items: center; gap: 0.7rem; min-width: 0; margin-bottom: 8px; padding: 6px 8px 6px 12px; border-radius: var(--r-moyen); background: rgba(127, 208, 255, 0.09); color: var(--c-accent); }
+  .trajet { display: flex; align-items: center; gap: 0.7rem; min-width: 0; margin-bottom: 8px; padding: 6px 8px 6px 12px; border-radius: var(--r-moyen); background: rgba(var(--rvb-accent), 0.09); color: var(--c-accent); }
   div { flex: 1; min-width: 0; line-height: 1.2; }
   b { display: block; font-size: 1.15rem; font-weight: 600; color: var(--c-texte-fort); overflow-wrap: anywhere; }
   small { font-size: 1rem; color: var(--c-texte-doux); }

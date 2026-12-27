@@ -589,19 +589,21 @@
    "etapes": [
     "Active « Adaptive-Sync » ou FreeSync dans le menu de l'écran sur lequel tu joues, puis règle-le à sa fréquence maximale dans Windows (Paramètres, Système, Affichage, Affichage avancé).",
     "Dans les réglages d'écran de l'app NVIDIA, choisis ce même écran et active G-SYNC, aussi pour les jeux en fenêtre : le jeu tourne souvent sans bordure.",
-    "Dans ses réglages de jeu, choisis Star Citizen, puis active la synchro verticale (« Vertical sync »).",
-    "Règle la limite d'images (« Max Frame Rate ») sur la valeur conseillée ici.",
+    "Dans l'app NVIDIA, ouvre Graphismes, « Paramètres du programme », et choisis Star Citizen. S'il n'est pas dans la liste, ajoute-le par le menu à trois points : le programme est StarCitizen.exe, dans le dossier Bin64 du jeu.",
+    "Active « Synchronisation verticale ».",
+    "Règle le nombre d'images par seconde maximal sur la valeur conseillée ici, et non celui des applications en arrière-plan.",
     "Dans le jeu, coupe VSync."
    ],
    "etapes_ecran_fixe": [
-    "Dans les réglages de jeu de l'app NVIDIA, choisis Star Citizen, puis règle la limite d'images (« Max Frame Rate ») sur la valeur conseillée ici : un diviseur exact de la fréquence de ton écran.",
+    "Dans l'app NVIDIA, ouvre Graphismes, « Paramètres du programme », et choisis Star Citizen. S'il n'est pas dans la liste, ajoute-le par le menu à trois points : le programme est StarCitizen.exe, dans le dossier Bin64 du jeu.",
+    "Règle le nombre d'images par seconde maximal sur la valeur conseillée ici, un diviseur exact de la fréquence de ton écran, et non celui des applications en arrière-plan.",
     "Dans le jeu, garde VSync.",
     "Fais un essai avant et après : la cadence doit être plus régulière, pas plus haute."
    ],
    "pourquoi": "G-SYNC suit la cadence réelle au lieu de la faire tomber par paliers. La limite évite de charger le PC pour des images que l'écran ne montre pas.",
    "reserve": "CIG conseille plutôt de garder VSync avec l'écran à sa fréquence maximale. Sans G-SYNC, l'image peut se déchirer : dans ce cas, remets VSync.",
    "source": "https://www.blurbusters.com/gsync/gsync101-input-lag-tests-and-settings/14/",
-   "lu_le": "2026-12-26",
+   "lu_le": "2026-12-27",
    "confiance": "moyenne"
   },
   {
@@ -693,39 +695,19 @@
    "confiance": "haute"
   },
   {
-   "id": "modele-dlss",
-   "nom": "Modèle DLSS plus récent",
-   "marques": [
-    "nvidia"
-   ],
-   "etapes": [
-    "Dans les réglages de jeu de l'app NVIDIA, choisis Star Citizen.",
-    "Dans les options de remplacement du DLSS (« DLSS Override »), choisis le modèle K en Quality et Balanced.",
-    "Fais un essai avant et après : les modèles récents coûtent plus cher."
-   ],
-   "pourquoi": "Une image plus stable et plus nette pour la même résolution de calcul.",
-   "reserve": "L'option peut manquer ou être grisée : le 27 décembre 2026, l'app NVIDIA 11.0.9 marquait Star Citizen comme non pris en charge sur le PC vérifié. Dans ce cas, passe ton chemin. À couper si le jeu se comporte mal.",
-   "source": "https://www.nvidia.com/en-us/geforce/news/dlss-4-5-super-resolution-available-now/",
-   "lu_le": "2026-12-27",
-   "confiance": "moyenne",
-   "cartes": [
-    "RTX"
-   ]
-  },
-  {
    "id": "smooth-motion",
    "nom": "NVIDIA Smooth Motion",
    "marques": [
     "nvidia"
    ],
    "etapes": [
-    "Dans les réglages de jeu de l'app NVIDIA, choisis Star Citizen.",
-    "Active « Smooth Motion », puis relance le jeu."
+    "Dans l'app NVIDIA, ouvre Graphismes, « Paramètres du programme », et choisis Star Citizen. S'il n'est pas dans la liste, ajoute-le par le menu à trois points : le programme est StarCitizen.exe, dans le dossier Bin64 du jeu.",
+    "Active « Mouvement fluide » (Smooth Motion), puis relance le jeu."
    ],
    "pourquoi": "Le pilote ajoute des images intermédiaires, sur les cartes RTX 40 et 50. Utile quand le processeur limite.",
    "reserve": "Ajoute un peu de délai aux commandes. CIG dit de couper ces options du pilote en cas de problème, et annonce sa propre génération d'images après Squadron 42.",
    "source": "https://robertsspaceindustries.com/spectrum/community/SC/forum/50259/thread/is-frame-generation-lossless-scaling-lsfg-vk-allow",
-   "lu_le": "2026-12-26",
+   "lu_le": "2026-12-27",
    "confiance": "moyenne",
    "cartes": [
     "RTX [45]0\\d\\d"

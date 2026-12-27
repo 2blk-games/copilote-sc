@@ -1,3 +1,5 @@
+import { PALIERS, PALIERS_POSSIBLES } from '@copilote/domaine';
+
 // Ce que le joueur règle. Tout est coupé d'origine : la voix comme le micro.
 export type Niveau = 'discret' | 'normal' | 'bavard';
 export const NIVEAUX: { id: Niveau; nom: string; aide: string }[] = [
@@ -28,6 +30,8 @@ export interface ReglagesVoix {
   ecart: number;
   /** Au combat, seuls les dangers se disent. */
   calmeEnCombat: boolean;
+  /** Hauteurs annoncées en se posant, en mètres. */
+  paliers: number[];
   commandes: {
     actives: boolean;
     /** Touche du clavier à tenir ; vide = aucune (bouton du stick seulement). */
@@ -45,7 +49,7 @@ export interface ReglagesVoix {
 }
 
 export const REGLAGES_VOIX: ReglagesVoix = {
-  active: false, niveau: 'normal', choix: {}, phrases: 'courtes', moteur: 'windows', voixWindows: null, timbre: 0, vitesse: 1.05, volume: 1, sortie: null, ecart: 0, calmeEnCombat: true,
+  active: false, niveau: 'normal', choix: {}, phrases: 'courtes', moteur: 'windows', voixWindows: null, timbre: 0, vitesse: 1.05, volume: 1, sortie: null, ecart: 0, calmeEnCombat: true, paliers: PALIERS,
   commandes: { actives: false, touche: 'Insert', micro: null, certitude: 'normale', reponse: 'verifiee', bip: true, choix: {}, phrases: {} },
 };
 
@@ -53,5 +57,6 @@ export const REGLAGES_VOIX: ReglagesVoix = {
 export function lireReglages(lu: unknown): ReglagesVoix {
   const o = (lu && typeof lu === 'object' ? lu : {}) as Partial<ReglagesVoix>;
   const c = o.commandes && typeof o.commandes === 'object' ? o.commandes : {};
-  return JSON.parse(JSON.stringify({ ...REGLAGES_VOIX, ...o, commandes: { ...REGLAGES_VOIX.commandes, ...c } })) as ReglagesVoix;
+  const paliers = Array.isArray(o.paliers) ? PALIERS_POSSIBLES.filter((p) => o.paliers!.includes(p)) : PALIERS;
+  return JSON.parse(JSON.stringify({ ...REGLAGES_VOIX, ...o, paliers, commandes: { ...REGLAGES_VOIX.commandes, ...c } })) as ReglagesVoix;
 }

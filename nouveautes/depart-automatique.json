@@ -1,0 +1,20 @@
+{
+  "id": "depart-automatique",
+  "titre": "La liste de départ se coche seule",
+  "resume": "Aux commandes, les portes, les moteurs, les boucliers, la coque et le carburant se cochent dès que le jeu les confirme. Pour chaque oubli, tu vois la touche à presser. Le Copilote n'appuie jamais à ta place.",
+  "etapes": [
+    "Assieds-toi aux commandes d'un vaisseau posé, moteurs coupés, porte ouverte, et ouvre Session › Avant de partir.",
+    "« Moteurs éteints » et « Portes ouvertes » doivent être en orange, avec ta touche quand tu en as une.",
+    "Allume les moteurs et ferme la porte : les lignes doivent passer au vert toutes seules.",
+    "Recommence avec la voix allumée et la porte laissée ouverte : environ huit secondes après l'allumage des moteurs, il doit dire « Portes ouvertes ».",
+    "Coche une ligne de ta liste, puis décolle : elle doit se décocher pour la prochaine fois.",
+    "Dans « Choisir ce qui est vérifié », coupe un point : il doit disparaître et le rester après un redémarrage."
+  ],
+  "pr": 63,
+  "idee": "depart-automatique",
+  "entre_le": "2026-12-27",
+  "version_test": null,
+  "publie_dans": null,
+  "confirme_le": null,
+  "corriger": null
+}

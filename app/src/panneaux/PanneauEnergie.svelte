@@ -106,7 +106,7 @@
   ul { list-style: none; margin: 0; padding: 0; }
   .zone { flex: 1; display: flex; flex-direction: column; gap: var(--e-2); min-height: 0; container-type: inline-size; }
   .reglables { flex: 1; display: grid; grid-auto-rows: minmax(30px, 1fr); gap: 5px; min-height: 0; }
-  .reglables li { display: grid; grid-template-columns: 16px minmax(0, 1fr) 84px minmax(118px, 1.5fr) 40px; align-items: center; gap: 10px; min-width: 0; padding: 0 4px 0 10px; border-radius: var(--r-moyen); box-shadow: inset 0 0 0 1px var(--c-trait); background: rgba(127, 208, 255, 0.04); color: var(--c-ok); }
+  .reglables li { display: grid; grid-template-columns: 16px minmax(0, 1fr) 84px minmax(118px, 1.5fr) 40px; align-items: center; gap: 10px; min-width: 0; padding: 0 4px 0 10px; border-radius: var(--r-moyen); box-shadow: inset 0 0 0 1px var(--c-trait); background: rgba(var(--rvb-accent), 0.04); color: var(--c-ok); }
   .reglables li.eteint { box-shadow: inset 0 0 0 1px rgba(255, 195, 90, 0.45); background: var(--c-attention-fond); color: var(--c-attention); }
   .nom { min-width: 0; font-size: var(--t-legende); font-weight: 600; color: var(--c-texte-fort); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .c-mot { overflow: hidden; text-overflow: ellipsis; }
@@ -122,7 +122,7 @@
   .inter:disabled { opacity: 0.55; }
   .priorite { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 4px; }
   .priorite button { min-height: 24px; padding: 0; display: grid; place-items: center; border-radius: var(--r-petit); font-size: var(--t-mini); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
-  .priorite button.max:not(:disabled) { box-shadow: inset 0 0 0 1px rgba(127, 208, 255, 0.5); background: var(--c-accent-fond); color: var(--c-accent-texte); }
+  .priorite button.max:not(:disabled) { box-shadow: inset 0 0 0 1px rgba(var(--rvb-accent), 0.5); background: var(--c-accent-fond); color: var(--c-accent-texte); }
   /* Tuile étroite : le mot d'état s'efface, la bascule et la couleur de la ligne le disent déjà. */
   @container (max-width: 400px) {
     .reglables li { grid-template-columns: 16px minmax(0, 1fr) minmax(118px, 1.7fr) 40px; }

@@ -307,7 +307,7 @@
   .cadran.ok { --teinte: var(--c-ok); }
   .cadran.accent { --teinte: var(--c-accent); }
   .cadran.danger { --teinte: var(--c-danger); }
-  .cadran::before { content: ''; position: absolute; inset: -6%; border-radius: 50%; background: radial-gradient(closest-side, rgba(127, 208, 255, 0.13), rgba(127, 208, 255, 0.04) 58%, transparent 72%); pointer-events: none; }
+  .cadran::before { content: ''; position: absolute; inset: -6%; border-radius: 50%; background: radial-gradient(closest-side, rgba(var(--rvb-accent), 0.13), rgba(var(--rvb-accent), 0.04) 58%, transparent 72%); pointer-events: none; }
   .cadran > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
   .echelle path { stroke: var(--c-texte-discret); stroke-width: 0.4; opacity: 0.55; }
   .echelle path.repere { stroke: var(--c-texte-fort); stroke-width: 0.7; opacity: 0.7; }

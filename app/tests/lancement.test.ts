@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import type { AppareilHid, EtatGremlin, EtatHidHide, Manette } from '../src/lib/api';
 import { constatCommandes, constatEssai, constatGremlin, constatHidHide, constatJeu, constatSticks, memeChemin, Mouvements, sticksACacher } from '../src/lancement/constats';
@@ -5,10 +6,10 @@ import { derouler, preparerEtape, type Constat, type Etape } from '../src/lancem
 
 const EXE = 'D:\\Jeux\\Joystick\\joystick_gremlin.exe', A = 'D:\\p\\a.xml', B = 'D:\\p\\b.xml';
 const profil = (chemin: string) => ({ nom: 'x', chemin, modifieMs: 0, sticks: ['Stick [L]', 'Stick [R]'], modes: ['SCM'] });
-const gremlin = (p: Partial<EtatGremlin> = {}): EtatGremlin => ({ exe: EXE, lance: true, charge: A, choisi: A, profils: [profil(A), profil(B)], ...p });
+const gremlin = (p: Partial<EtatGremlin> = {}): EtatGremlin => ({ exe: EXE, version: '15.0.0', lance: true, charge: A, choisi: A, profils: [profil(A), profil(B)], ...p });
 const app = (cle: string, nom: string, p: Partial<AppareilHid> = {}): AppareilHid => ({ cle, nom, vjoy: false, cache: true, visible: false, ...p });
 const VJOY = app('VID_1234&PID_BEAD', 'vJoy', { vjoy: true, cache: false, visible: true });
-const hidhide = (p: Partial<EtatHidHide> = {}): EtatHidHide => ({ installe: true, actif: true, inverse: false, applis: [EXE.toUpperCase()], erreur: null, appareils: [app('G', 'Stick [L]'), app('D', 'Stick [R]'), VJOY], ...p });
+const hidhide = (p: Partial<EtatHidHide> = {}): EtatHidHide => ({ installe: true, version: '1.5.230.0', actif: true, inverse: false, applis: [EXE.toUpperCase()], erreur: null, appareils: [app('G', 'Stick [L]'), app('D', 'Stick [R]'), VJOY], ...p });
 
 describe('séquence de lancement', () => {
   /** Une étape factice qui passe à « prêt » après `apres` relectures suivant sa préparation. */
@@ -53,12 +54,12 @@ describe('séquence de lancement', () => {
     await derouler([etape('a', 1, 'pret'), e], { attendre, suivre: () => {} });
     expect(e.preparer).toHaveBeenCalledOnce();
   });
-  it('ne touche pas aux réglages du jeu sans clic', async () => {
-    const e = etape('visage', 60, 'a_faire', { surClicSeulement: true });
-    await derouler([e], { attendre, auto: true, suivre: () => {} });
-    expect(e.preparer).not.toHaveBeenCalled();
-    await derouler([e], { attendre, suivre: () => {} });
-    expect(e.preparer).toHaveBeenCalledOnce();
+  it('n\'écrit jamais dans les fichiers du jeu en préparant', async () => {
+    // Une étape qui règle le jeu l'offre en correction, jamais dans `preparer` : sinon chaque lancement déferait
+    // ce que le joueur a coupé dans le jeu (la FOIP le 26/12, puis la télémétrie).
+    const source = readFileSync(new URL('../src/lancement/etapes.ts', import.meta.url), 'utf8');
+    const prepare = [...source.matchAll(/preparer: (.*)/g)].map((m) => m[1]);
+    expect(prepare).toEqual(['() => l.masquer(true),', '() => l.ouvrirGremlin(),', '() => api.lancementOuvrirLanceur(),']);
   });
 });
 

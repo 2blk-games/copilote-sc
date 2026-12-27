@@ -218,14 +218,14 @@
   .c-legende b, .conseil b { color: var(--c-texte-fort); font-weight: 600; }
 
   .fourchette { position: relative; height: 10px; margin-top: 6px; border-radius: 5px; background: var(--c-creux); box-shadow: inset 0 0 0 1px var(--c-trait); }
-  .bande { position: absolute; top: 2px; bottom: 2px; border-radius: 3px; background: linear-gradient(90deg, rgba(127, 208, 255, 0.25), rgba(111, 227, 176, 0.55)); }
-  .repere { position: absolute; top: -4px; bottom: -4px; width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--c-accent); box-shadow: 0 0 0 3px rgba(127, 208, 255, 0.18); }
+  .bande { position: absolute; top: 2px; bottom: 2px; border-radius: 3px; background: linear-gradient(90deg, rgba(var(--rvb-accent), 0.25), rgba(111, 227, 176, 0.55)); }
+  .repere { position: absolute; top: -4px; bottom: -4px; width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--c-accent); box-shadow: 0 0 0 3px rgba(var(--rvb-accent), 0.18); }
   .bornes { display: flex; justify-content: space-between; gap: var(--e-3); font-size: var(--t-legende); color: var(--c-texte-doux); }
   .bornes b { color: var(--c-texte-fort); font-variant-numeric: tabular-nums; }
 
   .deroule { display: flex; gap: 4px; margin: 4px 0 0; padding: 0; list-style: none; }
   .deroule li { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 3px; font-size: var(--t-mini); color: var(--c-texte-doux); line-height: 1.3; }
-  .deroule i { height: 6px; margin-bottom: 5px; border-radius: 3px; background: rgba(127, 208, 255, 0.3); }
+  .deroule i { height: 6px; margin-bottom: 5px; border-radius: 3px; background: rgba(var(--rvb-accent), 0.3); }
   .deroule .trajet i { background: var(--c-accent); }
   .deroule b { font-size: var(--t-petit); color: var(--c-texte-fort); font-variant-numeric: tabular-nums; }
 
@@ -248,7 +248,7 @@
   .suite .vide { padding-left: 46px; }
   .suite button { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto auto; gap: 12px; align-items: center; width: 100%; min-height: 0; padding: 9px 14px 9px 10px; text-align: left; font-weight: 400; font-size: var(--t-petit); color: var(--c-texte); }
   .suite button:disabled { opacity: 1; cursor: default; }
-  .numero { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--c-accent-fond); box-shadow: inset 0 0 0 1px rgba(127, 208, 255, 0.5); color: var(--c-accent-texte); font-weight: 600; font-size: var(--t-mini); }
+  .numero { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--c-accent-fond); box-shadow: inset 0 0 0 1px rgba(var(--rvb-accent), 0.5); color: var(--c-accent-texte); font-weight: 600; font-size: var(--t-mini); }
   .suite .quoi { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
   .suite .quoi b { color: var(--c-texte-fort); font-weight: 600; }
   .suite .quoi span { color: var(--c-texte-doux); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

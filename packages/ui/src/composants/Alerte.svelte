@@ -22,7 +22,7 @@
     color: var(--c-attention-texte);
   }
   .alerte :global(svg) { margin-top: 1px; color: var(--c-attention); }
-  .accent { border-color: rgba(127, 208, 255, 0.45); background: var(--c-accent-fond); color: var(--c-accent-texte); }
+  .accent { border-color: rgba(var(--rvb-accent), 0.45); background: var(--c-accent-fond); color: var(--c-accent-texte); }
   .accent :global(svg) { color: var(--c-accent); }
   .danger { border-color: var(--c-danger); background: var(--c-danger-fond); color: var(--c-danger-texte); }
   .danger :global(svg) { color: var(--c-danger); }

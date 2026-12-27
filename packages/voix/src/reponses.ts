@@ -1,32 +1,14 @@
 // Les réponses aux questions, à partir de l'état en direct : pas d'IA, rien n'est envoyé sur Internet.
-import { boucliersCoupes, type EtatDirect } from '@copilote/domaine';
+import { boucliersCoupes, direSouci, REGLAGES_DEPART, soucisDepart, verifierDepart, type EtatDirect, type ReglagesDepart } from '@copilote/domaine';
 import { enJeu, majuscule, propre } from './annonces';
 import { duree, enLettres, heure, montant, pourCent } from './nombres';
 
-export interface Autour { maintenant: number; minuteurs: { nom: string; fin: number }[]; phrases: 'courtes' | 'completes' }
+export interface Autour { maintenant: number; minuteurs: { nom: string; fin: number }[]; phrases: 'courtes' | 'completes'; /** Ce que le joueur veut vérifier avant de partir. */ depart?: ReglagesDepart }
 
 const PAS_LA = 'Je ne vois pas le jeu.';
 const INCONNU = 'Le jeu ne me donne pas cette information.';
 const HORS_VAISSEAU = 'Tu n\'es pas dans un vaisseau.';
 const liste = (m: string[]) => (m.length < 2 ? m.join('') : `${m.slice(0, -1).join(', ')} et ${m.at(-1)}`);
-
-/** Un point de la liste de départ. `dire` : la phrase qui le règle, lancée par le joueur, une à la fois. */
-export interface PointDepart { nom: string; bon: boolean | null; souci: string; dire?: string }
-
-/** Ce que la télémétrie permet de vérifier avant de partir. Seuils : choix de l'app. */
-export function verifierDepart(e: EtatDirect): PointDepart[] {
-  const n = e.vaisseau?.energie, vol = e.vol, points: PointDepart[] = [];
-  const ajouter = (nom: string, bon: boolean | null | undefined, souci: string, dire?: string) => points.push({ nom, bon: bon ?? null, souci, dire });
-  ajouter('énergie', n?.centrales, 'énergie coupée', 'prêt au vol');
-  ajouter('moteurs', n?.moteurs, 'moteurs éteints', 'allume les moteurs');
-  ajouter('boucliers', n && n.generateursBoucliers, 'boucliers éteints', 'allume les boucliers');
-  ajouter('survie', n?.supportVie, 'support de vie coupé');
-  ajouter('portes', e.vaisseau?.portes && !e.vaisseau.portes.ouvertes, 'portes ouvertes', 'ferme les portes');
-  ajouter('coque', e.vaisseau?.coque == null ? null : e.vaisseau.coque >= 0.9, `coque à ${pourCent(e.vaisseau?.coque ?? 0)}`);
-  ajouter('hydrogène', vol?.hydrogene == null ? null : vol.hydrogene >= 0.5, `hydrogène à ${pourCent(vol?.hydrogene ?? 0)}`);
-  ajouter('carburant quantique', vol?.quantumCarburant == null ? null : vol.quantumCarburant >= 0.5, `carburant quantique à ${pourCent(vol?.quantumCarburant ?? 0)}`);
-  return points;
-}
 
 /** Répond à une question. `id` : une commande de genre `question`. */
 export function repondre(id: string, e: EtatDirect, a: Autour): string {
@@ -59,11 +41,11 @@ export function repondre(id: string, e: EtatDirect, a: Autour): string {
     }
     case 'depart': {
       if (!v) return HORS_VAISSEAU;
-      const points = verifierDepart(e), soucis = points.filter((x) => x.bon === false);
+      const points = verifierDepart(e, a.depart ?? REGLAGES_DEPART), soucis = soucisDepart(points);
       if (points.every((x) => x.bon === null)) return INCONNU;
       if (!soucis.length) return long ? `Tout est bon : ${liste(points.filter((x) => x.bon).map((x) => x.nom))}.` : 'Tout est bon, on peut partir.';
       const geste = soucis.find((x) => x.dire);
-      return `À voir : ${liste(soucis.map((x) => x.souci))}.${geste ? ` Tu peux dire : ${geste.dire}.` : ''}`;
+      return `À voir : ${liste(soucis.map((x) => direSouci(x, pourCent)))}.${geste ? ` Tu peux dire : ${geste.dire}.` : ''}`;
     }
     case 'carburant':
       if (!e.vol) return HORS_VAISSEAU;

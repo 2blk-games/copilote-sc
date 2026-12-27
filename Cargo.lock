@@ -854,6 +854,7 @@ dependencies = [
  "keyring",
  "modele3d",
  "raccourcis",
+ "regex",
  "roxmltree",
  "sc-telemetry-client",
  "scanner",

@@ -4,6 +4,7 @@
 import { untrack } from 'svelte';
 import { creerMinuteur } from '@copilote/session';
 import { api } from './api';
+import { accent } from './couleurs.svelte';
 import { etat } from './etat.svelte';
 import { guidage } from './guidage.svelte';
 import { bilanRoche } from './minage-bilan';
@@ -67,7 +68,7 @@ export function partagerAvecTelephone() {
     const fiches = $derived(fichesCourtes(situation.contrats, situation.chemin));
     // Le téléphone n'a pas les fiches des armures : le PC lui envoie le résultat.
     const tenue = $derived(tenueTelephone());
-    $effect(() => { api.telephoneCarnet({ fiches, minuteurs: $state.snapshot(carnet.minuteurs), favoris: $state.snapshot(favoris), roche, trajet: $state.snapshot(guidage.plan), arriveLe: guidage.arriveLe, tenue }).catch(() => {}); });
+    $effect(() => { api.telephoneCarnet({ fiches, minuteurs: $state.snapshot(carnet.minuteurs), favoris: $state.snapshot(favoris), roche, trajet: $state.snapshot(guidage.plan), arriveLe: guidage.arriveLe, tenue, accent: accent.code }).catch(() => {}); });
   });
   ecouter<DemandeMinuteur>('telephone-minuteur', (d) => appliquerMinuteur(d));
 }

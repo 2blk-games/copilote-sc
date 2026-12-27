@@ -15,7 +15,7 @@
   const TONS: Record<Statut, string> = { pret: 'ok', a_faire: 'accent', attention: 'attention', probleme: 'danger', absent: 'eteint' };
   const PASTILLES: Record<Statut, Ton> = { pret: 'ok', a_faire: 'accent', attention: 'attention', probleme: 'danger', absent: 'neutre' };
   const MOTS: Record<Statut, string> = { pret: 'Prêt', a_faire: 'À faire', attention: 'À voir', probleme: 'Bloqué', absent: 'Absent' };
-  const lisibles = $derived(etapes().map((e) => ({ e, c: deroule.constats[e.id], tourne: deroule.encours.includes(e.id) })));
+  const lisibles = $derived(etapes().map((e) => ({ e, saute: lancement.saute(e.id), c: deroule.constats[e.id], tourne: deroule.encours.includes(e.id) })));
   const comptees = $derived(lisibles.filter((x) => x.c && x.c.statut !== 'absent'));
   const pretes = $derived(comptees.filter((x) => x.c.statut === 'pret').length);
   const restantes = $derived(comptees.filter((x) => x.c.statut !== 'pret'));
@@ -68,14 +68,15 @@
 
   <div class="deux">
     <ol class="c-defile" {@attach fleches} aria-label="Étapes du lancement">
-      {#each lisibles as { e, c, tourne }, i (e.id)}
+      {#each lisibles as { e, c, tourne, saute }, i (e.id)}
         {const choisie = $derived(courante?.e.id === e.id)}
         <li>
-          <button type="button" class={['etape', { choisie }]} aria-current={choisie} onclick={() => (ouverte = e.id)}>
+          <button type="button" class={['etape', { choisie, saute }]} aria-current={choisie} onclick={() => (ouverte = e.id)}>
             <span class={['rond', tourne ? 'tourne' : c ? TONS[c.statut] : 'eteint']}>{#if c?.statut === 'pret' && !tourne}<Icone nom="fait" taille={14} />{:else if !tourne}{i + 1}{/if}</span>
             <span class="quoi">
               <b>{e.nom}</b>
-              <span class="resume">{tourne ? 'Vérification…' : (c?.resume ?? '')}</span>
+              {#if e.signal?.() && !saute}<span class="c-ton-accent signal">{e.signal()}</span>{/if}
+              <span class="resume">{tourne ? 'Vérification…' : saute ? 'Laissée de côté' : (c?.resume ?? '')}</span>
             </span>
             <span class={['c-mot', c && !tourne ? `c-ton-${TONS[c.statut]}` : '']}>{c && !tourne ? MOTS[c.statut] : ''}</span>
           </button>
@@ -84,12 +85,12 @@
     </ol>
 
     {#if courante}
-      {const { e, c, tourne } = $derived(courante)}
+      {const { e, c, tourne, saute } = $derived(courante)}
       <article class="fiche c-plaque" aria-label="Détail de l'étape">
         <header>
           <span class="c-mot">Étape {lisibles.indexOf(courante) + 1} sur {lisibles.length}</span>
           <h2>{e.nom}</h2>
-          <p class="resume">{tourne ? 'Vérification…' : (c?.resume ?? '')}</p>
+          <p class="resume">{tourne ? 'Vérification…' : saute ? 'Laissée de côté : le Copilote ne la regarde plus.' : (c?.resume ?? '')}</p>
           {#if c && !tourne}<div class="pastilles"><Pastille ton={PASTILLES[c.statut]}>{MOTS[c.statut]}</Pastille></div>{/if}
         </header>
         <section>
@@ -108,12 +109,15 @@
             {/if}
           </section>
         {/if}
-        {#if e.panneau}
+        {#if e.panneau && !saute}
           {#key e.id}
             <section class="panneau">
               <e.panneau agir={(faire) => deroule.geste(e.id, faire)} />
             </section>
           {/key}
+        {/if}
+        {#if e.id !== 'jeu'}
+          <p class="passer"><button type="button" class="lien" disabled={deroule.tourne} onclick={() => { ouverte = e.id; deroule.sauter(e.id, !saute); }}>{saute ? 'Reprendre cette étape' : 'Ne plus faire cette étape'}</button></p>
         {/if}
       </article>
     {/if}
@@ -143,7 +147,8 @@
     text-align: left; font-weight: 400; font-size: var(--t-petit); color: var(--c-texte);
   }
   .etape:hover { background: var(--plaque); box-shadow: inset 0 0 0 1px var(--c-trait-fort); }
-  .etape.choisie { background: linear-gradient(180deg, rgba(127, 208, 255, 0.16), rgba(127, 208, 255, 0.07)); box-shadow: inset 0 0 0 1.5px var(--c-accent); }
+  .etape.saute .quoi b { color: var(--c-texte-doux); font-weight: 500; }
+  .etape.choisie { background: linear-gradient(180deg, rgba(var(--rvb-accent), 0.16), rgba(var(--rvb-accent), 0.07)); box-shadow: inset 0 0 0 1.5px var(--c-accent); }
   .quoi { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
   .quoi b { font-size: var(--t-titre); font-weight: 600; font-stretch: var(--etroit); color: var(--c-texte-fort); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .quoi .resume { color: var(--c-texte-doux); overflow-wrap: anywhere; }

@@ -1,9 +1,9 @@
 // HUD posé sur le jeu : quoi afficher. Fonctions pures ; le réglage de la fenêtre est dans hud-fenetre.ts.
-import type { EtatDirect } from '@copilote/domaine';
+import { direSouci, noterPose, NOTES_POSE, sePose, soucisDepart, trainOublie, type EtatDirect, type PointDepart } from '@copilote/domaine';
 import type { Guidage } from '@copilote/carte';
 import { etatMinuteur, trierMinuteurs, type Minuteur } from '@copilote/session';
 
-export interface LigneHud { cle: string; texte: string; valeur?: string }
+export interface LigneHud { cle: string; texte: string; valeur?: string; long?: boolean }
 
 /** Le HUD ne se montre qu'en partie : pas au menu, pas pendant un chargement, pas jeu fermé. */
 export const hudVisible = (e: Pick<EtatDirect, 'contexte' | 'menuOuvert'>) => e.contexte !== null && !e.menuOuvert;
@@ -23,6 +23,25 @@ export function lignesHud(minuteurs: Minuteur[], prochainArret: string | null, m
   else if (trajet?.phase === 'portail') lignes.push({ cle: 'Portail', texte: `à traverser vers ${trajet.etape.puis}` });
   else if (prochainArret) lignes.push({ cle: 'Arrêt', texte: prochainArret });
   return lignes;
+}
+
+const metres = (m: number) => `${Math.round(m)}\u00a0m`;
+const parSeconde = (x: number) => `${x.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}\u00a0m/s`;
+/** Le posé reste affiché un instant. */
+export const DUREE_POSE_HUD_MS = 8000;
+/** Pendant qu'on se pose : la hauteur, la descente et le train ; juste après, la douceur du posé. */
+export function ligneSol(e: Pick<EtatDirect, 'contexte' | 'operateur' | 'vol' | 'approche' | 'dernierPose'>, maintenant: number): LigneHud | null {
+  const p = e.dernierPose;
+  if (p && e.vol?.atterri && maintenant - p.le < DUREE_POSE_HUD_MS) return { cle: 'Posé', valeur: parSeconde(p.descenteMs), texte: NOTES_POSE[noterPose(p)].nom.toLowerCase() };
+  const oublie = trainOublie(e);
+  if (!e.approche || !(oublie || sePose(e))) return null;
+  const d = e.approche.descenteMs, train = oublie ? 'train rentré' : e.vol?.train === 'sortie' ? 'train en sortie' : '';
+  return { cle: 'Sol', valeur: metres(e.approche.hauteurM), texte: [Math.abs(d) < 0.3 ? 'stable' : `${d > 0 ? 'descend' : 'monte'} à ${parSeconde(Math.abs(d))}`, train].filter(Boolean).join(', ') };
+}
+/** Pendant la préparation : ce qui cloche, sinon « prêt ». */
+export function ligneDepart(points: PointDepart[], prepare: boolean): LigneHud | null {
+  if (!prepare || !points.some((p) => p.bon !== null)) return null;
+  return { cle: 'Départ', texte: soucisDepart(points).map((p) => direSouci(p)).join(', ') || 'prêt', long: true };
 }
 
 /** Après un appui sur le raccourci, le HUD dit qu'il est là, même s'il n'a rien d'autre à montrer. */

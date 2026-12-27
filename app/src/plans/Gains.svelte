@@ -46,7 +46,7 @@
   li { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
   .titre { font-weight: 600; color: var(--c-texte-fort); }
   .lots { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-  .lot { display: inline-flex; align-items: baseline; gap: 7px; min-height: 0; padding: 4px 9px; border-radius: var(--r-petit); background: var(--c-accent-fond); box-shadow: inset 0 0 0 1px rgba(127, 208, 255, 0.3); color: var(--c-accent-texte); font-size: var(--t-mini); font-weight: 500; text-align: left; }
+  .lot { display: inline-flex; align-items: baseline; gap: 7px; min-height: 0; padding: 4px 9px; border-radius: var(--r-petit); background: var(--c-accent-fond); box-shadow: inset 0 0 0 1px rgba(var(--rvb-accent), 0.3); color: var(--c-accent-texte); font-size: var(--t-mini); font-weight: 500; text-align: left; }
   .lot small { font-size: var(--t-mini); font-weight: 400; color: var(--c-texte-doux); }
   .lot.mien { background: var(--c-voile); box-shadow: inset 0 0 0 1px var(--c-trait); color: var(--c-texte-doux); }
 </style>

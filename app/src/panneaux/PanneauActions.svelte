@@ -141,7 +141,7 @@
   /* La famille ouverte porte le voyant des listes de l'app : l'aplat glacier reste au bouton principal. */
   .famille.choisie { background: var(--c-accent-fond); box-shadow: inset 2px 0 0 var(--c-accent); color: var(--c-texte-fort); font-weight: 600; }
   .famille.choisie svg { color: var(--c-accent); }
-  .famille.choisie b { background: rgba(127, 208, 255, 0.16); color: var(--c-accent-texte); }
+  .famille.choisie b { background: rgba(var(--rvb-accent), 0.16); color: var(--c-accent-texte); }
 
   .liste { min-height: 0; overflow: auto; padding: 1px 6px 1px 1px; min-width: 0; display: flex; flex-direction: column; gap: var(--e-4); }
   .titre-liste { margin: 0; color: var(--c-texte-doux); }

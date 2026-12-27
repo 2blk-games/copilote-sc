@@ -12,7 +12,7 @@ const appui = (code: string, key: string, ...tenues: ('alt' | 'ctrl' | 'maj')[])
 describe('raccourcis en jeu', () => {
   it('ont des touches d\'origine dont le jeu ne se sert pas', () => {
     const poses = raccourcisPoses({});
-    expect(poses.map((r) => r.id)).toEqual(['copilote', 'hud', 'recherche']);
+    expect(poses.map((r) => r.id)).toEqual(['copilote', 'hud', 'recherche', 'souci']);
     for (const r of poses) expect(usageJeu(r.touche, actions, []), r.touche).toBeNull();
     expect(new Set(poses.map((r) => r.touche)).size).toBe(poses.length);
   });
@@ -23,7 +23,7 @@ describe('raccourcis en jeu', () => {
     }
   });
   it('gardent le choix du joueur, y compris « aucune »', () => {
-    expect(raccourcisPoses({ hud: '', carte: 'F3' })).toEqual([{ id: 'copilote', touche: 'Alt+Insert' }, { id: 'recherche', touche: 'Alt+Pause' }, { id: 'carte', touche: 'F3' }]);
+    expect(raccourcisPoses({ hud: '', carte: 'F3' })).toEqual([{ id: 'copilote', touche: 'Alt+Insert' }, { id: 'recherche', touche: 'Alt+Pause' }, { id: 'carte', touche: 'F3' }, { id: 'souci', touche: 'Alt+ScrollLock' }]);
   });
   it('lisent la lettre gravée et le chiffre à sa place, sur un clavier français', () => {
     expect(appui('KeyQ', 'a', 'alt')).toEqual({ touche: 'Alt+A' });

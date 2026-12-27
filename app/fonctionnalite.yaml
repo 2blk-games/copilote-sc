@@ -347,6 +347,30 @@
     gamelog: [contrat_identifie, contrat_accepte, plan_recu, mission_terminee]
   tests: [app/tests/plans.test.ts, packages/missions/tests/missions.test.ts]
   notes: "Vu en image le 22/12 à 1600 × 900 et 1200 × 800 avec un état simulé ; à essayer en jeu. Les plans acquis viennent du journal (les noms de chargeurs y sont écrits sans leur capacité) et se corrigent à la main ; les rangs, la chasse et les cases restent sur le PC."
+- id: vol.pose
+  nom: Aide au posé (hauteur sous le train, descente, train oublié, douceur du contact) sur le HUD, l'écran Vol et au journal
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-27
+  verifie_par: [tests]
+  depend_de:
+    telemetrie: [vehicle.state.flight, vehicle.state.health, vehicle.state.class_name, vehicle.state.quantum_travel, actor.state.crew_role]
+  tests: [crates/telemetrie/src/sol.rs, crates/telemetrie/src/demo.rs, packages/domaine/tests/approche.test.ts, app/tests/hud.test.ts, app/src-tauri/src/moteur.rs]
+  notes: "ADR 0039. Vérifié par tests sur des trames fabriquées et en images. À vérifier en jeu : la hauteur lue une fois posé, les seuils de vitesse, un hangar ouvert, une plateforme."
+- id: session.depart
+  nom: Avant de partir (points cochés par le jeu avec la touche du joueur, liste écrite par le joueur, derniers posés)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-27
+  verifie_par: [tests]
+  depend_de:
+    telemetrie: [vehicle.state.power, vehicle.state.doors, vehicle.state.health, vehicle.state.master_mode, vehicle.state.flight, actor.vitals]
+    gamelog: [blessure]
+    donnees: [raccourcis.json, commandes.json]
+  tests: [packages/domaine/tests/depart.test.ts, app/tests/hud.test.ts]
+  notes: "ADR 0039. L'app coche et montre la touche, elle n'envoie rien. Vérifié par tests et en images. À vérifier en jeu : le délai de démarrage des systèmes et les boucliers en mode navigation."
 - id: hud.fenetre
   nom: HUD sur le jeu (fenêtre transparente toujours devant, sans focus, traversée par la souris, posée dans un coin de l'écran principal)
   cycle: experimental
@@ -408,23 +432,76 @@
   cycle: experimental
   cree_pour: 5.0.0
   verifie_pour: 5.0.0
-  verifie_le: 2026-12-23
+  verifie_le: 2026-12-27
   verifie_par: [tests]
   depend_de:
     fichiers_jeu: [user/client/0/Profiles/default/actionmaps.xml]
     donnees: [commandes.json, suivi_visage.json]
   tests: [app/tests/lancement.test.ts, app/src-tauri/src/lancement.rs, app/src-tauri/src/hidhide.rs]
-  notes: "ADR 0017. Options de Joystick Gremlin (R14.3, R15, 16.2) et sortie de HidHideCLI relevées dans leur code source, pas sur un PC. Vu chez Nate le 23/12 (essai 167) : HidHide, vJoy, commandes et lanceur lus correctement ; faux « 2 sticks sur 3 » corrigé ensuite, revérifié par tests. À vérifier : ouverture de Gremlin par l'app et essai en bougeant les sticks."
-- id: app.outils_du_joueur
-  nom: Choix du premier démarrage (joysticks, webcam) qui retire de l'app ce qui ne sert pas au joueur
+  notes: "ADR 0017 et 0036 : aucune étape n'écrit dans les fichiers du jeu, chacune peut être laissée de côté (tests et images le 27/12). Options de Joystick Gremlin (R14.3, R15, 16.2) et sortie de HidHideCLI relevées dans leur code source, pas sur un PC. Vu chez Nate le 23/12 (essai 167) : HidHide, vJoy, commandes et lanceur lus correctement ; faux « 2 sticks sur 3 » corrigé ensuite, revérifié par tests. À vérifier : ouverture de Gremlin par l'app et essai en bougeant les sticks."
+- id: lancement.versions_outils
+  nom: Version de Joystick Gremlin et de HidHide, et avis sur la suivante (un lien, jamais d'installation)
   cycle: experimental
   cree_pour: 5.0.0
   verifie_pour: 5.0.0
-  verifie_le: 2026-12-23
+  verifie_le: 2026-12-27
+  verifie_par: [tests]
+  depend_de:
+    donnees: [outils-joystick.json]
+  tests: [app/tests/versionsOutils.test.ts, app/src-tauri/src/versions_outils.rs]
+  notes: "ADR 0040. Tests et images le 27/12. Le version.json de la R15 a été lu sur un vrai PC ; la sortie de HidHideCLI --version vient de son code source. À vérifier sous Windows : version de HidHide affichée, réponse de GitHub depuis l'app installée."
+- id: app.couleur_marque
+  nom: Couleur d'accent selon la marque du vaisseau, coupée d'origine
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-27
+  verifie_par: [tests]
+  depend_de:
+    telemetrie: [vehicle.state.name]
+    donnees: [patchs/5.0.0/equipement.json]
+  tests: [app/tests/couleurs.test.ts]
+  notes: "ADR 0041. Tests (chaque vaisseau du paquet a sa marque, contraste, écart avec les couleurs d'état) et images le 27/12. À vérifier en jeu : changement en montant dans un vaisseau et retour en descendant."
+- id: app.outils_du_joueur
+  nom: Choix du premier démarrage (joysticks, webcam, voix) qui retire de l'app ce qui ne sert pas au joueur
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-27
   verifie_par: [tests]
   depend_de: {}
   tests: [app/tests/outils.test.ts]
   notes: "ADR 0018. Vérifié par tests et en images (question, aucun outil, webcam seule, sticks seuls, tout). La détection qui coche d'avance reste à voir sur un vrai PC."
+- id: app.fonctions_et_memoire
+  nom: Paramètres › Fonctions (tout se coupe) et choix gardés dans preferences.json
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-27
+  verifie_par: [tests]
+  depend_de: {}
+  tests: [app/tests/memoire.test.ts, app/tests/outils.test.ts, app/src-tauri/src/memoire.rs, app/src-tauri/src/config.rs]
+  notes: "ADR 0036. Vérifié par tests et en images. À vérifier sous Windows : choix repris après une mise à jour, jeu trouvé par le journal du lanceur RSI."
+- id: app.signaler_un_souci
+  nom: Signaler un souci (dernières minutes de l'app, touche en jeu, rapport nettoyé et relu)
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-27
+  verifie_par: [tests]
+  depend_de: {}
+  tests: [app/tests/souci.test.ts, app/tests/raccourcisJeu.test.ts, app/src-tauri/src/souci.rs]
+  notes: "ADR 0042. Vérifié par tests et en images. Forme du pseudo relevée dans un vrai Game.log 5.0 : à relire si CIG change ses lignes de connexion. À vérifier sous Windows : touche en jeu, fenêtre d'enregistrement, rapport sans pseudo."
+- id: app.reglages_transportables
+  nom: Exporter et importer les réglages du Copilote dans un fichier
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-27
+  verifie_par: [tests]
+  depend_de: {}
+  tests: [app/tests/partageReglages.test.ts, app/src-tauri/src/reglages_fichier.rs]
+  notes: "ADR 0043. Indépendant du jeu. Vérifié par tests et en images. À vérifier sous Windows : fenêtres de fichier et relance."
 - id: telephone.panneau
   nom: Panneau tactile sur un téléphone du réseau local (pages qui suivent la situation, actions, mission, minuteurs), écran tenu allumé
   cycle: experimental

@@ -3,7 +3,8 @@
 //!
 //! Budget : un réveil toutes les 250 ms (4 par seconde au plus), le Game.log lu une fois sur
 //! deux, et l'interface n'est prévenue que si l'état a changé. La télémétrie arrive à 20 Hz
-//! mais on ne regarde que la dernière trame à chaque réveil.
+//! mais on ne regarde que la dernière trame à chaque réveil ; seul [`SuiviSol`] les lit toutes, dans
+//! sa propre tâche, parce qu'un posé se joue en moins de 250 ms.
 
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
@@ -13,7 +14,7 @@ use gamelog::{LigneLue, Suiveur};
 use journal::{Journal, NouvelEvenement};
 use serde_json::json;
 use tauri::{AppHandle, Emitter};
-use telemetrie::{Apercu, EtatConnexion, Mesure};
+use telemetrie::{Apercu, EtatConnexion, Mesure, Pose, SuiviSol};
 use tokio::sync::mpsc;
 
 use crate::config::{dossier_donnees_defaut, Config};
@@ -102,14 +103,14 @@ fn ouvrir_journal(p: &Partage) {
         .and_then(|_| Journal::ouvrir(&dossier.join("journal.sqlite")).map_err(|e| e.to_string()));
     match journal {
         Ok(j) => *p.journal.lock().unwrap() = Some(j),
-        Err(e) => eprintln!("journal indisponible dans {} : {e}", dossier.display()),
+        Err(e) => crate::signaler!("journal indisponible dans {} : {e}", dossier.display()),
     }
 }
 
 fn ecrire(p: &Partage, lot: &[NouvelEvenement]) {
     if let Some(j) = p.journal.lock().unwrap().as_mut() {
         if let Err(e) = j.ajouter(lot) {
-            eprintln!("écriture du journal : {e}");
+            crate::signaler!("écriture du journal : {e}");
         }
     }
 }
@@ -258,7 +259,7 @@ fn rattraper(p: &Partage) {
         return;
     };
     if let Err(e) = importer(p, Some(debut)) {
-        eprintln!("anciens journaux : {e}");
+        crate::signaler!("anciens journaux : {e}");
     }
 }
 
@@ -326,6 +327,46 @@ pub fn importer(p: &Partage, depuis: Option<i64>) -> Result<BilanImport, String>
     Ok(bilan)
 }
 
+/// Les hauteurs posées mesurées pendant les parties passées, par classe de vaisseau.
+fn suivi_sol(p: &Partage) -> SuiviSol {
+    let mut passes = p
+        .journal
+        .lock()
+        .unwrap()
+        .as_ref()
+        .and_then(|j| j.derniers(300, Some("pose")).ok())
+        .unwrap_or_default();
+    // Le plus récent parle en dernier.
+    passes.sort_by_key(|e| e.ts_ms);
+    SuiviSol::avec_repos(passes.iter().filter_map(|e| {
+        let d = &e.donnees;
+        Some((
+            d["classe"].as_str()?.to_owned(),
+            d["repos_m"].as_f64()? as f32,
+        ))
+    }))
+}
+
+/// Un posé, pour le journal, avec le lieu où il a eu lieu.
+fn evenement_pose(p: &Pose, lieu: Option<&str>, version: Option<&str>) -> NouvelEvenement {
+    NouvelEvenement {
+        ts_ms: p.le,
+        source: "telemetrie".into(),
+        genre: "pose".into(),
+        version_jeu: version.map(str::to_owned),
+        // Au dixième : un f32 passé tel quel s'écrirait 1.2000000476837158.
+        donnees: json!({
+            "vaisseau": p.nom, "classe": p.classe, "lieu": lieu, "rebonds": p.rebonds,
+            "descente_ms": net(p.descente_ms), "derive_ms": net(p.derive_ms),
+            "coque_perdue": net(p.coque_perdue), "repos_m": p.repos_m.map(net),
+        }),
+    }
+}
+
+fn net(x: f32) -> f64 {
+    (f64::from(x) * 100.0).round() / 100.0
+}
+
 fn ecrit_apres(fichier: &std::path::Path, ts_ms: i64) -> bool {
     std::fs::metadata(fichier)
         .and_then(|m| m.modified())
@@ -366,6 +407,22 @@ pub async fn boucle(app: AppHandle, p: Arc<Partage>, mut rx: mpsc::UnboundedRece
             fusion.statut_tele = EtatConnexion::Connexion;
         }
         *p.tele.lock().unwrap() = tele.as_ref().map(|(_, r)| r.clone());
+        // En démo, rien ne vient des parties passées et rien n'est gardé.
+        let sol = Arc::new(Mutex::new(if config.demo {
+            SuiviSol::default()
+        } else {
+            suivi_sol(&p)
+        }));
+        let ecoute_sol = tele.as_ref().map(|(_, r)| {
+            let (sol, mut trames) = (Arc::clone(&sol), r.frames.clone());
+            tauri::async_runtime::spawn(async move {
+                while trames.changed().await.is_ok() {
+                    if let Some(t) = trames.borrow_and_update().as_ref() {
+                        sol.lock().unwrap().absorber(t, maintenant_ms());
+                    }
+                }
+            })
+        });
 
         let mut dernier_apercu: Option<Apercu> = None;
         let mut saut: Option<Saut> = None;
@@ -456,6 +513,13 @@ pub async fn boucle(app: AppHandle, p: Arc<Partage>, mut rx: mpsc::UnboundedRece
                         });
                     }
                 }
+                // Toutes les trames d'un vrai jeu entre deux réveils, pour que le posé se mesure pareil.
+                for k in 1..=5 {
+                    let x = t_demo + (t - t_demo) * f64::from(k) / 5.0;
+                    let ts = maintenant_ms() - ((t - x) * 1000.0) as i64;
+                    let trame = telemetrie::demo::trame(x, tour);
+                    sol.lock().unwrap().absorber(&trame, ts);
+                }
                 t_demo = t;
                 let trame = telemetrie::demo::trame(t, tour);
                 contrat_demo.absorb(&trame);
@@ -524,6 +588,20 @@ pub async fn boucle(app: AppHandle, p: Arc<Partage>, mut rx: mpsc::UnboundedRece
                 }
             }
 
+            {
+                let mut s = sol.lock().unwrap();
+                fusion.approche = s.approche();
+                if let Some(pose) = s.prendre_pose() {
+                    if !config.demo {
+                        let lieu = dernier_apercu
+                            .as_ref()
+                            .and_then(|a| a.lieu.as_ref()?.chemin.last());
+                        let e = evenement_pose(&pose, lieu.map(String::as_str), fusion.version());
+                        ecrire(&p, &[e]);
+                    }
+                    fusion.dernier_pose = Some(pose);
+                }
+            }
             let etat = fusion.etat();
             // Hologramme : à la montée dans un vaisseau sans modèle, on le génère en fond.
             let classe = etat
@@ -531,8 +609,11 @@ pub async fn boucle(app: AppHandle, p: Arc<Partage>, mut rx: mpsc::UnboundedRece
                 .as_ref()
                 .map(|v| v.classe.clone())
                 .unwrap_or_default();
-            if etat.mode == "live" && !classe.is_empty() && classe != derniere_classe {
-                let config = p.config.lock().unwrap().clone();
+            if etat.mode == "live"
+                && !config.modeles_sur_demande
+                && !classe.is_empty()
+                && classe != derniere_classe
+            {
                 if let Some(outils) =
                     crate::hologrammes::Outils::depuis(&config, &p.dossier_donnees())
                 {
@@ -563,7 +644,8 @@ pub async fn boucle(app: AppHandle, p: Arc<Partage>, mut rx: mpsc::UnboundedRece
             // Tant que le jeu n'a rien dit de la tenue, on attend plus longtemps : elle arrive souvent juste après.
             let stable = tenue_vue.2 == TOURS_TENUE_STABLE && etat.tenue.is_some()
                 || tenue_vue.2 > 0 && tenue_vue.2.is_multiple_of(TOURS_PERSONNAGE);
-            if etat.mode == "live" && stable {
+            if etat.mode == "live" && !config.modeles_sur_demande && stable {
+                // Relue ici : le personnage se choisit sans relancer le moteur.
                 let config = p.config.lock().unwrap().clone();
                 if let Some(outils) =
                     crate::hologrammes::Outils::depuis(&config, &p.dossier_donnees())
@@ -582,6 +664,9 @@ pub async fn boucle(app: AppHandle, p: Arc<Partage>, mut rx: mpsc::UnboundedRece
         if let Some((tache, _)) = tele.take() {
             tache.abort();
         }
+        if let Some(tache) = ecoute_sol {
+            tache.abort();
+        }
     }
 }
 
@@ -589,6 +674,27 @@ pub async fn boucle(app: AppHandle, p: Arc<Partage>, mut rx: mpsc::UnboundedRece
 mod tests {
     use super::*;
     use telemetrie::{Lieu, Quantum};
+
+    #[test]
+    fn un_pose_s_ecrit_au_journal_avec_des_nombres_nets() {
+        let p = Pose {
+            le: 5,
+            nom: "RSI Hermes".into(),
+            classe: "RSI_Hermes".into(),
+            descente_ms: 1.2,
+            derive_ms: 0.4,
+            rebonds: 1,
+            coque_perdue: 0.07,
+            repos_m: Some(4.5),
+        };
+        let e = evenement_pose(&p, Some("Lorville"), Some("5.0.0"));
+        assert_eq!((e.genre.as_str(), e.ts_ms), ("pose", 5));
+        assert_eq!(
+            e.donnees,
+            json!({"vaisseau": "RSI Hermes", "classe": "RSI_Hermes", "lieu": "Lorville", "rebonds": 1,
+                "descente_ms": 1.2, "derive_ms": 0.4, "coque_perdue": 0.07, "repos_m": 4.5})
+        );
+    }
 
     fn apercu(en_jeu: bool, solde: i64, quantum: &'static str) -> Apercu {
         Apercu {

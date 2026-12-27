@@ -104,9 +104,9 @@ describe('ce qui limite', () => {
 describe('aides selon la carte', () => {
   const ids = (carte: string | null) => outilsPour(paquet, carte).map((o) => o.id);
   it('ne montre que ce que la carte sait faire', () => {
-    expect(ids('NVIDIA GeForce RTX 5070')).toEqual(['cadence', 'dlss', 'modele-dlss', 'smooth-motion']);
+    expect(ids('NVIDIA GeForce RTX 5070')).toEqual(['cadence', 'dlss', 'smooth-motion']);
     expect(ids('NVIDIA GeForce RTX 4060 Laptop GPU')).toContain('smooth-motion');
-    expect(ids('NVIDIA GeForce RTX 3060')).toEqual(['cadence', 'dlss', 'modele-dlss']);
+    expect(ids('NVIDIA GeForce RTX 3060')).toEqual(['cadence', 'dlss']);
     expect(ids('NVIDIA GeForce GTX 1660 SUPER')).toEqual(['cadence', 'agrandissement']);
     expect(ids('AMD Radeon RX 9070 XT')).toEqual(['cadence-amd', 'agrandissement', 'fluid-motion']);
     expect(ids('AMD Radeon RX 6700 XT')).toEqual(['cadence-amd', 'agrandissement', 'fluid-motion-6000']);

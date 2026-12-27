@@ -5,19 +5,23 @@ import { aller, nav } from './navigation.svelte';
 import { ecouter } from './pont';
 import { raccourcisPoses } from './raccourcis';
 import { enregistrer, reglages } from './reglages.svelte';
+import { noterSouci } from './souci.svelte';
 
 /** Pourquoi un raccourci ne marche pas, par identifiant. */
 export const refus = $state<{ raisons: Record<string, string> }>({ raisons: {} });
 
 const RAISONS = { prise: 'Un autre programme se sert déjà de cette touche.', refusee: 'Windows refuse cette touche.' };
 
+/** Ceux que Windows doit prendre ; aucun si le joueur les a coupés. */
+export const raccourcisVoulus = () => (reglages.auto.raccourcis ? raccourcisPoses(reglages.raccourcis) : []);
+
 export async function appliquerRaccourcis() {
   try {
-    const liste = await api.reglerRaccourcis(raccourcisPoses(reglages.raccourcis));
+    const liste = await api.reglerRaccourcis(raccourcisVoulus());
     refus.raisons = Object.fromEntries(liste.map((r) => [r.id, RAISONS[r.raison]]));
   } catch (e) {
     console.error('raccourcis', e);
-    refus.raisons = Object.fromEntries(raccourcisPoses(reglages.raccourcis).map((r) => [r.id, `Raccourci non posé : ${e}`]));
+    refus.raisons = Object.fromEntries(raccourcisVoulus().map((r) => [r.id, `Raccourci non posé : ${e}`]));
   }
 }
 
@@ -47,6 +51,7 @@ export async function suivreRaccourcis(recherche: () => Recherche | undefined) {
     // Le même appui une seconde fois rend le jeu.
     const revenir = () => { p?.fermer(); void api.revenirAuJeu().catch((e) => console.error('retour au jeu', e)); };
     if (id === 'hud') void basculerHud();
+    else if (id === 'souci') noterSouci();
     else if (id === 'copilote') { if (devant) revenir(); }
     else if (id === 'recherche') { if (devant && p?.estOuverte()) revenir(); else p?.ouvrir(); }
     else if (id === 'carte') {

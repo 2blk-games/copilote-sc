@@ -1,6 +1,7 @@
 <script lang="ts">
   // Quels sticks cacher au jeu, et le moyen de tout remontrer pour un autre jeu.
   import { lancement as l } from './etat.svelte';
+  import Version from './Version.svelte';
   import type { Agir } from './sequence';
 
   let { agir }: { agir: Agir } = $props();
@@ -18,6 +19,7 @@
 </script>
 
 {#if h?.installe && !h.erreur}
+  <Version outil="hidhide" {agir} />
   <ul>
     {#each vrais as a (a.cle)}
       <li>

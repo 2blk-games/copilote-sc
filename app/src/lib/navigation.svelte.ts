@@ -59,7 +59,10 @@ const RACCOURCIS: Record<string, [string, string]> = {
   controle: ['parametres', 'controle'],
   bugs: ['parametres', 'bugs'],
   voix: ['parametres', 'voix'],
+  fonctions: ['parametres', 'fonctions'],
   versions: ['parametres', 'versions'],
+  sauvegarde: ['parametres', 'sauvegarde'],
+  souci: ['parametres', 'souci'],
   livraisons: ['trading', 'livraisons'],
 };
 

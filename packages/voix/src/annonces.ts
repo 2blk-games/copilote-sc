@@ -1,15 +1,15 @@
 // Ce que le Copilote dit de lui-même, à partir de l'état en direct. Rien n'est inventé : sans la
 // donnée du jeu, l'annonce se tait. Une annonce n'envoie jamais rien au jeu.
-import { boucliersCoupes, classeLit, NOMS_GRAVITES, NOMS_PARTIES, type EtatDirect } from '@copilote/domaine';
-import { duree, enLettres, montant } from './nombres';
+import { boucliersCoupes, classeLit, descendTropVite, NOMS_GRAVITES, NOMS_PARTIES, direSouci, noterPose, NOTES_POSE, PALIERS_POSSIBLES, SuiviPaliers, trainOublie, type EtatDirect, type PointDepart, type Pose } from '@copilote/domaine';
+import { duree, enLettres, montant, pourCent } from './nombres';
 import type { Niveau, ReglagesVoix } from './reglages';
 
 export interface Phrase { court: string; complet: string }
 const p = (court: string, complet = court): Phrase => ({ court, complet });
 
-export type GroupeAnnonce = 'danger' | 'vol' | 'trajet' | 'mission' | 'toi';
+export type GroupeAnnonce = 'danger' | 'vol' | 'poser' | 'trajet' | 'mission' | 'toi';
 export const GROUPES_ANNONCES: { id: GroupeAnnonce; nom: string }[] = [
-  { id: 'danger', nom: 'Dangers' }, { id: 'trajet', nom: 'Trajet et saut' }, { id: 'vol', nom: 'Vaisseau' }, { id: 'mission', nom: 'Mission et argent' }, { id: 'toi', nom: 'Toi' },
+  { id: 'danger', nom: 'Dangers' }, { id: 'trajet', nom: 'Trajet et saut' }, { id: 'vol', nom: 'Vaisseau' }, { id: 'poser', nom: 'Décoller et se poser' }, { id: 'mission', nom: 'Mission et argent' }, { id: 'toi', nom: 'Toi' },
 ];
 
 export interface Annonce {
@@ -20,7 +20,11 @@ export interface Annonce {
   niveau: Niveau;
   /** Passe avant le reste, coupe la phrase en cours et se dit même au combat. */
   danger?: boolean;
+  /** Ne vaut qu'à l'instant : passe devant les annonces calmes, sans attendre la pause, et se perd si un danger parle. */
+  direct?: boolean;
   exemple: Phrase;
+  /** Les autres phrases toutes faites de cette annonce, fabriquées d'avance comme l'exemple. */
+  variantes?: Phrase[];
   /** Une situation : dite quand elle devient vraie, puis pas avant une minute (20 s pour un danger). */
   quand?: (e: EtatDirect, t: number) => Phrase | null;
   /** Un changement entre deux états. */
@@ -37,6 +41,23 @@ const si = (vrai: boolean, phrase: () => Phrase) => (vrai ? phrase() : null);
 export const propre = (s: string) => s.replace(/<[^>]*>/g, ' ').replace(/\\n|\s+/g, ' ').trim().replace(/[.\s]+$/, '');
 
 const SAUT_PRET = p('Saut prêt.', 'Le moteur quantique est prêt, tu peux sauter.');
+
+/** « Cinquante. » ou « Cinquante mètres. » */
+export const phrasePalier = (m: number): Phrase => p(`${majuscule(enLettres(m))}.`, `${majuscule(enLettres(m))} mètres.`);
+/** « En douceur. » puis, en phrases complètes, la mesure. */
+export function phrasePose(x: Pose): Phrase {
+  const n = NOTES_POSE[noterPose(x)].dire, dixiemes = Math.round(x.descenteMs * 10), entier = Math.floor(dixiemes / 10), reste = dixiemes % 10;
+  const suite = x.coquePerdue >= 0.01 ? ' La coque a pris.' : x.rebonds ? ' Avec un rebond.' : '';
+  return p(n, `${n} ${majuscule(enLettres(entier))}${reste ? ` virgule ${enLettres(reste)}` : ''} mètre${entier > 1 ? 's' : ''} par seconde.${suite}`);
+}
+
+/** Ce qui cloche avant de décoller, trois points au plus : au-delà, on ne retient rien. */
+export function phraseDepart(soucis: PointDepart[]): Phrase {
+  const m = soucis.slice(0, 3).map((x) => direSouci(x, pourCent)), reste = soucis.length - m.length;
+  const dits = [...m, ...(reste > 0 ? [`${enLettres(reste)} autre${reste > 1 ? 's' : ''} point${reste > 1 ? 's' : ''}`] : [])];
+  const suite = dits.length < 2 ? dits.join('') : `${dits.slice(0, -1).join(', ')} et ${dits.at(-1)}`;
+  return p(`${majuscule(suite)}.`, `Avant de partir : ${suite}.`);
+}
 
 export const ANNONCES: Annonce[] = [
   // Dangers
@@ -85,6 +106,13 @@ export const ANNONCES: Annonce[] = [
     passage: (a, e) => (!memeVaisseau(a, e) || !a.vol || !e.vol || a.vol.decouple === e.vol.decouple ? null : e.vol.decouple ? p('Découplé.', 'Vol découplé.') : p('Couplé.', 'Vol couplé.')) },
   { id: 'portes', nom: 'Portes ouvertes en vol', groupe: 'vol', niveau: 'normal', exemple: p('Portes ouvertes.', 'Attention, les portes sont ouvertes en vol.'), quand: (e) => si(!!e.vaisseau?.portes?.ouvertes && !!e.vol && !e.vol.atterri && e.contexte === 'pilote', () => p('Portes ouvertes.', 'Attention, les portes sont ouvertes en vol.')) },
   { id: 'boucliers_coupes', nom: 'Boucliers éteints en vol', groupe: 'vol', niveau: 'normal', exemple: p('Boucliers éteints.', 'Tu voles boucliers éteints.'), quand: (e) => si(boucliersCoupes(e.vaisseau) && !!e.vol && !e.vol.atterri && e.vaisseau?.modeMaitre !== 'nav' && e.contexte === 'pilote', () => p('Boucliers éteints.', 'Tu voles boucliers éteints.')) },
+  // Décoller et se poser
+  { id: 'hauteur', nom: 'Hauteur, train sorti', groupe: 'poser', niveau: 'normal', direct: true, exemple: phrasePalier(50), variantes: PALIERS_POSSIBLES.map(phrasePalier) },
+  { id: 'trop_vite', nom: 'Descente trop rapide', groupe: 'poser', niveau: 'discret', danger: true, exemple: p('Trop vite !', 'Tu descends trop vite, freine !'), quand: (e) => si(descendTropVite(e), () => p('Trop vite !', 'Tu descends trop vite, freine !')) },
+  { id: 'train_oublie', nom: 'Train rentré près du sol', groupe: 'poser', niveau: 'discret', danger: true, exemple: p('Sors le train !', 'Le train est rentré, sors-le avant de te poser.'), quand: (e) => si(trainOublie(e), () => p('Sors le train !', 'Le train est rentré, sors-le avant de te poser.')) },
+  { id: 'douceur', nom: 'Douceur du posé', groupe: 'poser', niveau: 'normal', exemple: phrasePose({ descenteMs: 0.8, deriveMs: 0, rebonds: 0, coquePerdue: 0, le: 0, nom: '', classe: '', reposM: null }),
+    variantes: Object.values(NOTES_POSE).map((n) => p(n.dire)),
+    passage: (a, e) => si(!!e.dernierPose && e.dernierPose.le !== a.dernierPose?.le, () => phrasePose(e.dernierPose!)) },
   // Mission et argent
   { id: 'contrat', nom: 'Contrat accepté', groupe: 'mission', niveau: 'bavard', exemple: p('Contrat accepté.', 'Contrat accepté : livraison à Baijini.'),
     passage: (a, e) => { const n = e.contrats.filter((c) => c.titre && !a.contrats.some((x) => x.missionId === c.missionId && x.titre)); return si(n.length === 1, () => p('Contrat accepté.', `Contrat accepté : ${propre(n[0].titre!)}.`)); } },
@@ -104,6 +132,7 @@ export function majuscule(s: string) { return s.charAt(0).toUpperCase() + s.slic
 /** Annonces calculées ailleurs dans l'app (tenue portée, minuteurs) : mêmes réglages que les autres. */
 export type FicheAnnonce = Omit<Annonce, 'quand' | 'passage'>;
 export const ANNONCES_APP: FicheAnnonce[] = [
+  { id: 'depart', nom: 'Oubli avant de décoller', groupe: 'poser', niveau: 'normal', exemple: p('Portes ouvertes.', 'Avant de partir : portes ouvertes.') },
   { id: 'tenue', nom: 'Trop chaud, trop froid ou irradié pour ta tenue', groupe: 'danger', niveau: 'discret', danger: true, exemple: p('Ta tenue ne tient pas ici.', 'Attention, ta tenue ne tient pas ici.') },
   { id: 'tenue_avant', nom: 'Destination trop hostile pour ta tenue', groupe: 'danger', niveau: 'discret', exemple: p('Tenue trop légère pour là-bas.', 'Ta tenue risque de ne pas suffire là-bas.') },
   { id: 'minuteur', nom: 'Fin d\'un minuteur', groupe: 'toi', niveau: 'discret', exemple: p('Raffinage terminé.') },
@@ -113,13 +142,16 @@ export const ANNONCES_APP: FicheAnnonce[] = [
   { id: 'position', nom: 'Position lue, après /showlocation', groupe: 'trajet', niveau: 'normal', exemple: p('Position lue.') },
 ];
 export const TOUTES_ANNONCES: FicheAnnonce[] = [...ANNONCES, ...ANNONCES_APP];
+/** Les phrases qui ne changent jamais : à fabriquer d'avance et à garder. */
+export const phrasesToutesFaites = (a: FicheAnnonce): Phrase[] => [a.exemple, ...(a.variantes ?? [])];
 export const fiche = (id: string) => TOUTES_ANNONCES.find((a) => a.id === id);
 
 const RANG: Record<Niveau, number> = { discret: 0, normal: 1, bavard: 2 };
 /** Cette annonce se dit-elle, avec ces réglages ? */
 export const seDit = (a: Pick<Annonce, 'id' | 'niveau'>, r: Pick<ReglagesVoix, 'choix' | 'niveau'>) => r.choix[a.id] ?? RANG[a.niveau] <= RANG[r.niveau];
 
-export interface Dite { id: string; danger: boolean; phrase: Phrase }
+export interface Dite { id: string; danger: boolean; direct: boolean; phrase: Phrase }
+type Reglages = Pick<ReglagesVoix, 'choix' | 'niveau' | 'ecart' | 'calmeEnCombat' | 'paliers'>;
 
 /** Le jeu tourne et le personnage est là : ni au menu, ni pendant un chargement. */
 export const enJeu = (e: Pick<EtatDirect, 'contexte' | 'menuOuvert'>) => e.contexte !== null && !e.menuOuvert;
@@ -127,6 +159,8 @@ export const enJeu = (e: Pick<EtatDirect, 'contexte' | 'menuOuvert'>) => e.conte
 export const REPIT_DANGER_MS = 20_000;
 export const REPIT_MS = 60_000;
 const DUREE_COMBAT_MS = 15_000;
+/** Le temps qu'une phrase de danger se dise en entier. */
+const DUREE_DANGER_MS = 2500;
 
 /** Suit l'état du jeu et rend ce qu'il y a à dire. Garde la mémoire de ce qui a déjà été dit. */
 export class Veilleur {
@@ -136,12 +170,14 @@ export class Veilleur {
   private muettes = new Map<string, number>();
   private combatJusqua = 0;
   private derniereCalme = -Infinity;
+  private dernierDanger = -Infinity;
+  private paliers = new SuiviPaliers();
 
   /** Le joueur vient de le demander à la voix : la réponse suffit, l'annonce se tait un moment. */
   taire(id: string, jusqua: number) { this.muettes.set(id, jusqua); }
 
   /** `e` : une copie figée de l'état, car l'app modifie le sien sur place d'une trame à l'autre. */
-  relever(e: EtatDirect, t: number, r: Pick<ReglagesVoix, 'choix' | 'niveau' | 'ecart' | 'calmeEnCombat'>, autres: { id: string; vrai: boolean }[] = []): Dite[] {
+  relever(e: EtatDirect, t: number, r: Reglages, autres: { id: string; vrai: boolean; phrase?: Phrase }[] = []): Dite[] {
     if (!enJeu(e)) {
       this.avant = null;
       this.actives.clear();
@@ -154,11 +190,13 @@ export class Veilleur {
       if (a.quand) phrase = this.front(a.id, a.quand(e, t), t, !!a.danger);
       if (phrase) this.garder(dites, a, phrase, t, r);
     }
-    for (const { id, vrai } of autres) {
+    for (const { id, vrai, phrase: dite } of autres) {
       const a = fiche(id);
-      const phrase = a && this.front(id, vrai ? a.exemple : null, t, !!a.danger);
+      const phrase = a && this.front(id, vrai ? dite ?? a.exemple : null, t, !!a.danger);
       if (a && phrase) this.garder(dites, a, phrase, t, r);
     }
+    const palier = this.paliers.relever(e, r.paliers);
+    if (palier !== null) this.garder(dites, fiche('hauteur')!, phrasePalier(palier), t, r);
     this.avant = e;
     return dites;
   }
@@ -173,14 +211,16 @@ export class Veilleur {
     return phrase;
   }
 
-  private garder(dites: Dite[], a: FicheAnnonce, phrase: Phrase, t: number, r: Pick<ReglagesVoix, 'choix' | 'niveau' | 'ecart' | 'calmeEnCombat'>) {
+  private garder(dites: Dite[], a: FicheAnnonce, phrase: Phrase, t: number, r: Reglages) {
     if (!seDit(a, r) || (this.muettes.get(a.id) ?? 0) > t) return;
-    if (!a.danger) {
+    if (a.danger) this.dernierDanger = t;
+    else if (a.direct) { if (t - this.dernierDanger < DUREE_DANGER_MS) return; }
+    else {
       if (r.calmeEnCombat && t < this.combatJusqua) return;
       if (t - this.derniereCalme < r.ecart * 1000) return;
       this.derniereCalme = t;
     }
-    dites.push({ id: a.id, danger: !!a.danger, phrase });
+    dites.push({ id: a.id, danger: !!a.danger, direct: !!a.direct, phrase });
   }
 }
 

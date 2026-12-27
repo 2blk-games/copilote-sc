@@ -1,5 +1,11 @@
 //! Copilote SC : démarrage de l'app, fenêtres et commandes appelées par l'interface.
 
+/// Garde un ennui du moteur pour le rapport de souci, et l'écrit sur la console (voir `souci::noter`).
+#[macro_export]
+macro_rules! signaler {
+    ($($x:tt)*) => { $crate::souci::noter(format!($($x)*)) };
+}
+
 mod attributs;
 mod boutons;
 mod commandes;
@@ -12,14 +18,18 @@ mod hologrammes;
 mod hud;
 mod ia_app;
 mod lancement;
+mod memoire;
 mod modele_stick;
 mod moteur;
 mod position;
 mod raccourcis;
+mod reglages_fichier;
 mod secret;
+mod souci;
 mod telephone_app;
 mod traduction;
 mod versions;
+mod versions_outils;
 mod visage;
 mod voix_app;
 
@@ -561,6 +571,8 @@ fn commande_permise(fenetre: &str, commande: &str) -> bool {
                 && !commande.starts_with("telephone_")
                 && !commande.starts_with("voix_")
                 && !commande.starts_with("version_")
+                && !commande.starts_with("souci_")
+                && !commande.starts_with("reglages_")
                 && !commande.ends_with("_visage")
                 && !commande.ends_with("_graphismes")
                 && !matches!(
@@ -584,6 +596,8 @@ pub fn run() {
             blessure_soignee,
             lire_config,
             enregistrer_config,
+            memoire::lire_preferences,
+            memoire::garder_preference,
             detecter_jeu,
             inspecter_dossier_jeu,
             activer_telemetrie_user_cfg,
@@ -647,6 +661,7 @@ pub fn run() {
             lancement::lancement_manettes,
             lancement::lancement_jeu,
             lancement::lancement_ouvrir_lanceur,
+            versions_outils::versions_outils,
             telephone_app::telephone_etat,
             telephone_app::telephone_activer,
             telephone_app::telephone_actions,
@@ -666,6 +681,13 @@ pub fn run() {
             voix_app::voix_touche,
             versions::version_chercher,
             versions::version_publique,
+            souci::souci_contexte,
+            souci::souci_oublier_panne,
+            souci::souci_nettoyer,
+            souci::souci_copier,
+            souci::souci_enregistrer,
+            reglages_fichier::reglages_enregistrer,
+            reglages_fichier::reglages_ouvrir,
         ]);
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
@@ -694,6 +716,11 @@ pub fn run() {
             let dossier_conf = app.path().app_config_dir()?;
             let dossier_app = app.path().app_data_dir()?;
             let fichier_config = dossier_conf.join("config.json");
+            app.manage(memoire::Memoire::ouvrir(&dossier_conf));
+            app.manage(souci::surveiller(
+                &dossier_app,
+                app.package_info().version.to_string(),
+            ));
             let config = Config::lire(&fichier_config);
             versions::garder_avant_essai(
                 &app.package_info().version.to_string(),
@@ -786,6 +813,7 @@ mod tests {
             "ia_demander",
             "ia_enregistrer_cle",
             "enregistrer_config",
+            "garder_preference",
             "ecrire_profil_commandes",
             "declencher_action",
             "copier_texte",
@@ -809,6 +837,8 @@ mod tests {
         assert!(!commande_permise("f-ecran", "telephone_inviter"));
         assert!(!commande_permise("f-ecran", "voix_action"));
         assert!(!commande_permise("f-ecran", "version_chercher"));
+        assert!(!commande_permise("f-ecran", "souci_enregistrer"));
+        assert!(!commande_permise("f-ecran", "reglages_ouvrir"));
         assert!(!commande_permise("f-ecran", "regler_raccourcis"));
         assert!(!commande_permise("f-ecran", "regler_boutons"));
         assert!(commande_permise("f-ecran", "fenetre_focusable"));

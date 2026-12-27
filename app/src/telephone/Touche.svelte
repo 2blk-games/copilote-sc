@@ -69,5 +69,5 @@
   .lecture b { font-weight: 550; color: var(--c-texte); }
   .lecture small { white-space: normal; }
   .lecture.alerte { box-shadow: none; }
-  button.touche:active:not(:disabled) { background: rgba(127, 208, 255, 0.3); }
+  button.touche:active:not(:disabled) { background: rgba(var(--rvb-accent), 0.3); }
 </style>

@@ -13,7 +13,7 @@
     /** Texte d'alerte à afficher à la place du reste ; l'app la retire après deux secondes. */
     alerte?: string | null;
     /** Lignes en plus, sous les autres (minuteur le plus proche, prochain arrêt…). */
-    lignes?: { cle: string; texte: string; valeur?: string }[];
+    lignes?: { cle: string; texte: string; valeur?: string; /** Peut passer sur une deuxième ligne. */ long?: boolean }[];
   } = $props();
 
   const enVoyage = $derived(quantum?.etat === 'voyage' && quantum.etaS != null);
@@ -42,7 +42,7 @@
       <div class="ligne"><span class="cle zone">Zone</span><span class="zone">{zone}</span></div>
     {/if}
     {#each lignes as l (l.cle)}
-      <div class="ligne"><span class="cle">{l.cle}</span>{#if l.valeur}<b class="chrono">{l.valeur}</b>{/if}<span class="texte">{l.texte}</span></div>
+      <div class="ligne"><span class="cle">{l.cle}</span>{#if l.valeur}<b class="chrono">{l.valeur}</b>{/if}<span class={l.long ? 'objectif' : 'texte'}>{l.texte}</span></div>
     {/each}
   </div>
 {/if}

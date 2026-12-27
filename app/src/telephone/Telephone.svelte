@@ -192,7 +192,7 @@
   nav > :global(button) { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 3.6rem; padding: 0 2px; font-size: 0.92rem; font-weight: 550; line-height: 1.1; color: var(--c-texte-doux); }
   /* La page ouverte : une teinte et un voyant glacier, comme l'écran actif dans le menu de l'app. */
   nav > :global(button) { position: relative; }
-  nav > button.actif { background: var(--c-accent-fond); box-shadow: inset 0 0 0 1px rgba(127, 208, 255, 0.3); color: var(--c-accent-texte); }
+  nav > button.actif { background: var(--c-accent-fond); box-shadow: inset 0 0 0 1px rgba(var(--rvb-accent), 0.3); color: var(--c-accent-texte); }
   nav > button.actif::before { content: ''; position: absolute; left: 22%; right: 22%; top: 0; height: 3px; border-radius: 0 0 2px 2px; background: var(--c-accent); box-shadow: 0 0 10px var(--c-accent); }
 
   /* Le point du premier onglet : plein quand la page suit la situation, creux quand elle est figée. */
