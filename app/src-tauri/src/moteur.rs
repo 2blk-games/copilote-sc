@@ -531,8 +531,11 @@ pub async fn boucle(app: AppHandle, p: Arc<Partage>, mut rx: mpsc::UnboundedRece
                 .as_ref()
                 .map(|v| v.classe.clone())
                 .unwrap_or_default();
-            if etat.mode == "live" && !classe.is_empty() && classe != derniere_classe {
-                let config = p.config.lock().unwrap().clone();
+            if etat.mode == "live"
+                && !config.modeles_sur_demande
+                && !classe.is_empty()
+                && classe != derniere_classe
+            {
                 if let Some(outils) =
                     crate::hologrammes::Outils::depuis(&config, &p.dossier_donnees())
                 {
@@ -563,7 +566,8 @@ pub async fn boucle(app: AppHandle, p: Arc<Partage>, mut rx: mpsc::UnboundedRece
             // Tant que le jeu n'a rien dit de la tenue, on attend plus longtemps : elle arrive souvent juste après.
             let stable = tenue_vue.2 == TOURS_TENUE_STABLE && etat.tenue.is_some()
                 || tenue_vue.2 > 0 && tenue_vue.2.is_multiple_of(TOURS_PERSONNAGE);
-            if etat.mode == "live" && stable {
+            if etat.mode == "live" && !config.modeles_sur_demande && stable {
+                // Relue ici : le personnage se choisit sans relancer le moteur.
                 let config = p.config.lock().unwrap().clone();
                 if let Some(outils) =
                     crate::hologrammes::Outils::depuis(&config, &p.dossier_donnees())

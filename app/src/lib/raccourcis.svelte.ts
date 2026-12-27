@@ -11,13 +11,16 @@ export const refus = $state<{ raisons: Record<string, string> }>({ raisons: {} }
 
 const RAISONS = { prise: 'Un autre programme se sert déjà de cette touche.', refusee: 'Windows refuse cette touche.' };
 
+/** Ceux que Windows doit prendre ; aucun si le joueur les a coupés. */
+export const raccourcisVoulus = () => (reglages.auto.raccourcis ? raccourcisPoses(reglages.raccourcis) : []);
+
 export async function appliquerRaccourcis() {
   try {
-    const liste = await api.reglerRaccourcis(raccourcisPoses(reglages.raccourcis));
+    const liste = await api.reglerRaccourcis(raccourcisVoulus());
     refus.raisons = Object.fromEntries(liste.map((r) => [r.id, RAISONS[r.raison]]));
   } catch (e) {
     console.error('raccourcis', e);
-    refus.raisons = Object.fromEntries(raccourcisPoses(reglages.raccourcis).map((r) => [r.id, `Raccourci non posé : ${e}`]));
+    refus.raisons = Object.fromEntries(raccourcisVoulus().map((r) => [r.id, `Raccourci non posé : ${e}`]));
   }
 }
 
