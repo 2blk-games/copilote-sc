@@ -12,6 +12,7 @@ mod hologrammes;
 mod hud;
 mod ia_app;
 mod lancement;
+mod memoire;
 mod modele_stick;
 mod moteur;
 mod position;
@@ -537,6 +538,8 @@ pub fn run() {
             blessure_soignee,
             lire_config,
             enregistrer_config,
+            memoire::lire_preferences,
+            memoire::garder_preference,
             detecter_jeu,
             inspecter_dossier_jeu,
             activer_telemetrie_user_cfg,
@@ -643,6 +646,7 @@ pub fn run() {
             let dossier_conf = app.path().app_config_dir()?;
             let dossier_app = app.path().app_data_dir()?;
             let fichier_config = dossier_conf.join("config.json");
+            app.manage(memoire::Memoire::ouvrir(&dossier_conf));
             let config = Config::lire(&fichier_config);
             let (tx, rx) = mpsc::unbounded_channel();
             let partage = Arc::new(Partage {
@@ -725,6 +729,7 @@ mod tests {
             "ia_demander",
             "ia_enregistrer_cle",
             "enregistrer_config",
+            "garder_preference",
             "ecrire_profil_commandes",
             "declencher_action",
             "copier_texte",

@@ -195,7 +195,7 @@ export function reponses(racine, scene, options = {}) {
       ...(parole.reglages ? { 'copilote.voix.v1': JSON.stringify(parole.reglages) } : {}),
       'copilote.reglages.v1': JSON.stringify({
         ...(options.hud ? { hud: { actif: true, ancre: 'haut-droite', marge: 32, forme: options.hud } } : {}),
-        ...(options.outils === 'question' ? {} : { outils: { sticks: !['aucun', 'webcam'].includes(options.outils), webcam: !['aucun', 'sticks'].includes(options.outils) } }),
+        ...(options.outils === 'question' ? {} : { outils: { sticks: !['aucun', 'webcam'].includes(options.outils), webcam: !['aucun', 'sticks'].includes(options.outils), voix: options.outils !== 'aucun' } }),
       }),
     },
     binaires: options.sansModele ? {} : { 'rsi_hermes.glb': vaisseau().toString('base64'), 'misc_prospector.glb': vaisseau().toString('base64'), 'pilote.glb': mannequin().toString('base64') },
@@ -205,7 +205,7 @@ export function reponses(racine, scene, options = {}) {
         config: { dossierJeu: 'D:\\Jeux\\Roberts Space Industries\\StarCitizen\\LIVE', dossierDonnees: null, telemetrie: true, assistantFait: !options.assistant, demo: scene === 'demo', masquerCaptures: false, starbreaker: null, profilGremlin: null },
         dossierDonnees: 'C:\\Users\\joueur\\AppData\\Local\\CopiloteSC', fichierConfig: 'C:\\Users\\joueur\\AppData\\Roaming\\CopiloteSC\\config.json',
       },
-      noms_du_jeu: {}, enregistrer_config: null, enregistrer_mot_de_passe: null, activer_telemetrie_user_cfg: null, ouvrir_fenetre: null, fenetre_focusable: null,
+      noms_du_jeu: {}, enregistrer_config: null, lire_preferences: {}, garder_preference: null, enregistrer_mot_de_passe: null, activer_telemetrie_user_cfg: null, ouvrir_fenetre: null, fenetre_focusable: null,
       detecter_jeu: ['D:\\Jeux\\Roberts Space Industries\\StarCitizen\\LIVE'],
       inspecter_dossier_jeu: { valide: true, gameLog: true, version: '5.0.0', sauvegardes: 42, motDePasseTrouve: true, telemetrieUserCfg: true, actionsAutorisees: true },
       derniers_evenements: vide ? [] : journal,

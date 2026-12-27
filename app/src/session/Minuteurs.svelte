@@ -4,7 +4,7 @@
   import { Onglets, Tuile, formatDuree } from '@copilote/ui';
   import { GENRES_MINUTEUR, creerMinuteur, etatMinuteur, lireDuree, trierMinuteurs, type GenreMinuteur, type Minuteur } from '@copilote/session';
   import { etat, horloge } from '../lib/etat.svelte';
-  import { voix } from '../lib/voix-reglages.svelte';
+  import { annoncesActives } from '../lib/voix-reglages.svelte';
   import { carnet, enregistrerCarnet, fermerAnnonce, nouvelId } from '../lib/session.svelte';
 
   let genre = $state<GenreMinuteur>('raffinage');
@@ -69,7 +69,7 @@
     </form>
     <span class="c-legende">
       Le jeu n'annonce pas la fin d'un raffinage ni le retour d'un vaisseau : recopie la durée qu'il affiche.
-      {voix.active ? 'La fin est dite à voix haute et affichée.' : 'La fin s\'affiche dans l\'app ; active les annonces dans Paramètres › Voix pour l\'entendre.'}
+      {annoncesActives() ? 'La fin est dite à voix haute et affichée.' : 'La fin s\'affiche dans l\'app ; active les annonces dans Paramètres › Voix pour l\'entendre.'}
     </span>
   </Tuile>
 
