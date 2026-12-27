@@ -7,7 +7,7 @@
     "Dans « Essaie ici », tiens le bouton, attends que la barre bouge, dis « Sors le train », relâche : ta phrase doit s'afficher.",
     "Si ça échoue encore, lis l'encadré sous le bouton : il donne la cause et les mots de Windows. Copie-les dans ton avis."
   ],
-  "pr": null,
+  "pr": 72,
   "idee": null,
   "entre_le": "2026-12-27",
   "version_test": null,
