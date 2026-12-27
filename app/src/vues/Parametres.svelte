@@ -8,7 +8,6 @@
   import { etat } from '../lib/etat.svelte';
   import { reglages, enregistrer as enregistrerReglages } from '../lib/reglages.svelte';
   import { OUTILS } from '../lib/outils';
-  import { ALERTES, dire } from '../lib/voix.svelte';
   import { ANCRES_HUD, appliquerHud } from '../lib/hud-fenetre';
   import ReglagesIa from '../composants/ReglagesIa.svelte';
   import { Onglets } from '@copilote/ui';
@@ -18,14 +17,10 @@
   import SuiviVisage from './SuiviVisage.svelte';
   import Telephone from './Telephone.svelte';
   import Controle from './Controle.svelte';
-
-  function basculerVoix(id: string) {
-    reglages.voixCoupees = reglages.voixCoupees.includes(id) ? reglages.voixCoupees.filter((x) => x !== id) : [...reglages.voixCoupees, id];
-    enregistrerReglages();
-  }
+  import Voix from './Voix.svelte';
 
   let { assistant = false, ontermine }: { assistant?: boolean; ontermine: () => void } = $props();
-  const VUES = [{ id: 'reglages', nom: 'Réglages' }, { id: 'visage', nom: 'Webcam et tête' }, { id: 'telephone', nom: 'Téléphone' }, { id: 'traduction', nom: 'Traduction du jeu' }, { id: 'controle', nom: 'Après une mise à jour' }];
+  const VUES = [{ id: 'reglages', nom: 'Réglages' }, { id: 'voix', nom: 'Voix' }, { id: 'visage', nom: 'Webcam et tête' }, { id: 'telephone', nom: 'Téléphone' }, { id: 'traduction', nom: 'Traduction du jeu' }, { id: 'controle', nom: 'Après une mise à jour' }];
   const vues = $derived(VUES.filter((v) => disponible(v.id)));
   const vue = $derived(assistant ? 'reglages' : (vues.find((v) => v.id === nav.vues.parametres)?.id ?? 'reglages'));
 
@@ -118,6 +113,8 @@
   <SuiviVisage />
 {:else if vue === 'telephone'}
   <Telephone />
+{:else if vue === 'voix'}
+  <Voix />
 {:else if vue === 'controle'}
   <Controle />
 {:else}
@@ -194,20 +191,10 @@
   <p class="doux">Une case décochée retire de l'app les écrans et les étapes de lancement qui vont avec, tout de suite. HidHide et Joystick Gremlin restent réglés comme ils le sont.</p>
 </section>
 <section>
-  <h2>Affichage et alertes</h2>
+  <h2>Affichage</h2>
   <label class="case"><input type="checkbox" bind:checked={config.demo} /> Mode démo : une partie simulée de 2 minutes en boucle (rien n'est écrit dans le journal)</label>
   <label class="case"><input type="checkbox" bind:checked={config.masquerCaptures} /> Cacher les fenêtres de l'app des captures d'écran et du streaming</label>
   <label class="case"><input type="checkbox" bind:checked={reglages.ongletAuto} onchange={enregistrerReglages} /> L'écran du tableau de bord suit la situation (à pied, aux commandes, minage, cargaison)</label>
-  <label class="case"><input type="checkbox" bind:checked={reglages.voix} onchange={enregistrerReglages} /> Alertes vocales en français</label>
-  {#if reglages.voix}
-    <div class="voix">
-      {#each ALERTES as a (a.id)}
-        <label class="case"><input type="checkbox" checked={!reglages.voixCoupees.includes(a.id)} onchange={() => basculerVoix(a.id)} /> {a.nom}</label>
-      {/each}
-      <label class="case">Volume <input type="range" min="0" max="1" step="0.1" bind:value={reglages.volume} style:--p={reglages.volume * 100} onchange={enregistrerReglages} />
-        <button type="button" onclick={() => dire('Essai des alertes vocales')}>Essayer</button></label>
-    </div>
-  {/if}
   <p class="doux">Les deux premières cases comptent après « Enregistrer ». Le masquage des captures s'applique aux fenêtres ouvertes ensuite.</p>
 </section>
 <section>
@@ -239,10 +226,11 @@
     <li>Quand l'option « Game Telemetry Debug Info » du jeu est allumée, elle garde une moyenne de tes performances par minute (images par seconde, temps de calcul, mémoire vidéo, lieu). Tu peux tout effacer dans Graphismes › Mesures. ReShade n'est ni fourni ni installé par l'app.</li>
     <li>Après une mise à jour du jeu, elle lit quatre fichiers du jeu pour voir s'ils ont changé, puis efface sa copie. Elle ne modifie rien.</li>
     <li>L'image de ta webcam s'affiche seulement dans l'écran Webcam et tête, quand tu l'allumes. Elle n'est ni enregistrée ni envoyée.</li>
+    <li>Le micro ne s'ouvre que si tu as allumé les commandes vocales, et seulement pendant que tu tiens ton bouton ou ta touche. Ta voix est comprise sur ton PC, sans Internet, et n'est jamais enregistrée. Seuls le texte entendu et ce qu'il a lancé vont dans le journal.</li>
     <li>Tout est gardé sur ton PC, dans le dossier de données ci-dessus. La télémétrie ne part jamais sur Internet. Si tu relies un téléphone (vue Téléphone, éteinte par défaut), il la reçoit chiffrée, par ton réseau local.</li>
-    <li>Ce qui contacte Internet : les prix publics de UEX (Trading, Encyclopédie et recherche), Star Citizen Wiki (Trading), le téléchargement d'une traduction quand tu cliques, et la recherche d'une nouvelle version sur GitHub au lancement.</li>
+    <li>Ce qui contacte Internet : les prix publics de UEX (Trading, Encyclopédie et recherche), Star Citizen Wiki (Trading), le téléchargement d'une traduction ou d'une voix quand tu cliques, et la recherche d'une nouvelle version sur GitHub au lancement.</li>
     <li>L'assistant IA n'envoie rien tant que tu n'as pas mis ta clé et cliqué sur « Demander à l'IA ». Il envoie alors à Anthropic ta question, les fiches de données du jeu qu'il consulte pour y répondre et, si tu actives la recherche web, ce qu'il lit sur les sites autorisés. Jamais ta position, ton vaisseau, ton solde, ton pseudo, tes touches ni tes rangs.</li>
-    <li>App non officielle, sans lien avec Cloud Imperium Games. Elle n'envoie une action au jeu que quand tu appuies sur un de ses boutons, sur le PC ou sur un téléphone relié, jamais toute seule.</li>
+    <li>App non officielle, sans lien avec Cloud Imperium Games. Elle n'envoie une action au jeu que quand tu appuies sur un de ses boutons, sur le PC ou sur un téléphone relié, ou quand tu la demandes à voix haute, bouton tenu. Jamais toute seule, et une seule action par phrase.</li>
   </ul>
 </section>
 </div>

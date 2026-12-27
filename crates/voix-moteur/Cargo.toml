@@ -1,0 +1,16 @@
+[package]
+name = "voix-moteur"
+description = "Moteur de voix du Copilote : micro, reconnaissance et parole hors ligne, dans un processus à part"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+# Un programme à part, et non une crate liée à l'app (ADR 0032) : une panne du moteur ne ferme pas
+# le Copilote, et ses bibliothèques Windows exigent la bibliothèque C statique (CI : +crt-static).
+[dependencies]
+sherpa-onnx = "2.0.4"
+cpal = "0.18"
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true

@@ -1,4 +1,4 @@
-// Préférences d'affichage propres à ce PC (panneaux masqués, onglet automatique, voix),
+// Préférences d'affichage propres à ce PC (panneaux masqués, onglet automatique, HUD),
 // gardées dans le stockage local de la vue web. Les réglages du moteur sont dans config.json.
 
 import type { Outils } from './outils';
@@ -9,10 +9,10 @@ export interface Reglages {
   ongletAuto: boolean;
   /** Panneaux masqués, par écran. */
   masques: Record<string, string[]>;
-  voix: boolean;
-  /** Alertes vocales coupées une à une. */
-  voixCoupees: string[];
-  volume: number;
+  /** Anciens réglages des alertes vocales (avant la 0.11.13), repris une fois par voix-reglages.svelte.ts. */
+  voix?: boolean;
+  voixCoupees?: string[];
+  volume?: number;
   /** HUD posé sur le jeu : affiché ou non, coin de l'écran, écart au bord (px), forme. */
   hud: { actif: boolean; ancre: string; marge: number; forme: 'complet' | 'bande'; /** Dernier appui sur le raccourci : le HUD confirme un instant qu'il est là. */ confirmeLe?: number };
   /** Raccourcis en jeu changés par le joueur (voir raccourcis.ts) : touche par raccourci, vide = coupé. Absent = touche d'origine. */
@@ -21,7 +21,7 @@ export interface Reglages {
   outils: Outils;
 }
 
-const DEFAUT: Reglages = { ongletAuto: true, masques: {}, voix: false, voixCoupees: [], volume: 1, hud: { actif: false, ancre: 'haut-droite', marge: 32, forme: 'complet' }, raccourcis: {}, outils: { sticks: null, webcam: null } };
+const DEFAUT: Reglages = { ongletAuto: true, masques: {}, hud: { actif: false, ancre: 'haut-droite', marge: 32, forme: 'complet' }, raccourcis: {}, outils: { sticks: null, webcam: null } };
 
 function lire(): Reglages {
   try {

@@ -18,6 +18,7 @@ mod secret;
 mod telephone_app;
 mod traduction;
 mod visage;
+mod voix_app;
 
 use std::path::PathBuf;
 use std::sync::atomic::Ordering;
@@ -496,7 +497,7 @@ async fn copier(texte: String) -> Result<(), String> {
 /// Quelle fenêtre peut appeler quelle commande de l'app. Les `capabilities` ne couvrent que les
 /// greffons : sans cette règle, toutes les fenêtres auraient toutes les commandes.
 /// Le HUD ne fait que lire l'état ; l'IA (payante), le réglage du HUD, ceux du jeu et le lancement
-/// (programmes ouverts, sticks cachés) sont à la principale, comme l'appairage d'un téléphone.
+/// (programmes ouverts, sticks cachés) sont à la principale, comme l'appairage d'un téléphone et la voix.
 fn commande_permise(fenetre: &str, commande: &str) -> bool {
     match fenetre {
         "principale" => true,
@@ -505,6 +506,7 @@ fn commande_permise(fenetre: &str, commande: &str) -> bool {
             !commande.starts_with("ia_")
                 && !commande.starts_with("lancement_")
                 && !commande.starts_with("telephone_")
+                && !commande.starts_with("voix_")
                 && !commande.ends_with("_visage")
                 && !commande.ends_with("_graphismes")
                 && !matches!(
@@ -586,6 +588,15 @@ pub fn run() {
             telephone_app::telephone_carnet,
             telephone_app::telephone_pare_feu,
             telephone_app::telephone_ouvrir_pare_feu,
+            voix_app::voix_etat,
+            voix_app::voix_telecharger,
+            voix_app::voix_annuler_telechargement,
+            voix_app::voix_supprimer,
+            voix_app::voix_arreter,
+            voix_app::voix_ordre,
+            voix_app::voix_action,
+            voix_app::voix_noter,
+            voix_app::voix_touche,
         ]);
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
@@ -631,6 +642,7 @@ pub fn run() {
             app.manage(Arc::clone(&partage));
             app.manage(Arc::new(ia_app::EtatIa::default()));
             telephone_app::installer(app)?;
+            voix_app::installer(app);
             tauri::async_runtime::spawn(moteur::boucle(app.handle().clone(), partage, rx));
             Ok(())
         })
@@ -703,6 +715,8 @@ mod tests {
             "revenir_au_jeu",
             "lancement_masquer",
             "telephone_inviter",
+            "voix_action",
+            "voix_ordre",
         ] {
             assert!(!commande_permise(hud::ETIQUETTE, c), "{c}");
             assert!(commande_permise("principale", c), "{c}");
@@ -712,6 +726,7 @@ mod tests {
         assert!(!commande_permise("f-ecran", "enregistrer_visage"));
         assert!(!commande_permise("f-ecran", "enregistrer_graphismes"));
         assert!(!commande_permise("f-ecran", "telephone_inviter"));
+        assert!(!commande_permise("f-ecran", "voix_action"));
         assert!(!commande_permise("f-ecran", "regler_raccourcis"));
         assert!(commande_permise("f-ecran", "fenetre_focusable"));
         assert!(commande_permise("f-panneau-actions", "declencher_action"));

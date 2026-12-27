@@ -24,7 +24,7 @@ export async function appliquerRaccourcis() {
 /** Le temps de choisir une touche : sinon Windows la prendrait avant l'écran de réglage. */
 export const suspendreRaccourcis = () => api.reglerRaccourcis([]).then(() => {}, (e) => console.error('raccourcis', e));
 
-async function basculerHud() {
+export async function basculerHud() {
   reglages.hud.actif = !reglages.hud.actif;
   // Le HUD se tait quand il n'a rien à dire : après un appui, il confirme qu'il est là.
   reglages.hud.confirmeLe = Date.now();

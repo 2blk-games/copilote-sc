@@ -116,6 +116,57 @@ impl Guet {
     }
 }
 
+/// Une touche que l'on tient, pour parler : on veut savoir quand elle descend et quand elle remonte.
+pub struct GuetTenu {
+    touche: Combinaison,
+    /// Les raccourcis du joueur : la même touche avec Alt peut déjà vouloir dire autre chose.
+    autres: Vec<Combinaison>,
+    avant: bool,
+    tenue: bool,
+}
+
+impl GuetTenu {
+    /// Comme pour `Guet`, une touche déjà enfoncée au départ ne compte pas.
+    pub fn nouveau(touche: Combinaison, autres: Vec<Combinaison>) -> Self {
+        Self {
+            touche,
+            autres,
+            avant: true,
+            tenue: false,
+        }
+    }
+
+    /// `Some(true)` quand elle descend, `Some(false)` quand elle remonte. En vol, on tient souvent Maj ou
+    /// Ctrl en même temps : ces touches en plus sont permises, sauf si elles forment un autre raccourci.
+    pub fn relever(&mut self, enfoncee: impl Fn(u16) -> bool) -> Option<bool> {
+        let c = self.touche;
+        let bas = enfoncee(c.touche);
+        let depart = bas && !self.avant;
+        self.avant = bas;
+        if depart && !self.tenue {
+            let (ctrl, alt, maj) = (enfoncee(CTRL), enfoncee(ALT), enfoncee(MAJ));
+            let voulues = (!c.ctrl || ctrl) && (!c.alt || alt) && (!c.maj || maj);
+            let presse = Combinaison {
+                touche: c.touche,
+                ctrl,
+                alt,
+                maj,
+            };
+            self.tenue = voulues && (presse == c || !self.autres.contains(&presse));
+            return self.tenue.then_some(true);
+        }
+        if !bas && self.tenue {
+            self.tenue = false;
+            return Some(false);
+        }
+        None
+    }
+
+    pub fn tenue(&self) -> bool {
+        self.tenue
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -155,6 +206,36 @@ mod tests {
         assert!(relever(&mut g, &[0x72]).is_empty());
         assert!(relever(&mut g, &[]).is_empty());
         assert_eq!(relever(&mut g, &[0x72]), [0]);
+    }
+
+    #[test]
+    fn une_touche_tenue_dit_quand_elle_descend_et_remonte() {
+        let c = |t| Combinaison::lire(t).unwrap();
+        let mut g = GuetTenu::nouveau(c("Insert"), vec![c("Alt+Insert")]);
+        let mut r = |touches: &[u16]| g.relever(|t| touches.contains(&t));
+        assert_eq!(r(&[0x2D]), None, "déjà enfoncée au réglage");
+        assert_eq!(r(&[]), None);
+        assert_eq!(r(&[0x2D]), Some(true));
+        assert_eq!(r(&[0x2D]), None);
+        assert_eq!(r(&[0x2D, ALT]), None, "toujours tenue");
+        assert_eq!(r(&[]), Some(false));
+        assert_eq!(r(&[MAJ, 0x2D]), Some(true), "Maj tenue en vol");
+        assert_eq!(r(&[MAJ]), Some(false));
+        assert_eq!(r(&[ALT, 0x2D]), None, "c'est l'autre raccourci");
+        assert_eq!(r(&[]), None);
+    }
+
+    #[test]
+    fn une_combinaison_tenue_demande_toutes_ses_touches() {
+        let mut g = GuetTenu::nouveau(Combinaison::lire("Ctrl+F13").unwrap(), vec![]);
+        let mut r = |touches: &[u16]| g.relever(|t| touches.contains(&t));
+        assert_eq!(r(&[]), None);
+        assert_eq!(r(&[0x7C]), None);
+        assert_eq!(r(&[]), None);
+        assert_eq!(r(&[CTRL, 0x7C]), Some(true));
+        // Lâcher Ctrl d'abord ne coupe pas la phrase.
+        assert_eq!(r(&[0x7C]), None);
+        assert_eq!(r(&[]), Some(false));
     }
 
     #[test]

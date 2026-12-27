@@ -4,8 +4,7 @@ import brut from '../../../donnees/patchs/5.0.0/graphismes.json';
 import { api, type MesuresGraphismes, type VueGraphismes } from './api';
 import { controle } from './controle.svelte';
 import { etat } from './etat.svelte';
-import { reglages } from './reglages.svelte';
-import { dire } from './voix.svelte';
+import { annoncer } from './voix.svelte';
 
 export const paquet = brut as unknown as PaquetGraphismes;
 
@@ -81,7 +80,7 @@ class Graphismes {
         await api.garderEssaiGraphismes(debut, controle.faits?.installe?.version ?? this.vue?.bilans[0]?.version ?? null, essai);
         await this.relireMesures();
       }
-      if (reglages.voix) dire(essai ? 'Essai terminé' : 'Essai incomplet');
+      annoncer('essai_graphismes', essai ? 'Essai terminé.' : 'Essai incomplet.');
     } catch (e) {
       this.erreurEssai = String(e);
     } finally {

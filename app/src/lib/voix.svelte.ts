@@ -1,63 +1,243 @@
-// Alertes vocales en français (synthèse vocale de Windows, rien ne part sur Internet).
-// Une alerte parle quand sa condition devient vraie, puis se tait au moins DELAI_MS.
-// Seule la fenêtre principale parle (sinon chaque fenêtre détachée répéterait).
-import { boucliersCoupes, type EtatDirect } from '@copilote/domaine';
-import { etat } from './etat.svelte';
-import { reglages } from './reglages.svelte';
-import { alerteTenue } from './tenue.svelte';
+// La voix du Copilote (ADR 0032) : le moteur à part, ce qui se dit et comment. Rien ne part sur Internet.
+// Seule la fenêtre principale parle et écoute (sinon chaque fenêtre détachée répéterait).
+import { COMMANDES, seDit, TOUTES_ANNONCES, Veilleur, type Phrase } from '@copilote/voix';
+import { api, type VueVoix } from './api';
+import { annoncesTenue } from './alertes-hud.svelte';
+import { etat, horloge } from './etat.svelte';
+import { ecouter } from './pont';
+import { PHRASES_FIXES, type Entendu } from './voix-execution';
+import { voix } from './voix-reglages.svelte';
 
-export interface AlerteVocale {
-  id: string;
-  nom: string;
-  phrase: string;
-  condition: (e: EtatDirect) => boolean;
+export interface Appareil { id: string; nom: string }
+
+/** L'état du moteur, pour l'écran de réglage. */
+export const moteur = $state({
+  vue: null as VueVoix | null,
+  voixPrete: false,
+  ecoutePrete: false,
+  /** En train d'ouvrir un modèle. */
+  charge: { voix: false, ecoute: false },
+  telechargement: null as { id: string; etape: 'telechargement' | 'installation'; part: number } | null,
+  micros: [] as Appareil[],
+  sorties: [] as Appareil[],
+  microWindows: null as string | null,
+  sortieWindows: null as string | null,
+  /** Le micro est ouvert. */
+  micro: false,
+  niveau: 0,
+  parle: false,
+  erreur: '',
+});
+
+/** L'écran de réglage est affiché : le moteur se prépare même sans partie. */
+export const ecran = $state({ ouvert: false });
+
+const modelePresent = (id: string) => !!moteur.vue?.moteur && !!moteur.vue.modeles.find((m) => m.id === id)?.present;
+const partie = $derived(etat.contexte !== null || etat.connexions?.telemetrie === 'connectee');
+const veutParler = $derived((voix.active || voix.commandes.actives) && voix.moteur === 'naturelle' && modelePresent('voix') && (partie || ecran.ouvert));
+const veutEcouter = $derived(modelePresent('ecoute') && ((voix.commandes.actives && partie) || ecran.ouvert));
+
+export async function relireVoix() {
+  try {
+    moteur.vue = await api.voixEtat();
+  } catch (e) {
+    console.error('voix', e);
+  }
 }
 
-export const ALERTES: AlerteVocale[] = [
-  { id: 'missile', nom: 'Missile en approche', phrase: 'Missile en approche', condition: (e) => e.alarmes?.misl === 'majeur' },
-  { id: 'boucliers', nom: 'Boucliers tombés', phrase: 'Boucliers tombés', condition: (e) => (e.vaisseau?.boucliers?.niveau ?? 1) < 0.05 && !boucliersCoupes(e.vaisseau) },
-  { id: 'coque', nom: 'Coque sous 25 %', phrase: 'Coque critique', condition: (e) => (e.vaisseau?.coque ?? 1) < 0.25 },
-  { id: 'oxygene', nom: 'Oxygène sous 25 %', phrase: 'Oxygène bas', condition: (e) => (e.pied?.oxygene ?? 1) < 0.25 },
-  { id: 'sante', nom: 'Santé sous 30 %', phrase: 'Santé basse', condition: (e) => (e.pied?.sante ?? 1) < 0.3 },
-  // À pied, sur une mesure du jeu ; en route, une seule fois par destination, sur une estimation ou un relevé.
-  { id: 'tenue', nom: 'Trop chaud, trop froid ou irradié pour ta tenue', phrase: 'Attention, ta tenue ne tient pas ici', condition: () => alerteTenue()?.origine === 'mesure' },
-  { id: 'tenue_avant', nom: 'Destination trop hostile pour ta tenue', phrase: 'Ta tenue risque de ne pas suffire là-bas', condition: () => { const a = alerteTenue(); return !!a && a.origine !== 'mesure'; } },
-  { id: 'hydrogene', nom: 'Hydrogène sous 15 %', phrase: 'Carburant bas', condition: (e) => (e.vol?.hydrogene ?? 1) < 0.15 },
-];
+/** Passe un ordre au moteur. Un échec se note, il ne casse rien d'autre. */
+export async function ordre(o: Record<string, unknown>): Promise<boolean> {
+  try {
+    await api.voixOrdre(o);
+    return true;
+  } catch (e) {
+    moteur.erreur = String(e);
+    return false;
+  }
+}
 
-const DELAI_MS = 20_000;
+export async function chargerModele(quoi: 'voix' | 'ecoute') {
+  if (moteur.charge[quoi]) return;
+  moteur.charge[quoi] = true;
+  if (!(await ordre({ op: 'charger', quoi }))) moteur.charge[quoi] = false;
+}
 
-export function dire(phrase: string) {
+export async function telecharger(id: 'voix' | 'ecoute') {
+  moteur.erreur = '';
+  moteur.telechargement = { id, etape: 'telechargement', part: 0 };
+  try {
+    await api.voixTelecharger(id);
+  } catch (e) {
+    if (String(e) !== 'Annulé.') moteur.erreur = String(e);
+  } finally {
+    moteur.telechargement = null;
+    await relireVoix();
+  }
+}
+
+export async function supprimerModele(id: 'voix' | 'ecoute') {
+  try {
+    await api.voixSupprimer(id);
+  } catch (e) {
+    moteur.erreur = String(e);
+  }
+  eteindre();
+  await relireVoix();
+}
+
+function eteindre() {
+  Object.assign(moteur, { voixPrete: false, ecoutePrete: false, charge: { voix: false, ecoute: false }, micro: false, niveau: 0, parle: false });
+}
+
+// --- Parler ---------------------------------------------------------------------------------------
+
+let numero = 0;
+/** La dernière phrase dite, pour « répète ». */
+let derniere = '';
+/** Phrases venues pendant que le joueur parlait : dites ensuite, si elles sont encore fraîches. */
+let attente: { phrase: string; t: number }[] = [];
+const FRAICHEUR_MS = 5000;
+
+export const voixWindows = () => ('speechSynthesis' in window ? speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith('fr')) : []);
+
+function direWindows(phrase: string, urgent: boolean) {
   if (!('speechSynthesis' in window)) return;
+  if (urgent) speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(phrase);
   u.lang = 'fr-FR';
-  u.volume = reglages.volume;
-  const voix = speechSynthesis.getVoices().find((v) => v.lang.startsWith('fr'));
-  if (voix) u.voice = voix;
+  u.volume = voix.volume;
+  u.rate = voix.vitesse;
+  const voulues = voixWindows();
+  const choisie = voulues.find((v) => v.name === voix.voixWindows) ?? voulues[0];
+  if (choisie) u.voice = choisie;
   speechSynthesis.speak(u);
 }
 
+export interface Facon {
+  /** Coupe ce qui se dit. */
+  urgent?: boolean;
+  /** La phrase change à chaque fois (chiffres, noms) : ne pas la garder sur le disque. */
+  unique?: boolean;
+  /** Essai dans les réglages : ce moteur-là, même coupé. */
+  timbre?: number;
+}
+
+/** Dit une phrase, tout de suite, quels que soient les réglages d'annonces. */
+export function dire(phrase: string, f: Facon = {}) {
+  if (!phrase) return;
+  derniere = phrase;
+  if (moteur.micro && !f.urgent) { attente.push({ phrase, t: Date.now() }); return; }
+  if (voix.moteur === 'naturelle' && moteur.voixPrete) {
+    void ordre({ op: 'dire', id: ++numero, texte: phrase, timbre: f.timbre ?? voix.timbre, vitesse: voix.vitesse, volume: voix.volume, sortie: voix.sortie, urgent: !!f.urgent, garder: !f.unique })
+      .then((parti) => { if (!parti) direWindows(phrase, !!f.urgent); });
+  } else direWindows(phrase, !!f.urgent);
+}
+
+export const repeter = () => derniere;
+
+export function taire() {
+  attente = [];
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  if (moteur.voixPrete) void ordre({ op: 'taire' });
+}
+
+export function bip(sorte: 'ouvert' | 'ferme' | 'compris' | 'refus') {
+  if (moteur.ecoutePrete || moteur.voixPrete) void ordre({ op: 'bip', sorte, volume: voix.volume, sortie: voix.sortie });
+}
+
+const selon = (p: Phrase) => (voix.phrases === 'completes' ? p.complet : p.court);
+
+/** Une annonce calculée ailleurs dans l'app (minuteur, essai de graphismes) : suit les réglages du joueur. */
+export function annoncer(id: string, phrase: string) {
+  const a = TOUTES_ANNONCES.find((x) => x.id === id);
+  if (voix.active && (!a || seDit(a, voix))) dire(phrase);
+}
+
+// --- Écouter le jeu et le moteur ------------------------------------------------------------------
+
+export const veilleur = new Veilleur();
+let recu: (x: Entendu) => void = () => {};
+let trop: () => void = () => {};
+/** Ce que devient une phrase entendue (voix-commandes.svelte.ts). */
+export function surEntendu(f: (x: Entendu) => void, tropLong: () => void) { recu = f; trop = tropLong; }
+
+interface Message { ev: string; quoi?: 'voix' | 'ecoute' | 'micro' | 'sortie'; message?: string; ouvert?: boolean; v?: number; id?: number; micros?: Appareil[]; sorties?: Appareil[]; micro_windows?: string | null; sortie_windows?: string | null; texte?: string; confiance?: number | null; raison?: Entendu['raison'] }
+
+let pannes: number[] = [];
+
+function surMessage(m: Message) {
+  if (m.ev === 'niveau') moteur.niveau = m.v ?? 0;
+  else if (m.ev === 'pret') {
+    if (m.quoi === 'voix') { moteur.voixPrete = true; moteur.charge.voix = false; preparer(); }
+    if (m.quoi === 'ecoute') { moteur.ecoutePrete = true; moteur.charge.ecoute = false; }
+  } else if (m.ev === 'micro') {
+    moteur.micro = !!m.ouvert;
+    if (m.ouvert) { if (voix.commandes.bip) bip('ouvert'); return; }
+    moteur.niveau = 0;
+    const fraiches = attente.filter((a) => Date.now() - a.t < FRAICHEUR_MS);
+    attente = [];
+    for (const a of fraiches) dire(a.phrase);
+  } else if (m.ev === 'parle') moteur.parle = true;
+  else if (m.ev === 'dit') moteur.parle = false;
+  else if (m.ev === 'entendu') recu({ texte: m.texte ?? '', confiance: m.confiance, raison: m.raison });
+  else if (m.ev === 'trop_long') trop();
+  else if (m.ev === 'appareils') Object.assign(moteur, { micros: m.micros ?? [], sorties: m.sorties ?? [], microWindows: m.micro_windows ?? null, sortieWindows: m.sortie_windows ?? null });
+  else if (m.ev === 'erreur') {
+    moteur.erreur = m.message ?? 'Le moteur de voix a rencontré une erreur.';
+    if (m.quoi === 'voix' || m.quoi === 'ecoute') moteur.charge[m.quoi] = false;
+    if (m.quoi === 'micro') { moteur.micro = false; recu({ texte: '', raison: 'muet' }); }
+  } else if (m.ev === 'arret') {
+    eteindre();
+    // Tombé tout seul : on le relance, sauf s'il tombe sans arrêt.
+    pannes = [...pannes.filter((t) => Date.now() - t < 600_000), Date.now()];
+    if (pannes.length < 3) relance++;
+    else moteur.erreur = 'Le moteur de voix s\'arrête sans cesse. La voix de Windows prend le relais ; redémarre le Copilote pour réessayer.';
+  }
+}
+
+let relance = $state(0);
+
+/** Fabrique d'avance les phrases fixes, quand rien d'autre ne presse. */
+function preparer() {
+  if (!moteur.voixPrete) return;
+  const textes = new Set<string>();
+  if (voix.commandes.actives) {
+    PHRASES_FIXES.forEach((p) => textes.add(p));
+    if (voix.commandes.reponse === 'verifiee') COMMANDES.forEach((c) => c.fait && textes.add(c.fait));
+  }
+  if (voix.active) for (const a of TOUTES_ANNONCES) if (seDit(a, voix)) textes.add(selon(a.exemple));
+  void ordre({ op: 'preparer', textes: [...textes], timbre: voix.timbre, vitesse: voix.vitesse });
+}
+
 /** À appeler une fois, dans la fenêtre principale. */
-export function ecouterAlertes() {
-  const actives = new Set<string>();
-  const derniere = new Map<string, number>();
+export async function demarrerVoix() {
+  await ecouter<Message>('voix', surMessage);
+  await ecouter<{ id: string; etape: 'telechargement' | 'installation'; part: number }>('voix-telechargement', (t) => { if (moteur.telechargement) moteur.telechargement = t; });
+  await relireVoix();
   $effect.root(() => {
+    // Un modèle prend de la mémoire : il n'est ouvert que s'il sert, et refermé ensuite.
     $effect(() => {
-      // Hors partie (menu, chargement), on ne dit rien.
-      const enJeu = etat.contexte !== null && !etat.menuOuvert;
-      for (const a of ALERTES) {
-        const vrai = enJeu && a.condition(etat);
-        if (vrai && !actives.has(a.id)) {
-          actives.add(a.id);
-          const t = Date.now();
-          if (reglages.voix && !reglages.voixCoupees.includes(a.id) && t - (derniere.get(a.id) ?? 0) > DELAI_MS) {
-            derniere.set(a.id, t);
-            dire(a.phrase);
-          }
-        } else if (!vrai) {
-          actives.delete(a.id);
-        }
-      }
+      void relance;
+      if (veutParler) { if (!moteur.voixPrete) void chargerModele('voix'); }
+      else if (moteur.voixPrete) { moteur.voixPrete = false; void ordre({ op: 'decharger', quoi: 'voix' }); }
+    });
+    $effect(() => {
+      void relance;
+      if (veutEcouter) { if (!moteur.ecoutePrete) void chargerModele('ecoute'); }
+      else if (moteur.ecoutePrete) { moteur.ecoutePrete = false; void ordre({ op: 'decharger', quoi: 'ecoute' }); }
+    });
+    $effect(() => {
+      void [voix.timbre, voix.vitesse, voix.phrases, voix.niveau, voix.active, voix.commandes.actives, voix.commandes.reponse, JSON.stringify(voix.choix)];
+      // Le temps que le joueur finisse de bouger son curseur.
+      const t = setTimeout(preparer, 1500);
+      return () => clearTimeout(t);
+    });
+    $effect(() => {
+      if (!voix.active) return;
+      const dites = veilleur.relever($state.snapshot(etat) as typeof etat, horloge.maintenant, voix, annoncesTenue());
+      // Un danger d'abord : il coupe le reste, qui se dit ensuite.
+      dites.sort((a, b) => Number(b.danger) - Number(a.danger));
+      dites.forEach((d, i) => dire(selon(d.phrase), { urgent: d.danger && i === 0, unique: selon(d.phrase) !== selon(TOUTES_ANNONCES.find((a) => a.id === d.id)!.exemple) }));
     });
   });
 }

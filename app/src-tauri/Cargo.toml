@@ -29,6 +29,7 @@ scanner.workspace = true
 telemetrie.workspace = true
 telephone.workspace = true
 traduction.workspace = true
+voix.workspace = true
 sc-telemetry-client.workspace = true
 serde.workspace = true
 serde_json.workspace = true

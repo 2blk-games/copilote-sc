@@ -262,6 +262,17 @@ export const api = {
   /** Raccourcis clavier qui marchent pendant le jeu : remplace tout, rend ceux que Windows a refusés. */
   reglerRaccourcis: (raccourcis: { id: string; touche: string }[]) =>
     invoke<{ id: string; raison: 'prise' | 'refusee' }[]>('regler_raccourcis', { raccourcis }),
+  /** La voix (app/src-tauri/src/voix_app.rs, ADR 0032). */
+  voixEtat: () => invoke<VueVoix>('voix_etat'),
+  voixTelecharger: (id: string) => invoke<void>('voix_telecharger', { id }),
+  voixAnnulerTelechargement: () => invoke<void>('voix_annuler_telechargement'),
+  voixSupprimer: (id: string) => invoke<void>('voix_supprimer', { id }),
+  voixOrdre: (ordre: Record<string, unknown>) => invoke<void>('voix_ordre', { ordre }),
+  /** Envoie l'action demandée à voix haute. Le moteur Rust n'en accepte qu'une par phrase entendue. */
+  voixAction: (nom: string) => invoke<StatutAction>('voix_action', { nom }),
+  voixNoter: (donnees: Record<string, unknown>) => invoke<void>('voix_noter', { donnees }),
+  /** Touche à tenir pour parler ; null = aucune. */
+  voixTouche: (touche: string | null, autres: string[]) => invoke<void>('voix_touche', { touche, autres }),
   /** Rend le clavier à la fenêtre d'avant le raccourci (le jeu), sinon réduit l'app. */
   revenirAuJeu: () => invoke<void>('revenir_au_jeu'),
   etatCommandes: () => invoke<EtatCommandes>('etat_commandes'),
@@ -291,6 +302,13 @@ export const api = {
   activerTraduction: (actif: boolean) => invoke<VueTraduction>('activer_traduction', { actif }),
   desinstallerTraduction: () => invoke<VueTraduction>('desinstaller_traduction'),
 };
+
+export interface VueVoix {
+  /** Le moteur de voix est installé avec cette version de l'app. */
+  moteur: boolean;
+  modeles: { id: string; taille: number; present: boolean }[];
+  telechargement: string | null;
+}
 
 export type StatutAction = 'ok' | 'inconnue' | 'carte_inactive' | 'trop_rapide' | 'echec' | 'maintien_interdit' | 'bloquee';
 

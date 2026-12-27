@@ -1,0 +1,1440 @@
+{
+"source": "Voix de synthèse (10 voix, 30 phrases), transcrites par Parakeet TDT 0.6b v3 int8 le 27/12/2026, sans bruit et avec un bruit de moteur à 8 dB (« normal ») et 3 dB (« fort »). Aucune voix de joueur.",
+"colonnes": [
+"dit",
+"entendu",
+"bruit"
+],
+"lignes": [
+[
+"Sors le train.",
+"Sors le train.",
+"normal"
+],
+[
+"Rentre le train d'atterrissage.",
+"Rentre le train d'atterrissage.",
+"normal"
+],
+[
+"Allume les phares.",
+"Allume les phares.",
+"normal"
+],
+[
+"Éteins les feux.",
+"Étein les feu.",
+"normal"
+],
+[
+"Ouvre les portes.",
+"Ouvre les portes.",
+"normal"
+],
+[
+"Ferme les portes.",
+"Ferme les portes.",
+"normal"
+],
+[
+"Verrouille les portes.",
+"Verrouille les portes.",
+"normal"
+],
+[
+"Mode navigation.",
+"Mode navigation.",
+"normal"
+],
+[
+"Passe en mode combat.",
+"Passe en mode combat.",
+"normal"
+],
+[
+"Demande l'autorisation d'atterrir.",
+"Demande l'autorisation d'atterrir.",
+"normal"
+],
+[
+"Appelle la tour.",
+"Appelle la tour.",
+"normal"
+],
+[
+"Prêt au vol.",
+"Prêt au vol.",
+"normal"
+],
+[
+"Coupe les boucliers.",
+"Coupe les boucliers.",
+"normal"
+],
+[
+"Allume les moteurs.",
+"Allume les moteurs.",
+"normal"
+],
+[
+"Coupe les armes.",
+"Coupe les armes.",
+"normal"
+],
+[
+"Active le VTOL.",
+"Active le VTOL.",
+"normal"
+],
+[
+"Mode découplé.",
+"Mode découplé.",
+"normal"
+],
+[
+"Mode couplé.",
+"Mode couplé.",
+"normal"
+],
+[
+"Ouvre le mobiGlas.",
+"Ouvre le Moby Gla.",
+"normal"
+],
+[
+"Ouvre la carte.",
+"Ouvre la carte.",
+"normal"
+],
+[
+"Lance un scan.",
+"Lance un scan.",
+"normal"
+],
+[
+"Mode minage.",
+"Mod minage.",
+"normal"
+],
+[
+"Où en est ma mission ?",
+"Où en est ma mission?",
+"normal"
+],
+[
+"État du vaisseau.",
+"État du vaisseau.",
+"normal"
+],
+[
+"Combien d'argent j'ai ?",
+"Combien d'argent j'ai?",
+"normal"
+],
+[
+"Combien de carburant ?",
+"Combien de carburant?",
+"normal"
+],
+[
+"Où suis-je ?",
+"Où suis-je?",
+"normal"
+],
+[
+"Silence.",
+"Silence.",
+"normal"
+],
+[
+"Répète.",
+"Répète.",
+"normal"
+],
+[
+"Quelle heure est-il ?",
+"Quelle heure est-il?",
+"normal"
+],
+[
+"Allume les phares.",
+"Allume les fins.",
+"normal"
+],
+[
+"Éteins les feux.",
+"Éteins les feuilles.",
+"normal"
+],
+[
+"Appelle la tour.",
+"Appel à tour.",
+"normal"
+],
+[
+"Active le VTOL.",
+"Active le Vétol.",
+"normal"
+],
+[
+"Mode minage.",
+"Mode minage.",
+"normal"
+],
+[
+"Allume les phares.",
+"Allume les fers.",
+"normal"
+],
+[
+"Ouvre le mobiGlas.",
+"Ouvre le Moby Glass.",
+"normal"
+],
+[
+"Éteins les feux.",
+"Éteins les feuilles",
+"normal"
+],
+[
+"Verrouille les portes.",
+"Vers où il les porte?",
+"normal"
+],
+[
+"Ouvre le mobiGlas.",
+"Ouvre le mot bigla.",
+"normal"
+],
+[
+"Où suis-je ?",
+"Усвіш?",
+"normal"
+],
+[
+"Rentre le train d'atterrissage.",
+"Entre le train d'atterrissage.",
+"normal"
+],
+[
+"Mode découplé.",
+"Mode découplé",
+"normal"
+],
+[
+"Ouvre le mobiGlas.",
+"Ouvre le Mobiglace.",
+"normal"
+],
+[
+"Lance un scan.",
+"Lancen scan.",
+"normal"
+],
+[
+"État du vaisseau.",
+"Ét du vaisseau.",
+"normal"
+],
+[
+"Où suis-je ?",
+"У свіж.",
+"normal"
+],
+[
+"Sors le train.",
+"Sort le train.",
+"normal"
+],
+[
+"Ouvre le mobiGlas.",
+"Ouvre le Mobigla.",
+"normal"
+],
+[
+"Rentre le train d'atterrissage.",
+"Prendre le train d'atterrissage.",
+"normal"
+],
+[
+"Allume les phares.",
+"Elume les phares.",
+"normal"
+],
+[
+"Éteins les feux.",
+"Éteins les feux.",
+"normal"
+],
+[
+"Verrouille les portes.",
+"Vers où il les portent?",
+"normal"
+],
+[
+"Prêt au vol.",
+"Prêt ou vol.",
+"normal"
+],
+[
+"Active le VTOL.",
+"Active l'œhtol.",
+"normal"
+],
+[
+"Où en est ma mission ?",
+"On est ma mission?",
+"normal"
+],
+[
+"Combien de carburant ?",
+"Combien de carburants?",
+"normal"
+],
+[
+"Où suis-je ?",
+"У свіже.",
+"normal"
+],
+[
+"Rentre le train d'atterrissage.",
+"rentre le train d'atterrissage.",
+"normal"
+],
+[
+"Éteins les feux.",
+"Éteint les feux.",
+"normal"
+],
+[
+"Passe en mode combat.",
+"passe en mode combat.",
+"normal"
+],
+[
+"Demande l'autorisation d'atterrir.",
+"demande l'autorisation d'atterrir.",
+"normal"
+],
+[
+"Coupe les armes.",
+"Coupez les armes.",
+"normal"
+],
+[
+"Active le VTOL.",
+"Active levetol.",
+"normal"
+],
+[
+"Où en est ma mission ?",
+"Mon est ma mission.",
+"normal"
+],
+[
+"Répète.",
+"Repète.",
+"normal"
+],
+[
+"Quelle heure est-il ?",
+"L heure est-il.",
+"normal"
+],
+[
+"Sors le train.",
+"Sur le train.",
+"normal"
+],
+[
+"Éteins les feux.",
+"Damp if",
+"normal"
+],
+[
+"Demande l'autorisation d'atterrir.",
+"Demande autorisation d'atterrir.",
+"normal"
+],
+[
+"Prêt au vol.",
+"Prêt au Vône.",
+"normal"
+],
+[
+"Allume les moteurs.",
+"J'allume les moteurs.",
+"normal"
+],
+[
+"Coupe les armes.",
+"Poupe les armes.",
+"normal"
+],
+[
+"Active le VTOL.",
+"Active l'oftol.",
+"normal"
+],
+[
+"Mode découplé.",
+"Mode découpé",
+"normal"
+],
+[
+"Mode couplé.",
+"Mode couplé",
+"normal"
+],
+[
+"Ouvre le mobiGlas.",
+"Ouvre le Mobi de la.",
+"normal"
+],
+[
+"Mode minage.",
+"Mode minage",
+"normal"
+],
+[
+"Où en est ma mission ?",
+"On est ma mission.",
+"normal"
+],
+[
+"État du vaisseau.",
+"Etat du vaisseau",
+"normal"
+],
+[
+"Combien de carburant ?",
+"Combien de quart durant?",
+"normal"
+],
+[
+"Où suis-je ?",
+"Où suyez?",
+"normal"
+],
+[
+"Silence.",
+"Soce.",
+"normal"
+],
+[
+"Répète.",
+"I believe.",
+"normal"
+],
+[
+"Allume les phares.",
+"Allume les phrases.",
+"normal"
+],
+[
+"Éteins les feux.",
+"Il teint les feux.",
+"normal"
+],
+[
+"Coupe les boucliers.",
+"Couples, bouclier.",
+"normal"
+],
+[
+"Allume les moteurs.",
+"Salume les moteurs.",
+"normal"
+],
+[
+"Active le VTOL.",
+"Active le stol.",
+"normal"
+],
+[
+"Mode découplé.",
+"Mode découpé.",
+"normal"
+],
+[
+"Où en est ma mission ?",
+"Ven est ma mission.",
+"normal"
+],
+[
+"Où suis-je ?",
+"Où suivez?",
+"normal"
+],
+[
+"Répète.",
+"Oh it",
+"normal"
+],
+[
+"Ouvre le mobiGlas.",
+"Ouvre le mobile là.",
+"normal"
+],
+[
+"Mode minage.",
+"Mode minad.",
+"normal"
+],
+[
+"Active le VTOL.",
+"Active le béton.",
+"normal"
+],
+[
+"Ouvre le mobiGlas.",
+"Ouvre le mobile glace.",
+"normal"
+],
+[
+"Rentre le train d'atterrissage.",
+"entre le train d'atterrissage.",
+"normal"
+],
+[
+"Mode découplé.",
+"Mode découplet.",
+"normal"
+],
+[
+"Mode minage.",
+"Bon de minage.",
+"normal"
+],
+[
+"Où suis-je ?",
+"Où switch.",
+"normal"
+],
+[
+"Active le VTOL.",
+"Active le Vétéol.",
+"normal"
+],
+[
+"Lance un scan.",
+"Lance un.",
+"normal"
+],
+[
+"Mode minage.",
+"Mode ménage.",
+"normal"
+],
+[
+"Combien d'argent j'ai ?",
+"Combien d'argent j'ai.",
+"normal"
+],
+[
+"Verrouille les portes.",
+"Vers où il est port?",
+"normal"
+],
+[
+"Mode navigation.",
+"Mode navigation",
+"normal"
+],
+[
+"Prêt au vol.",
+"Prêt ou vol?",
+"normal"
+],
+[
+"Mode couplé.",
+"Matte couplé.",
+"normal"
+],
+[
+"Ouvre le mobiGlas.",
+"Ouvre le Mobi Gla.",
+"normal"
+],
+[
+"État du vaisseau.",
+"Etat du vaisseau.",
+"normal"
+],
+[
+"Verrouille les portes.",
+"Vers où il les portes?",
+"normal"
+],
+[
+"Mode couplé.",
+"Motes couplé.",
+"normal"
+],
+[
+"Ouvre le mobiGlas.",
+"Ouvre le mobile.",
+"normal"
+],
+[
+"Lance un scan.",
+"Lance a scan.",
+"normal"
+],
+[
+"Où en est ma mission ?",
+"Mon et ma mission.",
+"normal"
+],
+[
+"Combien de carburant ?",
+"Combien de card durang?",
+"normal"
+],
+[
+"Répète.",
+"Trépet.",
+"normal"
+],
+[
+"Quelle heure est-il ?",
+"Elle est-il",
+"normal"
+],
+[
+"Allume les phares.",
+"allumes les pâts.",
+"normal"
+],
+[
+"Éteins les feux.",
+"Tinte les feu.",
+"normal"
+],
+[
+"Ouvre les portes.",
+"Ouvrez portes.",
+"normal"
+],
+[
+"Demande l'autorisation d'atterrir.",
+"demande autorisation d'atterrir.",
+"normal"
+],
+[
+"Appelle la tour.",
+"Tel la tout.",
+"normal"
+],
+[
+"Prêt au vol.",
+"Prêt au vomi.",
+"normal"
+],
+[
+"Coupe les boucliers.",
+"Couple bouclier.",
+"normal"
+],
+[
+"Allume les moteurs.",
+"La lune, les moteurs.",
+"normal"
+],
+[
+"Coupe les armes.",
+"Toutes les armes.",
+"normal"
+],
+[
+"Active le VTOL.",
+"Active le phtol.",
+"normal"
+],
+[
+"Mode découplé.",
+"Mode d'écouter.",
+"normal"
+],
+[
+"Mode couplé.",
+"mode couplé",
+"normal"
+],
+[
+"Mode minage.",
+"Mode mineage.",
+"normal"
+],
+[
+"État du vaisseau.",
+"Peut-être du vaisseau.",
+"normal"
+],
+[
+"Où suis-je ?",
+"Vous suivez.",
+"normal"
+],
+[
+"Silence.",
+"Jones.",
+"normal"
+],
+[
+"Allume les phares.",
+"pas l'une les phares",
+"normal"
+],
+[
+"Éteins les feux.",
+"qui teint les feux",
+"normal"
+],
+[
+"Ferme les portes.",
+"ferme les portes",
+"normal"
+],
+[
+"Verrouille les portes.",
+"verrouille les portes.",
+"normal"
+],
+[
+"Mode navigation.",
+"mode navigation",
+"normal"
+],
+[
+"Appelle la tour.",
+"appelle la tour",
+"normal"
+],
+[
+"Allume les moteurs.",
+"pas du mais moteur",
+"normal"
+],
+[
+"Coupe les armes.",
+"Ou que les armes?",
+"normal"
+],
+[
+"Active le VTOL.",
+"actif le stol",
+"normal"
+],
+[
+"Mode découplé.",
+"mode découpé",
+"normal"
+],
+[
+"Ouvre le mobiGlas.",
+"ouvre le mobile là",
+"normal"
+],
+[
+"Ouvre la carte.",
+"ouvre la carte",
+"normal"
+],
+[
+"Où en est ma mission ?",
+"D'en est ma mission.",
+"normal"
+],
+[
+"État du vaisseau.",
+"état du vaisseau",
+"normal"
+],
+[
+"Répète.",
+"Oh dude.",
+"normal"
+],
+[
+"Sors le train.",
+"Sors le train.",
+"fort"
+],
+[
+"Rentre le train d'atterrissage.",
+"Rentre le train d'atterrissage.",
+"fort"
+],
+[
+"Allume les phares.",
+"Allume les phares.",
+"fort"
+],
+[
+"Éteins les feux.",
+"Éteins les feux.",
+"fort"
+],
+[
+"Ouvre les portes.",
+"Ouvre les portes.",
+"fort"
+],
+[
+"Ferme les portes.",
+"Ferme les portes.",
+"fort"
+],
+[
+"Verrouille les portes.",
+"Verrouille les portes.",
+"fort"
+],
+[
+"Mode navigation.",
+"Mode navigation.",
+"fort"
+],
+[
+"Passe en mode combat.",
+"Passe en mode combat.",
+"fort"
+],
+[
+"Demande l'autorisation d'atterrir.",
+"Demande l'autorisation d'atterrir.",
+"fort"
+],
+[
+"Appelle la tour.",
+"Appelle la tour.",
+"fort"
+],
+[
+"Prêt au vol.",
+"Prêt au vol.",
+"fort"
+],
+[
+"Coupe les boucliers.",
+"Coupe les boucliers.",
+"fort"
+],
+[
+"Allume les moteurs.",
+"Aligne les moteurs.",
+"fort"
+],
+[
+"Coupe les armes.",
+"Coupe les armes.",
+"fort"
+],
+[
+"Active le VTOL.",
+"Active le BTO.",
+"fort"
+],
+[
+"Mode découplé.",
+"Mode découplé.",
+"fort"
+],
+[
+"Mode couplé.",
+"Mode couplé.",
+"fort"
+],
+[
+"Ouvre le mobiGlas.",
+"Ouvre le mobile là.",
+"fort"
+],
+[
+"Ouvre la carte.",
+"Ouvre la carte.",
+"fort"
+],
+[
+"Lance un scan.",
+"Lance un scan.",
+"fort"
+],
+[
+"Mode minage.",
+"Would mean I'm not going to",
+"fort"
+],
+[
+"Où en est ma mission ?",
+"Où en est ma mission?",
+"fort"
+],
+[
+"État du vaisseau.",
+"État du vaisseau.",
+"fort"
+],
+[
+"Combien d'argent j'ai ?",
+"Combien d'argent j'ai?",
+"fort"
+],
+[
+"Combien de carburant ?",
+"Combien de carburant?",
+"fort"
+],
+[
+"Où suis-je ?",
+"Où suis-je?",
+"fort"
+],
+[
+"Silence.",
+"Silence.",
+"fort"
+],
+[
+"Répète.",
+"Répète.",
+"fort"
+],
+[
+"Quelle heure est-il ?",
+"Quelle heure est-il?",
+"fort"
+],
+[
+"Allume les phares.",
+"Allume les femmes.",
+"fort"
+],
+[
+"Éteins les feux.",
+"Éteins les feuilles.",
+"fort"
+],
+[
+"Verrouille les portes.",
+"Dérouille les portes.",
+"fort"
+],
+[
+"Appelle la tour.",
+"Appel à tout.",
+"fort"
+],
+[
+"Coupe les armes.",
+"Toutes les armes.",
+"fort"
+],
+[
+"Active le VTOL.",
+"Active le VTOL.",
+"fort"
+],
+[
+"Mode découplé.",
+"Might be to play.",
+"fort"
+],
+[
+"Mode couplé.",
+"Night completely.",
+"fort"
+],
+[
+"Ouvre le mobiGlas.",
+"Ouvre le Mobi Gla.",
+"fort"
+],
+[
+"Mode minage.",
+"Mode minage.",
+"fort"
+],
+[
+"État du vaisseau.",
+"Etat de Vessou.",
+"fort"
+],
+[
+"Éteins les feux.",
+"Éteins les faux.",
+"fort"
+],
+[
+"Allume les moteurs.",
+"Aligne le moteur.",
+"fort"
+],
+[
+"Active le VTOL.",
+"Active auditor.",
+"fort"
+],
+[
+"Mode couplé.",
+"Mate couplé.",
+"fort"
+],
+[
+"Ouvre le mobiGlas.",
+"Ouvre le mot de glace.",
+"fort"
+],
+[
+"Mode minage.",
+"Mad minage.",
+"fort"
+],
+[
+"Où en est ma mission ?",
+"Où en une mission?",
+"fort"
+],
+[
+"Combien de carburant ?",
+"Combien de carburants?",
+"fort"
+],
+[
+"Verrouille les portes.",
+"Vers où il les porte?",
+"fort"
+],
+[
+"Prêt au vol.",
+"Prêt ou vol?",
+"fort"
+],
+[
+"Allume les moteurs.",
+"Allume les moteurs.",
+"fort"
+],
+[
+"Active le VTOL.",
+"Active le Bétéol.",
+"fort"
+],
+[
+"Ouvre le mobiGlas.",
+"Ouvre le Moby Gla.",
+"fort"
+],
+[
+"Où suis-je ?",
+"Пусть вишь.",
+"fort"
+],
+[
+"Rentre le train d'atterrissage.",
+"entre le train d'atterrissage.",
+"fort"
+],
+[
+"Demande l'autorisation d'atterrir.",
+"demande l'autorisation d'atterrir.",
+"fort"
+],
+[
+"Active le VTOL.",
+"Active le Vétéol.",
+"fort"
+],
+[
+"Ouvre le mobiGlas.",
+"Ouvre le Mobiglas.",
+"fort"
+],
+[
+"Lance un scan.",
+"Lance un.",
+"fort"
+],
+[
+"Mode minage.",
+"Bonne minage.",
+"fort"
+],
+[
+"Combien d'argent j'ai ?",
+"Combien d'argent j'ai.",
+"fort"
+],
+[
+"Où suis-je ?",
+"Où s'y",
+"fort"
+],
+[
+"Rentre le train d'atterrissage.",
+"rentre le train d'atterrissage.",
+"fort"
+],
+[
+"Allume les phares.",
+"Allume les fleurs.",
+"fort"
+],
+[
+"Éteins les feux.",
+"Éteint les feuilles.",
+"fort"
+],
+[
+"Verrouille les portes.",
+"Verrouille des portes.",
+"fort"
+],
+[
+"Active le VTOL.",
+"Active le VTE.",
+"fort"
+],
+[
+"Ouvre le mobiGlas.",
+"Ouvre le Mobi-Glas.",
+"fort"
+],
+[
+"Mode minage.",
+"Magminás.",
+"fort"
+],
+[
+"État du vaisseau.",
+"Etat du Vesso.",
+"fort"
+],
+[
+"Allume les phares.",
+"Elle m'est far.",
+"fort"
+],
+[
+"Verrouille les portes.",
+"Verrou le corps.",
+"fort"
+],
+[
+"Prêt au vol.",
+"Prêt ouval?",
+"fort"
+],
+[
+"Active le VTOL.",
+"Active left.",
+"fort"
+],
+[
+"Où en est ma mission ?",
+"Pendez ma mission.",
+"fort"
+],
+[
+"État du vaisseau.",
+"Etat du vaisseau.",
+"fort"
+],
+[
+"Combien d'argent j'ai ?",
+"On vient d'arganger.",
+"fort"
+],
+[
+"Combien de carburant ?",
+"Combien de quart d'urang?",
+"fort"
+],
+[
+"Où suis-je ?",
+"У свіжа.",
+"fort"
+],
+[
+"Sors le train.",
+"Sors le tram.",
+"fort"
+],
+[
+"Éteins les feux.",
+"Éteint les feux.",
+"fort"
+],
+[
+"Verrouille les portes.",
+"Vers où il les portes.",
+"fort"
+],
+[
+"Passe en mode combat.",
+"Pass on the combat.",
+"fort"
+],
+[
+"Coupe les boucliers.",
+"Coupe les poussiers.",
+"fort"
+],
+[
+"Allume les moteurs.",
+"allume les moteurs.",
+"fort"
+],
+[
+"Coupe les armes.",
+"Coupez les armes.",
+"fort"
+],
+[
+"Active le VTOL.",
+"Active le VTO.",
+"fort"
+],
+[
+"Mode couplé.",
+"Bot Black.",
+"fort"
+],
+[
+"Ouvre le mobiGlas.",
+"Ouvre le Moby Glam.",
+"fort"
+],
+[
+"Lance un scan.",
+"Los a scan.",
+"fort"
+],
+[
+"Où en est ma mission ?",
+"On est ma mission.",
+"fort"
+],
+[
+"État du vaisseau.",
+"état du vaisseau.",
+"fort"
+],
+[
+"Combien de carburant ?",
+"Combien de car durang?",
+"fort"
+],
+[
+"Répète.",
+"Trépette.",
+"fort"
+],
+[
+"Quelle heure est-il ?",
+"Lheure est-il",
+"fort"
+],
+[
+"Rentre le train d'atterrissage.",
+"contre le train d'atterrissage.",
+"fort"
+],
+[
+"Allume les phares.",
+"The line map is fat.",
+"fort"
+],
+[
+"Éteins les feux.",
+"D'un feu.",
+"fort"
+],
+[
+"Verrouille les portes.",
+"déroule les portes",
+"fort"
+],
+[
+"Demande l'autorisation d'atterrir.",
+"demande autorisation d'atterrir.",
+"fort"
+],
+[
+"Appelle la tour.",
+"Belle la tour.",
+"fort"
+],
+[
+"Prêt au vol.",
+"Très au vol.",
+"fort"
+],
+[
+"Coupe les boucliers.",
+"Bouclier, bouclier.",
+"fort"
+],
+[
+"Allume les moteurs.",
+"T'allumes les moteurs.",
+"fort"
+],
+[
+"Coupe les armes.",
+"Toutes les âmes.",
+"fort"
+],
+[
+"Mode découplé.",
+"Mode découpé.",
+"fort"
+],
+[
+"Mode couplé.",
+"Mode coupe.",
+"fort"
+],
+[
+"Ouvre le mobiGlas.",
+"Toujours le mobile.",
+"fort"
+],
+[
+"Où en est ma mission ?",
+"On est mal mission.",
+"fort"
+],
+[
+"État du vaisseau.",
+"Et tu as du vaisseau.",
+"fort"
+],
+[
+"Combien d'argent j'ai ?",
+"Nous vient d'argent.",
+"fort"
+],
+[
+"Où suis-je ?",
+"Vous y",
+"fort"
+],
+[
+"Silence.",
+"Just.",
+"fort"
+],
+[
+"Répète.",
+"I believe.",
+"fort"
+],
+[
+"Allume les phares.",
+"Pallume il est phard.",
+"fort"
+],
+[
+"Éteins les feux.",
+"Putain les feuilles",
+"fort"
+],
+[
+"Ferme les portes.",
+"ferme les portes",
+"fort"
+],
+[
+"Verrouille les portes.",
+"débrouille les portes.",
+"fort"
+],
+[
+"Mode navigation.",
+"mode navigation",
+"fort"
+],
+[
+"Passe en mode combat.",
+"passe en mode combat",
+"fort"
+],
+[
+"Appelle la tour.",
+"Pelle là tout.",
+"fort"
+],
+[
+"Prêt au vol.",
+"Prôle.",
+"fort"
+],
+[
+"Coupe les boucliers.",
+"toutes les boucliers",
+"fort"
+],
+[
+"Allume les moteurs.",
+"Pallum et moteur.",
+"fort"
+],
+[
+"Coupe les armes.",
+"Ou les armes.",
+"fort"
+],
+[
+"Active le VTOL.",
+"active le stone",
+"fort"
+],
+[
+"Mode découplé.",
+"mode d'écouter",
+"fort"
+],
+[
+"Mode couplé.",
+"mode couplé",
+"fort"
+],
+[
+"Ouvre le mobiGlas.",
+"ou le mobile là",
+"fort"
+],
+[
+"Ouvre la carte.",
+"ouvre la carte",
+"fort"
+],
+[
+"Où en est ma mission ?",
+"Don est ma mission.",
+"fort"
+],
+[
+"État du vaisseau.",
+"L'état du décès.",
+"fort"
+],
+[
+"Où suis-je ?",
+"Je suis",
+"fort"
+],
+[
+"Répète.",
+"Oh dude.",
+"fort"
+],
+[
+"Quelle heure est-il ?",
+"Quelle hein pécile?",
+"fort"
+]
+]
+}

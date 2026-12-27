@@ -10,7 +10,8 @@
   import { etat, suivreEtat } from './lib/etat.svelte';
   import { api } from './lib/api';
   import { PANNEAUX } from './lib/ecrans';
-  import { ecouterAlertes } from './lib/voix.svelte';
+  import { demarrerVoix } from './lib/voix.svelte';
+  import { demarrerCommandes } from './lib/voix-commandes.svelte';
   import TableauDeBord from './vues/TableauDeBord.svelte';
   import SecondEcran from './vues/SecondEcran.svelte';
   import Trading from './vues/Trading.svelte';
@@ -82,7 +83,7 @@
     await suivreEtat();
     if (principale) {
       void chargerVersion();
-      ecouterAlertes();
+      demarrerVoix().then(demarrerCommandes).catch((e) => console.error('voix', e));
       ecouterMinuteurs();
       tenirGuidage();
       releverClimats();

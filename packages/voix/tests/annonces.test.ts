@@ -1,0 +1,90 @@
+import { describe, expect, it } from 'vitest';
+import type { EtatDirect } from '@copilote/domaine';
+import { ANNONCES, REGLAGES_VOIX, seDit, TOUTES_ANNONCES, Veilleur, type Niveau } from '../src/index';
+
+type Partie = Record<string, unknown>;
+const etat = (p: Partie = {}) => ({ contexte: 'pilote', menuOuvert: false, contrats: [], ...p }) as unknown as EtatDirect;
+const vaisseau = (p: Partie = {}) => ({ classe: 'X', coque: 1, boucliers: { niveau: 1, faces: [1] }, energie: { generateursBoucliers: true, emetteursBoucliers: true }, modeMaitre: 'scm', ...p });
+const vol = (p: Partie = {}) => ({ atterri: false, train: 'rentre', decouple: false, hydrogene: 1, quantumCarburant: 1, croisiere: false, ...p });
+const regle = (niveau: Niveau = 'bavard', p: Partie = {}) => ({ ...REGLAGES_VOIX, niveau, ...p });
+const T = 1_000_000;
+
+describe('annonces', () => {
+  it('identifiants uniques et niveaux qui s\'emboîtent', () => {
+    expect(new Set(TOUTES_ANNONCES.map((a) => a.id)).size).toBe(TOUTES_ANNONCES.length);
+    const n = (x: Niveau) => TOUTES_ANNONCES.filter((a) => seDit(a, { niveau: x, choix: {} })).length;
+    expect(n('discret')).toBeLessThan(n('normal'));
+    expect(n('normal')).toBeLessThan(n('bavard'));
+    expect(n('bavard')).toBe(TOUTES_ANNONCES.length);
+  });
+
+  it('un choix à la main passe avant le niveau', () => {
+    const train = ANNONCES.find((a) => a.id === 'train')!;
+    expect(seDit(train, { niveau: 'discret', choix: { train: true } })).toBe(true);
+    expect(seDit(train, { niveau: 'bavard', choix: { train: false } })).toBe(false);
+  });
+
+  it('dit un changement une fois, et rien au premier état reçu', () => {
+    const v = new Veilleur();
+    expect(v.relever(etat({ vaisseau: vaisseau(), vol: vol() }), T, regle())).toEqual([]);
+    expect(v.relever(etat({ vaisseau: vaisseau(), vol: vol({ train: 'sorti' }) }), T + 100, regle()).map((d) => d.phrase.court)).toEqual(['Train sorti.']);
+    expect(v.relever(etat({ vaisseau: vaisseau(), vol: vol({ train: 'sorti' }) }), T + 200, regle())).toEqual([]);
+  });
+
+  it('distingue des boucliers tombés de boucliers éteints', () => {
+    const dit = (allumes: boolean) => new Veilleur().relever(etat({ vol: vol(), vaisseau: vaisseau({ boucliers: { niveau: 0, faces: [0] }, energie: { generateursBoucliers: allumes, emetteursBoucliers: allumes } }) }), T, regle()).map((d) => d.id);
+    expect(dit(true)).toContain('boucliers');
+    expect(dit(false)).not.toContain('boucliers');
+    expect(dit(false)).toContain('boucliers_coupes');
+  });
+
+  it('ne répète pas un danger qui hésite autour de son seuil', () => {
+    const v = new Veilleur(), coque = (c: number, t: number) => v.relever(etat({ vaisseau: vaisseau({ coque: c }) }), t, regle('discret')).length;
+    expect([coque(0.2, T), coque(0.3, T + 1000), coque(0.2, T + 2000), coque(0.3, T + 3000), coque(0.2, T + 30_000)]).toEqual([1, 0, 0, 0, 1]);
+  });
+
+  it('au combat, seuls les dangers se disent', () => {
+    const v = new Veilleur(), combat = { alarmes: { misl: 'majeur' } };
+    v.relever(etat({ vaisseau: vaisseau(), vol: vol(), ...combat }), T, regle());
+    expect(v.relever(etat({ vaisseau: vaisseau(), vol: vol({ train: 'sorti' }), ...combat }), T + 100, regle())).toEqual([]);
+    const w = new Veilleur();
+    w.relever(etat({ vaisseau: vaisseau(), vol: vol(), ...combat }), T, regle('bavard', { calmeEnCombat: false }));
+    expect(w.relever(etat({ vaisseau: vaisseau(), vol: vol({ train: 'sorti' }), ...combat }), T + 100, regle('bavard', { calmeEnCombat: false }))).toHaveLength(1);
+  });
+
+  it('respecte l\'écart demandé, sauf pour un danger', () => {
+    const v = new Veilleur(), r = regle('bavard', { ecart: 30 });
+    v.relever(etat({ vaisseau: vaisseau(), vol: vol() }), T, r);
+    expect(v.relever(etat({ vaisseau: vaisseau(), vol: vol({ train: 'sorti' }) }), T + 1000, r)).toHaveLength(1);
+    expect(v.relever(etat({ vaisseau: vaisseau(), vol: vol({ train: 'rentre' }) }), T + 2000, r)).toHaveLength(0);
+    expect(v.relever(etat({ vaisseau: vaisseau({ coque: 0.1 }), vol: vol() }), T + 3000, r).map((d) => d.id)).toEqual(['coque']);
+  });
+
+  it('se tait sur ce que le joueur vient de demander', () => {
+    const v = new Veilleur();
+    v.relever(etat({ vaisseau: vaisseau(), vol: vol() }), T, regle());
+    v.taire('train', T + 8000);
+    expect(v.relever(etat({ vaisseau: vaisseau(), vol: vol({ train: 'sorti' }) }), T + 100, regle())).toEqual([]);
+  });
+
+  it('se tait au menu et repart de zéro ensuite', () => {
+    const v = new Veilleur();
+    v.relever(etat({ vaisseau: vaisseau(), vol: vol() }), T, regle());
+    expect(v.relever(etat({ menuOuvert: true, vaisseau: vaisseau({ coque: 0.1 }) }), T + 1, regle())).toEqual([]);
+    expect(v.relever(etat({ vaisseau: vaisseau(), vol: vol({ train: 'sorti' }) }), T + 2, regle())).toEqual([]);
+  });
+
+  it('annonce le départ, l\'arrivée et un saut interrompu', () => {
+    const q = (p: Partie) => etat({ vaisseau: vaisseau(), vol: vol(), quantum: { destination: 'Lorville', ...p } });
+    const suite = (reste: number) => { const v = new Veilleur(); v.relever(q({ etat: 'pret' }), T, regle('normal'));
+      return [...v.relever(q({ etat: 'voyage', etaS: 120 }), T + 1, regle('normal')), ...v.relever(q({ etat: 'voyage', etaS: reste }), T + 2, regle('normal')), ...v.relever(q({ etat: 'repos' }), T + 3, regle('normal'))].map((d) => d.phrase.complet); };
+    expect(suite(1)).toEqual(['C\'est parti pour Lorville, arrivée dans deux minutes.', 'Arrivée : Lorville.']);
+    expect(suite(60)[1]).toMatch(/interrompu/);
+  });
+
+  it('annonce ce que l\'app calcule elle-même', () => {
+    const v = new Veilleur();
+    expect(v.relever(etat(), T, regle('discret'), [{ id: 'tenue', vrai: true }]).map((d) => d.id)).toEqual(['tenue']);
+    expect(v.relever(etat(), T + 1, regle('discret'), [{ id: 'tenue', vrai: true }])).toEqual([]);
+  });
+});
