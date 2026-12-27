@@ -10,6 +10,7 @@ import { bilanRoche } from './minage-bilan';
 import { fichesCourtes, preparerFiches, reprendrePreparation, situationMissions } from './missions.svelte';
 import { ecouter } from './pont';
 import type { AlerteTenue, BilanTenue } from '@copilote/equipement';
+import { maRecolte, preparerRecolte } from './recolte-ici.svelte';
 import { alerteTenue, maTenue } from './tenue.svelte';
 import { carnet, enregistrerCarnet, nouvelId } from './session.svelte';
 
@@ -67,7 +68,9 @@ export function partagerAvecTelephone() {
     const fiches = $derived(fichesCourtes(situation.contrats, situation.chemin));
     // Le téléphone n'a pas les fiches des armures : le PC lui envoie le résultat.
     const tenue = $derived(tenueTelephone());
-    $effect(() => { api.telephoneCarnet({ fiches, minuteurs: $state.snapshot(carnet.minuteurs), favoris: $state.snapshot(favoris), roche, trajet: $state.snapshot(guidage.plan), arriveLe: guidage.arriveLe, tenue }).catch(() => {}); });
+    $effect(() => { if (etat.vehiculeSol?.minage) api.telephoneEtat().then((v) => { if (v.actif) preparerRecolte(); }).catch(() => {}); });
+    const recolte = $derived(maRecolte());
+    $effect(() => { api.telephoneCarnet({ fiches, minuteurs: $state.snapshot(carnet.minuteurs), favoris: $state.snapshot(favoris), roche, trajet: $state.snapshot(guidage.plan), arriveLe: guidage.arriveLe, tenue, recolte }).catch(() => {}); });
   });
   ecouter<DemandeMinuteur>('telephone-minuteur', (d) => appliquerMinuteur(d));
 }

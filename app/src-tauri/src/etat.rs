@@ -7,7 +7,7 @@ use std::collections::HashMap;
 
 use gamelog::{Evenement, LigneLue};
 use serde::Serialize;
-use telemetrie::{Alarmes, Apercu, Armes, EtatConnexion, Pied, Vol};
+use telemetrie::{Alarmes, Apercu, Armes, Autonomie, EtatConnexion, Pied, VehiculeSol, Vol};
 
 pub use telemetrie::Vaisseau;
 
@@ -30,7 +30,11 @@ pub struct EtatDirect {
     pub contrats: Vec<ContratEnCours>,
     pub quantum: Option<Quantum>,
     pub vaisseau: Option<Vaisseau>,
+    /// Véhicule au sol où le joueur est assis (télémétrie). Souvent sans `vaisseau` : le jeu ne l'envoie pas.
+    pub vehicule_sol: Option<VehiculeSol>,
     pub pied: Option<Pied>,
+    /// Temps restants estimés ; `None` si le joueur n'en veut pas.
+    pub autonomie: Option<Autonomie>,
     /// Les pièces d'armure portées (Game.log) ; `None` tant que le jeu n'a pas annoncé le personnage.
     pub tenue: Option<Vec<PiecePortee>>,
     /// Les blessures que le jeu a signalées et qui ne sont pas encore soignées (Game.log).
@@ -244,6 +248,8 @@ pub struct Fusion {
     solde_debut: Option<i64>,
     pub demo: bool,
     pub actions_disponibles: bool,
+    /// Temps restants estimés à partir des dernières trames.
+    pub autonomie: Option<Autonomie>,
 }
 
 impl Default for Fusion {
@@ -258,6 +264,7 @@ impl Default for Fusion {
             solde_debut: None,
             demo: false,
             actions_disponibles: false,
+            autonomie: None,
         }
     }
 }
@@ -483,6 +490,14 @@ impl Fusion {
         self.tele = a;
     }
 
+    /// Faux seulement si le jeu a annoncé la tenue et qu'elle n'a pas de casque.
+    pub fn casque_possible(&self) -> bool {
+        self.log
+            .tenue
+            .as_ref()
+            .is_none_or(|t| t.contains_key("casque"))
+    }
+
     pub fn etat(&self) -> EtatDirect {
         let t = self
             .tele
@@ -558,7 +573,9 @@ impl Fusion {
             contexte: t.and_then(|t| t.contexte),
             operateur: t.and_then(|t| t.operateur),
             menu_ouvert: t.is_some_and(|t| t.menu_ouvert),
+            vehicule_sol: t.and_then(|t| t.vehicule_sol.clone()),
             pied: t.and_then(|t| t.pied.clone()),
+            autonomie: t.and(self.autonomie.clone()),
             tenue: l.tenue.as_ref().map(|t| {
                 EMPLACEMENTS
                     .iter()

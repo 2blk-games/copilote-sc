@@ -1,0 +1,19 @@
+{
+  "id": "vehicules-au-sol",
+  "titre": "ROC et véhicules au sol reconnus",
+  "resume": "Au volant d'un ROC, le PC et le téléphone passent sur Minage et montrent les gemmes de la lune où tu es, avec leurs prix. Les autres véhicules s'affichent par leur nom. Le jeu ne transmet ni leur vitesse, ni leur carburant, ni leur coque.",
+  "etapes": [
+    "Sors ton ROC sur une lune et monte au volant, avec le tableau de bord en Auto et le téléphone allumé.",
+    "Le tableau de bord et le téléphone doivent passer sur Minage. Le nom « Greycat ROC » doit s'afficher en bas du tableau de bord et sur le téléphone, avec les gemmes de la lune.",
+    "Ouvre l'onglet Vol : il doit nommer le ROC au lieu d'écrire « Pas de vaisseau ».",
+    "Descends : la page À pied doit revenir.",
+    "Si le nom est faux ou absent, ouvre le Journal, cherche la ligne « Véhicule au sol » et envoie ce qu'elle dit."
+  ],
+  "pr": 0,
+  "idee": "vehicules-au-sol",
+  "entre_le": "2026-12-27",
+  "version_test": null,
+  "publie_dans": null,
+  "confirme_le": null,
+  "corriger": null
+}

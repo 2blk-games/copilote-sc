@@ -14,6 +14,8 @@ use sc_telemetry_proto::v1::{
 };
 use serde::Serialize;
 
+use crate::vehicules_sol::{self, VehiculeSol};
+
 #[derive(Clone, Debug, Default, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Lieu {
@@ -192,6 +194,8 @@ pub struct Apercu {
     pub lieu: Option<Lieu>,
     pub quantum: Option<Quantum>,
     pub vaisseau: Option<Vaisseau>,
+    /// Véhicule au sol reconnu à son siège ; le jeu n'envoie souvent rien d'autre à son sujet.
+    pub vehicule_sol: Option<VehiculeSol>,
     pub mission: Option<Mission>,
     pub pied: Option<Pied>,
     pub vol: Option<Vol>,
@@ -384,6 +388,19 @@ impl Apercu {
             }),
         });
 
+        let siege = etat.map_or("", |s| s.seat_name.trim());
+        let vehicule_sol = vehicules_sol::reconnaitre(siege)
+            .filter(|_| !matches!(contexte, None | Some("pied" | "eva")))
+            .map(|v| VehiculeSol {
+                conduite: v.conduite || contexte == Some("pilote"),
+                ..v
+            })
+            .or_else(|| {
+                // Aux commandes de quelque chose que le jeu ne transmet pas.
+                (contexte == Some("pilote") && trame.vehicle.is_none() && !siege.is_empty())
+                    .then(|| vehicules_sol::inconnu(siege))
+            });
+
         let armes = trame.weapons.as_ref().map(|w| Armes {
             groupe: w.preset_name.clone(),
             liste: w
@@ -445,6 +462,7 @@ impl Apercu {
             lieu,
             quantum,
             vaisseau,
+            vehicule_sol,
             mission,
             pied,
             vol,

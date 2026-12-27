@@ -12,7 +12,7 @@ la limite. Une ligne par capture : ✗ s'il y a une exception, une erreur de con
 réponse, puis les défauts repérés (défilement, contenu rogné, texte coupé, « undefined », « NaN »).
 Ce relevé aide, il ne remplace pas de regarder les images.
 
-- **Scènes** : vide (jeu fermé), croisiere, combat, missile, pannes, quantum, hostile (saut vers une lune trop chaude), pose, pied, blesse, froid, fournaise, minage, cargaison,
+- **Scènes** : vide (jeu fermé), croisiere, combat, missile, pannes, quantum, hostile (saut vers une lune trop chaude), pose, pied, blesse, froid, fournaise, minage, roc et ursa (véhicules au sol que le jeu ne transmet pas), asphyxie (oxygène en baisse), cargaison,
   gamelog (journal seul, sans télémétrie), demo, menu (jeu lancé, au menu). Elles sont dans `scenes.mjs`.
 - **Routes** : `#/tableau/<general|vol|pied|minage|trading|carte|actions|session>`, `#/trading/<routes|livraisons|loi|journal|doc>`,
   `#/carte`, `#/plans/<plans|wikelo|chasse|rangs>`, `#/minage/<casse|pied>`, `#/commandes`, `#/lancement`, `#/graphismes/<reglages|mesures|outils>`,

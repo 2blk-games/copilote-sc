@@ -1,0 +1,19 @@
+{
+  "id": "oxygene-restant",
+  "titre": "Temps restant en oxygène, faim et soif",
+  "resume": "Sous chaque jauge, le temps qu'il reste s'écrit « environ X min ». Casque mis, le Copilote compte ta sortie. Il estime ta réserve d'air après une première sortie menée jusqu'au bout, car le jeu ne la transmet pas.",
+  "etapes": [
+    "À pied, ouvre l'onglet À pied : un temps doit s'écrire sous Faim et sous Soif.",
+    "Dans un lieu sans air, casque mis : « Casque depuis » doit compter les minutes.",
+    "Si tu veux tester la réserve : reste dehors près d'un sas jusqu'à ce que l'oxygène baisse. Le temps restant doit s'afficher en secondes. Rentre aussitôt, car ton personnage peut en mourir.",
+    "À la sortie suivante, « Réserve d'air » doit donner un temps proche de la première sortie.",
+    "Dans Paramètres, décoche « Estimer le temps qu'il reste », enregistre et relance l'app : les temps doivent disparaître."
+  ],
+  "pr": 0,
+  "idee": "oxygene-restant",
+  "entre_le": "2026-12-27",
+  "version_test": null,
+  "publie_dans": null,
+  "confirme_le": null,
+  "corriger": null
+}

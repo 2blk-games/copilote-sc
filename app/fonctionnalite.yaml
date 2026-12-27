@@ -486,3 +486,27 @@
     donnees: [patchs/5.0.0/voix.json]
   tests: [app/tests/voix.test.ts, app/src-tauri/src/voix_app.rs, crates/voix/src/lib.rs, crates/voix-moteur/src/main.rs, crates/raccourcis/src/lib.rs]
   notes: "ADR 0032. Écrans vus dans l'aperçu. Moteur essayé avec un faux micro et une vraie phrase sous Linux ; la CI le fait parler et se réécouter sous Windows. À vérifier avec le joueur : son micro, sa voix, la touche tenue quand Star Citizen est devant, l'effet de chaque action."
+- id: app.vehicules_sol
+  nom: Véhicules au sol nommés d'après le siège, gemmes de l'astre au volant du ROC
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-27
+  verifie_par: [tests]
+  depend_de:
+    telemetrie: [actor.state.seat_name]
+    donnees: [patchs/5.0.0/vehicules_sol.json, patchs/5.0.0/gisements.json]
+  tests: [crates/telemetrie/src/vehicules_sol.rs, packages/domaine/tests/autonomie.test.ts, app/tests/vehiculeSol.test.ts]
+  notes: "ADR 0042. Sièges tirés du DataCore ; aucune partie au ROC enregistrée depuis la 5.0. À vérifier en jeu : la classe du siège du ROC et le changement de page."
+- id: app.temps_restant
+  nom: Temps restant en oxygène, faim et soif, réserve d'air apprise des sorties
+  cycle: experimental
+  cree_pour: 5.0.0
+  verifie_pour: 5.0.0
+  verifie_le: 2026-12-27
+  verifie_par: [tests]
+  depend_de:
+    telemetrie: [actor.vitals, actor.state.location]
+    donnees: [patchs/5.0.0/vitaux.json]
+  tests: [crates/telemetrie/src/autonomie.rs, packages/domaine/tests/autonomie.test.ts, packages/voix/tests/annonces.test.ts, app/tests/vehiculeSol.test.ts]
+  notes: "ADR 0042. Le jeu ne transmet pas la réserve de la combinaison. À vérifier en jeu : vitesse réelle de la faim et de la soif, durée d'une réserve."

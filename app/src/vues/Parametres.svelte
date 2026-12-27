@@ -194,10 +194,11 @@
 </section>
 <section>
   <h2>Affichage</h2>
-  <label class="case"><input type="checkbox" bind:checked={config.demo} /> Mode démo : une partie simulée de 2 minutes en boucle (rien n'est écrit dans le journal)</label>
+  <label class="case"><input type="checkbox" bind:checked={config.demo} /> Mode démo : une partie simulée de 3 minutes en boucle (rien n'est écrit dans le journal)</label>
   <label class="case"><input type="checkbox" bind:checked={config.masquerCaptures} /> Cacher les fenêtres de l'app des captures d'écran et du streaming</label>
   <label class="case"><input type="checkbox" bind:checked={reglages.ongletAuto} onchange={enregistrerReglages} /> L'écran du tableau de bord suit la situation (à pied, aux commandes, minage, cargaison)</label>
-  <p class="doux">Les deux premières cases comptent après « Enregistrer ». Le masquage des captures s'applique aux fenêtres ouvertes ensuite.</p>
+  <label class="case"><input type="checkbox" checked={!config.sansAutonomie} onchange={(ev) => { config.sansAutonomie = !ev.currentTarget.checked; }} /> Estimer le temps qu'il reste en oxygène, en faim et en soif</label>
+  <p class="doux">Le mode démo, les captures et les temps estimés comptent après « Enregistrer ». Le masquage des captures s'applique aux fenêtres ouvertes ensuite.</p>
 </section>
 <section>
   <h2>HUD sur le jeu</h2>

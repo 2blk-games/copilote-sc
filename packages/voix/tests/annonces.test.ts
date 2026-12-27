@@ -38,6 +38,18 @@ describe('annonces', () => {
     expect(dit(false)).toContain('boucliers_coupes');
   });
 
+  it('le temps qu\'il reste se dit quand il est estimé, et une seule fois', () => {
+    const auto = (p: Partie) => ({ oxygeneS: null, faimMin: null, soifMin: null, combinaison: null, ...p });
+    const v = new Veilleur(), r = regle('discret');
+    const dit = (oxygene: number, oxygeneS: number | null, t: number) => v.relever(etat({ contexte: 'pied', pied: { oxygene }, autonomie: auto({ oxygeneS }) }), t, r).map((d) => d.phrase.court);
+    expect(dit(1, null, T)).toEqual([]);
+    expect(dit(0.85, 40, T + 1000)).toEqual(["Plus d'air, quarante secondes."]);
+    expect(dit(0.6, 30, T + 2000)).toEqual([]);
+    const soif = ANNONCES.find((a) => a.id === 'soif')!;
+    expect(soif.quand!(etat({ pied: { soif: 0.1 }, autonomie: auto({ soifMin: 12 }) }), T)?.complet).toBe('Tu as soif, pense à boire d\'ici douze minutes.');
+    expect(soif.quand!(etat({ pied: { soif: 0.1 }, autonomie: null }), T)?.complet).toBe('Tu as soif, pense à boire.');
+  });
+
   it('ne répète pas un danger qui hésite autour de son seuil', () => {
     const v = new Veilleur(), coque = (c: number, t: number) => v.relever(etat({ vaisseau: vaisseau({ coque: c }) }), t, regle('discret')).length;
     expect([coque(0.2, T), coque(0.3, T + 1000), coque(0.2, T + 2000), coque(0.3, T + 3000), coque(0.2, T + 30_000)]).toEqual([1, 0, 0, 0, 1]);

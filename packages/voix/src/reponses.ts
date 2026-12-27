@@ -7,7 +7,8 @@ export interface Autour { maintenant: number; minuteurs: { nom: string; fin: num
 
 const PAS_LA = 'Je ne vois pas le jeu.';
 const INCONNU = 'Le jeu ne me donne pas cette information.';
-const HORS_VAISSEAU = 'Tu n\'es pas dans un vaisseau.';
+const horsVaisseau = (e: EtatDirect) => (e.vehiculeSol
+  ? `${e.vehiculeSol.nom ? `Tu es à bord : ${e.vehiculeSol.nom}.` : 'Tu es dans un véhicule au sol.'} Le jeu ne transmet pas son état.` : 'Tu n\'es pas dans un vaisseau.');
 const liste = (m: string[]) => (m.length < 2 ? m.join('') : `${m.slice(0, -1).join(', ')} et ${m.at(-1)}`);
 
 /** Un point de la liste de départ. `dire` : la phrase qui le règle, lancée par le joueur, une à la fois. */
@@ -48,7 +49,7 @@ export function repondre(id: string, e: EtatDirect, a: Autour): string {
       return `${propre(m.titre)}.${objectif ? ` ${objectif}.` : ''}${m.total > 1 ? ` ${majuscule(enLettres(m.faits))} objectif${m.faits > 1 ? 's' : ''} sur ${enLettres(m.total)}.` : ''}${reste}`;
     }
     case 'vaisseau': {
-      if (!v) return HORS_VAISSEAU;
+      if (!v) return horsVaisseau(e);
       const d: string[] = [];
       if (v.coque != null) d.push(`coque ${pourCent(v.coque)}`);
       if (v.boucliers) d.push(boucliersCoupes(v) ? 'boucliers éteints' : `boucliers ${pourCent(v.boucliers.niveau)}`);
@@ -58,7 +59,7 @@ export function repondre(id: string, e: EtatDirect, a: Autour): string {
       return d.length ? `${majuscule(d.join(', '))}.` : INCONNU;
     }
     case 'depart': {
-      if (!v) return HORS_VAISSEAU;
+      if (!v) return horsVaisseau(e);
       const points = verifierDepart(e), soucis = points.filter((x) => x.bon === false);
       if (points.every((x) => x.bon === null)) return INCONNU;
       if (!soucis.length) return long ? `Tout est bon : ${liste(points.filter((x) => x.bon).map((x) => x.nom))}.` : 'Tout est bon, on peut partir.';
@@ -66,7 +67,7 @@ export function repondre(id: string, e: EtatDirect, a: Autour): string {
       return `À voir : ${liste(soucis.map((x) => x.souci))}.${geste ? ` Tu peux dire : ${geste.dire}.` : ''}`;
     }
     case 'carburant':
-      if (!e.vol) return HORS_VAISSEAU;
+      if (!e.vol) return horsVaisseau(e);
       return `Hydrogène ${pourCent(e.vol.hydrogene)}${e.vol.quantumCarburant != null ? `, quantique ${pourCent(e.vol.quantumCarburant)}` : ''}.`;
     case 'saut': {
       const q = e.quantum;
@@ -84,7 +85,7 @@ export function repondre(id: string, e: EtatDirect, a: Autour): string {
       const x = e.pied;
       if (!x || x.sante == null) return INCONNU;
       const d = [`santé ${pourCent(x.sante)}`];
-      if (x.oxygene != null && (long || x.oxygene < 0.9)) d.push(`oxygène ${pourCent(x.oxygene)}`);
+      if (x.oxygene != null && (long || x.oxygene < 0.9)) d.push(`oxygène ${pourCent(x.oxygene)}${(e.autonomie?.oxygeneS ?? 0) >= 5 ? `, environ ${duree(e.autonomie!.oxygeneS!)}` : ''}`);
       if (x.soif != null && x.soif < 0.4) d.push('pense à boire');
       if (x.faim != null && x.faim < 0.4) d.push('pense à manger');
       return `${majuscule(d.join(', '))}.`;

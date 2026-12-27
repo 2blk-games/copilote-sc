@@ -19,6 +19,8 @@ export interface Config {
   lanceurRsi?: string | null;
   /** Sticks que l'écran Lancement cache au jeu ; null = ceux du profil Joystick Gremlin. */
   sticksCaches?: string[] | null;
+  /** Ne pas estimer le temps restant en oxygène, en faim et en soif. */
+  sansAutonomie?: boolean;
 }
 
 export interface VueConfig {

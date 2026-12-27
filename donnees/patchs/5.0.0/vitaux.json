@@ -1,0 +1,24 @@
+{
+ "meta": {
+  "version_jeu": "5.0.0",
+  "lu_le": "2026-12-27",
+  "confiance": "moyenne",
+  "source": "DataCore du jeu (Data.p4k), extrait par StarBreaker : libs/foundry/records/actorstatuscomponent/playerstatuspu.json et libs/foundry/records/entities/scitem/characters/human/armor/pu_armor/undersuit/rsi_odyssey_undersuit_01_01_01.json ; script atelier/vitaux/extraire_vitaux.py",
+  "notes": [
+   "part_par_s : baisse au repos, en part de la jauge pleine. Courir, sauter, le froid et la chaleur vont plus vite.",
+   "recharge_s : temps pour remplir la réserve vide dans un air respirable.",
+   "La durée de cette réserve n'est pas écrite dans les fichiers : l'app la mesure en jeu."
+  ]
+ },
+ "jauges": {
+  "faim": {
+   "part_par_s": 7.40741e-05
+  },
+  "soif": {
+   "part_par_s": 0.0001111111
+  }
+ },
+ "combinaison": {
+  "recharge_s": 15.6
+ }
+}

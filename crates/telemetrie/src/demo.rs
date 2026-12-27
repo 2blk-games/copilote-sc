@@ -1,9 +1,10 @@
-//! Mode démo : une partie simulée qui tourne en boucle (2 minutes), pour essayer l'app sans le jeu.
+//! Mode démo : une partie simulée qui tourne en boucle (moins de 3 minutes), pour essayer l'app sans le jeu.
 //! Les trames ont exactement la forme de la vraie télémétrie, donc tout le reste de l'app
 //! (aperçu, journal, écrans) fonctionne comme en direct.
 //!
 //! Déroulé : 0-30 s à pied à Lorville ; 30-95 s aux commandes d'un Hermes (décollage, saut
-//! quantum vers ArcCorp, combat avec missile à 75 s, minage de 86 à 94 s) ; 95-120 s à pied à Area18, mission rendue.
+//! quantum vers ArcCorp, combat avec missile à 75 s, minage de 86 à 94 s) ; 95-120 s à pied à Area18, mission rendue ;
+//! 120-150 s au volant d'un ROC sur Daymar, sans bloc véhicule, comme le vrai jeu ; 150-170 s à pied sur Daymar, oxygène en baisse.
 
 use sc_telemetry_proto::v1::{
     vehicle_annunciator::AnnunciatorState as V, ActorContract, ActorCrewRole, ActorEnvironment,
@@ -18,7 +19,10 @@ use sc_telemetry_proto::v1::{
 
 use crate::ActionJeu;
 
-pub const DUREE_S: f64 = 120.0;
+pub const DUREE_S: f64 = 170.0;
+
+/// Durée inventée de la réserve d'air de la partie simulée, en secondes.
+pub const RESERVE_S: u32 = 740;
 
 fn nom(n: &str) -> LocationName {
     LocationName {
@@ -46,8 +50,13 @@ pub fn trame(t: f64, sequence: u64) -> TelemetryStreamResponse {
     let combat = (70.0..85.0).contains(&t);
     let missile = (74.0..78.0).contains(&t);
     let minage = (86.0..94.0).contains(&t);
+    let daymar = t >= 120.0;
+    let roc = (120.0..150.0).contains(&t);
+    let assis = aux_commandes || roc;
 
-    let mut lieu = if arrive {
+    let mut lieu = if daymar {
+        vec!["Stanton", "Crusader", "Daymar"]
+    } else if arrive {
         vec!["Stanton", "ArcCorp", "Area18"]
     } else if t < 45.0 {
         vec!["Stanton", "Hurston", "Lorville"]
@@ -59,12 +68,14 @@ pub fn trame(t: f64, sequence: u64) -> TelemetryStreamResponse {
     if aux_commandes && (45.0..60.0).contains(&t) {
         lieu.truncate(2);
     }
-    let juridiction = if arrive || t >= 60.0 {
+    let juridiction = if daymar {
+        "Crusader Industries"
+    } else if arrive || t >= 60.0 {
         "ArcCorp"
     } else {
         "Hurston Dynamics"
     };
-    let armistice = !(38.0..97.0).contains(&t);
+    let armistice = !(38.0..97.0).contains(&t) && !daymar;
     let solde = if t >= 100.0 { 1_284_500 } else { 1_250_000 } - if t >= 20.0 { 2_400 } else { 0 };
 
     let suivi = t < 100.0;
@@ -90,7 +101,16 @@ pub fn trame(t: f64, sequence: u64) -> TelemetryStreamResponse {
     let acteur = ActorFrame {
         vitals: Some(ActorVitals {
             health: jauge(if combat { 82.0 } else { 100.0 }, 100.0),
-            oxygen: jauge(if aux_commandes { 100.0 } else { 96.0 }, 100.0),
+            oxygen: jauge(
+                if t >= 150.0 {
+                    100.0 - (t as f32 - 150.0) * 2.0
+                } else if assis {
+                    100.0
+                } else {
+                    96.0
+                },
+                100.0,
+            ),
             hunger: jauge(78.0 - (t as f32) * 0.05, 100.0),
             thirst: jauge(64.0 - (t as f32) * 0.08, 100.0),
             body_temperature: jauge(37.0, 42.0),
@@ -104,25 +124,27 @@ pub fn trame(t: f64, sequence: u64) -> TelemetryStreamResponse {
             intoxication_level: 0,
         }),
         state: Some(ActorState {
-            locomotion: if aux_commandes {
+            locomotion: if assis {
                 ActorLocomotionState::Seated
             } else {
                 ActorLocomotionState::OnFoot
             } as i32,
-            crew_role: if aux_commandes {
+            crew_role: if assis {
                 ActorCrewRole::Pilot as i32
             } else {
                 0
             },
-            seat_name: if aux_commandes {
+            seat_name: if roc {
+                "GRIN_ROC_Seat_Driver_200000000001".into()
+            } else if aux_commandes {
                 "Pilote".into()
             } else {
                 String::new()
             },
             uec_balance: solde,
-            operator_mode: aux_commandes.then_some(if combat {
+            operator_mode: assis.then_some(if combat {
                 ActorOperatorMode::Combat as i32
-            } else if minage {
+            } else if minage || (roc && t >= 128.0) {
                 ActorOperatorMode::Mining as i32
             } else {
                 ActorOperatorMode::Flight as i32
@@ -137,9 +159,15 @@ pub fn trame(t: f64, sequence: u64) -> TelemetryStreamResponse {
             player_name: "Pilote démo".into(),
         }),
         environment: Some(ActorEnvironment {
-            external_temperature: if arrive { 12.0 } else { 31.0 },
+            external_temperature: if daymar {
+                -12.0
+            } else if arrive {
+                12.0
+            } else {
+                31.0
+            },
             ambient_radiation_rate: 0.1,
-            breathable_atmosphere: !aux_commandes,
+            breathable_atmosphere: !aux_commandes && !daymar,
         }),
     };
 
@@ -463,6 +491,19 @@ mod tests {
             4
         );
         assert_eq!(a.vaisseau.as_ref().unwrap().mode_maitre, Some("scm"));
+
+        let a = apercu(135.0);
+        assert_eq!(a.contexte, Some("pilote"));
+        assert_eq!(a.operateur, Some("minage"));
+        assert!(a.vaisseau.is_none(), "le jeu n'envoie pas le ROC");
+        let roc = a.vehicule_sol.unwrap();
+        assert_eq!(roc.nom.as_deref(), Some("Greycat ROC"));
+        assert!(roc.minage && roc.conduite);
+        assert!(
+            apercu(50.0).vehicule_sol.is_none(),
+            "un vaisseau n'est pas au sol"
+        );
+        assert!(apercu(160.0).vehicule_sol.is_none());
 
         let a = apercu(110.0);
         assert_eq!(a.contexte, Some("pied"));

@@ -35,6 +35,8 @@ pub struct Config {
     /// Sticks que l'écran Lancement cache au jeu (`VID_xxxx&PID_xxxx`). None = ceux du profil
     /// Joystick Gremlin.
     pub sticks_caches: Option<Vec<String>>,
+    /// Ne pas estimer le temps restant (oxygène, faim, soif). Dit à l'envers : une config d'avant l'a.
+    pub sans_autonomie: bool,
 }
 
 impl Config {

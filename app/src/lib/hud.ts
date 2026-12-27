@@ -1,5 +1,5 @@
 // HUD posé sur le jeu : quoi afficher. Fonctions pures ; le réglage de la fenêtre est dans hud-fenetre.ts.
-import type { EtatDirect } from '@copilote/domaine';
+import { oxygeneTombe, reserveAir, resteJauge, type EtatDirect } from '@copilote/domaine';
 import type { Guidage } from '@copilote/carte';
 import { etatMinuteur, trierMinuteurs, type Minuteur } from '@copilote/session';
 
@@ -23,6 +23,13 @@ export function lignesHud(minuteurs: Minuteur[], prochainArret: string | null, m
   else if (trajet?.phase === 'portail') lignes.push({ cle: 'Portail', texte: `à traverser vers ${trajet.etape.puis}` });
   else if (prochainArret) lignes.push({ cle: 'Arrêt', texte: prochainArret });
   return lignes;
+}
+
+/** Le temps qu'il reste à respirer, quand l'oxygène tombe ou que la réserve est bientôt vide. Sinon, rien. */
+export function ligneAir(e: Pick<EtatDirect, 'pied' | 'autonomie'>): LigneHud[] {
+  if (oxygeneTombe(e)) return [{ cle: 'Oxygène', texte: `reste ${resteJauge(e.autonomie, 'oxygene')}` }];
+  const r = reserveAir(e.autonomie);
+  return r?.bas && e.autonomie?.oxygeneS == null ? [{ cle: 'Air', texte: `reste ${r.valeur}` }] : [];
 }
 
 /** Après un appui sur le raccourci, le HUD dit qu'il est là, même s'il n'a rien d'autre à montrer. */

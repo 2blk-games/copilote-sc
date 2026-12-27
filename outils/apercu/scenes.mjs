@@ -40,13 +40,13 @@ const base = (maintenant, contratId) => ({
   mission: { titre: 'Livraison : composants médicaux', donneur: 'Covalex Shipping', objectif: 'Livrer 4 caisses à Area18', faits: 1, total: 3, finLe: maintenant + 42 * MIN },
   contrats: contrats(contratId),
   quantum: { etat: 'pret', destination: null, etaS: null, distanceM: null, armement: 1, calibrage: null },
-  vaisseau: vaisseau(), pied: pied(), tenue: TENUE, blessures: [], vol: vol(), alarmes: { ...NOMINAL }, armes: null,
+  vaisseau: vaisseau(), vehiculeSol: null, pied: pied(), autonomie: { oxygeneS: null, faimMin: 160, soifMin: 85, combinaison: null }, tenue: TENUE, blessures: [], vol: vol(), alarmes: { ...NOMINAL }, armes: null,
   actionsDisponibles: true, commerce: null,
 });
 
 export const SCENES = {
   vide: () => ({
-    mode: 'live', contexte: null, operateur: null, menuOuvert: false, pied: null, tenue: null, blessures: [], vol: null, alarmes: null, armes: null, actionsDisponibles: false, commerce: null,
+    mode: 'live', contexte: null, operateur: null, menuOuvert: false, vehiculeSol: null, autonomie: null, pied: null, tenue: null, blessures: [], vol: null, alarmes: null, armes: null, actionsDisponibles: false, commerce: null,
     connexions: { telemetrie: 'connexion', gamelog: 'introuvable' }, versionJeu: null, lieu: null, solde: null, mission: null, contrats: [], quantum: null, vaisseau: null,
   }),
   croisiere: (m, c) => ({ ...base(m, c), vol: vol({ vitesseMs: 912, croisiere: true, altitudeM: 18_400, altitudeRadarM: 17_900, vitesseVerticaleMs: 42 }) }),
@@ -93,6 +93,22 @@ export const SCENES = {
   minage: (m, c) => ({
     ...base(m, c), operateur: 'minage', vaisseau: vaisseau({ nom: 'MISC Prospector', classe: 'MISC_Prospector', constructeur: 'Musashi Industrial and Starflight Concern', boucliers: { niveau: 1, faces: [1] } }),
     lieu: { chemin: ['Stanton', 'Hurston', 'Aberdeen'], juridiction: 'Hurston Dynamics', armistice: false, crimeStat: 0, source: 'telemetrie' }, vol: vol({ vitesseMs: 3, altitudeM: 240, altitudeRadarM: 34 }),
+  }),
+  // Au volant d'un ROC, comme le jeu le montre : aucun bloc véhicule, seulement le siège.
+  roc: (m, c) => ({
+    ...base(m, c), operateur: 'minage', vaisseau: null, vol: null, alarmes: null, quantum: null,
+    vehiculeSol: { nom: 'Greycat ROC', classe: 'GRIN_ROC', role: 'Exploitation minière légère', minage: true, conduite: true, siege: 'GRIN_ROC_Seat_Driver' },
+    pied: pied({ oxygene: 1, exterieurC: -12, respirable: false }), autonomie: { oxygeneS: null, faimMin: 160, soifMin: 85, combinaison: { depuisMin: 7, resteMin: 5 } },
+    lieu: { chemin: ['Stanton', 'Crusader', 'Daymar'], juridiction: 'Crusader Industries', armistice: false, crimeStat: 0, source: 'telemetrie' },
+  }),
+  ursa: (m, c) => ({
+    ...SCENES.roc(m, c), operateur: 'vol', vehiculeSol: { nom: 'RSI Ursa', classe: null, role: null, minage: false, conduite: true, siege: 'RSI_Ursa_Rover_SCItem_Seat_Pilot' },
+    autonomie: { oxygeneS: null, faimMin: 160, soifMin: 85, combinaison: { depuisMin: 7, resteMin: null } },
+  }),
+  // Dehors, réserve finie : l'oxygène du sang tombe.
+  asphyxie: (m, c) => ({
+    ...SCENES.roc(m, c), contexte: 'pied', operateur: null, vehiculeSol: null, pied: pied({ oxygene: 0.62, poulsBpm: 126, exterieurC: -12, respirable: false }),
+    autonomie: { oxygeneS: 40, faimMin: 160, soifMin: 22, combinaison: { depuisMin: 12, resteMin: null } },
   }),
   // « Très affamé » de Wikelo, tel que le jeu l'annonce : à la première étape, un objet déjà acheté.
   wikelo: (m, c) => ({

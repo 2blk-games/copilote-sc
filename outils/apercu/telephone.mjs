@@ -23,6 +23,8 @@ const ROCHE = { verdict: 'cassable', titre: 'Cassable', conseil: '', gaz: 0.62, 
   lasers: [{ nom: 'Arbor MH2', gaz: 0.62, choisi: true }, { nom: 'Arbor MH2', gaz: 0.62, choisi: false }, { nom: 'Helix II', gaz: 0.48, choisi: false }] };
 // La tenue de la scène, telle que l'app la résume (app/src/lib/telephone.svelte.ts).
 const TENUE = { plage: { min: -31, max: 61 }, arret: [0.2, 0.3], radiation: { capacite: 26000, dissipation: 145.8 }, alerte: null };
+// Les gemmes de Daymar au ROC, telles que l'app les résume (app/src/lib/recolte-sol.ts).
+const RECOLTE = { astre: 'Daymar', gemmes: [{ nom: 'Feynmaline', part: 0.4, prix: 402000, ou: 'Area18' }, { nom: 'Beradom', part: 0.48, prix: 268000, ou: 'Area18' }, { nom: 'Glacosite', part: 0.12, prix: 181000, ou: 'Area18' }] };
 const FROID = { ton: 'attention', origine: 'mesure', genre: 'froid', court: 'trop froid pour ta tenue', titre: 'Trop froid pour ta tenue', texte: '' };
 const tmp = mkdtempSync(join(tmpdir(), 'vitrine-'));
 const fichiers = ['scene', 'carnet', 'actions'].map((n) => join(tmp, `${n}.json`));
@@ -37,7 +39,7 @@ const FAVORIS = ['v_lights', 'v_toggle_landing_system', 'v_flightready', 'v_togg
 const FICHES = [{ missionId: 'w1', titre: 'Très faim', etapes: [{ texte: 'Réunir ce que la mission demande', encours: true }, { texte: "Tout livrer dans l'un des 3 lieux", encours: false }],
   demandes: [{ texte: 'Smoothie aux fruits rouges', etat: 'a_trouver', ou: 'Boutique Area18, Area18' }, { texte: 'Glace légère d’Ermer Family Farms', etat: 'reuni', ou: null }], objectifs: [] }];
 const poserCarnet = (nom, plus) => {
-  writeFileSync(`${fichiers[1]}.neuf`, JSON.stringify({ minuteurs: carnet(Date.now()).minuteurs, favoris: FAVORIS, roche: ROCHE, fiches: FICHES, tenue: { ...TENUE, alerte: nom === 'froid' ? FROID : null }, ...plus }));
+  writeFileSync(`${fichiers[1]}.neuf`, JSON.stringify({ minuteurs: carnet(Date.now()).minuteurs, favoris: FAVORIS, roche: ROCHE, fiches: FICHES, tenue: { ...TENUE, alerte: nom === 'froid' ? FROID : null }, recolte: nom === 'roc' ? RECOLTE : null, ...plus }));
   renameSync(`${fichiers[1]}.neuf`, fichiers[1]);
 };
 poserScene('croisiere');
@@ -126,7 +128,7 @@ verifier(await page.getByRole('button', { name: /écran peut s'éteindre/ }).cou
 await page.evaluate(() => document.exitFullscreen());
 
 const VUES = [['vol', 'croisiere', 'Vol'], ['trajet', 'croisiere', 'Vol'], ['combat', 'combat', 'Combat'], ['missile', 'missile', 'Combat'], ['saut', 'quantum', 'Vol'], ['pose', 'pose', 'Vol'], ['pied', 'pied', 'À pied'], ['froid', 'froid', 'À pied'], ['ferme', 'vide', 'Vol'],
-  ['minage', 'minage', 'Minage'], ['cargaison', 'cargaison', 'Cargaison'], ['menu', 'croisiere', null],
+  ['minage', 'minage', 'Minage'], ['roc', 'roc', 'Minage'], ['roc-vol', 'roc', 'Vol'], ['ursa', 'ursa', 'Vol'], ['asphyxie', 'asphyxie', 'À pied'], ['cargaison', 'cargaison', 'Cargaison'], ['menu', 'croisiere', null],
   ['actions', 'croisiere', 'Actions'], ['mission', 'croisiere', 'Mission'], ['fiche', 'wikelo', 'Mission'], ['minuteurs', 'croisiere', 'Minuteurs']];
 for (const [t, taille] of Object.entries(TAILLES)) {
   await page.setViewportSize(taille);

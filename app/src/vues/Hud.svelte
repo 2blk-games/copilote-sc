@@ -16,7 +16,7 @@
   import { lectureGuidage } from '../lib/guidage.svelte';
   import { chargerMonde, dangersDeRoute, entraide, ligneRepere, repereGuide, retourVers } from '../lib/entraide.svelte';
   import { titreRepere } from '@copilote/entraide';
-  import { confirmationHud, hudVisible, lignesHud, suiviAlertes } from '../lib/hud';
+  import { confirmationHud, hudVisible, ligneAir, lignesHud, suiviAlertes } from '../lib/hud';
 
   chargerTenue();
   const suivre = suiviAlertes(ALERTES_HUD);
@@ -37,7 +37,7 @@
   $effect(() => { if (entraide.guide || entraide.reperes.some((r) => r.type === 'danger')) chargerMonde().catch(() => {}); });
   const repere = $derived.by(() => { const r = repereGuide(); return ligneRepere(r, r && retourVers(r), entraide.dernier?.le ?? 0, horloge.maintenant); });
   const danger = $derived(dangersDeRoute()[0] ?? null);
-  const lignes = $derived([...(parole ? [parole] : []), ...(danger ? [{ cle: 'Danger', texte: `${titreRepere(danger)} signalé sur ta route` }] : []), ...(repere ? [repere] : []), ...lignesHud(carnet.minuteurs, arret, horloge.maintenant, lectureGuidage())]);
+  const lignes = $derived([...(parole ? [parole] : []), ...ligneAir(etat), ...(danger ? [{ cle: 'Danger', texte: `${titreRepere(danger)} signalé sur ta route` }] : []), ...(repere ? [repere] : []), ...lignesHud(carnet.minuteurs, arret, horloge.maintenant, lectureGuidage())]);
   const enVoyage = $derived(etat.quantum?.etat === 'voyage' && etat.quantum.etaS != null);
   const confirmation = $derived(confirmationHud(reglages.hud.confirmeLe, nomRaccourci(toucheRaccourci('hud', reglages.raccourcis)), horloge.maintenant));
   const quelqueChose = $derived(!!alerte || enVoyage || !!etat.mission || !!etat.lieu?.juridiction || !!etat.lieu?.armistice || lignes.length > 0);

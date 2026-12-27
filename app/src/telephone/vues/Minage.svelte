@@ -3,6 +3,8 @@
   // l'équipement et lit le panneau de scan à l'écran.
   import { formatDistance, formatNombre } from '@copilote/ui';
   import { etat } from '../../lib/etat.svelte';
+  import { vehiculeMuet } from '../../lib/vehicule-sol';
+  import AuVolant from '../AuVolant.svelte';
   import { carnet } from '../liaison.svelte';
 
   const r = $derived(carnet.roche);
@@ -11,8 +13,27 @@
   const pc = (x: number) => Math.round(x * 100);
   const fois = (x: number) => (x > 9 ? 'plus de 9 fois' : `${x.toLocaleString('fr-FR', { maximumFractionDigits: 1 })} fois`);
   const vol = $derived(etat.vol);
+  // Au ROC, le calculateur des lasers de vaisseau ne sert à rien : les gemmes de l'astre prennent sa place.
+  const g = $derived(carnet.recolte);
 </script>
 
+{#if etat.vehiculeSol?.minage}
+<div class={['t-vue', 'roc', { muet: vehiculeMuet(etat) }]}>
+  <section class="t-bloc gemmes">
+    <h2 class="t-titre">À ramasser ici{#if g}<em>{g.astre}</em>{/if}</h2>
+    {#if g}
+      <ul>
+        {#each g.gemmes as x (x.nom)}
+          <li><span>{x.nom}<small>{Math.round(x.part * 100)} % ici{x.ou ? `, à vendre à ${x.ou}` : ''}</small></span><b>{x.prix != null ? formatNombre(x.prix) : '?'}<small>aUEC par SCU</small></b></li>
+        {/each}
+      </ul>
+    {:else}
+      <p>Les gemmes de ta planète ou de ta lune s'affichent ici dès que le PC sait où tu es.</p>
+    {/if}
+  </section>
+  <AuVolant />
+</div>
+{:else}
 <div class="t-vue minage">
   <section class={['t-bloc', 'verdict', ton]} aria-live="polite">
     {#if vide}
@@ -49,6 +70,7 @@
     </section>
   {/if}
 </div>
+{/if}
 
 <style>
   .minage { grid-template-rows: minmax(0, 1.2fr) minmax(0, 1fr); grid-auto-rows: auto; }
@@ -70,8 +92,17 @@
   ul { list-style: none; margin: 0.4rem 0 0; padding: 0; display: grid; gap: 0.4rem; }
   li { display: flex; justify-content: space-between; gap: 0.8rem; font-size: 1.15rem; }
   li b { color: var(--c-texte-fort); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .gemmes { display: flex; flex-direction: column; overflow: hidden; }
+  .gemmes ul { flex: 1; align-content: space-evenly; }
+  .gemmes li { align-items: center; font-size: 1.5rem; }
+  .gemmes small { display: block; font-size: 0.95rem; font-weight: 400; color: var(--c-texte-doux); }
+  .gemmes li b { text-align: right; }
+  em { margin-left: 0.7rem; font-style: normal; color: var(--c-accent); }
   .eteint { opacity: 0.55; }
+  .roc.muet { grid-template-rows: minmax(0, 1.3fr) auto minmax(0, 1fr); }
   @media (orientation: landscape) {
+    .roc.muet { grid-template: auto minmax(0, 1fr) / minmax(0, 1.3fr) minmax(0, 1fr); }
+    .roc .gemmes { grid-row: 1 / -1; }
     .minage { grid-template: minmax(0, 1fr) auto / minmax(0, 1.4fr) minmax(0, 1fr); }
     .verdict { grid-row: 1 / -1; }
     .roche:last-child { grid-row: 1 / -1; }

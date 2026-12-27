@@ -30,6 +30,7 @@ const GENRES: Record<string, { nom: string; ton: TonJournal }> = {
   armistice: { nom: 'Armistice', ton: 'ok' },
   espace_surveille: { nom: 'Espace surveillé', ton: 'neutre' },
   vaisseau_quitte: { nom: 'Commandes quittées', ton: 'neutre' },
+  vehicule_sol: { nom: 'Véhicule au sol', ton: 'accent' },
   blessure: { nom: 'Blessure', ton: 'attention' },
   soin_lit: { nom: 'Soin au lit médical', ton: 'ok' },
   mort: { nom: 'Mort', ton: 'danger' },
@@ -95,6 +96,8 @@ export function detailJournal(e: Pick<EvenementJournal, 'genre' | 'donnees'>, no
       return morceaux(typeof d.article === 'string' && `${typeof d.quantite === 'number' && d.quantite > 1 ? `${formatNombre(d.quantite)} × ` : ''}${nommer(d.article)}`, aUEC(d.prix));
     case 'blessure':
       return morceaux((NOMS_PARTIES as Record<string, string>)[String(d.partie)], d.gravite === 0 ? 'guérie' : (NOMS_GRAVITES as Record<number, string>)[Number(d.gravite)]);
+    case 'vehicule_sol':
+      return typeof d.nom === 'string' ? d.nom : morceaux('non reconnu', typeof d.siege === 'string' && lisible(d.siege));
     case 'soin_lit':
       return morceaux(...(Array.isArray(d.parties) ? d.parties : []).map((p) => (NOMS_PARTIES as Record<string, string>)[String(p)]));
     case 'saut_quantique':
