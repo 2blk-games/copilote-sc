@@ -54,6 +54,7 @@ const TOURNEE = [
   ...['eteint', 'code', 'secours', 'bloque', 'relie'].map((telephone) => ['#/parametres/telephone', 'vide', { telephone }]),
   ['#/session/journal', 'vide'], ['#/parametres/visage', 'vide'], ['#/parametres/visage', 'croisiere'], ['#/parametres/visage', 'vide', { clic: ['Corriger', 'Allumer la webcam'] }], ['#/parametres/traduction', 'vide'], ['#/parametres/traduction', 'croisiere'],
   ...['coupee', 'annonces', 'telechargement', 'prete'].map((voix) => ['#/parametres/voix', 'croisiere', { voix, clic: voix === 'telechargement' ? ['css=.offre button'] : voix === 'prete' ? ['Tiens et parle', 'css=details:first-of-type summary'] : [] }]), ['#/parametres/voix', 'croisiere', { voix: 'prete', phrase: 'Coupe les moteurs.', clic: ['Tiens et parle'] }],
+  ['#/parametres/bugs', 'pied'], ['#/carte', 'combat', { texte: 'beautiful glen', clic: ['css=.resultats li button', 'Tracer le trajet'] }],
   ...['installe', 'casse', 'fini'].map((controle) => ['#/parametres/controle', 'vide', { controle }]),
   ...Object.keys(VUES_GRAPHISMES).flatMap((v) => [[`#/graphismes/${v}`, 'croisiere'], [`#/graphismes/${v}`, 'vide', { pc: 'inconnu' }]]), ['#/graphismes/outils', 'vide', { pc: 'reshade' }],
   ['#/commandes', 'croisiere', { clic: ['Gauche', 'css=[data-commande="gachette"] .titre'] }],
@@ -143,6 +144,9 @@ async function capturer({ route, scene, taille, sortie, ...plus }) {
     const entetes = { 'access-control-allow-origin': '*' };
     if (u.hostname === 'api.uexcorp.uk' && !p['sans-uex']) return r.fulfill({ json: { status: 'ok', data: uex(u.pathname.replace(/^\/2\.0\//, ''), RACINE) }, headers: entetes });
     if (u.hostname === 'api.star-citizen.wiki') return r.fulfill({ json: { data: [], meta: { last_page: 1 } }, headers: entetes });
+    // La liste des bugs connus, relue en ligne : celle du dépôt.
+    const paquet = u.hostname === 'raw.githubusercontent.com' && u.pathname.match(/\/(donnees\/patchs\/[\d.]+\/bugs-connus\.json)$/)?.[1];
+    if (paquet) return r.fulfill({ json: JSON.parse(readFileSync(join(RACINE, paquet), 'utf8')), headers: entetes });
     return r.abort();
   });
   await page.addInitScript(poserFauxTauri, { ...reponses(RACINE, scene, { maj: p.maj, assistant: p.assistant, sansModele: p['sans-modele'], tenue: !!o.tenue, vaisseau: !!o.vaisseau, sansCommandes: p['sans-commandes'], ia: p.ia, foip: p.foip, setup: p.setup, outils: p.outils, telephone: p.telephone, touchePrise: p['touche-prise'], controle: p.controle, pc: p.pc, voix: p.voix, phrase: p.phrase, session: p.session, entraide: p.entraide, trajet: p.trajet, hud: p.hud, modeleStick: !!o['modele-stick'] }), vaisseau: !!o.vaisseau, etiquette: module === 'hud' ? 'hud' : aPart ? `f-${module}` : 'principale' });

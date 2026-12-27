@@ -5,11 +5,13 @@
   import { formatJour } from '@copilote/ui';
   import { bulle, listeBugs, masquerBug, paradeDe } from '../lib/bugs.svelte';
   import { controle } from '../lib/controle.svelte';
+  import { nav } from '../lib/navigation.svelte';
   import { majTrouvee, version } from '../lib/version.svelte';
 
   // Une seule bulle à la fois dans ce coin : celles du Copilote et du contrôle passent devant.
   const occupee = $derived((!!majTrouvee() && !version.bulleFermee) || !!controle.annonce);
-  const b = $derived(occupee ? null : bulle.bug);
+  // Sur la Carte, le message du trajet dit déjà la même chose.
+  const b = $derived(occupee || (nav.module === 'carte' && bulle.bug?.id === 'route-etoile') ? null : bulle.bug);
 </script>
 
 {#if b}

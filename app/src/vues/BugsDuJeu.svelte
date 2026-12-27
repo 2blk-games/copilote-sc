@@ -21,7 +21,7 @@
 <section class="tete c-plaque">
   <div class="phrase">
     <p>{p.bugs.filter((b) => !b.corrige_le).length} bugs que CIG reconnaît dans le jeu {p.version_jeu}, avec la parade quand il y en a une. L'app te prévient au moment où l'un d'eux te concerne.</p>
-    <p class="c-legende" role="status">Page de CIG du {formatJour(p.page_du)}, relue le {formatJour(p.lu_le)}. {relecture.etat === 'encours' ? 'Lecture de la dernière liste…' : relecture.etat === 'erreur' ? "La liste en ligne n'a pas répondu : celle-ci reste valable." : ''}</p>
+    <p class="c-legende" role="status">Relue le {formatJour(p.lu_le)} sur la page de CIG du {formatJour(p.page_du)} {relecture.etat === 'encours' ? 'Lecture de la dernière liste…' : relecture.etat === 'erreur' ? "La liste en ligne n'a pas répondu : celle-ci reste valable." : ''}</p>
     <div class="gestes">
       <button type="button" class="petit" onclick={() => openUrl(p.url)}>Ouvrir la page de CIG</button>
       <button type="button" class="petit" disabled={relecture.etat === 'encours'} onclick={() => relireListe(true)}>Relire la liste</button>

@@ -138,7 +138,8 @@ export function suivreBugs() {
       const ids = actuels.split(' ').filter(Boolean);
       // Une route corrigée puis refaite de travers mérite un nouveau mot ; un vaisseau ou un lieu, non.
       if (!ids.includes('route-etoile')) dits.delete('route-etoile');
-      if (bulle.bug?.id === 'route-etoile' && !ids.includes('route-etoile')) bulle.bug = null;
+      // Parti d'ici, descendu du vaisseau, mission rendue : l'avertissement n'a plus lieu d'être.
+      if (enPartie && bulle.bug && !ids.includes(bulle.bug.id)) bulle.bug = null;
       const nouveaux = ids.filter((id) => !dits.has(id));
       if (!nouveaux.length) return;
       nouveaux.forEach((id) => dits.add(id));

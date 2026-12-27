@@ -358,7 +358,7 @@ Le tableau de bord a un onglet « Session » avec les panneaux `minuteurs` et `t
 
 Les saisies (minuteurs, contrats, équipage, dépôts, notes, objectif, liste) sont un carnet gardé dans le stockage local de la vue web (`copilote.session.v1`), comme les préférences d'affichage : ce ne sont pas des faits de jeu, elles n'entrent pas dans le journal d'événements. Écarté faute de valeurs vérifiées en 5.0 : le journal de combat (lignes du Game.log non revues en 5.0).
 
-**Hangars exécutifs de Pyro (27 décembre 2026).** Le cycle (`hangars-executifs.json`) vient de relevés de la communauté, confiance moyenne : le jeu ne l'annonce nulle part. L'écran le dit, montre les prochaines ouvertures dans l'heure du joueur, et se recale quand il indique les lampes qu'il voit. Le suivi et ses alertes sont éteints d'origine.
+**Hangars exécutifs de Pyro (27 décembre 2026).** Le cycle (`hangars-executifs.json`) vient de relevés de la communauté, confiance moyenne : le jeu ne l'annonce nulle part. L'écran le dit, montre les prochaines ouvertures dans l'heure du joueur, et se recale quand il indique les lampes qu'il voit. Ses alertes sont éteintes d'origine.
 
 ### Radar de minage (27 décembre 2026)
 

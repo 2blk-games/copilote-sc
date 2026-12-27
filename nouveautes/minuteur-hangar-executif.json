@@ -3,7 +3,7 @@
   "titre": "Minuteur des hangars exécutifs de Pyro",
   "resume": "Le cycle des hangars exécutifs avec les prochaines ouvertures à ton heure. Il est estimé d'après la communauté et se recale sur les lampes que tu vois.",
   "etapes": [
-    "Ouvre Session › Minuteurs et active les hangars exécutifs.",
+    "Ouvre Session › Minuteurs : sous « En cours », lis la prochaine ouverture, puis clique sur « Me prévenir ».",
     "En jeu, va au hangar, compte les lampes vertes et indique-les dans l'app : l'heure doit se corriger.",
     "Reviens une heure plus tard : le nombre de lampes prévu doit être le bon."
   ],
