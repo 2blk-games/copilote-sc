@@ -262,6 +262,10 @@ export const api = {
   /** Raccourcis clavier qui marchent pendant le jeu : remplace tout, rend ceux que Windows a refusés. */
   reglerRaccourcis: (raccourcis: { id: string; touche: string }[]) =>
     invoke<{ id: string; raison: 'prise' | 'refusee' }[]>('regler_raccourcis', { raccourcis }),
+  /** Boutons de sticks lus pendant le jeu : remplace tout. `capture` : l'app attend celui que le joueur va presser. */
+  reglerBoutons: (boutons: { id: string; bouton: string; geste: 'court' | 'long' | 'tenu' }[], capture: boolean) => invoke<void>('regler_boutons', { boutons, capture }),
+  /** Pose le Copilote sur le jeu, qui garde le clavier. */
+  poserSurLeJeu: () => invoke<void>('poser_sur_le_jeu'),
   /** Rend le clavier à la fenêtre d'avant le raccourci (le jeu), sinon réduit l'app. */
   revenirAuJeu: () => invoke<void>('revenir_au_jeu'),
   etatCommandes: () => invoke<EtatCommandes>('etat_commandes'),

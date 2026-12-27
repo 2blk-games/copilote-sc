@@ -17,7 +17,7 @@ use crate::moteur::Partage;
 
 /// Le raccourci qui ne change que le HUD : il ne met pas l'app devant.
 const HUD: &str = "hud";
-const PRINCIPALE: &str = "principale";
+pub const PRINCIPALE: &str = "principale";
 
 #[derive(Deserialize)]
 pub struct Raccourci {
@@ -50,6 +50,8 @@ const MEME_APPUI: Duration = Duration::from_millis(250);
 const RYTHME: Duration = Duration::from_millis(15);
 /// L'app est posée par-dessus le jeu sans avoir le clavier (Windows l'a refusé).
 static POSEE: AtomicBool = AtomicBool::new(false);
+/// Elle l'est exprès : un bouton de stick l'a posée en laissant le clavier au jeu (`boutons.rs`).
+static EXPRES: AtomicBool = AtomicBool::new(false);
 
 /// La fenêtre qui avait le clavier quand un raccourci a mis l'app devant : le jeu, en partie.
 static AVANT: Mutex<Option<isize>> = Mutex::new(None);
@@ -140,7 +142,7 @@ fn deja_traite(dernier: &mut Option<(String, Instant)>, id: &str, maintenant: In
 }
 
 /// La poignée Windows de la fenêtre. Ailleurs, 0.
-fn poignee(f: &WebviewWindow) -> isize {
+pub fn poignee(f: &WebviewWindow) -> isize {
     #[cfg(windows)]
     return f.hwnd().map_or(0, |h| h.0 as isize);
     #[cfg(not(windows))]
@@ -170,10 +172,12 @@ fn appui(app: &AppHandle, id: &str, par: &str) {
     };
     let h = poignee(&f);
     let avant = fenetres::celle_de_devant();
-    let devant = avant == Some(h) || POSEE.load(Ordering::Relaxed);
+    // Posée par un stick, elle n'a pas le clavier : un raccourci du clavier vient le demander.
+    let devant = est_devant(h) && !(id != HUD && EXPRES.load(Ordering::Relaxed));
     let mut clavier = None;
     if id != HUD && !devant {
         *AVANT.lock().unwrap() = avant;
+        EXPRES.store(false, Ordering::Relaxed);
         let _ = f.unminimize();
         let _ = f.show();
         let obtenu = fenetres::mettre_devant(h);
@@ -191,9 +195,26 @@ fn appui(app: &AppHandle, id: &str, par: &str) {
     );
 }
 
+/// L'app est devant avec le clavier, ou posée par-dessus tout sans lui.
+pub fn est_devant(h: isize) -> bool {
+    POSEE.load(Ordering::Relaxed) || fenetres::celle_de_devant() == Some(h)
+}
+
+/// Pose la fenêtre principale sur le jeu sans lui prendre le clavier. Sans effet si elle est devant.
+pub fn poser(f: &WebviewWindow) {
+    let h = poignee(f);
+    if est_devant(h) {
+        return;
+    }
+    *AVANT.lock().unwrap() = fenetres::celle_de_devant();
+    fenetres::poser(h);
+    EXPRES.store(true, Ordering::Relaxed);
+    POSEE.store(true, Ordering::Relaxed);
+}
+
 /// Note l'appui au journal : si un raccourci ne marche pas, on saura s'il est arrivé et par où.
 /// `clavier` : l'app a obtenu le clavier en passant devant ; absent si elle n'avait pas à y passer.
-fn noter(app: &AppHandle, id: &str, par: &str, devant: bool, clavier: Option<bool>) {
+pub fn noter(app: &AppHandle, id: &str, par: &str, devant: bool, clavier: Option<bool>) {
     let p = Arc::clone(&app.state::<Arc<Partage>>());
     let ts_ms = chrono::Utc::now().timestamp_millis();
     let donnees =
@@ -213,6 +234,7 @@ fn noter(app: &AppHandle, id: &str, par: &str, devant: bool, clavier: Option<boo
 
 /// L'app a reçu le clavier (clic du joueur) : elle n'a plus besoin d'être par-dessus tout.
 pub fn clavier_recu(f: &tauri::Window) {
+    EXPRES.store(false, Ordering::Relaxed);
     if POSEE.swap(false, Ordering::Relaxed) {
         if let Some(f) = f.app_handle().get_webview_window(PRINCIPALE) {
             fenetres::mettre_devant(poignee(&f));
@@ -227,6 +249,7 @@ pub fn revenir_au_jeu(app: AppHandle) -> Result<(), String> {
         return Ok(());
     };
     POSEE.store(false, Ordering::Relaxed);
+    EXPRES.store(false, Ordering::Relaxed);
     let avant = AVANT.lock().unwrap().take();
     if avant.is_some_and(|a| fenetres::rendre(a, poignee(&f))) {
         return Ok(());

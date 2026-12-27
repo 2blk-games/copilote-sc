@@ -5,6 +5,7 @@
   import { chercher } from '@copilote/commandes';
   import { Icone } from '@copilote/ui';
   import { ecran, paquet } from './etat.svelte';
+  import { duCopilote } from './copilote';
 
   const sel = $derived(ecran.selection!);
   const c = $derived<Controle>(SOLR2.find((x) => x.id === sel.controle)!);
@@ -68,6 +69,7 @@
             {:else if x.fonction?.souris}
               <p class="fonction">Joystick Gremlin : bouge la souris (vue libre), le jeu ne voit pas d'axe de joystick ici.</p>
             {/if}
+            {#each duCopilote(x.emissions) as b (b.id)}<p class="fonction">Copilote : {b.nom}{b.geste === 'long' ? ' (tenir)' : ''}. Se change dans Paramètres.</p>{/each}
             {#each x.affectations as a, i (i)}
               <div class={['action', { change: ecran.changees.has(`${a.liaison.carte}/${a.liaison.action}`) }]}>
                 <div class="texte">
@@ -78,7 +80,7 @@
                 <button type="button" class="petit" onclick={() => ecran.ajouter({ type: 'retirer', carte: a.liaison.carte, action: a.liaison.action })}>Retirer</button>
               </div>
             {:else}
-              {#if !x.fonction?.modes.length && !x.fonction?.souris}<p class="c-vide">Rien dessus.</p>{/if}
+              {#if !x.fonction?.modes.length && !x.fonction?.souris && !duCopilote(x.emissions).length}<p class="c-vide">Rien dessus.</p>{/if}
             {/each}
             {const entree = $derived(x.emissions.find((e) => !e.macro)?.entree)}
             {#if entree}

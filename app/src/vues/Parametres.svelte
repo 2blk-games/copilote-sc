@@ -13,6 +13,7 @@
   import ReglagesIa from '../composants/ReglagesIa.svelte';
   import { Onglets } from '@copilote/ui';
   import RaccourcisJeu from '../composants/RaccourcisJeu.svelte';
+  import BoutonsSticks from '../composants/BoutonsSticks.svelte';
   import { disponible, nav } from '../lib/navigation.svelte';
   import Traduction from './Traduction.svelte';
   import SuiviVisage from './SuiviVisage.svelte';
@@ -229,6 +230,7 @@
   <p class="doux">Rien n'est injecté dans le jeu : c'est une fenêtre de Windows comme une autre. Si tu ne la vois pas en « Plein écran », passe le jeu en « Fenêtré sans bordure » dans ses options graphiques.</p>
 </section>
 <RaccourcisJeu />
+<BoutonsSticks />
 {/if}
 
 

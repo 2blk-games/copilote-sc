@@ -33,6 +33,8 @@ function commandes(racine) {
       if (quoi) { poser(dev, vjoy, 'Modifier', 'button', n, n + 50); energie(n, quoi, 'increase'); energie(n, quoi, 'max'); energie(n + 50, quoi, 'decrease'); continue; }
       if (dev === 'bbbb' && n === 40) { lier({ carte: 'spaceship_power', id: 'v_engineering_assignment_reset' }, 'js2_button40'); continue; }
       if (n % 7 !== 0) lier(file[k++], `js${vjoy}_button${n}`);
+      // Laissés libres par le jeu : les pages du Copilote (app/src/lib/boutons.ts).
+      if (dev === 'bbbb' && n >= 9 && n <= 17) { poser(dev, vjoy, 'Modifier', 'button', n, n + 50); continue; }
       if (n % 3 === 0) { poser(dev, vjoy, 'Modifier', 'button', n, n + 50); lier(file[k++], `js${vjoy}_button${n + 50}`); }
     }
     for (const n of [1, 2, 3, 4, 5, 6]) poser(dev, vjoy, 'SCM Mode', 'axis', n, n);
@@ -193,7 +195,7 @@ export function reponses(racine, scene, options = {}) {
       derniers_evenements: vide ? [] : journal,
       stats_journal: vide ? { total: 0, parGenre: [], fichier: 'C:\\Users\\joueur\\AppData\\Local\\CopiloteSC\\journal.sqlite' } : { total: 18_432, parGenre, fichier: 'C:\\Users\\joueur\\AppData\\Local\\CopiloteSC\\journal.sqlite' },
       importer_historique: { fichiers: 12, evenements: 3480 },
-      lire_scan: null, regler_hud: null, regler_raccourcis: options.touchePrise ? [{ id: 'hud', raison: 'prise' }] : [], revenir_au_jeu: null, ...assistantIa(options.ia ?? 'sans'),
+      lire_scan: null, regler_hud: null, regler_raccourcis: options.touchePrise ? [{ id: 'hud', raison: 'prise' }] : [], revenir_au_jeu: null, regler_boutons: null, poser_sur_le_jeu: null, 'plugin:event|emit_to': null, ...assistantIa(options.ia ?? 'sans'),
       hologrammes_index: options.sansModele ? null : { version_jeu: '5.0.0', tenues: options.tenue ? [{ cle: CLE_TENUE, fichier: 'tenue-apercu.glb', rendu: 2 }] : [], vaisseaux: { rsi_hermes: { nom: 'RSI Hermes', fichier: 'rsi_hermes.glb', genre: 'vaisseau', rendu: 2 }, misc_prospector: { nom: 'MISC Prospector', fichier: 'misc_prospector.glb', genre: 'vaisseau' } } },
       generer_hologramme: null,
       modele_stick_present: !!options.modeleStick, telecharger_modele_stick: null,

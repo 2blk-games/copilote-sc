@@ -16,9 +16,8 @@
   import { reglages, enregistrer, estMasque, basculerMasque } from '../lib/reglages.svelte';
   import type { Snippet } from 'svelte';
 
-  let { outils, avis, marque = false }: { outils?: Snippet; avis?: Snippet; marque?: boolean } = $props();
+  let { outils, avis, marque = false, actif = $bindable('general') }: { outils?: Snippet; avis?: Snippet; marque?: boolean; actif?: string } = $props();
 
-  let actif = $state('general');
   let arranger = $state(false);
   let derniereCible: string | null = null;
   let raison = $state<string | null>(null);

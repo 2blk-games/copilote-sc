@@ -311,6 +311,15 @@ Première version de la fenêtre HUD décrite plus haut : `app/src-tauri/src/hud
 - **En jeu** : Star Citizen coupe les raccourcis de Windows tant qu'il a le clavier. La crate `raccourcis` lit donc aussi l'état des touches choisies, et d'elles seules, et chaque appui est noté au journal (genre `raccourci`).
 - **Limites** : le jeu reçoit aussi la touche, d'où des touches qu'il n'utilise pas. Lecture et passage devant vérifiés sous Windows avec un faux jeu (CI), à confirmer dans Star Citizen.
 
+### Pages sur les boutons des sticks (27 décembre 2026, ADR 0031)
+
+- **Demande de Nate** : ouvrir Trading, Minage et les autres pages depuis les boutons inutilisés de ses deux SOL-R 2.
+- **Onze raccourcis**, réglables dans Paramètres en pressant le bouton : HUD (appui bref) et Copilote devant le jeu (appui long) sur le même bouton, Trading, Minage, Hangar, Plans, Missions, Carte, page suivante, page précédente, page du moment. Un interrupteur coupe toute lecture. Un douzième, « Parler au Copilote », est prêt pour la voix : l'app émet `bouton-tenu` { id, bas }.
+- **Boutons d'origine** : posés seulement si le profil Joystick Gremlin du joueur les émet et que son jeu ne s'en sert pas. Ni ce profil ni les commandes du jeu ne sont modifiés.
+- **Code** : crate `raccourcis`, `manettes.rs` (appui bref, long, tenu ; pur) et `manettes_windows.rs` (Raw Input) ; `app/src-tauri/src/boutons.rs` ; `app/src/lib/boutons.ts` (liste, conflits, effet d'un appui ; pur) et `boutons.svelte.ts` ; `BoutonStick.svelte` (un réglage, réutilisable) et `BoutonsSticks.svelte`. Les choix sont dans `reglages.boutons`. L'écran Commandes montre « Copilote : Trading » sur le bouton.
+- **En jeu** : la page se pose sur le jeu sans lui prendre le clavier ; le même bouton la referme. Si la fenêtre du 2e écran est ouverte, elle change d'écran et le jeu n'est pas couvert (Trading, Minage, Carte, tableau de bord). Chaque appui est noté au journal (genre `raccourci`, par `stick`).
+- **Limites** : Windows n'accepte qu'un abonné Raw Input aux manettes par programme, donc une seule lecture pour toute l'app. À confirmer dans Star Citizen : la lecture quand le jeu est devant, et le pilotage qui continue sous la page.
+
 ### Écran Session (23 décembre 2026)
 
 Un écran pour ce qui entoure la partie, quel que soit le métier : `packages/session` (calculs, TypeScript pur) et `app/src/vues/Session.svelte` avec ses six vues dans `app/src/session/`.

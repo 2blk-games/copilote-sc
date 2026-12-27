@@ -1,7 +1,7 @@
 // Où le joueur a posé une action du jeu : sa commande sur les sticks, sinon sa touche du clavier.
 // Sert aux actions que le jeu n'ouvre pas aux apps (priorités d'énergie, leurres) : l'app ne peut
 // pas les envoyer, elle dit donc sur quoi appuyer. Fonctions pures.
-import { controle, decouper, estVide, lireEntree, nomSource, partie, type ActionJeu, type Liaison, type Montage } from '@copilote/commandes';
+import { controle, decouper, estVide, lireEntree, nomSource, partie, type ActionJeu, type Liaison, type Montage, type Source } from '@copilote/commandes';
 
 export interface Touche {
   /** Ce qu'il faut tenir en même temps : « Modificateur » (couche Joystick Gremlin), « Alt gauche ». */
@@ -38,6 +38,16 @@ function tenir(montage: Montage, couche: string): string | null {
   return null;
 }
 
+/** Une commande des sticks, avec ce qu'il faut tenir pour la couche où elle sert. */
+export function deSource(s: Source, montage: Montage): Touche {
+  const c = controle(s.controle);
+  const place = `${c?.nom ?? s.controle}${c && c.parties.length > 1 ? ` ${partie(c, s.partie)?.glyphe ?? ''}` : ''}`;
+  if (s.mode === montage.modes[0]?.id) return { tenu: null, place, court: place, long: nomSource(s) };
+  const tenu = tenir(montage, s.mode);
+  const couche = montage.modes.find((m) => m.id === s.mode)?.nom ?? s.mode;
+  return { tenu: couche, place, court: `${couche} + ${place}`, long: `${nomSource(s)}, ${tenu ? `« ${tenu} » tenu` : `couche ${couche}`}` };
+}
+
 /** null : le joueur n'a posé cette action nulle part. */
 export function toucheDe(carte: string, action: string, r: Reperes): Touche | null {
   const siennes = r.liaisons.filter((l) => l.carte === carte && l.action === action);
@@ -46,12 +56,7 @@ export function toucheDe(carte: string, action: string, r: Reperes): Touche | nu
     for (const l of posees) {
       const s = r.montage.sources.get(l.entree)?.[0];
       if (!s) continue;
-      const c = controle(s.controle);
-      const place = `${c?.nom ?? s.controle}${c && c.parties.length > 1 ? ` ${partie(c, s.partie)?.glyphe ?? ''}` : ''}`;
-      if (s.mode === r.montage.modes[0]?.id) return { tenu: null, place, court: place, long: nomSource(s) };
-      const tenu = tenir(r.montage, s.mode);
-      const couche = r.montage.modes.find((m) => m.id === s.mode)?.nom ?? s.mode;
-      return { tenu: couche, place, court: `${couche} + ${place}`, long: `${nomSource(s)}, ${tenu ? `« ${tenu} » tenu` : `couche ${couche}`}` };
+      return deSource(s, r.montage);
     }
   const clavier = posees.find((l) => l.entree.startsWith('kb'));
   if (clavier) return deClavier(decouper(clavier.entree)!.touche);
