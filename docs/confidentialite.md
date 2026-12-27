@@ -22,6 +22,7 @@ Copilote SC est une app personnelle et locale. Cette page dit ce qu'elle lit, ce
 - Si tu relies un téléphone : son nom, la date et l'empreinte de son jeton (`telephone.json`), et les certificats du PC avec leurs clés (`telephone-direct.json` pour la liaison directe), dans le dossier de configuration de l'app. « Retirer » efface le téléphone.
 - Les températures la plus basse et la plus haute relevées à pied sur chaque astre, pour prévenir avant d'y retourner, et les modèles 3D de tes quatre dernières tenues. Rien de cela ne quitte le PC.
 - Si tu les télécharges : la voix naturelle et le modèle qui comprend tes phrases, dans le dossier de données de l'app. Un bouton les efface.
+- Tes posés (vaisseau, lieu, vitesse au contact), dans le même journal, pour la page Avant de partir et la hauteur sous le train.
 - Le texte de tes commandes vocales et ce qu'elles ont lancé, dans le journal d'événements du PC, pour comprendre les erreurs. Jamais le son. Les phrases du banc d'essai n'y vont pas.
 - Tes repères, tes deux dernières positions `/showlocation` et le nom que tu mets dans tes messages d'entraide. « Effacer » retire un repère ; un danger ou un appel s'efface après une heure.
 - Les quinze dernières minutes de l'app (écrans ouverts, erreurs, jamais un relevé du jeu), en mémoire seulement. La touche « Noter un souci » en garde cinq moments au plus sur le PC, et une panne laisse un fichier `panne.json`, effacé une fois vue.
@@ -32,6 +33,7 @@ Copilote SC est une app personnelle et locale. Cette page dit ce qu'elle lit, ce
 
 - Des requêtes de données publiques (prix UEX, données de jeu) vers les sources listées dans `donnees/sources.yaml`, chacune désactivable.
 - Le téléchargement d'une traduction chez son auteur (site Circuspes ou GitHub), seulement quand tu cliques dans l'écran Traduction.
+- Le numéro de la dernière version de Joystick Gremlin et de HidHide, demandé à GitHub une fois par jour au plus, seulement si tu utilises des joysticks. Rien sur toi ni sur ton PC n'est envoyé. Se coupe dans Paramètres › Fonctions.
 - Le téléchargement d'un modèle de voix chez GitHub (projet sherpa-onnx), seulement sur ton clic dans Paramètres › Voix.
 - Rien de la télémétrie vers Internet : elle reste sur le PC et sur les téléphones que tu relies toi-même, conformément à la licence du SDK CIG. Aucune donnée n'est regroupée avec celle d'autres joueurs.
 - Un repère partagé : l'app copie un message, et c'est toi qui le colles où tu veux. Il contient l'endroit et l'heure, ce que tu as écrit, et rien de la télémétrie.

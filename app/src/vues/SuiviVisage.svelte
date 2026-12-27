@@ -241,7 +241,7 @@
   .touches small.ok { color: var(--c-ok-texte); }
   kbd { padding: 3px 9px; border-radius: var(--r-petit); box-shadow: inset 0 0 0 1px var(--c-trait-fort); font: inherit; font-size: var(--t-legende); color: var(--c-texte-fort); white-space: nowrap; }
   .pied { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--e-3); padding: var(--e-3) var(--e-5); border-radius: var(--r-grand); background: var(--plaque); box-shadow: inset 0 0 0 1px var(--c-trait); }
-  .pied.attente { position: sticky; bottom: calc(var(--e-3) - var(--page-bas)); z-index: 5; background: var(--c-opaque); box-shadow: inset 0 0 0 1px rgba(127, 208, 255, 0.45), 0 12px 40px rgb(0 0 0 / 45%); }
+  .pied.attente { position: sticky; bottom: calc(var(--e-3) - var(--page-bas)); z-index: 5; background: var(--c-opaque); box-shadow: inset 0 0 0 1px rgba(var(--rvb-accent), 0.45), 0 12px 40px rgb(0 0 0 / 45%); }
   .pied.attente span { color: var(--c-accent-texte); font-weight: 600; }
   .pied span { margin-right: auto; color: var(--c-texte-doux); }
 </style>

@@ -35,6 +35,13 @@ describe('phrase d\'état', () => {
     expect(phraseEtat(base({ contexte: 'pied', pied, blessures: blessures.slice(0, 1) }))).toMatchObject({ ton: 'attention', texte: 'blessure légère' });
     expect(phraseEtat(base({ contexte: 'pied', pied: { ...pied, sante: 0.1 }, blessures })).texte).toContain('santé');
   });
+  it('un hydrogène que le jeu ne donne pas ne déclenche rien, un réservoir vide oui', () => {
+    const e = (hydrogene: number | null) => base({ vaisseau: VAISSEAU, vol: { ...VOL, atterri: true, hydrogene }, alarmes: CALME });
+    expect(phraseEtat(e(null))).toMatchObject({ ton: 'ok', mot: 'Nominal' });
+    expect(conseilCopilote({ ...e(null) })).toMatchObject({ titre: 'Rien à signaler' });
+    expect(phraseEtat(e(0))).toMatchObject({ ton: 'attention', texte: 'hydrogène bas' });
+    expect(conseilCopilote({ ...e(0) })).toMatchObject({ titre: 'Hydrogène à 0 %' });
+  });
   it('nominal aux commandes', () => {
     expect(phraseEtat(base({ vaisseau: VAISSEAU, vol: VOL, alarmes: CALME }))).toMatchObject({ ton: 'ok', mot: 'Nominal' });
   });

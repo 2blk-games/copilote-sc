@@ -38,6 +38,11 @@ pub struct Config {
     /// Ne plus fabriquer les modèles 3D tout seul en montant dans un vaisseau ou en changeant d'armure.
     /// Dit à l'envers pour qu'une config d'avant garde ce qu'elle faisait.
     pub modeles_sur_demande: bool,
+    /// Le personnage de l'hologramme : un fichier de l'éditeur du jeu (`Moi.chf`), ou `jeu` pour celui que le
+    /// jeu donne. None = le dernier enregistré.
+    pub personnage: Option<String>,
+    /// L'hologramme montre le visage même quand le casque est mis.
+    pub visage_decouvert: bool,
 }
 
 impl Config {

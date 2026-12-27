@@ -84,7 +84,7 @@ export function phraseEtat(e: Pick<EtatDirect, 'mode' | 'contexte' | 'connexions
   const mineur = a ? pire(a, 'mineur') : null;
   if (mineur) return { ton: 'attention', mot: 'Attention', texte: mineur.phrase, urgent: false };
   if (coque != null && coque < SEUIL_MOYEN) return { ton: 'attention', mot: 'Attention', texte: `coque à ${pc(coque)}`, urgent: false };
-  if (e.vol && e.vol.hydrogene < 0.2) return { ton: 'attention', mot: 'Attention', texte: 'hydrogène bas', urgent: false };
+  if (e.vol?.hydrogene != null && e.vol.hydrogene < 0.2) return { ton: 'attention', mot: 'Attention', texte: 'hydrogène bas', urgent: false };
   const p = e.pied;
   if (!e.vaisseau && p) {
     if (p.sante != null && p.sante < SEUIL_BAS) return { ton: 'danger', mot: 'Alerte', texte: `santé à ${pc(p.sante)}`, urgent: false };
@@ -132,7 +132,7 @@ export function conseilCopilote(e: Pick<EtatDirect, 'alarmes' | 'vaisseau' | 'vo
       : { ton: 'attention', titre: `Boucliers à ${pc(face.part)}`, texte: 'Mets de la distance le temps qu\'ils remontent.' };
   }
   if (e.vol?.boostCritique) return { ton: 'attention', titre: 'Réserve de boost à plat', texte: 'Relâche le boost pour qu\'elle se recharge.' };
-  if (e.vol && e.vol.hydrogene < 0.2) return { ton: 'attention', titre: `Hydrogène à ${pc(e.vol.hydrogene)}`, texte: 'Ravitaille avant de repartir loin.' };
+  if (e.vol?.hydrogene != null && e.vol.hydrogene < 0.2) return { ton: 'attention', titre: `Hydrogène à ${pc(e.vol.hydrogene)}`, texte: 'Ravitaille avant de repartir loin.' };
   if (e.vol?.quantumCarburant != null && e.vol.quantumCarburant < 0.2) return { ton: 'attention', titre: `Carburant quantique à ${pc(e.vol.quantumCarburant)}`, texte: 'Ravitaille avant le prochain saut.' };
   if (tenue) return { ton: tenue.ton, titre: tenue.titre, texte: tenue.texte };
   const q = e.quantum;

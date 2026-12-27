@@ -93,7 +93,7 @@
 
 <style>
   .apercu { position: relative; height: 250px; border-radius: var(--r-moyen); overflow: hidden;
-    background: radial-gradient(ellipse 70% 60% at 50% 55%, rgba(127, 208, 255, 0.11), transparent 72%), var(--c-creux); }
+    background: radial-gradient(ellipse 70% 60% at 50% 55%, rgba(var(--rvb-accent), 0.11), transparent 72%), var(--c-creux); }
   .toile { width: 100%; height: 100%; opacity: 0; transition: opacity 400ms; }
   .toile.pret { opacity: 1; }
   .attente { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--e-2); padding: var(--e-4); text-align: center; }

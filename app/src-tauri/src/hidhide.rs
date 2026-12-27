@@ -14,6 +14,7 @@ use serde::{Deserialize, Serialize};
 #[serde(rename_all = "camelCase")]
 pub struct EtatHidHide {
     pub installe: bool,
+    pub version: Option<String>,
     /// Le masquage est en marche.
     pub actif: bool,
     /// Liste d'applications inversée : elle devient une liste d'interdits. L'app n'y touche pas.
@@ -274,7 +275,12 @@ pub fn lire() -> EtatHidHide {
         Ok(sortie) => {
             let inverse =
                 executer(&cli, &["--inv-state".into()]).is_ok_and(|s| s.contains("--inv-on"));
-            lire_sortie(&sortie, inverse, ouvrable)
+            EtatHidHide {
+                version: executer(&cli, &["--version".into()])
+                    .ok()
+                    .and_then(|s| crate::versions_outils::lire_numero(&s)),
+                ..lire_sortie(&sortie, inverse, ouvrable)
+            }
         }
         Err(e) => EtatHidHide {
             installe: true,

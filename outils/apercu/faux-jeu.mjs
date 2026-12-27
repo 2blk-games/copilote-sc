@@ -95,20 +95,22 @@ function lancement(setup) {
   const exe = 'D:\\Jeux\\Joystick\\Joystick Gremlin\\joystick_gremlin.exe', dossier = 'D:\\Jeux\\Joystick\\Preset SOL-R 2\\';
   const pret = setup === 'pret', sans = setup === 'sans';
   const profil = (nom, jours) => ({ nom, chemin: `${dossier}${nom}.xml`, modifieMs: Date.now() - jours * 86_400_000, sticks: ['Sol-R [L] Flightstick', 'Sol-R [R] Flightstick'], modes: ['SCM Mode', 'Modifier', 'Nav Mode', 'Auxiliary Mode'] });
-  const hidhide = (cache) => sans ? { installe: false, actif: false, inverse: false, applis: [], appareils: [], erreur: null } : {
-    installe: true, actif: cache, inverse: false, applis: cache ? [exe] : [], erreur: null,
+  const hidhide = (cache) => sans ? { installe: false, version: null, actif: false, inverse: false, applis: [], appareils: [], erreur: null } : {
+    installe: true, version: '1.5.230.0', actif: cache, inverse: false, applis: cache ? [exe] : [], erreur: null,
     appareils: [
       { cle: 'VID_044F&PID_0001', nom: 'Sol-R [L] Flightstick', vjoy: false, cache, visible: !cache }, { cle: 'VID_044F&PID_0002', nom: 'Sol-R [R] Flightstick', vjoy: false, cache, visible: !cache },
       { cle: 'VID_1234&PID_BEAD', nom: 'vJoy - Virtual Joystick', vjoy: true, cache: false, visible: true },
     ],
   };
-  const gremlin = (lance) => ({ exe: sans ? null : exe, lance, charge: sans ? null : `${dossier}SOL-R 2 Nate.xml`, choisi: sans ? null : `${dossier}SOL-R 2 Nate.xml`, profils: sans ? [] : [profil('SOL-R 2 Nate', 3), profil('SOL-R 2 minage', 21)] });
+  const gremlin = (lance) => ({ exe: sans ? null : exe, version: sans ? null : pret ? '16.2.0' : '15.0.0', lance, charge: sans ? null : `${dossier}SOL-R 2 Nate.xml`, choisi: sans ? null : `${dossier}SOL-R 2 Nate.xml`, profils: sans ? [] : [profil('SOL-R 2 Nate', 3), profil('SOL-R 2 minage', 21)] });
   const axes = [32767, 32767, 32767, 32767, 32767, 0];
   return {
     lancement_gremlin: gremlin(pret || setup === 'double'), lancement_hidhide: hidhide(pret), lancement_masquer: hidhide(true),
     lancement_manettes: sans ? [] : [0, 1].map((index) => ({ index, vjoy: true, axes, boutons: 0, chapeau: 65535 })),
     lancement_jeu: { lance: false, lanceur: sans ? null : 'C:\\Program Files\\Roberts Space Industries\\RSI Launcher\\RSI Launcher.exe', lanceurOuvert: pret, lanceurVisible: pret },
     lancement_ouvrir_gremlin: null, lancement_fermer_gremlin: null, lancement_copier_profil: `${dossier}copie.xml`, lancement_ouvrir_lanceur: null,
+    // Relevé le 27/12/2026 : la 16.2 de Gremlin ; la 1.5.230 de HidHide est toujours la dernière proposée.
+    versions_outils: [{ outil: 'gremlin', etiquette: 'Release_16.2', publieeLe: '2026-11-16T10:00:00Z' }, { outil: 'hidhide', etiquette: 'v1.5.230.0', publieeLe: '2024-05-12T10:00:00Z' }],
   };
 }
 
@@ -153,7 +155,7 @@ function controle(cas, racine) {
   };
 }
 
-/** Écran Graphismes : `connu` (le PC et les bilans réels du 24 décembre), `inconnu` (jeu jamais lancé) ou `reshade`. Les essais et les minutes sont inventés. */
+/** Écran Graphismes : `connu` (le PC et les bilans réels du 24 décembre), `inconnu` (jeu jamais lancé), `reshade`, ou une autre machine, inventée : `amd`, `intel`, `portable`. Les essais et les minutes sont inventés. */
 function graphismes(cas, jeuOuvert) {
   const V = '5.0.205.51942', AVANT = '5.0.205.33738', H = 3_600_000, maintenant = Date.now();
   if (cas === 'inconnu') return { valeurs: {}, profil: 'b', jeuOuvert: false, peutRevenir: false, materiel: null, bilans: [], reshade: null, minutes: [], essais: [] };
@@ -162,11 +164,16 @@ function graphismes(cas, jeuOuvert) {
   const bilan = (tsMs, version, dureeS, imagesS, principalMs, carteMs, tranches) => ({ tsMs, version, images: Math.round(dureeS * imagesS), dureeS, imagesS, imageMs: 1000 / imagesS, principalMs, carteMs, tranches, memoireMaxMo: 30476 });
   const essai = (il, nom, imagesS, imagesSBas, vsync) => ({ tsMs: maintenant - il * H, versionJeu: V, donnees: { nom, imagesS, imagesSBas, ecart: 5.2, principalMs: 10.2, carteMs: 7.6, vramMo: 7400, serveurS: 28, lieu: 'New Babbage', secondes: 120, reglages: { ...valeurs, VSync: vsync } } });
   const minutes = (versionJeu, profil, lieu, n, imagesS, imagesSBas, carteMs) => Array.from({ length: n }, (_, i) => ({ tsMs: maintenant - H - i * 60_000, versionJeu, donnees: { imagesS, imagesSBas, principalMs: 10.4, renduMs: 6, carteMs, vramMo: 7400, vramBudgetMo: 11100, serveurS: 28, lieu, secondes: 60, profil } }));
+  const autre = {
+    amd: { carte: 'AMD Radeon RX 6700 XT', vramMo: 12272, pilote: '26.12.1', hz: 60, largeur: 1920, hauteur: 1080 },
+    intel: { carte: 'Intel(R) Arc(TM) B580 Graphics', vramMo: 12216, pilote: '32.0.101.8331', hz: 165 },
+    portable: { carte: 'Intel(R) UHD Graphics', vramMo: 128, meilleureCarte: 'NVIDIA GeForce RTX 4060 Laptop GPU', hz: 60, largeur: 1920, hauteur: 1080 },
+  }[cas];
   return {
     valeurs, profil: 'a', jeuOuvert, peutRevenir: true,
-    materiel: { processeur: 'Intel(R) Core(TM) i9-9900K CPU @ 3.60GHz', coeursLogiques: 16, memoireMo: 32684, carte: 'NVIDIA GeForce RTX 5070', vramMo: 11943, pilote: '621.47', vulkan: true, largeur: 2560, hauteur: 1440, hz: 144.001, modeFenetre: 'Borderless', rendu: [1707, 960], hdr: false, dlssDisponible: true, dlssDemarre: false },
-    bilans: [bilan(maintenant - 48 * H, V, 5210, 62.9, 10.1, 7.4, [72.2, 0.4, 27, 0.2, 0.1, 0.1, 0, 0, 0]), bilan(maintenant - 70 * H, AVANT, 3600, 58.4, 11.2, null, [60, 0.6, 38, 0.8, 0.4, 0.2, 0, 0, 0])],
-    reshade: cas === 'reshade' ? { version: '6.7.3.2098', fichiers: ['ReShade.ini', 'ReShade.log', 'reshade-shaders'] } : null,
+    materiel: { processeur: 'Intel(R) Core(TM) i9-9900K CPU @ 3.60GHz', coeursLogiques: 16, memoireMo: 32684, carte: 'NVIDIA GeForce RTX 5070', vramMo: 11943, pilote: '621.47', vulkan: true, largeur: 2560, hauteur: 1440, hz: 144.001, modeFenetre: 'Borderless', rendu: [1707, 960], hdr: false, dlssDisponible: !autre, dlssDemarre: false, ...autre },
+    bilans: autre ? [] : [bilan(maintenant - 48 * H, V, 5210, 62.9, 10.1, 7.4, [72.2, 0.4, 27, 0.2, 0.1, 0.1, 0, 0, 0]), bilan(maintenant - 70 * H, AVANT, 3600, 58.4, 11.2, null, [60, 0.6, 38, 0.8, 0.4, 0.2, 0, 0, 0])],
+    reshade: cas === 'reshade' ? { version: '6.7.3.2098', fichiers: ['ReShade.ini', 'ReShade.log', 'reshade-shaders'], demarre: true, effets: true, prereglage: false } : null,
     minutes: [...minutes(V, 'a', 'New Babbage', 34, 61.8, 48, 7.9), ...minutes(V, 'a', 'Daymar', 12, 74.2, 66, 7.1), ...minutes(AVANT, 'c', 'New Babbage', 22, 55.3, 41, 8.8)],
     essais: [essai(1, 'VSync coupée', 84.6, 71.2, 0), essai(2, 'Départ', 62.1, 48.3, 1)],
   };
@@ -201,6 +208,7 @@ export function reponses(racine, scene, options = {}) {
       ...(options.trajet ? { 'copilote.trajet.v1': JSON.stringify({ plan: trajet(), arriveLe: null, poseLe: maintenant }) } : {}),
       ...(parole.reglages ? { 'copilote.voix.v1': JSON.stringify(parole.reglages) } : {}),
       'copilote.reglages.v1': JSON.stringify({
+        ...(options.couleur ? { couleur: options.couleur } : {}),
         ...(options.hud ? { hud: { actif: true, ancre: 'haut-droite', marge: 32, forme: options.hud } } : {}),
         ...(options.outils === 'question' ? {} : { outils: { sticks: !['aucun', 'webcam'].includes(options.outils), webcam: !['aucun', 'sticks'].includes(options.outils), voix: options.outils !== 'aucun' } }),
       }),
@@ -219,8 +227,9 @@ export function reponses(racine, scene, options = {}) {
       stats_journal: vide ? { total: 0, parGenre: [], fichier: 'C:\\Users\\joueur\\AppData\\Local\\CopiloteSC\\journal.sqlite' } : { total: 18_432, parGenre, fichier: 'C:\\Users\\joueur\\AppData\\Local\\CopiloteSC\\journal.sqlite' },
       importer_historique: { fichiers: 12, evenements: 3480 },
       lire_scan: null, regler_hud: null, regler_raccourcis: options.touchePrise ? [{ id: 'hud', raison: 'prise' }] : [], revenir_au_jeu: null, regler_boutons: null, poser_sur_le_jeu: null, 'plugin:event|emit_to': null, ...assistantIa(options.ia ?? 'sans'),
-      hologrammes_index: options.sansModele ? null : { version_jeu: '5.0.0', tenues: options.tenue ? [{ cle: CLE_TENUE, fichier: 'tenue-apercu.glb', rendu: 3 }] : [], vaisseaux: { rsi_hermes: { nom: 'RSI Hermes', fichier: 'rsi_hermes.glb', genre: 'vaisseau', rendu: 3 }, misc_prospector: { nom: 'MISC Prospector', fichier: 'misc_prospector.glb', genre: 'vaisseau' } } },
-      generer_hologramme: null,
+      hologrammes_index: options.sansModele ? null : { version_jeu: '5.0.0', tenues: options.tenue ? [{ cle: options.visage ? CLE_TENUE.split('+').slice(1).join('+') : CLE_TENUE, fichier: 'tenue-apercu.glb', rendu: 4, personnage: 'Moi.chf@1' }] : [], vaisseaux: { rsi_hermes: { nom: 'RSI Hermes', fichier: 'rsi_hermes.glb', genre: 'vaisseau', rendu: 3 }, misc_prospector: { nom: 'MISC Prospector', fichier: 'misc_prospector.glb', genre: 'vaisseau' } } },
+      generer_hologramme: null, regler_personnage: null,
+      personnages: { liste: [{ fichier: 'Moi.chf', modifieLe: 1_798_000_000 }, { fichier: 'Ancien.chf', modifieLe: 1_790_000_000 }], choix: null, visageDecouvert: !!options.visage, empreinte: 'Moi.chf@1' },
       modele_stick_present: !!options.modeleStick, telecharger_modele_stick: null,
       etat_commandes: options.sansCommandes ? { fichier: null, erreur: 'Dossier du jeu non choisi', profil: { peripheriques: [], liaisons: [] }, materiel: { sticksThrustmaster: null, gremlin: null }, actuel: null, profils: [], gremlin: null } : commandes(racine),
       ecrire_profil_commandes: 'D:\\Jeux\\StarCitizen\\LIVE\\user\\client\\0\\controls\\mappings\\layout_essai.xml',

@@ -1,0 +1,25 @@
+{
+  "lu_le": "2026-12-27",
+  "remarque": "Ce que changent les versions des outils de joystick, résumé de leurs journaux officiels. Pas une donnée du jeu : ce fichier ne dépend pas du patch. Une version absente d'ici est annoncée sans avis.",
+  "gremlin": {
+    "nom": "Joystick Gremlin",
+    "page": "https://whitemagic.github.io/JoystickGremlin/download",
+    "notes": "https://github.com/WhiteMagic/JoystickGremlin/releases",
+    "versions": [
+      { "version": "15.0.0", "apporte": ["annonces parlées et commandes Windows depuis un bouton", "conditions sur les vJoy réparées"], "source": "https://github.com/WhiteMagic/JoystickGremlin/blob/Release_16.2/gh_page/changelog/r15.md" },
+      { "version": "16.0.0", "apporte": ["sticks lus plus vite (1 ms ou moins)", "réduction près de l'horloge"], "source": "https://github.com/WhiteMagic/JoystickGremlin/blob/Release_16.2/gh_page/changelog/r16.md" },
+      { "version": "16.1.0", "apporte": ["plantages liés aux vJoy corrigés"], "attention": "Relâcher un bouton pendant un changement de couche ne réagit plus comme avant : essaie toutes tes couches avant de jouer.", "source": "https://github.com/WhiteMagic/JoystickGremlin/blob/Release_16.2/changelog.md" },
+      { "version": "16.2.0", "apporte": ["plusieurs actions de suite sur un bouton réparées"], "source": "https://github.com/WhiteMagic/JoystickGremlin/blob/Release_16.2/changelog.md" }
+    ]
+  },
+  "hidhide": {
+    "nom": "HidHide",
+    "page": "https://github.com/nefarius/HidHide/releases/latest",
+    "notes": "https://github.com/nefarius/HidHide/releases",
+    "versions": [
+      { "version": "1.4.202.0", "apporte": ["un défaut qui pouvait empêcher Windows de démarrer corrigé"], "source": "https://github.com/nefarius/HidHide/releases" },
+      { "version": "1.5.212.0", "apporte": ["nouvel outil de mise à jour"], "source": "https://github.com/nefarius/HidHide/releases" },
+      { "version": "1.5.230.0", "apporte": ["un plantage rare de l'outil que le Copilote utilise corrigé"], "source": "https://github.com/nefarius/HidHide/releases" }
+    ]
+  }
+}

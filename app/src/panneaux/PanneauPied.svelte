@@ -6,11 +6,11 @@
   import { untrack } from 'svelte';
   import { Pastille, Tuile, type Ton } from '@copilote/ui';
   import { etat } from '../lib/etat.svelte';
-  import { cleTenue } from '@copilote/equipement';
-  import { api, type IndexHologrammes } from '../lib/api';
+  import { cleTenue, piecesMontrees } from '@copilote/equipement';
+  import { api, type IndexHologrammes, type Personnages } from '../lib/api';
   import { alerteTenue, chargerTenue, maTenue } from '../lib/tenue.svelte';
   import TuileTenue from './TuileTenue.svelte';
-  import { emprunter, RENDU, type Ancre, type Hologramme } from '../lib/hologramme';
+  import { emprunter, RENDU_TENUE, type Ancre, type Hologramme } from '../lib/hologramme';
   import { placer } from '../lib/etiquettes';
   import { classeLit, NOMS_GRAVITES, NOMS_PARTIES } from '@copilote/domaine';
   import { pouls, suivrePouls, tracePouls } from '../lib/pouls.svelte';
@@ -28,25 +28,30 @@
 
   /** Le modèle affiché : celui de la tenue portée, ou une armure quelconque en attendant. */
   let charge = $state<string | null>(null);
-  let versionChargee = 1;
+  let versionChargee = '';
   let index = $state.raw<IndexHologrammes | null>(null);
-  const lireIndex = () => api.hologrammesIndex().then((i) => (index = i)).catch(() => (index = null)).finally(() => (indexLu = true));
+  let qui = $state.raw<Personnages | null>(null);
+  const lireIndex = async () => {
+    [index, qui] = await Promise.all([api.hologrammesIndex().catch(() => null), api.personnages().catch(() => null)]);
+    indexLu = true;
+  };
   lireIndex();
 
-  const cle = $derived(etat.tenue?.length ? cleTenue(etat.tenue) : null);
-  const modele = $derived(cle ? index?.tenues?.find((t) => t.cle === cle) ?? null : null);
+  const cle = $derived(cleTenue(piecesMontrees(etat.tenue, qui?.visageDecouvert ?? false)));
+  const modele = $derived(index?.tenues?.find((t) => t.cle === cle) ?? null);
+  const aJour = $derived(!!modele?.fichier && (modele.rendu ?? 1) >= RENDU_TENUE && (!qui || modele.personnage === qui.empreinte));
   // L'app génère le modèle d'une tenue neuve en fond (ADR 0024), et refait celui d'avant les vraies textures
-  // (ADR 0029) : on relit l'index jusqu'à ce qu'il soit là.
+  // (ADR 0029), ou celui d'un autre personnage (ADR 0035) : on relit l'index jusqu'à ce qu'il soit là, puis de loin
+  // en loin, au cas où le joueur réenregistre son personnage dans le jeu.
   $effect(() => {
-    if (!cle || (modele?.fichier && (modele.rendu ?? 1) >= RENDU) || modele?.echec) return;
-    const minuteur = setInterval(lireIndex, 3000);
+    const minuteur = setInterval(lireIndex, aJour || modele?.echec ? 20_000 : 3000);
     return () => clearInterval(minuteur);
   });
 
-  async function chargerSilhouette(r: Hologramme, fichiers: string[], version = 1) {
+  async function chargerSilhouette(r: Hologramme, fichiers: string[], version = '') {
     for (const f of fichiers) {
       try {
-        const fait = await r.charger(`${f}#${f === fichiers[0] ? version : 1}`, () => api.hologramme(f), { masquer: MASQUER, cadrage: 'debout', couleurs: true });
+        const fait = await r.charger(`${f}#${f === fichiers[0] ? version : ''}`, () => api.hologramme(f), { masquer: MASQUER, cadrage: 'debout', couleurs: true });
         if (!fait || rendu !== r) return;
         charge = f;
         versionChargee = version;
@@ -81,7 +86,7 @@
   });
   $effect(() => {
     const fichier = modele?.fichier;
-    const version = modele?.rendu ?? 1;
+    const version = `${modele?.rendu ?? 1}/${modele?.personnage ?? ''}`;
     const r = rendu;
     if (!pret || !r) return;
     // L'index est lu en premier : inutile de charger une armure quelconque si la vraie est prête.
@@ -89,12 +94,22 @@
     else if (indexLu && !untrack(() => charge)) chargerSilhouette(r, FICHIERS);
   });
   /** Ce que montre la silhouette quand ce n'est pas la tenue portée. */
-  const avis = $derived(
-    silhouette !== 'ok' || (modele?.fichier && charge === modele.fichier) ? null
-    : !cle ? 'Armure d\'exemple : le jeu n\'a pas encore dit ce que tu portes.'
-    : modele?.echec ? 'Armure d\'exemple : le modèle de ta tenue n\'a pas pu être généré.'
-    : modele?.en_cours ? 'Ta tenue se dessine à partir de ton jeu, quelques secondes…'
-    : 'Armure d\'exemple : le modèle de ta tenue n\'est pas encore généré.');
+  const avis = $derived.by(() => {
+    if (silhouette !== 'ok') return null;
+    const vraie = !!modele?.fichier && charge === modele.fichier;
+    if (vraie && etat.tenue?.length) return null;
+    if (vraie) return 'En combinaison : le jeu n\'a pas encore dit ce que tu portes.';
+    if (modele?.echec) return 'Armure d\'exemple : le modèle de ton personnage n\'a pas pu être généré.';
+    if (modele?.en_cours) return 'Ton personnage se dessine à partir de ton jeu, quelques secondes…';
+    return 'Armure d\'exemple : le modèle de ton personnage n\'est pas encore généré.';
+  });
+
+  const casque = $derived(!!etat.tenue?.some((p) => p.emplacement === 'casque'));
+  async function basculerCasque() {
+    if (!qui) return;
+    await api.reglerPersonnage(qui.choix, !qui.visageDecouvert);
+    await lireIndex();
+  }
 
   // Les blessures du Game.log : le jeu nomme la partie et la gravité. Il n'écrit pas toujours qu'une blessure est
   // soignée : le joueur peut la retirer d'un clic.
@@ -213,9 +228,12 @@
         <p class="note">{silhouette === 'sans3d' ? "L'affichage 3D n'est pas disponible sur ce PC." : "Pas encore de silhouette sur ce PC. Elle se génère depuis ton jeu, avec les hologrammes des vaisseaux."}</p>
       {/if}
       {#if avis}<p class="note">{avis}</p>{/if}
-      {#if etatGeneral}
-        <div class="etat"><Pastille ton={etatGeneral.ton}>{etatGeneral.texte}</Pastille></div>
-      {/if}
+      <div class="etat">
+        {#if etatGeneral}<Pastille ton={etatGeneral.ton}>{etatGeneral.texte}</Pastille>{/if}
+        {#if casque && qui && silhouette === 'ok'}
+          <button type="button" class="casque" title="Ne change que l'hologramme : ton casque reste en place dans le jeu." onclick={basculerCasque}>{qui.visageDecouvert ? 'Remettre le casque' : 'Montrer le visage'}</button>
+        {/if}
+      </div>
     </div>
 
     <div class="colonne droite"><Tuile etiquette="Autour de toi" icone="temperature">
@@ -295,19 +313,19 @@
   .trace { display: block; width: 100%; height: 100%; overflow: visible; }
   .trace path { vector-effect: non-scaling-stroke; }
   .trace .repere { stroke: var(--c-trait); stroke-width: 1; stroke-dasharray: 2 4; }
-  .trace .aire { fill: rgba(127, 208, 255, 0.1); stroke: none; }
+  .trace .aire { fill: rgba(var(--rvb-accent), 0.1); stroke: none; }
   .trace .ligne { fill: none; stroke: var(--c-info); stroke-width: 1.75; stroke-linejoin: round; stroke-linecap: round; }
-  .point { position: absolute; right: 0; width: 9px; height: 9px; margin: -4.5px -4.5px 0 0; border-radius: 50%; background: var(--c-info); box-shadow: 0 0 0 3px rgba(127, 208, 255, 0.25); }
+  .point { position: absolute; right: 0; width: 9px; height: 9px; margin: -4.5px -4.5px 0 0; border-radius: 50%; background: var(--c-info); box-shadow: 0 0 0 3px rgba(var(--rvb-accent), 0.25); }
   .legende-trace { grid-column: 1 / -1; display: flex; justify-content: space-between; color: var(--c-texte-discret); font-size: 0.75rem; }
   .legende-trace b { font-weight: 500; color: var(--c-texte-doux); font-variant-numeric: tabular-nums; }
 
   /* La silhouette, debout sur son socle de projection. */
   .scene { position: relative; min-height: 380px; }
-  .scene::before { content: ''; position: absolute; inset: 4% -6% 0; background: radial-gradient(closest-side, rgba(127, 208, 255, 0.1), transparent 72%); pointer-events: none; }
+  .scene::before { content: ''; position: absolute; inset: 4% -6% 0; background: radial-gradient(closest-side, rgba(var(--rvb-accent), 0.1), transparent 72%); pointer-events: none; }
   .toile { position: absolute; inset: 0; }
   .toile.cache { opacity: 0; }
   .socle { position: absolute; left: 50%; bottom: 3%; width: min(78%, 300px); aspect-ratio: 3.4; transform: translateX(-50%); }
-  .socle { border-radius: 50%; border: 1px solid rgba(127, 208, 255, 0.45); background: radial-gradient(closest-side, rgba(127, 208, 255, 0.16), transparent 78%); }
+  .socle { border-radius: 50%; border: 1px solid rgba(var(--rvb-accent), 0.45); background: radial-gradient(closest-side, rgba(var(--rvb-accent), 0.16), transparent 78%); }
   .toile { cursor: grab; }
   .toile:active { cursor: grabbing; }
 
@@ -329,8 +347,9 @@
   .liste .blessure { position: static; min-width: 148px; }
   .mannequin { position: absolute; left: 50%; top: 15%; height: 72%; transform: translateX(-50%); fill: none; stroke: var(--c-texte-discret); stroke-width: 1.2; stroke-linejoin: round; opacity: 0.7; }
   .note { position: absolute; left: 6%; right: 6%; top: 0; margin: 0; text-align: center; text-wrap: balance; color: var(--c-texte-doux); font-size: var(--t-petit); }
-  .etat { position: absolute; left: 0; right: 0; bottom: -4px; display: flex; justify-content: center; }
+  .etat { position: absolute; left: 0; right: 0; bottom: -4px; display: flex; justify-content: center; align-items: center; gap: var(--e-2); flex-wrap: wrap; }
   .etat :global(> *) { background-color: rgba(6, 10, 21, 0.85); }
+  .casque { min-height: 0; height: auto; padding: 3px 10px; font-size: var(--t-petit); }
 
   /* À l'étroit : la silhouette passe au-dessus, les deux colonnes dessous. */
   @container (max-width: 640px) {

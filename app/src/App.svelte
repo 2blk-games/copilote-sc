@@ -31,12 +31,13 @@
   import BulleControle from './composants/BulleControle.svelte';
   import BulleSouci from './composants/BulleSouci.svelte';
   import AnnoncesMinuteurs from './composants/AnnoncesMinuteurs.svelte';
-  import { ecouterMinuteurs } from './lib/session.svelte';
+  import { ecouterMinuteurs, suivreDecollage } from './lib/session.svelte';
   import { tenirGuidage } from './lib/guidage.svelte';
   import { tenirEntraide } from './lib/entraide.svelte';
   import { releverClimats } from './lib/tenue.svelte';
   import { partagerAvecTelephone } from './lib/telephone.svelte';
   import { appliquerHud } from './lib/hud-fenetre';
+  import { tenirCouleur } from './lib/couleurs.svelte';
   import { suivreBoutons } from './lib/boutons.svelte';
   import { suivreRaccourcis, type Recherche } from './lib/raccourcis.svelte';
   import { suivreSoucis } from './lib/souci.svelte';
@@ -69,12 +70,14 @@
     return () => window.removeEventListener('copilote:fiche', versFiche);
   });
   onMount(async () => {
+    tenirCouleur();
     await suivreEtat();
     if (principale) {
       void chargerVersion();
       suivreSoucis().catch((e) => console.error('soucis', e));
       demarrerVoix().then(demarrerCommandes).catch((e) => console.error('voix', e));
       ecouterMinuteurs();
+      suivreDecollage();
       tenirGuidage();
       tenirEntraide();
       releverClimats();

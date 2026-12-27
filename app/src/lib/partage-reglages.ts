@@ -1,12 +1,14 @@
 // Les réglages du Copilote dans un fichier (ADR 0043). Sans effet : tout se teste.
 // Une liste blanche : seul ce qui est décrit dans CHAMPS sort du PC ou y entre. Un réglage ajouté demain
 // reste dehors tant qu'on ne l'a pas décrit ici, et une valeur qui ne passe pas `valide` est laissée de côté.
+import { PALIERS_POSSIBLES, POINTS_DEPART } from '@copilote/domaine';
 import type { ReglagesVoix } from '@copilote/voix';
 import type { VaisseauPossede } from '@copilote/equipement';
 import type { Settings } from '@copilote/trading';
 import type { Config, ReglagesIa } from './api';
 import { MODULES, RETIRABLES } from './modules';
 import { BOUTONS } from './boutons';
+import { MARQUES } from './couleurs';
 import { nomRaccourci, RACCOURCIS_JEU } from './raccourcis';
 import type { Reglages } from './reglages.svelte';
 
@@ -29,7 +31,7 @@ export type Groupe = 'fonctions' | 'affichage' | 'touches' | 'voix' | 'metiers' 
 /** `perso` : n'a de sens que pour la même personne, sur un autre PC. */
 export const GROUPES: { id: Groupe; nom: string; aide: string; perso?: true }[] = [
   { id: 'fonctions', nom: 'Fonctions', aide: 'Les écrans du menu et ce que le Copilote fait tout seul.' },
-  { id: 'affichage', nom: 'Affichage', aide: 'Le HUD, les panneaux masqués et tes actions favorites.' },
+  { id: 'affichage', nom: 'Affichage', aide: 'Le HUD, la couleur, les panneaux masqués, le contrôle de départ et tes actions favorites.' },
   { id: 'touches', nom: 'Raccourcis clavier', aide: 'Les touches qui marchent pendant le jeu.' },
   { id: 'voix', nom: 'Voix', aide: 'Les annonces, les commandes vocales et leur ton.' },
   { id: 'metiers', nom: 'Trading et minage', aide: 'Vaisseau, budget, zones et équipement de minage.' },
@@ -81,6 +83,8 @@ const NOMS_RACCOURCIS = Object.fromEntries(RACCOURCIS_JEU.map((r) => [r.id, r.no
 const NOMS_BOUTONS = Object.fromEntries(BOUTONS.map((b) => [b.id, b.nom]));
 const NOMS_ETAPES: Record<string, string> = { sticks: 'Sticks', hidhide: 'HidHide', gremlin: 'Joystick Gremlin', essai: 'Ce que voit le jeu', commandes: 'Commandes du jeu', visage: 'Webcam', lien: 'Lien avec le jeu', jeu: 'Star Citizen' };
 const ANCRES: Record<string, string> = { 'haut-gauche': 'en haut à gauche', 'haut-centre': 'en haut au centre', 'haut-droite': 'en haut à droite', 'milieu-gauche': 'au milieu à gauche', 'milieu-droite': 'au milieu à droite', 'bas-gauche': 'en bas à gauche', 'bas-centre': 'en bas au centre', 'bas-droite': 'en bas à droite' };
+const NOMS_DEPART: Record<string, string> = Object.fromEntries(POINTS_DEPART.map((p) => [p.id, p.nom]));
+const COULEURS = { glacier: 'bleu glacier', vaisseau: 'celle du vaisseau', ...Object.fromEntries(Object.entries(MARQUES).map(([c, m]) => [c, m.nom])) };
 const identifiant = (x: unknown) => typeof x === 'string' && /^[\w-]{1,120}$/.test(x);
 
 const VAISSEAU = ['ship', 'shipName', 'cap', 'maxbox', 'qspeed', 'spool'];
@@ -92,12 +96,17 @@ export const CHAMPS: Champ[] = [
   champ('reglages.auto.raccourcis', 'fonctions', 'Raccourcis clavier pendant le jeu', OUI_NON),
   champ('reglages.auto.controle', 'fonctions', 'Se contrôler après une mise à jour du jeu', OUI_NON),
   champ('reglages.auto.maj', 'fonctions', 'Chercher une nouvelle version', OUI_NON),
+  champ('reglages.auto.outils', 'fonctions', 'Chercher les versions de Joystick Gremlin et HidHide', OUI_NON),
   champ('config.modelesSurDemande', 'fonctions', 'Modèles 3D seulement sur demande', OUI_NON),
 
   champ('reglages.hud.actif', 'affichage', 'HUD sur le jeu', OUI_NON),
   champ('reglages.hud.ancre', 'affichage', 'Place du HUD', parmi(ANCRES)),
   champ('reglages.hud.marge', 'affichage', 'Écart du HUD au bord', nombre(0, 1000, 'px')),
   champ('reglages.hud.forme', 'affichage', 'Forme du HUD', parmi({ complet: 'complet', bande: 'une seule ligne' })),
+  champ('reglages.couleur', 'affichage', 'Couleur du Copilote', parmi(COULEURS)),
+  champ('reglages.depart.coupes', 'affichage', 'Points de départ non vérifiés', liste((x) => typeof x === 'string' && Object.hasOwn(NOMS_DEPART, x), enNoms(NOMS_DEPART, 'aucun'))),
+  champ('reglages.depart.carburantMin', 'affichage', 'Carburant voulu au départ', POURCENT),
+  champ('reglages.depart.decocher', 'affichage', 'Décocher la liste de départ une fois en l\'air', OUI_NON),
   champ('reglages.masques', 'affichage', 'Panneaux masqués', table((x) => Array.isArray(x) && x.length <= 100 && x.every(identifiant), (v: Record<string, string[]>) => compter('panneau', 'panneaux')(Object.values(v).flat().length))),
   champ('favoris', 'affichage', 'Actions favorites', liste(identifiant, (l) => compter('action', 'actions', 'aucune')(l.length))),
   champ('config.masquerCaptures', 'affichage', 'Fenêtres cachées des captures et du streaming', OUI_NON),
@@ -117,6 +126,7 @@ export const CHAMPS: Champ[] = [
   champ('voix.volume', 'voix', 'Volume', POURCENT),
   champ('voix.ecart', 'voix', 'Calme entre deux annonces', nombre(0, 600, 's')),
   champ('voix.calmeEnCombat', 'voix', 'Au combat, seulement les dangers', OUI_NON),
+  champ('voix.paliers', 'voix', 'Hauteurs dites en se posant', liste((x) => (PALIERS_POSSIBLES as readonly number[]).includes(x as number), (l) => (l.length ? l.map((m) => `${m} m`).join(', ') : 'aucune'))),
   champ('voix.commandes.actives', 'voix', 'Commandes vocales', OUI_NON),
   champ('voix.commandes.touche', 'voix', 'Touche à tenir pour parler', { valide: (v) => court(v, 40) && /^[\w+]*$/.test(v), dire: (v: string) => (v ? nomRaccourci(v) : 'aucune') }),
   champ('voix.commandes.certitude', 'voix', 'Écoute', parmi({ souple: 'souple', normale: 'normale', stricte: 'stricte' })),

@@ -117,7 +117,7 @@ async function traiter(x: Entendu) {
 const SUITES = { deja: 'Déjà fait, rien envoyé', pas_en_jeu: 'Jeu pas lancé', indisponible: 'Pas possible ici', refusee: 'Refusé par le jeu', faite: 'Fait, vu dans le jeu', sans_effet: 'Envoyé, pas de réaction vue', envoyee: 'Envoyé' };
 
 const repondreA = (c: CommandeVocale) =>
-  repondre(c.id, etat, { maintenant: Date.now(), phrases: voix.phrases, minuteurs: carnet.minuteurs.map((m) => ({ nom: propre(m.nom || m.lieu || 'Minuteur'), fin: m.fin })) });
+  repondre(c.id, etat, { maintenant: Date.now(), phrases: voix.phrases, depart: reglages.depart, minuteurs: carnet.minuteurs.map((m) => ({ nom: propre(m.nom || m.lieu || 'Minuteur'), fin: m.fin })) });
 
 const NIVEAUX = ['discret', 'normal', 'bavard'] as const;
 

@@ -4,8 +4,8 @@ import { appliquer, CHAMPS, comparer, enMots, exporter, lireFichier, nettoyerTex
 import { RACCOURCIS_JEU } from '../src/lib/raccourcis';
 
 const photo = (): Photo => ({
-  reglages: { ongletAuto: true, masques: {}, hud: { actif: false, ancre: 'haut-droite', marge: 32, forme: 'complet', confirmeLe: 5 }, raccourcis: {}, boutons: structuredClone(DEFAUT_BOUTONS), outils: { sticks: true, webcam: false, voix: true }, horsMenu: [], auto: { maj: true, controle: true, raccourcis: true }, versionsTest: true },
-  voix: { active: true, niveau: 'normal', choix: {}, phrases: 'courtes', moteur: 'windows', voixWindows: 'SECRET-voix', timbre: 0, vitesse: 1, volume: 0.8, ecart: 10, calmeEnCombat: true, sortie: 'SECRET-sortie', commandes: { actives: false, touche: '', certitude: 'normale', reponse: 'courte', bip: true, choix: {}, phrases: { x: ['ouvre pour SECRET-nom'] }, micro: 'SECRET-micro' } } as unknown as Photo['voix'],
+  reglages: { ongletAuto: true, masques: {}, hud: { actif: false, ancre: 'haut-droite', marge: 32, forme: 'complet', confirmeLe: 5 }, raccourcis: {}, boutons: structuredClone(DEFAUT_BOUTONS), outils: { sticks: true, webcam: false, voix: true }, horsMenu: [], auto: { maj: true, controle: true, raccourcis: true, outils: true }, versionsTest: true, couleur: 'glacier', depart: { coupes: [], carburantMin: 0.5, decocher: true } },
+  voix: { active: true, niveau: 'normal', choix: {}, phrases: 'courtes', moteur: 'windows', voixWindows: 'SECRET-voix', timbre: 0, vitesse: 1, volume: 0.8, ecart: 10, calmeEnCombat: true, paliers: [], sortie: 'SECRET-sortie', commandes: { actives: false, touche: '', certitude: 'normale', reponse: 'courte', bip: true, choix: {}, phrases: { x: ['ouvre pour SECRET-nom'] }, micro: 'SECRET-micro' } } as unknown as Photo['voix'],
   lancement: { auto: false, lanceur: true, ignores: ['SECRET-chemin'], sautees: [] },
   config: { modelesSurDemande: false, masquerCaptures: false, dossierJeu: 'SECRET-dossier' },
   favoris: ['v_toggle_landing'],
@@ -27,7 +27,7 @@ describe('exporter', () => {
   it('pour quelqu\'un d\'autre, rien de personnel', () => {
     const f = exporter(photo(), 'autre', '0.13.0', '2026-12-27');
     expect(JSON.stringify(f)).not.toContain('SECRET');
-    expect(Object.keys(f.choix).some((c) => /outils|boutons|lancement|^ia|flotte|plans/.test(c))).toBe(false);
+    expect(Object.keys(f.choix).some((c) => /^(reglages\.(outils|boutons)|lancement|ia|flotte|plans)/.test(c))).toBe(false);
   });
   it('nettoie les textes écrits par le joueur', async () => {
     const f = await nettoyerTextes(exporter(photo(), 'moi', '', ''), async (t) => t.replace(/SECRET-\w+/g, '<pseudo>'));

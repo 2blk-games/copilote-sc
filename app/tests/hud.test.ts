@@ -1,7 +1,8 @@
 // Le HUD sur le jeu : quand il se montre, ses lignes en plus, la durée d'une alerte.
 import { describe, expect, it } from 'vitest';
 import { creerMinuteur } from '@copilote/session';
-import { DUREE_ALERTE_HUD_MS, hudVisible, lignesHud, suiviAlertes } from '../src/lib/hud';
+import type { EtatDirect } from '@copilote/domaine';
+import { DUREE_ALERTE_HUD_MS, DUREE_POSE_HUD_MS, hudVisible, ligneDepart, ligneSol, lignesHud, suiviAlertes } from '../src/lib/hud';
 
 describe('HUD', () => {
   it('ne se montre qu’en partie', () => {
@@ -37,5 +38,22 @@ describe('HUD', () => {
     expect(suivre({ coque: 0.2 }, true, 62_000)).toBe('Coque critique');
     // Hors partie, rien ne se déclenche.
     expect(suiviAlertes([{ id: 'x', phrase: 'X', condition: () => true }])({}, false, 0)).toBeNull();
+  });
+
+  it('montre la hauteur en se posant, puis la douceur du posé un instant', () => {
+    const e = (vol: object, x: object = {}) => ({ contexte: 'pilote', operateur: 'vol', vol: { vitesseMs: 8, atterri: false, train: 'sorti', ...vol }, approche: { hauteurM: 47.4, descenteMs: 3.4, reposConnu: true }, dernierPose: null, ...x }) as unknown as EtatDirect;
+    expect(ligneSol(e({}), 0)).toEqual({ cle: 'Sol', valeur: '47\u00a0m', texte: 'descend à 3,4\u00a0m/s' });
+    expect(ligneSol(e({ train: 'rentre' }), 0)?.texte).toBe('descend à 3,4\u00a0m/s, train rentré');
+    expect(ligneSol(e({ train: 'rentre', vitesseMs: 200 }), 0)).toBeNull();
+    const pose = e({ atterri: true }, { approche: null, dernierPose: { le: 1000, descenteMs: 0.8, deriveMs: 0, rebonds: 0, coquePerdue: 0 } });
+    expect(ligneSol(pose, 3000)).toEqual({ cle: 'Posé', valeur: '0,8\u00a0m/s', texte: 'en douceur' });
+    expect(ligneSol(pose, 1000 + DUREE_POSE_HUD_MS)).toBeNull();
+  });
+  it('dit ce qui manque pendant la préparation seulement', () => {
+    const p = (bon: boolean | null, souci = '', part?: number) => ({ id: 'portes' as const, nom: '', bon, souci, part });
+    expect(ligneDepart([p(true), p(false, 'portes ouvertes'), p(false, 'hydrogène', 0.3)], true)).toEqual({ cle: 'Départ', texte: 'portes ouvertes, hydrogène à 30\u00a0%', long: true });
+    expect(ligneDepart([p(true)], true)?.texte).toBe('prêt');
+    expect(ligneDepart([p(null)], true)).toBeNull();
+    expect(ligneDepart([p(false, 'x')], false)).toBeNull();
   });
 });

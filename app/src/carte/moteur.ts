@@ -1,9 +1,10 @@
 // Moteur de la carte : caméra, projection, dessin et pointeur. Les lieux viennent de @copilote/carte.
 // Rien n'est redessiné tant que rien ne bouge : au repos, la carte ne coûte rien sur le second écran.
+import { teinte } from './teinte';
 import { add, dot, mul, norme, sub, SYSTEMES, type Atlas, type Genre, type IdSysteme, type Objet, type Trajet, type Vec3 } from '@copilote/carte';
 import { creerGlobes, STYLES, STYLE_DEFAUT, type Globes } from './globes';
 
-const IVO = '140,185,255', LAI = '127,208,255', VDG = '127,208,255', LIC = '111,227,176';
+const IVO = '140,185,255', LIC = '111,227,176';
 const FOCALE = 1.45, TAU = Math.PI * 2;
 const POLICE = '"Archivo Variable", sans-serif';
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -175,7 +176,7 @@ export class Moteur {
       const z = al() * 2 - 1,
         a = al() * TAU,
         r = Math.sqrt(1 - z * z);
-      return [[r * Math.cos(a), r * Math.sin(a), z], Math.pow(al(), 5) * 1.5 + 0.35, al() < 0.12 ? LAI : al() < 0.1 ? VDG : IVO];
+      return [[r * Math.cos(a), r * Math.sin(a), z], Math.pow(al(), 5) * 1.5 + 0.35, al() < 0.12 ? teinte.accent : al() < 0.1 ? teinte.accent : IVO];
     });
     const anneau = (r: number, l: number, h: number, n: number) =>
       Array.from({ length: n }, () => {
@@ -475,7 +476,7 @@ export class Moteur {
       if (u > 1) break;
       const seg = pts.slice(Math.max(0, m - i - 3), m - i + 1);
       if (seg.some((p) => !p || Math.abs(p.x) > 2e4 || Math.abs(p.y) > 2e4)) continue;
-      this.boucle(g, seg, `rgba(${LAI},${(1 - u) * 0.62 * force})`, 1.7);
+      this.boucle(g, seg, `rgba(${teinte.accent},${(1 - u) * 0.62 * force})`, 1.7);
     }
   }
   private cadran() {
@@ -486,8 +487,8 @@ export class Moteur {
     if (a <= 0) return;
     const P = (r: number, t: number) => this.proj([r * Math.cos(t), r * Math.sin(t), 0]);
     const cercle = (r: number) => Array.from({ length: 145 }, (_, i) => P(r, (i / 144) * TAU));
-    this.boucle(g, cercle(R), `rgba(${LAI},${0.42 * a})`, 1.4);
-    this.boucle(g, cercle(R * 1.045), `rgba(${LAI},${0.18 * a})`, 1);
+    this.boucle(g, cercle(R), `rgba(${teinte.accent},${0.42 * a})`, 1.4);
+    this.boucle(g, cercle(R * 1.045), `rgba(${teinte.accent},${0.18 * a})`, 1);
     g.beginPath();
     for (let i = 0; i < 180; i++) {
       const t = (i / 180) * TAU,
@@ -499,7 +500,7 @@ export class Moteur {
         g.lineTo(q.x, q.y);
       }
     }
-    g.strokeStyle = `rgba(${LAI},${0.38 * a})`;
+    g.strokeStyle = `rgba(${teinte.accent},${0.38 * a})`;
     g.lineWidth = 1;
     g.stroke();
     g.font = this.police(500, 13);
@@ -522,7 +523,7 @@ export class Moteur {
         g.beginPath();
         g.moveTo(p0.x, p0.y);
         g.lineTo(p1.x, p1.y);
-        g.strokeStyle = `rgba(${LAI},${0.5 * a})`;
+        g.strokeStyle = `rgba(${teinte.accent},${0.5 * a})`;
         g.lineWidth = 1.2;
         g.stroke();
         g.beginPath();
@@ -729,7 +730,7 @@ export class Moteur {
       const lointain = loin && !fort && !a && o.parent?.genre !== 'portail';
       const faible = der ? 0.28 : m.size && !fort ? 0.3 : 1;
       const petit = o.genre === 'base_asteroide' || o.genre === 'amas' || o.genre === 'lagrange' || o.genre === 'antenne' || lointain;
-      const c = o === this.choisi ? LAI : m.has(o.id) ? LIC : o === this.ici ? VDG : IVO,
+      const c = o === this.choisi ? teinte.accent : m.has(o.id) ? LIC : o === this.ici ? teinte.accent : IVO,
         t = (o.genre === 'ville' ? 21 : petit ? 12 : 16) * (fort ? 1.12 : 1),
         al = fo * faible;
       if (!petit || fort) {
@@ -782,8 +783,8 @@ export class Moteur {
       if (!a || !b0) continue;
       g.lineCap = 'round';
       for (const [l, c] of [
-        [9, `rgba(${LAI},.16)`],
-        [2.6, `rgb(${LAI})`],
+        [9, `rgba(${teinte.accent},.16)`],
+        [2.6, `rgb(${teinte.accent})`],
       ] as [number, string][]) {
         g.beginPath();
         g.moveTo(a.x, a.y);
@@ -914,7 +915,7 @@ export class Moteur {
       g.lineTo(q[0], q[1]);
       g.setLineDash(actif ? [] : [2, 9]);
       g.lineCap = 'round';
-      g.strokeStyle = actif ? `rgb(${LAI})` : `rgba(${IVO},.5)`;
+      g.strokeStyle = actif ? `rgb(${teinte.accent})` : `rgba(${IVO},.5)`;
       g.lineWidth = actif ? 3.5 : 2.4;
       g.stroke();
       g.setLineDash([]);
@@ -923,7 +924,7 @@ export class Moteur {
         G.arc(m[0], m[1], 6, 0, TAU);
         G.fillStyle = '#060a15';
         G.fill();
-        G.strokeStyle = actif ? `rgb(${LAI})` : `rgba(${IVO},.8)`;
+        G.strokeStyle = actif ? `rgb(${teinte.accent})` : `rgba(${IVO},.8)`;
         G.lineWidth = 2;
         G.stroke();
       }
@@ -943,7 +944,7 @@ export class Moteur {
       }
       g.beginPath();
       g.ellipse(p.x, p.y, p.r * 1.13, p.r * 0.565, 0, 0, TAU);
-      g.strokeStyle = `rgba(${LAI},${sur ? 0.95 : 0.4})`;
+      g.strokeStyle = `rgba(${teinte.accent},${sur ? 0.95 : 0.4})`;
       g.lineWidth = sur ? 2 : 1.4;
       g.stroke();
       g.beginPath();
@@ -983,7 +984,7 @@ export class Moteur {
       G.textAlign = 'center';
       G.textBaseline = 'middle';
       G.font = this.police(700, 34);
-      G.fillStyle = sur ? `rgb(${LAI})` : `rgb(${IVO})`;
+      G.fillStyle = sur ? `rgb(${teinte.accent})` : `rgb(${IVO})`;
       G.fillText(et.nom, p.x, y);
       const n = this.atlas.parSysteme[s].filter((o) => this.mis.has(o.id)).length;
       G.font = this.police(400, 15, 100);

@@ -124,7 +124,7 @@
     flex-direction: column;
     border-radius: var(--r-grand);
     background: var(--c-opaque);
-    box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(127, 208, 255, 0.45);
+    box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(var(--rvb-accent), 0.45);
     transform-origin: 50% 0;
     animation: c-ouverture 200ms var(--courbe);
   }

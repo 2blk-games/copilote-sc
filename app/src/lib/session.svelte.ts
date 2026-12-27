@@ -2,7 +2,8 @@
 // Tout est saisi par le joueur et gardé dans le stockage local de la vue web, sur ce PC seulement
 // (rien ne part sur le réseau). Les fenêtres détachées lisent le même carnet.
 import { aAnnoncer, phraseFin, type Contrat, type Depot, type Membre, type Minuteur } from '@copilote/session';
-import { horloge } from './etat.svelte';
+import { etat, horloge } from './etat.svelte';
+import { reglages } from './reglages.svelte';
 import { annoncer } from './voix.svelte';
 
 const CLE = 'copilote.session.v1';
@@ -75,6 +76,21 @@ export const annonces: { liste: { id: string; phrase: string }[] } = $state({ li
 
 export function fermerAnnonce(id: string) {
   annonces.liste = annonces.liste.filter((a) => a.id !== id);
+}
+
+/** À appeler une fois, dans la fenêtre principale : après un décollage, la liste du joueur est prête pour le départ suivant. */
+export function suivreDecollage() {
+  let pose = false;
+  $effect.root(() => {
+    $effect(() => {
+      const ici = etat.contexte === 'pilote' && etat.mode === 'live' ? etat.vol?.atterri : undefined;
+      if (ici === false && pose && reglages.depart.decocher && carnet.depart.some((p) => p.fait)) {
+        for (const p of carnet.depart) p.fait = false;
+        enregistrerCarnet();
+      }
+      pose = ici === true;
+    });
+  });
 }
 
 /** À appeler une fois, dans la fenêtre principale : annonce chaque minuteur à sa fin, une seule fois. */

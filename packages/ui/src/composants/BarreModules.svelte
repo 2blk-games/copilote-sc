@@ -74,7 +74,7 @@
   }
   button:hover:not(:disabled) { background: var(--c-voile); box-shadow: none; color: var(--c-texte-fort); }
   button:active:not(:disabled) { transform: none; }
-  button.actif { background: linear-gradient(90deg, rgba(127, 208, 255, 0.16), rgba(127, 208, 255, 0)); color: var(--c-texte-fort); }
+  button.actif { background: linear-gradient(90deg, rgba(var(--rvb-accent), 0.16), rgba(var(--rvb-accent), 0)); color: var(--c-texte-fort); }
   button.actif svg { color: var(--c-accent); }
   button.actif::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--c-accent); box-shadow: 0 0 10px var(--c-accent); }
   button.recherche svg { color: var(--c-accent-texte); }

@@ -105,6 +105,8 @@ export interface EtatCommandes {
 export interface ProfilGremlin { nom: string; chemin: string; modifieMs: number; sticks: string[]; modes: string[] }
 export interface EtatGremlin {
   exe: string | null;
+  /** null : illisible (avant la 14.3). */
+  version: string | null;
   lance: boolean;
   /** Dernier profil ouvert par Joystick Gremlin. */
   charge: string | null;
@@ -113,7 +115,9 @@ export interface EtatGremlin {
   profils: ProfilGremlin[];
 }
 export interface AppareilHid { cle: string; nom: string; vjoy: boolean; cache: boolean; visible: boolean | null }
-export interface EtatHidHide { installe: boolean; actif: boolean; inverse: boolean; applis: string[]; appareils: AppareilHid[]; erreur: string | null }
+/** Dernière version publiée d'un outil de joystick, lue sur GitHub. */
+export interface Publication { outil: string; etiquette: string; publieeLe: string }
+export interface EtatHidHide { installe: boolean; version: string | null; actif: boolean; inverse: boolean; applis: string[]; appareils: AppareilHid[]; erreur: string | null }
 export interface EtatJeu { lance: boolean; lanceur: string | null; lanceurOuvert: boolean; lanceurVisible: boolean }
 export interface Manette { index: number; vjoy: boolean; axes: number[]; boutons: number; chapeau: number }
 
@@ -125,7 +129,17 @@ export interface IndexHologrammes {
    *  `rendu` : 2 pour un modèle en vraies couleurs, absent pour un ancien modèle nu. */
   vaisseaux: Record<string, { nom: string; fichier?: string; genre: string; en_cours?: boolean; echec?: string; rendu?: number }>;
   /** Les dernières tenues portées, la plus récente d'abord (`cleTenue` de @copilote/equipement). */
-  tenues?: { cle: string; fichier?: string; en_cours?: boolean; echec?: string; rendu?: number }[];
+  tenues?: { cle: string; fichier?: string; en_cours?: boolean; echec?: string; rendu?: number; /** Voir `Personnages.empreinte`. */ personnage?: string }[];
+}
+
+/** Les personnages enregistrés dans l'éditeur du jeu, et celui que l'hologramme montre (app/src-tauri/src/lib.rs). */
+export interface Personnages {
+  /** Le plus récent d'abord ; `modifieLe` en secondes. */
+  liste: { fichier: string; modifieLe: number }[];
+  /** Un fichier de la liste, `jeu`, ou null : le dernier enregistré. */
+  choix: string | null;
+  visageDecouvert: boolean;
+  empreinte: string;
 }
 
 /** Réglages de l'assistant IA (app/src-tauri/src/ia_app.rs). La clé API n'en fait pas partie : elle reste dans le coffre de Windows. */
@@ -177,7 +191,8 @@ export interface VueGraphismes {
   peutRevenir: boolean;
   materiel: Materiel | null;
   bilans: Bilan[];
-  reshade: { version: string | null; fichiers: string[] } | null;
+  /** `demarre` : il a déjà tourné avec le jeu ; `effets` et `prereglage` : ceux du Copilote sont là, et chargés. */
+  reshade: { version: string | null; fichiers: string[]; demarre: boolean; effets: boolean; prereglage: boolean } | null;
 }
 export interface MesuresGraphismes { minutes: Gardee<Minute>[]; essais: Gardee<Essai>[] }
 
@@ -262,6 +277,8 @@ export const api = {
   fenetreFocusable: (focusable: boolean) => invoke<void>('fenetre_focusable', { focusable }),
   /** OCR du panneau de scan de minage ; null si aucun panneau visible. */
   lireScan: () => invoke<{ masse: number; resistance: number; instabilite: number | null } | null>('lire_scan'),
+  personnages: () => invoke<Personnages>('personnages'),
+  reglerPersonnage: (choix: string | null, visageDecouvert: boolean) => invoke<void>('regler_personnage', { choix, visageDecouvert }),
   hologrammesIndex: () => invoke<IndexHologrammes | null>('hologrammes_index'),
   hologramme: (fichier: string) => invoke<ArrayBuffer>('hologramme', { fichier }),
   /** Le modèle 3D du SOL-R (écran Commandes) est-il déjà sur ce PC ? */
@@ -308,6 +325,8 @@ export const api = {
   lancementManettes: (relire: boolean) => invoke<Manette[]>('lancement_manettes', { relire }),
   lancementJeu: () => invoke<EtatJeu>('lancement_jeu'),
   lancementOuvrirLanceur: () => invoke<void>('lancement_ouvrir_lanceur'),
+  /** Une demande à GitHub par outil ; rien du joueur n'est envoyé. */
+  versionsOutils: () => invoke<Publication[]>('versions_outils'),
   actionsJeu: () => invoke<ActionJeu[]>('actions_jeu'),
   /** Une action par appui du joueur, jamais automatiquement (licence du SDK). */
   declencherAction: (nom: string, maintienMs?: number) =>

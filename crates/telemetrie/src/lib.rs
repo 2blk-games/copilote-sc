@@ -147,8 +147,10 @@ impl From<&ConnectionStatus> for EtatConnexion {
 mod apercu;
 pub mod demo;
 mod mesure;
+mod sol;
 pub use apercu::*;
 pub use mesure::Mesure;
+pub use sol::{Approche, Pose, SuiviSol};
 
 /// Une action que le jeu accepte de recevoir (liste blanche donnée par le jeu à la connexion).
 #[derive(Clone, Debug, PartialEq, Serialize)]

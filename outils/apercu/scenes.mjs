@@ -13,7 +13,7 @@ const TENUE = [['casque', 'outlaw_legacy_armor_light_helmet_01_04_04'], ['torse'
   ['jambes', 'cds_combat_medium_legs_04_01_01'], ['sac', 'cds_combat_medium_backpack_02_01_01'], ['combinaison', 'rsi_odyssey_undersuit_01_01_01']].map(([emplacement, classe]) => ({ emplacement, classe }));
 export const CLE_TENUE = TENUE.map((p) => p.classe).join('+');
 const vol = (v = {}) => ({
-  vitesseMs: 236, altitudeM: null, altitudeRadarM: 0, vitesseVerticaleMs: 0, cap: 128, g: 1.1, gMax: 1.8, hydrogene: 0.81, quantumCarburant: 0.68,
+  vitesseMs: 236, altitudeM: null, altitudeRadarM: null, vitesseVerticaleMs: 0, cap: 128, g: 1.1, gMax: 1.8, hydrogene: 0.81, quantumCarburant: 0.68,
   boostReserves: 1, boostEngage: false, boostCritique: false, atterri: false, train: 'rentre', decouple: false, croisiere: false, ...v,
 });
 const vaisseau = (v = {}) => ({
@@ -41,7 +41,7 @@ const base = (maintenant, contratId) => ({
   contrats: contrats(contratId),
   quantum: { etat: 'pret', destination: null, etaS: null, distanceM: null, armement: 1, calibrage: null },
   vaisseau: vaisseau(), pied: pied(), tenue: TENUE, blessures: [], vol: vol(), alarmes: { ...NOMINAL }, armes: null,
-  actionsDisponibles: true, commerce: null,
+  actionsDisponibles: true, commerce: null, approche: null, dernierPose: null,
 });
 
 export const SCENES = {
@@ -67,9 +67,22 @@ export const SCENES = {
     quantum: { etat: 'voyage', destination: 'ArcCorp', etaS: 94, distanceM: 24_600_000_000, armement: 1, calibrage: 1 }, vol: vol({ vitesseMs: 0, quantumCarburant: 0.52 }),
   }),
   pose: (m, c) => ({
-    ...base(m, c), pied: pied({ poulsBpm: 0 }), vol: vol({ vitesseMs: 0, atterri: true, train: 'sorti', altitudeM: 12, altitudeRadarM: 0, g: 1 }),
+    ...base(m, c), pied: pied({ poulsBpm: 0 }), vol: vol({ vitesseMs: 0, atterri: true, train: 'sorti', altitudeM: 12, altitudeRadarM: 0, g: 1, hydrogene: null }),
     vaisseau: vaisseau({ boucliers: { niveau: 0, faces: [0, 0, 0, 0] }, energie: { ...ENERGIE, armes: false, moteurs: false, generateursBoucliers: false, emetteursBoucliers: false }, portes: { ouvertes: true, verrouillees: false }, lumieres: false }),
     lieu: { chemin: ['Stanton', 'Hurston', 'Lorville'], juridiction: 'Hurston Dynamics', armistice: true, crimeStat: 0, source: 'telemetrie' },
+  }),
+  // En train de se poser, train sorti ; puis le posé qui vient de finir, moteurs encore allumés.
+  approche: (m, c) => ({
+    ...base(m, c), vaisseau: vaisseau({ modeMaitre: 'scm' }), approche: { hauteurM: 47, descenteMs: 3.4, reposConnu: true },
+    vol: vol({ vitesseMs: 6, altitudeM: 160, altitudeRadarM: 51, vitesseVerticaleMs: -3, train: 'sorti', g: 1 }),
+  }),
+  touche: (m, c) => ({
+    ...base(m, c), vaisseau: vaisseau({ modeMaitre: 'scm' }), vol: vol({ vitesseMs: 0, atterri: true, train: 'sorti', altitudeM: 12, altitudeRadarM: 4, g: 1 }),
+    dernierPose: { le: m - 1500, nom: 'RSI Hermes', classe: 'RSI_Hermes', descenteMs: 0.8, deriveMs: 0.2, rebonds: 0, coquePerdue: 0, reposM: 4.2 },
+  }),
+  // Assis, moteurs allumés, porte oubliée et hydrogène bas.
+  depart: (m, c) => ({
+    ...base(m, c), vaisseau: vaisseau({ portes: { ouvertes: true, verrouillees: false } }), vol: vol({ vitesseMs: 0, atterri: true, train: 'sorti', altitudeM: 12, altitudeRadarM: 4, g: 1, hydrogene: 0.3 }),
   }),
   pied: (m, c) => ({
     ...base(m, c), contexte: 'pied', operateur: null, vaisseau: null, vol: null, alarmes: null, quantum: null, pied: pied({ sante: 0.86, faim: 0.44, soif: 0.21, poulsBpm: 92 }),
@@ -121,6 +134,8 @@ export function evenements(maintenant) {
     solde(0.4, 34_500), [0.5, 'gamelog', 'mission_terminee', { mission_id: 'm0', issue: 'Complete' }],
     [1, 'gamelog', 'objectif_termine', { texte: 'Livrer 2 caisses à Lorville' }],
     [2.6, 'gamelog', 'vaisseau_quitte', { vaisseau: 'RSI_Hermes' }],
+    [2.8, 'telemetrie', 'pose', { vaisseau: 'RSI Hermes', classe: 'RSI_Hermes', lieu: 'Lorville', rebonds: 0, descente_ms: 0.8, derive_ms: 0.2, coque_perdue: 0, repos_m: 4.2 }],
+    [35, 'telemetrie', 'pose', { vaisseau: 'MISC Prospector', classe: 'MISC_Prospector', lieu: null, rebonds: 1, descente_ms: 4.1, derive_ms: 0.9, coque_perdue: 0.03, repos_m: 2.1 }],
     [3, 'telemetrie', 'lieu', { chemin: ['Stanton', 'Hurston', 'Lorville'] }],
     [5, 'gamelog', 'plan_recu', { nom: 'LifeGuard Refill' }],
     [7, 'gamelog', 'quantum_arrivee', { vaisseau: 'RSI_Hermes' }],
