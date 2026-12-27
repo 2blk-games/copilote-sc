@@ -122,7 +122,17 @@ export interface IndexHologrammes {
    *  `rendu` : 2 pour un modèle en vraies couleurs, absent pour un ancien modèle nu. */
   vaisseaux: Record<string, { nom: string; fichier?: string; genre: string; en_cours?: boolean; echec?: string; rendu?: number }>;
   /** Les dernières tenues portées, la plus récente d'abord (`cleTenue` de @copilote/equipement). */
-  tenues?: { cle: string; fichier?: string; en_cours?: boolean; echec?: string; rendu?: number }[];
+  tenues?: { cle: string; fichier?: string; en_cours?: boolean; echec?: string; rendu?: number; /** Voir `Personnages.empreinte`. */ personnage?: string }[];
+}
+
+/** Les personnages enregistrés dans l'éditeur du jeu, et celui que l'hologramme montre (app/src-tauri/src/lib.rs). */
+export interface Personnages {
+  /** Le plus récent d'abord ; `modifieLe` en secondes. */
+  liste: { fichier: string; modifieLe: number }[];
+  /** Un fichier de la liste, `jeu`, ou null : le dernier enregistré. */
+  choix: string | null;
+  visageDecouvert: boolean;
+  empreinte: string;
 }
 
 /** Réglages de l'assistant IA (app/src-tauri/src/ia_app.rs). La clé API n'en fait pas partie : elle reste dans le coffre de Windows. */
@@ -248,6 +258,8 @@ export const api = {
   fenetreFocusable: (focusable: boolean) => invoke<void>('fenetre_focusable', { focusable }),
   /** OCR du panneau de scan de minage ; null si aucun panneau visible. */
   lireScan: () => invoke<{ masse: number; resistance: number; instabilite: number | null } | null>('lire_scan'),
+  personnages: () => invoke<Personnages>('personnages'),
+  reglerPersonnage: (choix: string | null, visageDecouvert: boolean) => invoke<void>('regler_personnage', { choix, visageDecouvert }),
   hologrammesIndex: () => invoke<IndexHologrammes | null>('hologrammes_index'),
   hologramme: (fichier: string) => invoke<ArrayBuffer>('hologramme', { fichier }),
   /** Le modèle 3D du SOL-R (écran Commandes) est-il déjà sur ce PC ? */
