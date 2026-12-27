@@ -27,7 +27,7 @@ impl Memoire {
         let choix = match std::fs::read(&fichier) {
             Ok(octets) => serde_json::from_slice(&octets).unwrap_or_else(|e| {
                 // Mis de côté plutôt qu'écrasé : la vue web a peut-être encore les choix, et le fichier se répare.
-                eprintln!("{FICHIER} illisible : {e}");
+                crate::signaler!("{FICHIER} illisible : {e}");
                 let _ = std::fs::rename(&fichier, fichier.with_extension("illisible.json"));
                 Choix::new()
             }),

@@ -29,6 +29,7 @@
   import Parametres from './vues/Parametres.svelte';
   import MiseAJour from './composants/MiseAJour.svelte';
   import BulleControle from './composants/BulleControle.svelte';
+  import BulleSouci from './composants/BulleSouci.svelte';
   import AnnoncesMinuteurs from './composants/AnnoncesMinuteurs.svelte';
   import { ecouterMinuteurs, suivreDecollage } from './lib/session.svelte';
   import { tenirGuidage } from './lib/guidage.svelte';
@@ -39,6 +40,7 @@
   import { tenirCouleur } from './lib/couleurs.svelte';
   import { suivreBoutons } from './lib/boutons.svelte';
   import { suivreRaccourcis, type Recherche } from './lib/raccourcis.svelte';
+  import { suivreSoucis } from './lib/souci.svelte';
   import { enregistrer as enregistrerReglages, reglages } from './lib/reglages.svelte';
   import VueHud from './vues/Hud.svelte';
   import Encyclopedie from './vues/Encyclopedie.svelte';
@@ -72,6 +74,7 @@
     await suivreEtat();
     if (principale) {
       void chargerVersion();
+      suivreSoucis().catch((e) => console.error('soucis', e));
       demarrerVoix().then(demarrerCommandes).catch((e) => console.error('voix', e));
       ecouterMinuteurs();
       suivreDecollage();
@@ -150,6 +153,7 @@
     </main>
   </div>
   <MiseAJour />
+  <BulleSouci />
   <BulleControle />
   <AnnoncesMinuteurs />
   <Palette bind:this={palette} onaller={(id) => aller(id)} />

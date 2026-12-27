@@ -354,7 +354,8 @@ pub fn relever(p: &Partage, ts_ms: i64, m: Mesure, apercu: Option<&Apercu>, buil
         .ok();
     let mut donnees = serde_json::to_value(&minute).unwrap_or_default();
     donnees["profil"] = empreinte.into();
-    ecrire_mesure(p, debut, "minute", build, donnees).unwrap_or_else(|e| eprintln!("mesure : {e}"));
+    ecrire_mesure(p, debut, "minute", build, donnees)
+        .unwrap_or_else(|e| crate::signaler!("mesure : {e}"));
 }
 
 fn ecrire_mesure(
@@ -479,7 +480,7 @@ pub async fn preparer_preset_graphismes(p: Appli<'_>) -> Result<PathBuf, String>
         .and_then(|()| std::fs::write(&fichier, prereglage()))
         .map_err(|e| format!("Écriture impossible : {e}"))?;
     if let Err(e) = tauri_plugin_opener::reveal_item_in_dir(&fichier) {
-        eprintln!("explorateur : {e}");
+        crate::signaler!("explorateur : {e}");
     }
     Ok(fichier)
 }

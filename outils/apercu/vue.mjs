@@ -22,7 +22,7 @@ const VUES_PLANS = { plans: 'Plans', wikelo: 'Wikelo', chasse: 'Ma chasse', rang
 const VUES_HANGAR = { equipement: 'Équipement', armes: 'Armes', quantique: 'Quantique', comparer: 'Comparer', marche: 'Acheter, louer', flotte: 'Ma flotte', 'armes-pied': 'Armes à pied', armures: 'Armures', soins: 'Soins', vivres: 'Vivres' };
 const VUES_TRADING = { routes: 'Routes', livraisons: 'Livraisons', loi: 'Loi', journal: 'Carnet de ventes', doc: 'Méthode' };
 const VUES_MINAGE = { casse: 'Casse de roche', pied: 'À pied et au ROC' };
-const VUES_PARAMETRES = { reglages: 'Réglages', fonctions: 'Fonctions', voix: 'Voix', visage: 'Webcam et tête', telephone: 'Téléphone', traduction: 'Traduction du jeu', controle: 'Après une mise à jour', versions: 'Versions' };
+const VUES_PARAMETRES = { reglages: 'Réglages', fonctions: 'Fonctions', voix: 'Voix', visage: 'Webcam et tête', telephone: 'Téléphone', traduction: 'Traduction du jeu', controle: 'Après une mise à jour', versions: 'Versions', sauvegarde: 'Sauvegarde', souci: 'Un souci' };
 const VUES_GRAPHISMES = { reglages: 'Réglages', mesures: 'Mesures', outils: 'Aller plus loin' };
 const VUES_SESSION = { bilan: 'Bilan', partage: 'Partage', minuteurs: 'Minuteurs', tournee: 'Tournée', affaires: 'Mes affaires', entraide: 'Entraide', depart: 'Avant de partir', journal: 'Journal' };
 
@@ -61,6 +61,8 @@ const TOURNEE = [
   ...['sans', 'avec', 'erreur', 'plafond', 'lent'].map((ia) => ['#/palette', 'croisiere', { ia, texte: 'par où commencer le minage en solo ?', clic: ia === 'sans' || ia === 'plafond' ? [] : ["Demander à l'IA"] }]),
   ...['vaisseau', 'DRAK', 'BANU'].map((couleur) => ['#/parametres', 'croisiere', { couleur }]), ['#/tableau/vol', 'combat', { couleur: 'vaisseau' }], ['#/carte', 'croisiere', { couleur: 'ESPR' }],
   ['#/parametres/versions', 'vide'], ['#/parametres/versions', 'vide', { maj: '0.13.0-essai.320' }],
+  ['#/parametres/souci', 'croisiere'], ['#/parametres/souci', 'croisiere', { souci: 'garde' }], ['#/parametres/souci', 'vide', { souci: 'panne' }], ['#/tableau/general', 'vide', { souci: 'panne' }],
+  ['#/parametres/sauvegarde', 'vide'], ['#/parametres/sauvegarde', 'vide', { partage: 'moi', clic: ['Choisir un fichier'] }], ['#/parametres/sauvegarde', 'vide', { partage: 'casse', clic: ['Choisir un fichier'] }], ['#/parametres/sauvegarde', 'vide', { partage: 'avant' }], ['#/', 'vide', { outils: 'question', partage: 'autre', clic: ['J\'ai un fichier'] }],
   ['#/parametres', 'croisiere', { ia: 'avec', hud: 'complet' }],
 ];
 const HUDS = [['croisiere', {}], ['croisiere', { trajet: true }], ['croisiere', { entraide: true }], ['croisiere', { session: true }], ['quantum', { session: true }], ['combat', {}], ['missile', {}], ['pied', {}], ['vide', { session: true }], ['menu', { session: true }]];
@@ -72,6 +74,7 @@ const { values: o } = parseArgs({ options: {
   clic: { type: 'string', multiple: true, default: [] }, texte: { type: 'string' }, souris: { type: 'string' }, attente: { type: 'string', default: '900' }, maj: { type: 'string' },
   voix: { type: 'string', default: 'coupee' }, phrase: { type: 'string' },
   assistant: { type: 'boolean', default: false }, 'sans-modele': { type: 'boolean', default: false }, 'sans-commandes': { type: 'boolean', default: false }, 'touche-prise': { type: 'boolean', default: false }, aide: { type: 'boolean', default: false },
+  souci: { type: 'string', default: 'rien' }, partage: { type: 'string', default: 'autre' },
   foip: { type: 'string', default: 'active' }, tenue: { type: 'string' }, couleur: { type: 'string' }, visage: { type: 'boolean', default: false }, vaisseau: { type: 'string' }, ia: { type: 'string', default: 'sans' }, setup: { type: 'string', default: 'pret' }, outils: { type: 'string', default: 'tous' }, telephone: { type: 'string', default: 'eteint' }, controle: { type: 'string', default: 'rien' }, pc: { type: 'string', default: 'connu' }, session: { type: 'boolean', default: false }, trajet: { type: 'boolean', default: false }, entraide: { type: 'boolean', default: false }, flotte: { type: 'boolean', default: false }, 'sans-uex': { type: 'boolean', default: false }, hud: { type: 'string' }, fond: { type: 'string', default: 'sombre' }, 'modele-stick': { type: 'string' },
 } });
 if (o.aide || !SCENES[o.scene]) {
@@ -146,10 +149,13 @@ async function capturer({ route, scene, taille, sortie, ...plus }) {
     if (u.hostname === 'api.star-citizen.wiki') return r.fulfill({ json: { data: [], meta: { last_page: 1 } }, headers: entetes });
     return r.abort();
   });
-  await page.addInitScript(poserFauxTauri, { ...reponses(RACINE, scene, { maj: p.maj, assistant: p.assistant, sansModele: p['sans-modele'], tenue: !!o.tenue, visage: p.visage, vaisseau: !!o.vaisseau, sansCommandes: p['sans-commandes'], ia: p.ia, foip: p.foip, setup: p.setup, couleur: p.couleur, outils: p.outils, telephone: p.telephone, touchePrise: p['touche-prise'], controle: p.controle, pc: p.pc, voix: p.voix, phrase: p.phrase, session: p.session, entraide: p.entraide, trajet: p.trajet, hud: p.hud, modeleStick: !!o['modele-stick'] }), vaisseau: !!o.vaisseau, etiquette: module === 'hud' ? 'hud' : aPart ? `f-${module}` : 'principale' });
+  await page.addInitScript(poserFauxTauri, { ...reponses(RACINE, scene, { maj: p.maj, assistant: p.assistant, sansModele: p['sans-modele'], tenue: !!o.tenue, visage: p.visage, vaisseau: !!o.vaisseau, sansCommandes: p['sans-commandes'], souci: p.souci, partage: p.partage, ia: p.ia, foip: p.foip, setup: p.setup, couleur: p.couleur, outils: p.outils, telephone: p.telephone, touchePrise: p['touche-prise'], controle: p.controle, pc: p.pc, voix: p.voix, phrase: p.phrase, session: p.session, entraide: p.entraide, trajet: p.trajet, hud: p.hud, modeleStick: !!o['modele-stick'] }), vaisseau: !!o.vaisseau, etiquette: module === 'hud' ? 'hud' : aPart ? `f-${module}` : 'principale' });
   if (scene === 'minage') await page.addInitScript(() => localStorage.setItem('copilote.minage.v1', JSON.stringify({ masse: 6200, resistance: 24, instabilite: 0.3 })));
   if (module === 'plans' && sous && sous !== 'plans') await page.addInitScript((l) => localStorage.setItem('copilote.plans.v1', l), chasse());
   if (module === 'hangar' && sous === 'comparer') await page.addInitScript(() => localStorage.setItem('copilote.comparer.v1', JSON.stringify(['DRAK_Cutlass_Black', 'MISC_Freelancer', 'AEGS_Gladius'])));
+  // Un moment noté en jeu hier soir, et des réglages importés avant-hier.
+  if (p.souci === 'garde') await page.addInitScript(() => localStorage.setItem('copilote.soucis.v1', JSON.stringify([{ id: 'x', le: Date.now() - 65_000_000, ecran: 'Trading › routes', faits: [{ t: Date.now() - 65_300_000, sorte: 'ecran', texte: 'Trading › routes' }, { t: Date.now() - 65_010_000, sorte: 'erreur', texte: 'UEX ne répond pas', fois: 6 }] }])));
+  if (p.partage === 'avant') await page.addInitScript(() => localStorage.setItem('copilote.partage.avant.v1', JSON.stringify({ le: Date.now() - 170_000_000, groupes: ['voix'], fichier: { copilote: 'reglages', format: 1, choix: { 'voix.volume': 0.4 } } })));
   if (p.flotte) await page.addInitScript((l) => localStorage.getItem('copilote.hangar.v1') ?? localStorage.setItem('copilote.hangar.v1', l), flotte());
   await page.goto(adresse + (aPart ? `#/${module}` : ''));
   await page.waitForTimeout(400);
@@ -203,7 +209,7 @@ if (o.tout) {
   const liste = [...TOURNEE.map(([route, scene, plus = {}]) => ({ route, scene, taille: o.taille, ...plus })),
     ...HUDS.flatMap(([scene, plus]) => ['complet', 'bande'].flatMap((hud) => ['sombre', 'clair'].map((fond) => ({ route: '#/hud', scene, taille: hud === 'bande' ? '900x46' : '400x290', hud, fond, ...plus })))), ...PANNEAUX.map((p) => ({ route: `#/panneau-${p}`, scene: p === 'pied' ? 'pied' : p === 'minage' ? 'minage' : 'combat', taille: '440x340', session: /minuteurs|tournee/.test(p) }))];
   for (const c of liste) {
-    const nom = `${c.route.replace(/^#\//, '').replaceAll('/', '-')}_${c.scene}${['texte', 'ia', 'setup', 'outils', 'telephone', 'hud', 'fond'].map((k) => c[k] && `_${c[k]}`).filter(Boolean).join('').normalize('NFD').replace(/[^\w-]+/g, '-')}${c.session ? '_carnet' : ''}${c.entraide ? `_reperes${c.clic?.length ?? ''}` : ''}${c.trajet ? '_trajet' : ''}${c.flotte ? '_flotte' : ''}${c['sans-uex'] ? '_sans-uex' : ''}_${c.taille}`;
+    const nom = `${c.route.replace(/^#\//, '').replaceAll('/', '-')}_${c.scene}${['texte', 'ia', 'setup', 'outils', 'souci', 'partage', 'telephone', 'hud', 'fond'].map((k) => c[k] && `_${c[k]}`).filter(Boolean).join('').normalize('NFD').replace(/[^\w-]+/g, '-')}${c.session ? '_carnet' : ''}${c.entraide ? `_reperes${c.clic?.length ?? ''}` : ''}${c.trajet ? '_trajet' : ''}${c.flotte ? '_flotte' : ''}${c['sans-uex'] ? '_sans-uex' : ''}_${c.taille}`;
     if (o.filtre && !new RegExp(o.filtre).test(nom)) continue;
     rate += dire(nom, await capturer({ ...c, sortie: join(o.tout, `${nom}.png`) }));
   }

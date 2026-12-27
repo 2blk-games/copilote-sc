@@ -15,8 +15,8 @@ use tauri_plugin_global_shortcut::{GlobalShortcutExt, Shortcut, ShortcutState};
 
 use crate::moteur::Partage;
 
-/// Le raccourci qui ne change que le HUD : il ne met pas l'app devant.
-const HUD: &str = "hud";
+/// Les raccourcis qui ne mettent pas l'app devant : afficher le HUD, noter un souci pour plus tard.
+const SANS_QUITTER_LE_JEU: [&str; 2] = ["hud", "souci"];
 pub const PRINCIPALE: &str = "principale";
 
 #[derive(Deserialize)]
@@ -170,12 +170,13 @@ fn appui(app: &AppHandle, id: &str, par: &str) {
     let Some(f) = app.get_webview_window(PRINCIPALE) else {
         return;
     };
+    let reste_en_jeu = SANS_QUITTER_LE_JEU.contains(&id);
     let h = poignee(&f);
     let avant = fenetres::celle_de_devant();
     // Posée par un stick, elle n'a pas le clavier : un raccourci du clavier vient le demander.
-    let devant = est_devant(h) && !(id != HUD && EXPRES.load(Ordering::Relaxed));
+    let devant = est_devant(h) && !(!reste_en_jeu && EXPRES.load(Ordering::Relaxed));
     let mut clavier = None;
-    if id != HUD && !devant {
+    if !reste_en_jeu && !devant {
         *AVANT.lock().unwrap() = avant;
         EXPRES.store(false, Ordering::Relaxed);
         let _ = f.unminimize();

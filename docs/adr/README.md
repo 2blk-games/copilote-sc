@@ -46,3 +46,5 @@ Modèle : Contexte, Décision, Conséquences, Statut (proposée, acceptée, remp
 | [0039](0039-aide-au-pose-et-au-depart.md) | Se poser et partir : contact mesuré sur toutes les trames, hauteur du train apprise par vaisseau, liste de départ cochée par le jeu ; l'app montre la touche et n'actionne rien | Acceptée |
 | [0040](0040-versions-de-gremlin-et-de-hidhide.md) | Joystick Gremlin et HidHide : version installée, version publiée et avis tiré de nos notes ; un lien, jamais d'installation | Acceptée |
 | [0041](0041-couleur-selon-la-marque.md) | L'accent de l'app peut suivre la marque du vaisseau, coupé d'origine ; les couleurs d'état ne changent jamais | Acceptée |
+| [0042](0042-signaler-un-souci.md) | Signaler un souci : dernières minutes de l'app gardées en mémoire, rapport nettoyé et relu par le joueur, qui décide seul d'en faire quelque chose ; aucun relevé du jeu | Acceptée |
+| [0043](0043-reglages-dans-un-fichier.md) | Réglages dans un fichier : liste blanche, pour soi ou pour un proche, chaque changement montré avant d'accepter, retour en arrière | Acceptée |

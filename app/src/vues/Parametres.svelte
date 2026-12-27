@@ -7,6 +7,7 @@
   import { api, type Config, type InfoDossierJeu } from '../lib/api';
   import { etat } from '../lib/etat.svelte';
   import { reglages, enregistrer as enregistrerReglages } from '../lib/reglages.svelte';
+  import { ETATS_LIENS } from '../lib/liens';
   import { modifierConfig } from '../lib/config';
   import { ANCRES_HUD, appliquerHud } from '../lib/hud-fenetre';
   import ReglagesIa from '../composants/ReglagesIa.svelte';
@@ -21,10 +22,12 @@
   import Telephone from './Telephone.svelte';
   import Controle from './Controle.svelte';
   import Voix from './Voix.svelte';
+  import Sauvegarde from './Sauvegarde.svelte';
+  import Souci from './Souci.svelte';
   import Fonctions from './Fonctions.svelte';
 
   let { assistant = false, ontermine }: { assistant?: boolean; ontermine: () => void } = $props();
-  const VUES = [{ id: 'reglages', nom: 'Réglages' }, { id: 'fonctions', nom: 'Fonctions' }, { id: 'voix', nom: 'Voix' }, { id: 'visage', nom: 'Webcam et tête' }, { id: 'telephone', nom: 'Téléphone' }, { id: 'traduction', nom: 'Traduction du jeu' }, { id: 'controle', nom: 'Après une mise à jour' }, { id: 'versions', nom: 'Versions' }];
+  const VUES = [{ id: 'reglages', nom: 'Réglages' }, { id: 'fonctions', nom: 'Fonctions' }, { id: 'voix', nom: 'Voix' }, { id: 'visage', nom: 'Webcam et tête' }, { id: 'telephone', nom: 'Téléphone' }, { id: 'traduction', nom: 'Traduction du jeu' }, { id: 'controle', nom: 'Après une mise à jour' }, { id: 'versions', nom: 'Versions' }, { id: 'sauvegarde', nom: 'Sauvegarde' }, { id: 'souci', nom: 'Un souci' }];
   const vues = $derived(VUES.filter((v) => disponible(v.id)));
   const vue = $derived(assistant ? 'reglages' : (vues.find((v) => v.id === nav.vues.parametres)?.id ?? 'reglages'));
 
@@ -146,6 +149,10 @@
   <Controle />
 {:else if vue === 'versions'}
   <Versions />
+{:else if vue === 'sauvegarde'}
+  <Sauvegarde />
+{:else if vue === 'souci'}
+  <Souci />
 {:else}
 {#if assistant}
   <p class="intro">Trois réglages, tous facultatifs, et c'est prêt. Rien ne quitte ton PC : l'app lit les fichiers du jeu et la télémétrie locale, et garde tout dans une base sur ton disque.</p>
@@ -182,7 +189,7 @@
     <div class="pastilles">
       <Pastille ton={info.telemetrieUserCfg ? 'ok' : 'neutre'}>{info.telemetrieUserCfg ? 'Activée dans user.cfg' : 'Pas dans user.cfg'}</Pastille>
       <Pastille ton={info.motDePasseTrouve ? 'ok' : 'neutre'}>{info.motDePasseTrouve ? 'Mot de passe lu dans le profil du jeu' : 'Mot de passe pas encore créé par le jeu'}</Pastille>
-      <Pastille ton={etat.connexions.telemetrie === 'connectee' ? 'ok' : 'neutre'}>Connexion : {({ inactive: 'coupée', connexion: 'en attente du jeu', connectee: 'connectée', refusee: 'mot de passe refusé', deconnectee: 'jeu fermé' })[etat.connexions.telemetrie]}</Pastille>
+      <Pastille ton={etat.connexions.telemetrie === 'connectee' ? 'ok' : 'neutre'}>Connexion : {ETATS_LIENS.telemetrie[etat.connexions.telemetrie]}</Pastille>
     </div>
     {#if !info.telemetrieUserCfg}
       <p><button type="button" onclick={activerUserCfg}>L'activer pour moi dans user.cfg</button> <span class="doux">(ou coche l'option dans le menu du jeu)</span></p>

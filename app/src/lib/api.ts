@@ -1,6 +1,7 @@
 // Les commandes du moteur Rust (app/src-tauri/src/lib.rs), typées.
 import type { Bilan, Essai, Gardee, Materiel, Mesure, Minute } from '@copilote/graphismes';
 import { invoke } from './pont';
+import type { ContexteSouci } from './rapport';
 import type { ActionJeu, EvenementJournal, PartieCorps } from '@copilote/domaine';
 
 export interface Config {
@@ -250,6 +251,17 @@ export const api = {
   iaResultatOutil: (id: number, resultat: string | null, erreur: string | null) => invoke<void>('ia_resultat_outil', { id, resultat, erreur }),
   iaAnnuler: () => invoke<void>('ia_annuler'),
   blessureSoignee: (partie: PartieCorps) => invoke<void>('blessure_soignee', { partie }),
+  /** Signaler un souci (app/src-tauri/src/souci.rs). Rien ne part : fichier ou presse-papiers, sur un clic. */
+  souciContexte: () => invoke<ContexteSouci>('souci_contexte'),
+  souciOublierPanne: () => invoke<void>('souci_oublier_panne'),
+  /** Le texte sans pseudo, nom de session, adresse, clé ni identifiant. */
+  souciNettoyer: (texte: string) => invoke<string>('souci_nettoyer', { texte }),
+  souciCopier: (texte: string) => invoke<void>('souci_copier', { texte }),
+  /** null : le joueur a annulé. */
+  souciEnregistrer: (texte: string) => invoke<string | null>('souci_enregistrer', { texte }),
+  /** Le fichier de réglages : le joueur choisit l'emplacement dans la fenêtre de Windows. */
+  reglagesEnregistrer: (contenu: string) => invoke<boolean>('reglages_enregistrer', { contenu }),
+  reglagesOuvrir: () => invoke<string | null>('reglages_ouvrir'),
   lireConfig: () => invoke<VueConfig>('lire_config'),
   enregistrerConfig: (config: Config) => invoke<void>('enregistrer_config', { config }),
   detecterJeu: () => invoke<string[]>('detecter_jeu'),
