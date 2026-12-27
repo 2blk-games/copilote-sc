@@ -1,0 +1,17 @@
+{
+  "id": "reshade-pas-a-pas",
+  "titre": "ReShade vérifié pas à pas",
+  "resume": "Les étapes pour installer ReShade sont refaites, et l'app vérifie quatre points : installé, démarré, effets trouvés, préréglage chargé. Facultatif, l'app n'installe rien elle-même.",
+  "etapes": [
+    "Ouvre Graphismes › Aller plus loin et suis les étapes de ReShade avec la version 6.7.3.",
+    "Lance le jeu, puis reviens sur cette page : les points déjà faits doivent être cochés.",
+    "Si le jeu ne démarre plus, suis « Le retirer » et note-le ici."
+  ],
+  "pr": 58,
+  "idee": null,
+  "entre_le": "2026-12-27",
+  "version_test": null,
+  "publie_dans": null,
+  "confirme_le": null,
+  "corriger": null
+}

@@ -1,11 +1,5 @@
 # Journal des versions
 
-## À paraître
-
-- Graphismes, pour tous les PC : les conseils s'adaptent à la carte graphique (NVIDIA RTX ou GTX, AMD, Intel), à sa mémoire et à l'écran. Dis si ton écran suit la cadence du jeu (G-SYNC, FreeSync) et la limite conseillée change en conséquence. Un portable qui joue sur sa petite puce graphique est prévenu.
-- Graphismes, tes choix restent : masque un conseil qui ne t'intéresse pas, et l'app s'en souvient. Si le jeu ou une mise à jour change un réglage que tu avais choisi, l'app te le dit et te laisse décider. Elle ne réécrit jamais rien seule.
-- ReShade : étapes refaites (préréglage donné à l'installeur, qui choisit seul les effets), quatre points vérifiés par l'app, et retrait expliqué pour les versions récentes.
-
 ## 0.12.0 · Lancement en un clic, Graphismes, voix, entraide, téléphone, Trading suivi et Missions
 
 Validée pour le jeu : 5.0.0 par tests et en images. Presque rien n'a encore été essayé en jeu : dis ce qui cloche.
