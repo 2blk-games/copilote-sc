@@ -1,6 +1,6 @@
 {
  "version_jeu": "5.0.0",
- "lu_le": "2026-12-27T14:30:00Z",
+ "lu_le": "2027-01-01T16:55:00Z",
  "source": "cig-bugs-connus",
  "confiance": "haute",
  "remarque": "Bugs que CIG reconnaît sur sa page d'aide, résumés avec nos mots. `page_du` : dernière mise à jour de la page. Un bug réglé reçoit `corrige_le` et sort des avertissements. Vaisseaux antigravité, de récupération et stations des imprimantes : précisés par nous, la page ne les nomme pas. Relu chaque vendredi par la veille.",
